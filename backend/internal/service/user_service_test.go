@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/gbart/fcabl-api/internal/models"
 	"github.com/gbart/fcabl-api/internal/repository"
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -20,6 +21,24 @@ type MockUserRepo struct {
 
 func (m *MockUserRepo) ListUsers(ctx context.Context) ([]repository.User, error) {
 	return m.mockUsers, m.mockErr
+}
+func (m *MockUserRepo) GetUserByID(ctx context.Context, userID int64) (repository.User, error) {
+	return m.mockUsers[0], m.mockErr
+}
+func (m *MockUserRepo) GetUserByEmail(ctx context.Context, email string) (repository.User, error) {
+	return m.mockUsers[0], m.mockErr
+}
+func (m *MockUserRepo) CreateUser(ctx context.Context, user models.CreateUserRequest) (int64, error) {
+	return 1, m.mockErr
+}
+func (m *MockUserRepo) UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error {
+	return m.mockErr
+}
+func (m *MockUserRepo) PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error {
+	return m.mockErr
+}
+func (m *MockUserRepo) DeleteUser(ctx context.Context, userID int64) error {
+	return m.mockErr
 }
 
 func TestListUsers_Success(t *testing.T) {

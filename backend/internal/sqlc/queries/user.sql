@@ -53,3 +53,14 @@ FROM users WHERE email = $1;
 -- name: GetUserByEmail :one
 SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
 FROM users WHERE email = $1;
+
+-- name: UpdateUserDynamic :exec
+UPDATE users
+SET 
+  email = COALESCE(sqlc.narg('email'), email),
+  first_name = COALESCE(sqlc.narg('first_name'), first_name),
+  last_name = COALESCE(sqlc.narg('last_name'), last_name),
+  password_hash = COALESCE(sqlc.narg('password_hash'), password_hash),
+  role = COALESCE(sqlc.narg('role'), role),
+  phone_number = COALESCE(sqlc.narg('phone_number'), phone_number)
+WHERE id = sqlc.arg('id');

@@ -2,6 +2,8 @@
 package models
 
 import (
+	"time"
+
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -16,12 +18,13 @@ type CreateUserRequest struct {
 }
 
 type PartialUpdateUserRequest struct {
-	Email       *string `json:"email,omitempty" binding:"omitempty,email"`
-	PhoneNumber *string `json:"phoneNumber,omitempty" binding:"omitempty,e164"`
-	FirstName   *string `json:"firstName,omitempty" binding:"omitempty,min=1"`
-	LastName    *string `json:"lastName,omitempty" binding:"omitempty,min=1"`
-	Role        *string `json:"role,omitempty" binding:"omitempty,oneofci=admin user"`
-	Password    *string `json:"password,omitempty" binding:"omitempty,min=1"`
+	Email        *string `json:"email,omitempty" binding:"omitempty,email"`
+	PhoneNumber  *string `json:"phoneNumber,omitempty" binding:"omitempty,e164"`
+	FirstName    *string `json:"firstName,omitempty" binding:"omitempty,min=1"`
+	LastName     *string `json:"lastName,omitempty" binding:"omitempty,min=1"`
+	Role         *string `json:"role,omitempty" binding:"omitempty,oneofci=admin user"`
+	Password     *string `json:"password,omitempty" binding:"omitempty,min=1"`
+	PasswordHash *string
 }
 
 type UpdateUserRequest struct {
@@ -71,14 +74,22 @@ type CreateGameWithScoreRequest struct {
 	AwayScore  int32            `json:"awayScore" binding:"required"`
 }
 
+type PartialUpdateGameRequest struct {
+	HomeTeamID *int64     `json:"homeTeamId,omitempty" binding:"omitempty,gt=0"`
+	AwayTeamID *int64     `json:"awayTeamId,omitempty" binding:"omitempty,gt=0"`
+	GameTime   *time.Time `json:"gameTime,omitempty" binding:"omitempty"`
+	HomeScore  *int32     `json:"homeScore,omitempty" binding:"omitempty,gt=0"`
+	AwayScore  *int32     `json:"awayScore,omitempty" binding:"omitempty,gt=0"`
+	Status     *string    `json:"status,omitempty" binding:"omitempty,oneofci=completed scheduled in_progress"`
+}
+
 type UpdateGameRequest struct {
-	ID         int64            `json:"id" binding:"required"`
-	HomeTeamID int64            `json:"homeTeamId" binding:"required"`
-	AwayTeamID int64            `json:"awayTeamId" binding:"required"`
-	GameTime   pgtype.Timestamp `json:"gameTime" binding:"required"`
-	HomeScore  int32            `json:"homeScore" binding:"required"`
-	AwayScore  int32            `json:"awayScore" binding:"required"`
-	Status     string           `json:"status" binding:"required"`
+	HomeTeamID *int64     `json:"homeTeamId" binding:"required,gt=0"`
+	AwayTeamID *int64     `json:"awayTeamId" binding:"required,gt=0"`
+	GameTime   *time.Time `json:"gameTime" binding:"required"`
+	HomeScore  *int32     `json:"homeScore" binding:"required,gt=0"`
+	AwayScore  *int32     `json:"awayScore" binding:"required,gt=0"`
+	Status     *string    `json:"status" binding:"required,oneofci=completed scheduled in_progress"`
 }
 
 type UpdateGameTimeRequest struct {

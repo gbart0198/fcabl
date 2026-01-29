@@ -42,6 +42,21 @@ func SetupRouter(services *service.Container, frontendURL string, jwtService *au
 	public.GET("/players", playerH.ListPlayers)
 	public.GET("/payments", paymentH.ListPayments)
 
+	publicPlayerGroup := public.Group("/player")
+	{
+		publicPlayerGroup.GET("/", playerH.ListPlayers)
+	}
+	publicUserGroup := public.Group("/user") // TODO: Update this to correct admin RCAB access after testing
+	{
+		publicUserGroup.GET("/:id", userH.GetUser)
+		publicUserGroup.GET("/", userH.ListUsers)
+		publicUserGroup.POST("/", userH.CreateUser)
+		publicUserGroup.PUT("/:id", userH.UpdateUser)
+		publicUserGroup.PATCH("/:id", userH.PartialUpdateUser)
+		publicUserGroup.DELETE("/:id", userH.DeleteUser)
+
+	}
+
 	// public.GET("/ping", func(c *gin.Context) {
 	// 	c.JSON(http.StatusOK, gin.H{
 	// 		"message": "pongerino",
@@ -76,12 +91,6 @@ func SetupRouter(services *service.Container, frontendURL string, jwtService *au
 	// {
 	// 	publicGameGroup.GET("/:id", h.GetGame)
 	// 	publicGameGroup.GET("/", h.ListGames)
-	// }
-
-	// publicPlayerGroup := public.Group("/player")
-	// {
-	// 	publicPlayerGroup.GET("/", h.ListPlayers)
-	// 	publicPlayerGroup.GET("/:id", h.GetPlayer)
 	// }
 
 	// protected := r.Group("/api")

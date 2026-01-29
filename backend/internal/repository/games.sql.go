@@ -14,7 +14,7 @@ import (
 const createGameWithScore = `-- name: CreateGameWithScore :one
 INSERT INTO games (home_team_id, away_team_id, game_time, home_score, away_score, created_at, updated_at)
 VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
-RETURNING id, home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status
+RETURNING id
 `
 
 type CreateGameWithScoreParams struct {
@@ -29,8 +29,8 @@ type CreateGameWithScoreParams struct {
 //
 //	INSERT INTO games (home_team_id, away_team_id, game_time, home_score, away_score, created_at, updated_at)
 //	VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
-//	RETURNING id, home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status
-func (q *Queries) CreateGameWithScore(ctx context.Context, arg CreateGameWithScoreParams) (Game, error) {
+//	RETURNING id
+func (q *Queries) CreateGameWithScore(ctx context.Context, arg CreateGameWithScoreParams) (int64, error) {
 	row := q.db.QueryRow(ctx, createGameWithScore,
 		arg.HomeTeamID,
 		arg.AwayTeamID,
@@ -38,25 +38,15 @@ func (q *Queries) CreateGameWithScore(ctx context.Context, arg CreateGameWithSco
 		arg.HomeScore,
 		arg.AwayScore,
 	)
-	var i Game
-	err := row.Scan(
-		&i.ID,
-		&i.HomeTeamID,
-		&i.AwayTeamID,
-		&i.HomeScore,
-		&i.AwayScore,
-		&i.GameTime,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.Status,
-	)
-	return i, err
+	var id int64
+	err := row.Scan(&id)
+	return id, err
 }
 
 const createGameWithoutScore = `-- name: CreateGameWithoutScore :one
 INSERT INTO games (home_team_id, away_team_id, game_time, created_at, updated_at)
 VALUES ($1, $2, $3, NOW(), NOW())
-RETURNING id, home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status
+RETURNING id
 `
 
 type CreateGameWithoutScoreParams struct {
@@ -69,22 +59,12 @@ type CreateGameWithoutScoreParams struct {
 //
 //	INSERT INTO games (home_team_id, away_team_id, game_time, created_at, updated_at)
 //	VALUES ($1, $2, $3, NOW(), NOW())
-//	RETURNING id, home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status
-func (q *Queries) CreateGameWithoutScore(ctx context.Context, arg CreateGameWithoutScoreParams) (Game, error) {
+//	RETURNING id
+func (q *Queries) CreateGameWithoutScore(ctx context.Context, arg CreateGameWithoutScoreParams) (int64, error) {
 	row := q.db.QueryRow(ctx, createGameWithoutScore, arg.HomeTeamID, arg.AwayTeamID, arg.GameTime)
-	var i Game
-	err := row.Scan(
-		&i.ID,
-		&i.HomeTeamID,
-		&i.AwayTeamID,
-		&i.HomeScore,
-		&i.AwayScore,
-		&i.GameTime,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.Status,
-	)
-	return i, err
+	var id int64
+	err := row.Scan(&id)
+	return id, err
 }
 
 const deleteGame = `-- name: DeleteGame :exec
@@ -213,7 +193,7 @@ func (q *Queries) ListGames(ctx context.Context) ([]Game, error) {
 }
 
 const listGamesByTeam = `-- name: ListGamesByTeam :many
-SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, g.game_time, g.created_at, g.updated_at, g.status, 
+SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, g.game_time, g.created_at, g.updated_at, g.status,
 t_home.name home_name, t_away.name away_name
 FROM games g
 INNER JOIN teams t_home on t_home.id = g.home_team_id
@@ -278,7 +258,7 @@ func (q *Queries) ListGamesByTeam(ctx context.Context, homeTeamID int64) ([]List
 }
 
 const listGamesWithTeams = `-- name: ListGamesWithTeams :many
-SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, 
+SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score,
        g.game_time, g.created_at, g.updated_at, g.status,
        ht.name as home_team_name,
        at.name as away_team_name

@@ -1,12 +1,12 @@
 -- name: CreateGameWithoutScore :one
 INSERT INTO games (home_team_id, away_team_id, game_time, created_at, updated_at)
 VALUES ($1, $2, $3, NOW(), NOW())
-RETURNING *;
+RETURNING id;
 
 -- name: CreateGameWithScore :one
 INSERT INTO games (home_team_id, away_team_id, game_time, home_score, away_score, created_at, updated_at)
 VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
-RETURNING *;
+RETURNING id;
 
 -- name: GetGameById :one
 SELECT * FROM games WHERE id = $1;
@@ -16,7 +16,7 @@ SELECT * FROM games
 ORDER BY game_time;
 
 -- name: ListGamesByTeam :many
-SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, g.game_time, g.created_at, g.updated_at, g.status, 
+SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, g.game_time, g.created_at, g.updated_at, g.status,
 t_home.name home_name, t_away.name away_name
 FROM games g
 INNER JOIN teams t_home on t_home.id = g.home_team_id
@@ -51,7 +51,7 @@ INNER JOIN teams at ON g.away_team_id = at.id
 WHERE g.id = $1;
 
 -- name: ListGamesWithTeams :many
-SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, 
+SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score,
        g.game_time, g.created_at, g.updated_at, g.status,
        ht.name as home_team_name,
        at.name as away_team_name

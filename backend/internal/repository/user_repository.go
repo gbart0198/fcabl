@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/gbart/fcabl-api/internal/models"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type UserRepository interface {
@@ -11,6 +12,9 @@ type UserRepository interface {
 	GetUserByID(ctx context.Context, userID int64) (User, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 	CreateUser(ctx context.Context, user models.CreateUserRequest) (int64, error)
+	UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error
+	PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error
+	DeleteUser(ctx context.Context, userID int64) error
 }
 
 type userRepository struct {
@@ -30,7 +34,7 @@ func (r *userRepository) ListUsers(ctx context.Context) ([]User, error) {
 	}
 	users := make([]User, len(userRows))
 	for i, userRow := range userRows {
-		users[i] = userRow.ToUser()
+		users[i] = userRow.toUser()
 	}
 	return users, nil
 }
@@ -41,7 +45,7 @@ func (r *userRepository) GetUserByID(ctx context.Context, userID int64) (User, e
 		return User{}, err
 	}
 
-	return userRow.ToUser(), nil
+	return userRow.toUser(), nil
 }
 
 func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (User, error) {
@@ -50,7 +54,7 @@ func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (User
 		return User{}, err
 	}
 
-	return userRow.ToUser(), nil
+	return userRow.toUser(), nil
 }
 
 func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserRequest) (int64, error) {
@@ -69,7 +73,38 @@ func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserR
 	return userID, nil
 }
 
-func (u *GetUserByEmailRow) ToUser() User {
+func (r *userRepository) UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error {
+	return r.queries.UpdateUser(ctx, UpdateUserParams{
+		Email:       user.Email,
+		PhoneNumber: user.PhoneNumber,
+		FirstName:   user.FirstName,
+		LastName:    user.LastName,
+		Role:        user.Role,
+		ID:          userID,
+	})
+}
+
+func (r *userRepository) PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error {
+	return r.queries.UpdateUserDynamic(ctx, UpdateUserDynamicParams{
+		ID:           userID,
+		Email:        toText(user.Email),
+		FirstName:    toText(user.FirstName),
+		LastName:     toText(user.LastName),
+		PhoneNumber:  toText(user.PhoneNumber),
+		Role:         toText(user.Role),
+		PasswordHash: toText(user.PasswordHash),
+	})
+
+}
+
+func (r *userRepository) DeleteUser(ctx context.Context, userID int64) error {
+	return r.queries.DeleteUser(ctx, userID)
+}
+
+// *******************************************************
+// Helper methods to convert from SQL rows to standardized User model
+
+func (u *GetUserByEmailRow) toUser() User {
 	return User{
 		ID:        u.ID,
 		Email:     u.Email,
@@ -81,7 +116,7 @@ func (u *GetUserByEmailRow) ToUser() User {
 	}
 }
 
-func (u *GetUserByIdRow) ToUser() User {
+func (u *GetUserByIdRow) toUser() User {
 	return User{
 		ID:        u.ID,
 		Email:     u.Email,
@@ -93,7 +128,7 @@ func (u *GetUserByIdRow) ToUser() User {
 	}
 }
 
-func (u *ListUsersRow) ToUser() User {
+func (u *ListUsersRow) toUser() User {
 	return User{
 		ID:        u.ID,
 		Email:     u.Email,
@@ -103,4 +138,11 @@ func (u *ListUsersRow) ToUser() User {
 		CreatedAt: u.CreatedAt,
 		UpdatedAt: u.UpdatedAt,
 	}
+}
+
+func toText(s *string) pgtype.Text {
+	if s == nil {
+		return pgtype.Text{Valid: false}
+	}
+	return pgtype.Text{String: *s, Valid: true}
 }

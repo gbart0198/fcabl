@@ -325,6 +325,7 @@ func (h *Handler) ListGamesWithTeams(c *gin.Context) {
 }
 
 // ListTeamSchedule handles GET requests to list a team's schedule
+// PUT IN TEAM REPO
 func (h *Handler) ListTeamSchedule(c *gin.Context) {
 	teamIDStr := c.Query("teamId")
 	slog.Info("Starting ListTeamSchedule", "teamIdStr", teamIDStr)

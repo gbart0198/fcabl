@@ -240,6 +240,52 @@ func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) error {
 	return err
 }
 
+const updateUserDynamic = `-- name: UpdateUserDynamic :exec
+UPDATE users
+SET 
+  email = COALESCE($1, email),
+  first_name = COALESCE($2, first_name),
+  last_name = COALESCE($3, last_name),
+  password_hash = COALESCE($4, password_hash),
+  role = COALESCE($5, role),
+  phone_number = COALESCE($6, phone_number)
+WHERE id = $7
+`
+
+type UpdateUserDynamicParams struct {
+	Email        pgtype.Text `json:"email"`
+	FirstName    pgtype.Text `json:"firstName"`
+	LastName     pgtype.Text `json:"lastName"`
+	PasswordHash pgtype.Text `json:"passwordHash"`
+	Role         pgtype.Text `json:"role"`
+	PhoneNumber  pgtype.Text `json:"phoneNumber"`
+	ID           int64       `json:"id"`
+}
+
+// UpdateUserDynamic
+//
+//	UPDATE users
+//	SET
+//	  email = COALESCE($1, email),
+//	  first_name = COALESCE($2, first_name),
+//	  last_name = COALESCE($3, last_name),
+//	  password_hash = COALESCE($4, password_hash),
+//	  role = COALESCE($5, role),
+//	  phone_number = COALESCE($6, phone_number)
+//	WHERE id = $7
+func (q *Queries) UpdateUserDynamic(ctx context.Context, arg UpdateUserDynamicParams) error {
+	_, err := q.db.Exec(ctx, updateUserDynamic,
+		arg.Email,
+		arg.FirstName,
+		arg.LastName,
+		arg.PasswordHash,
+		arg.Role,
+		arg.PhoneNumber,
+		arg.ID,
+	)
+	return err
+}
+
 const updateUserEmail = `-- name: UpdateUserEmail :exec
 UPDATE users
 set email = $1, updated_at = NOW()
