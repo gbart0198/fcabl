@@ -73,9 +73,6 @@ type User struct {
 	UpdatedAt    time.Time `json:"updatedAt"`
 }
 
-// Query output / row types (copied from internal/repository/*.sql.go)
-
-// Users
 type GetUserByEmailRow struct {
 	ID          int64     `json:"id"`
 	Email       string    `json:"email"`
@@ -109,7 +106,6 @@ type ListUsersRow struct {
 	UpdatedAt   time.Time `json:"updatedAt"`
 }
 
-// Players
 type GetPlayerWithUserAndTeamInfoRow struct {
 	ID           int64       `json:"id"`
 	UserID       int64       `json:"userId"`
@@ -168,7 +164,6 @@ type ListPlayersWithUsersDetailedRow struct {
 	Role         string      `json:"role"`
 }
 
-// Games
 type GetGameWithTeamsRow struct {
 	ID           int64     `json:"id"`
 	HomeTeamID   int64     `json:"homeTeamId"`
@@ -211,7 +206,6 @@ type ListGamesWithTeamsRow struct {
 	AwayTeamName string    `json:"awayTeamName"`
 }
 
-// Teams
 type GetTeamWithPlayersRow struct {
 	ID           int64       `json:"id"`
 	Name         string      `json:"name"`
@@ -276,7 +270,6 @@ type ListTeamsWithPlayersDetailedRow struct {
 	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
 }
 
-// Payments
 type GetPaymentWithPlayerRow struct {
 	ID            int64     `json:"id"`
 	PlayerID      int64     `json:"playerId"`
@@ -311,7 +304,6 @@ type ListPaymentsWithPlayerInfoRow struct {
 	Email         string    `json:"email"`
 }
 
-// Game details
 type ListGameDetailsVerboseRow struct {
 	PlayerID     int64       `json:"playerId"`
 	GameID       int64       `json:"gameId"`
@@ -322,7 +314,6 @@ type ListGameDetailsVerboseRow struct {
 	Score        int32       `json:"score"`
 }
 
-// Password reset token rows
 type CreatePasswordResetTokenRow struct {
 	ID        int64     `json:"id"`
 	Token     string    `json:"token"`
