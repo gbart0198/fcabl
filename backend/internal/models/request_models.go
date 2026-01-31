@@ -157,3 +157,17 @@ type PlayerGameStats struct {
 type GameOptionsParams struct {
 	Includes string `json:"includes"`
 }
+
+// GameDetail request models
+
+type CreateGameDetailRequest struct {
+	GameID   int64  `json:"gameId" binding:"required,gt=0"`
+	PlayerID int64  `json:"playerId" binding:"required,gt=0"`
+	Score    *int32 `json:"score" binding:"required,gt=0"` // making a pointer because 0 is a valid value.
+}
+
+type UpdateGameDetailScoreRequest struct {
+	GameID   int64  `json:"gameId" binding:"required,gt=0"`
+	PlayerID int64  `json:"playerId" binding:"required,gt=0"`
+	Score    *int32 `json:"score" binding:"required,gt-0"` // making a pointer because 0 is a valid value.
+}

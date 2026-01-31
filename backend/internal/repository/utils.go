@@ -53,3 +53,17 @@ func timePtrtoPgTimestamp(ts *time.Time) pgtype.Timestamp {
 
 	return pgTs
 }
+
+func int8Ptr(i pgtype.Int8) *int64 {
+	if !i.Valid {
+		return nil
+	}
+	return &i.Int64
+}
+
+func int4Ptr(i pgtype.Int4) *int32 {
+	if !i.Valid {
+		return nil
+	}
+	return &i.Int32
+}

@@ -172,7 +172,5 @@ func (h *UserHandler) DeleteUser(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data": userID,
-	})
+	c.JSON(http.StatusOK, gin.H{})
 }
