@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"github.com/gbart/fcabl-api/internal/models"
-	"github.com/gbart/fcabl-api/internal/repository"
 	"github.com/gbart/fcabl-api/internal/service"
 	"github.com/gin-gonic/gin"
 )
@@ -31,7 +30,7 @@ func (h *UserHandler) ListUsers(c *gin.Context) {
 			return
 		}
 
-		users := []repository.User{user}
+		users := []models.UserDetailedResponse{user}
 
 		c.JSON(http.StatusOK, gin.H{
 			"data": users,

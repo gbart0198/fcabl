@@ -2,15 +2,16 @@ package repository
 
 import (
 	"context"
+	"time"
 
 	"github.com/gbart/fcabl-api/internal/models"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type UserRepository interface {
-	ListUsers(ctx context.Context) ([]User, error)
-	GetUserByID(ctx context.Context, userID int64) (User, error)
-	GetUserByEmail(ctx context.Context, email string) (User, error)
+	ListUsers(ctx context.Context) ([]models.UserResponse, error)
+	GetUserByID(ctx context.Context, userID int64) (models.UserDetailedResponse, error)
+	GetUserByEmail(ctx context.Context, email string) (models.UserDetailedResponse, error)
 	CreateUser(ctx context.Context, user models.CreateUserRequest) (int64, error)
 	UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error
 	PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error
@@ -27,34 +28,34 @@ func NewUserRepository(queries *Queries) UserRepository {
 	}
 }
 
-func (r *userRepository) ListUsers(ctx context.Context) ([]User, error) {
+func (r *userRepository) ListUsers(ctx context.Context) ([]models.UserResponse, error) {
 	userRows, err := r.queries.ListUsers(ctx)
 	if err != nil {
 		return nil, err
 	}
-	users := make([]User, len(userRows))
+	users := make([]models.UserResponse, len(userRows))
 	for i, userRow := range userRows {
-		users[i] = userRow.toUser()
+		users[i] = rowToUserResponse(&userRow)
 	}
 	return users, nil
 }
 
-func (r *userRepository) GetUserByID(ctx context.Context, userID int64) (User, error) {
+func (r *userRepository) GetUserByID(ctx context.Context, userID int64) (models.UserDetailedResponse, error) {
 	userRow, err := r.queries.GetUserById(ctx, userID)
 	if err != nil {
-		return User{}, err
+		return models.UserDetailedResponse{}, err
 	}
 
-	return userRow.toUser(), nil
+	return rowToUserDetailedResponse(&userRow), nil
 }
 
-func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (User, error) {
+func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (models.UserDetailedResponse, error) {
 	userRow, err := r.queries.GetUserByEmail(ctx, email)
 	if err != nil {
-		return User{}, err
+		return models.UserDetailedResponse{}, err
 	}
 
-	return userRow.toUser(), nil
+	return rowToUserDetailedResponseFromEmail(&userRow), nil
 }
 
 func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserRequest) (int64, error) {
@@ -101,42 +102,39 @@ func (r *userRepository) DeleteUser(ctx context.Context, userID int64) error {
 	return r.queries.DeleteUser(ctx, userID)
 }
 
-// *******************************************************
-// Helper methods to convert from SQL rows to standardized User model
-
-func (u *GetUserByEmailRow) toUser() User {
-	return User{
+func rowToUserResponse(u *ListUsersRow) models.UserResponse {
+	return models.UserResponse{
 		ID:        u.ID,
 		Email:     u.Email,
 		FirstName: u.FirstName,
 		LastName:  u.LastName,
-		Role:      u.Role,
-		CreatedAt: u.CreatedAt,
-		UpdatedAt: u.UpdatedAt,
+		Role:      stringPtr(u.Role),
 	}
 }
 
-func (u *GetUserByIdRow) toUser() User {
-	return User{
-		ID:        u.ID,
-		Email:     u.Email,
-		FirstName: u.FirstName,
-		LastName:  u.LastName,
-		Role:      u.Role,
-		CreatedAt: u.CreatedAt,
-		UpdatedAt: u.UpdatedAt,
+func rowToUserDetailedResponse(u *GetUserByIdRow) models.UserDetailedResponse {
+	return models.UserDetailedResponse{
+		ID:          u.ID,
+		Email:       u.Email,
+		PhoneNumber: stringPtr(u.PhoneNumber),
+		FirstName:   u.FirstName,
+		LastName:    u.LastName,
+		Role:        stringPtr(u.Role),
+		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
 	}
 }
 
-func (u *ListUsersRow) toUser() User {
-	return User{
-		ID:        u.ID,
-		Email:     u.Email,
-		FirstName: u.FirstName,
-		LastName:  u.LastName,
-		Role:      u.Role,
-		CreatedAt: u.CreatedAt,
-		UpdatedAt: u.UpdatedAt,
+func rowToUserDetailedResponseFromEmail(u *GetUserByEmailRow) models.UserDetailedResponse {
+	return models.UserDetailedResponse{
+		ID:          u.ID,
+		Email:       u.Email,
+		PhoneNumber: stringPtr(u.PhoneNumber),
+		FirstName:   u.FirstName,
+		LastName:    u.LastName,
+		Role:        stringPtr(u.Role),
+		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
 	}
 }
 
@@ -145,4 +143,19 @@ func toText(s *string) pgtype.Text {
 		return pgtype.Text{Valid: false}
 	}
 	return pgtype.Text{String: *s, Valid: true}
+}
+
+func stringPtr(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
+}
+
+func pgTimestampToTimePtr(ts pgtype.Timestamp) *time.Time {
+	if !ts.Valid {
+		return nil
+	}
+	t := ts.Time
+	return &t
 }

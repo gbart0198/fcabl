@@ -10,7 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func SetupRouter(services *service.Container, frontendURL string, jwtService *auth.JWTService) *gin.Engine {
+func SetupRouter(services *service.Container, frontendURL string, jwtService auth.JWTService) *gin.Engine {
 	r := gin.Default()
 
 	// CORS configuration for HTTP-only cookies

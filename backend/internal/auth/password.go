@@ -10,19 +10,35 @@ import (
 
 const bcryptCost = 12
 
+// PasswordService defines the interface for password operations
+type PasswordService interface {
+	HashPassword(password string) (string, error)
+	VerifyPassword(hashedPassword, password string) error
+	GenerateResetToken() (string, error)
+	VerifyPasswordStrength(password string) error
+}
+
+// passwordService implements PasswordService interface
+type passwordService struct{}
+
+// NewPasswordService creates a new PasswordService instance
+func NewPasswordService() PasswordService {
+	return &passwordService{}
+}
+
 // HashPassword generates a bcrypt hash from a plaintext password
-func HashPassword(password string) (string, error) {
+func (s *passwordService) HashPassword(password string) (string, error) {
 	bytes, err := bcrypt.GenerateFromPassword([]byte(password), bcryptCost)
 	return string(bytes), err
 }
 
 // VerifyPassword compares a plaintext password with a bcrypt hash
-func VerifyPassword(hashedPassword, password string) error {
+func (s *passwordService) VerifyPassword(hashedPassword, password string) error {
 	return bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))
 }
 
 // GenerateResetToken creates a secure random token for password resets
-func GenerateResetToken() (string, error) {
+func (s *passwordService) GenerateResetToken() (string, error) {
 	bytes := make([]byte, 32)
 	if _, err := rand.Read(bytes); err != nil {
 		return "", err
@@ -30,7 +46,8 @@ func GenerateResetToken() (string, error) {
 	return hex.EncodeToString(bytes), nil
 }
 
-func VerifyPasswordStrength(password string) error {
+// VerifyPasswordStrength checks if a password meets strength requirements
+func (s *passwordService) VerifyPasswordStrength(password string) error {
 	if len(password) < 8 {
 		return errors.New("password must be at least 8 characters")
 		// TODO: add more checks

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/config"
 	"github.com/gbart/fcabl-api/internal/repository"
 )
@@ -15,8 +16,9 @@ type Container struct {
 }
 
 func NewContainer(repo *repository.Queries, cfg *config.Config) *Container {
+	passwordService := auth.NewPasswordService()
 	return &Container{
-		User:       NewUserService(repository.NewUserRepository(repo)),
+		User:       NewUserService(repository.NewUserRepository(repo), passwordService),
 		Game:       NewGameService(repository.NewGameRepository(repo)),
 		Team:       NewTeamService(repository.NewTeamRepository(repo)),
 		Player:     NewPlayerService(repository.NewPlayerRepository(repo)),
