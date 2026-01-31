@@ -45,3 +45,23 @@ func getIntPathParam(paramName string, c *gin.Context) (int64, error) {
 
 	return value, nil
 }
+
+// getBoolQueryParam returns the boolean value of the query parameter with the given name.
+// If the parameter is empty or not a valid boolean, it logs an error and returns false.
+func getBoolQueryParam(paramName string, c *gin.Context) bool {
+	stringValue := c.Query(paramName)
+
+	if stringValue == "" {
+		slog.Error("%w: parameter '%s' is empty", ErrParamEmpty, paramName)
+		return false
+	}
+
+	value, err := strconv.ParseBool(stringValue)
+
+	if err != nil {
+		slog.Error(err.Error())
+		return false
+	}
+
+	return value
+}

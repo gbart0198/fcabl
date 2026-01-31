@@ -127,6 +127,10 @@ type UpdateTeamRequest struct {
 	ID   int64
 }
 
+type PartialUpdateTeamRequest struct {
+	Name *string `json:"name,omitempty" binding:"omitempty,required"`
+}
+
 type TeamWithPlayers struct {
 	ID            int64                 `json:"id"`
 	Name          string                `json:"name"`
@@ -170,4 +174,15 @@ type UpdateGameDetailScoreRequest struct {
 	GameID   int64  `json:"gameId" binding:"required,gt=0"`
 	PlayerID int64  `json:"playerId" binding:"required,gt=0"`
 	Score    *int32 `json:"score" binding:"required,gt-0"` // making a pointer because 0 is a valid value.
+}
+
+// Helper functions to map from simple to verbose response objects
+
+func (gd *GameDetailResponse) ToVerbose() GameDetailVerboseResponse {
+	return GameDetailVerboseResponse{
+		ID:       gd.ID,
+		PlayerID: gd.PlayerID,
+		GameID:   gd.GameID,
+		Score:    gd.Score,
+	}
 }

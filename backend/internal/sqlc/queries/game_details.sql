@@ -6,10 +6,18 @@ where id = $1;
 SELECT * from game_details
 WHERE game_id = $1;
 
+-- name: ListGameDetailsByGameIdVerbose :many
+SELECT gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
+FROM game_details as gd
+INNER JOIN players as p ON gd.player_id = p.id
+INNER JOIN users as u on u.id = p.user_id
+where gd.game_id = $1
+order by game_id, team_id;
+
 -- name: ListGameDetailsByTeamId :many
 SELECT *
 FROM game_details
-WHERE PLAYER_ID IN 
+WHERE PLAYER_ID IN
   (SELECT id FROM players WHERE team_id = $1);
 
 -- name: ListGameDetails :many
@@ -23,10 +31,10 @@ INNER JOIN users as u on u.id = p.user_id
 order by game_id, team_id;
 
 -- name: CreateGameDetails :one
-INSERT INTO game_details 
+INSERT INTO game_details
 (game_id, player_id, score)
 VALUES ($1, $2, $3)
-RETURNING *;
+RETURNING id;
 
 -- name: UpdateGameDetailsScore :exec
 UPDATE game_details

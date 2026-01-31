@@ -33,7 +33,7 @@ func (r *userRepository) ListUsers(ctx context.Context) ([]models.UserResponse, 
 	}
 	users := make([]models.UserResponse, len(userRows))
 	for i, userRow := range userRows {
-		users[i] = rowToUserResponse(&userRow)
+		users[i] = userRow.toUserResponse()
 	}
 	return users, nil
 }
@@ -44,7 +44,7 @@ func (r *userRepository) GetUserByID(ctx context.Context, userID int64) (models.
 		return models.UserDetailedResponse{}, err
 	}
 
-	return rowToUserDetailedResponse(&userRow), nil
+	return userRow.toUserDetailedResponse(), nil
 }
 
 func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (models.UserDetailedResponse, error) {
@@ -53,7 +53,7 @@ func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (mode
 		return models.UserDetailedResponse{}, err
 	}
 
-	return rowToUserDetailedResponseFromEmail(&userRow), nil
+	return userRow.toUserDetailedResponse(), nil
 }
 
 func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserRequest) (int64, error) {
@@ -100,7 +100,7 @@ func (r *userRepository) DeleteUser(ctx context.Context, userID int64) error {
 	return r.queries.DeleteUser(ctx, userID)
 }
 
-func rowToUserResponse(u *ListUsersRow) models.UserResponse {
+func (u *ListUsersRow) toUserResponse() models.UserResponse {
 	return models.UserResponse{
 		ID:        u.ID,
 		Email:     u.Email,
@@ -110,7 +110,7 @@ func rowToUserResponse(u *ListUsersRow) models.UserResponse {
 	}
 }
 
-func rowToUserDetailedResponse(u *GetUserByIdRow) models.UserDetailedResponse {
+func (u *GetUserByIdRow) toUserDetailedResponse() models.UserDetailedResponse {
 	return models.UserDetailedResponse{
 		ID:          u.ID,
 		Email:       u.Email,
@@ -123,7 +123,7 @@ func rowToUserDetailedResponse(u *GetUserByIdRow) models.UserDetailedResponse {
 	}
 }
 
-func rowToUserDetailedResponseFromEmail(u *GetUserByEmailRow) models.UserDetailedResponse {
+func (u *GetUserByEmailRow) toUserDetailedResponse() models.UserDetailedResponse {
 	return models.UserDetailedResponse{
 		ID:          u.ID,
 		Email:       u.Email,

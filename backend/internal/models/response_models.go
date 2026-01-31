@@ -157,6 +157,7 @@ type PlayerWithUserResponse struct {
 }
 
 type GameDetailVerboseResponse struct {
+	ID           int64  `json:"id"`
 	PlayerID     int64  `json:"playerId"`
 	GameID       int64  `json:"gameId"`
 	TeamID       *int64 `json:"teamId,omitempty"`

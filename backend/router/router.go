@@ -67,6 +67,17 @@ func SetupRouter(services *service.Container, frontendURL string, jwtService aut
 		publicGameGroup.DELETE("/:id", gameH.DeleteGame)
 	}
 
+	publicTeamGroup := public.Group("/team") // TODO: Update this to correct admin RCAB access after testing
+	{
+		publicTeamGroup.GET("/", teamH.ListTeams)
+		publicTeamGroup.GET("/:id", teamH.GetTeam)
+		publicTeamGroup.GET("/:id/schedule", teamH.ListTeamSchedule)
+		publicTeamGroup.POST("/", teamH.CreateTeam)
+		publicTeamGroup.PUT("/:id", teamH.UpdateTeam)
+		publicTeamGroup.PATCH("/:id", teamH.PartialUpdateTeam)
+		publicTeamGroup.DELETE("/:id", teamH.DeleteTeam)
+	}
+
 	// public.GET("/ping", func(c *gin.Context) {
 	// 	c.JSON(http.StatusOK, gin.H{
 	// 		"message": "pongerino",

@@ -18,6 +18,7 @@ func NewGameDetailHandler(service service.GameDetailService) *GameDetailHandler 
 
 func (h *GameDetailHandler) ListGameDetails(c *gin.Context) {
 	gameIDStr := c.Query("gameId")
+	verbose := getBoolQueryParam("verbose", c)
 	if gameIDStr != "" {
 		gameID, err := getIntQueryParam("gameId", c)
 		if err != nil {
@@ -26,7 +27,7 @@ func (h *GameDetailHandler) ListGameDetails(c *gin.Context) {
 			})
 			return
 		}
-		details, err := h.service.ListGameDetailsByGameID(c.Request.Context(), gameID)
+		details, err := h.service.ListGameDetailsByGameID(c.Request.Context(), gameID, verbose)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": "Failed to fetch game details",
@@ -39,21 +40,7 @@ func (h *GameDetailHandler) ListGameDetails(c *gin.Context) {
 		return
 	}
 
-	details, err := h.service.ListGameDetails(c.Request.Context())
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to fetch game details",
-		})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"data": details,
-	})
-}
-
-func (h *GameDetailHandler) ListGameDetailsVerbose(c *gin.Context) {
-	details, err := h.service.ListGameDetailsVerbose(c.Request.Context())
+	details, err := h.service.ListGameDetails(c.Request.Context(), verbose)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to fetch game details",

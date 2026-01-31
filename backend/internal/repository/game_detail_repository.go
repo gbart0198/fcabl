@@ -10,7 +10,8 @@ type GameDetailRepository interface {
 	ListGameDetails(ctx context.Context) ([]models.GameDetailResponse, error)
 	ListGameDetailsVerbose(ctx context.Context) ([]models.GameDetailVerboseResponse, error)
 	ListGameDetailsByGameID(ctx context.Context, gameID int64) ([]models.GameDetailResponse, error)
-	CreateGameDetail(ctx context.Context, arg CreateGameDetailsParams) (models.GameDetailResponse, error)
+	ListGameDetailsByGameIDVerbose(ctx context.Context, gameID int64) ([]models.GameDetailVerboseResponse, error)
+	CreateGameDetail(ctx context.Context, arg CreateGameDetailsParams) (int64, error)
 	UpdateGameDetailsScore(ctx context.Context, gameID int64, playerID int64, score int32) error
 	DeleteGameDetail(ctx context.Context, id int64) error
 	DeleteGameDetailsByGame(ctx context.Context, gameID int64) error
@@ -33,7 +34,7 @@ func (r *gameDetailRepository) ListGameDetails(ctx context.Context) ([]models.Ga
 	}
 	details := make([]models.GameDetailResponse, len(rows))
 	for i, row := range rows {
-		details[i] = rowToGameDetailResponse(&row)
+		details[i] = row.toGameDetailResponse()
 	}
 	return details, nil
 }
@@ -45,7 +46,7 @@ func (r *gameDetailRepository) ListGameDetailsVerbose(ctx context.Context) ([]mo
 	}
 	details := make([]models.GameDetailVerboseResponse, len(rows))
 	for i, row := range rows {
-		details[i] = rowToGameDetailVerboseResponse(&row)
+		details[i] = row.toGameDetailVerboseResponse()
 	}
 	return details, nil
 }
@@ -57,17 +58,29 @@ func (r *gameDetailRepository) ListGameDetailsByGameID(ctx context.Context, game
 	}
 	details := make([]models.GameDetailResponse, len(rows))
 	for i, row := range rows {
-		details[i] = rowToGameDetailResponse(&row)
+		details[i] = row.toGameDetailResponse()
 	}
 	return details, nil
 }
 
-func (r *gameDetailRepository) CreateGameDetail(ctx context.Context, arg CreateGameDetailsParams) (models.GameDetailResponse, error) {
-	row, err := r.queries.CreateGameDetails(ctx, arg)
+func (r *gameDetailRepository) ListGameDetailsByGameIDVerbose(ctx context.Context, gameID int64) ([]models.GameDetailVerboseResponse, error) {
+	rows, err := r.queries.ListGameDetailsByGameIdVerbose(ctx, gameID)
 	if err != nil {
-		return models.GameDetailResponse{}, err
+		return nil, err
 	}
-	return rowToGameDetailResponse(&row), nil
+	details := make([]models.GameDetailVerboseResponse, len(rows))
+	for i, row := range rows {
+		details[i] = row.toGameDetailVerboseResponse()
+	}
+	return details, nil
+}
+
+func (r *gameDetailRepository) CreateGameDetail(ctx context.Context, arg CreateGameDetailsParams) (int64, error) {
+	gameDetailID, err := r.queries.CreateGameDetails(ctx, arg)
+	if err != nil {
+		return -1, err
+	}
+	return gameDetailID, nil
 }
 
 func (r *gameDetailRepository) UpdateGameDetailsScore(ctx context.Context, gameID int64, playerID int64, score int32) error {
@@ -97,7 +110,7 @@ func (r *gameDetailRepository) DeleteGameDetailsByGameAndPlayer(ctx context.Cont
 	})
 }
 
-func rowToGameDetailResponse(d *GameDetail) models.GameDetailResponse {
+func (d *GameDetail) toGameDetailResponse() models.GameDetailResponse {
 	return models.GameDetailResponse{
 		ID:       d.ID,
 		GameID:   d.GameID,
@@ -106,7 +119,19 @@ func rowToGameDetailResponse(d *GameDetail) models.GameDetailResponse {
 	}
 }
 
-func rowToGameDetailVerboseResponse(d *ListGameDetailsVerboseRow) models.GameDetailVerboseResponse {
+func (d *ListGameDetailsVerboseRow) toGameDetailVerboseResponse() models.GameDetailVerboseResponse {
+	return models.GameDetailVerboseResponse{
+		PlayerID:     d.PlayerID,
+		GameID:       d.GameID,
+		TeamID:       int8Ptr(d.TeamID),
+		FirstName:    d.FirstName,
+		LastName:     d.LastName,
+		JerseyNumber: int4Ptr(d.JerseyNumber),
+		Score:        d.Score,
+	}
+}
+
+func (d *ListGameDetailsByGameIdVerboseRow) toGameDetailVerboseResponse() models.GameDetailVerboseResponse {
 	return models.GameDetailVerboseResponse{
 		PlayerID:     d.PlayerID,
 		GameID:       d.GameID,

@@ -9,10 +9,9 @@ import (
 )
 
 type GameDetailService interface {
-	ListGameDetails(ctx context.Context) ([]models.GameDetailResponse, error)
-	ListGameDetailsVerbose(ctx context.Context) ([]models.GameDetailVerboseResponse, error)
-	ListGameDetailsByGameID(ctx context.Context, gameID int64) ([]models.GameDetailResponse, error)
-	CreateGameDetail(ctx context.Context, req models.CreateGameDetailRequest) (models.GameDetailResponse, error)
+	ListGameDetails(ctx context.Context, verbose bool) ([]models.GameDetailVerboseResponse, error)
+	ListGameDetailsByGameID(ctx context.Context, gameID int64, verbose bool) ([]models.GameDetailVerboseResponse, error)
+	CreateGameDetail(ctx context.Context, req models.CreateGameDetailRequest) (int64, error)
 	UpdateGameDetailsScore(ctx context.Context, req models.UpdateGameDetailScoreRequest) error
 	DeleteGameDetail(ctx context.Context, id int64) error
 	DeleteGameDetailsByGame(ctx context.Context, gameID int64) error
@@ -28,19 +27,47 @@ func NewGameDetailService(repo repository.GameDetailRepository) GameDetailServic
 	return &gameDetailService{repo: repo}
 }
 
-func (s *gameDetailService) ListGameDetails(ctx context.Context) ([]models.GameDetailResponse, error) {
-	return s.repo.ListGameDetails(ctx)
+func (s *gameDetailService) ListGameDetails(ctx context.Context, verbose bool) ([]models.GameDetailVerboseResponse, error) {
+	if verbose {
+		games, err := s.repo.ListGameDetailsVerbose(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return games, nil
+	} else {
+		games, err := s.repo.ListGameDetails(ctx)
+		if err != nil {
+			return nil, err
+		}
+		var gameDetails []models.GameDetailVerboseResponse
+		for _, game := range games {
+			gameDetails = append(gameDetails, game.ToVerbose())
+		}
+		return gameDetails, nil
+	}
 }
 
-func (s *gameDetailService) ListGameDetailsVerbose(ctx context.Context) ([]models.GameDetailVerboseResponse, error) {
-	return s.repo.ListGameDetailsVerbose(ctx)
+func (s *gameDetailService) ListGameDetailsByGameID(ctx context.Context, gameID int64, verbose bool) ([]models.GameDetailVerboseResponse, error) {
+	if verbose {
+		games, err := s.repo.ListGameDetailsByGameIDVerbose(ctx, gameID)
+		if err != nil {
+			return nil, err
+		}
+		return games, nil
+	} else {
+		games, err := s.repo.ListGameDetailsByGameID(ctx, gameID)
+		if err != nil {
+			return nil, err
+		}
+		var gameDetails []models.GameDetailVerboseResponse
+		for _, game := range games {
+			gameDetails = append(gameDetails, game.ToVerbose())
+		}
+		return gameDetails, nil
+	}
 }
 
-func (s *gameDetailService) ListGameDetailsByGameID(ctx context.Context, gameID int64) ([]models.GameDetailResponse, error) {
-	return s.repo.ListGameDetailsByGameID(ctx, gameID)
-}
-
-func (s *gameDetailService) CreateGameDetail(ctx context.Context, req models.CreateGameDetailRequest) (models.GameDetailResponse, error) {
+func (s *gameDetailService) CreateGameDetail(ctx context.Context, req models.CreateGameDetailRequest) (int64, error) {
 	return s.repo.CreateGameDetail(ctx, repository.CreateGameDetailsParams{
 		GameID:   req.GameID,
 		PlayerID: req.PlayerID,
