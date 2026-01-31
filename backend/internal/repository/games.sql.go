@@ -358,6 +358,54 @@ func (q *Queries) UpdateGame(ctx context.Context, arg UpdateGameParams) error {
 	return err
 }
 
+const updateGameDynamic = `-- name: UpdateGameDynamic :exec
+UPDATE games
+SET
+    home_team_id = COALESCE($1, home_team_id),
+    away_team_id = COALESCE($2, away_team_id),
+    game_time = COALESCE($3, game_time),
+    home_score = COALESCE($4, home_score),
+    away_score = COALESCE($5, away_score),
+    status = COALESCE($6, status),
+    updated_at = NOW()
+WHERE id = $7
+`
+
+type UpdateGameDynamicParams struct {
+	HomeTeamID pgtype.Int8      `json:"homeTeamId"`
+	AwayTeamID pgtype.Int8      `json:"awayTeamId"`
+	GameTime   pgtype.Timestamp `json:"gameTime"`
+	HomeScore  pgtype.Int4      `json:"homeScore"`
+	AwayScore  pgtype.Int4      `json:"awayScore"`
+	Status     pgtype.Text      `json:"status"`
+	ID         int64            `json:"id"`
+}
+
+// UpdateGameDynamic
+//
+//	UPDATE games
+//	SET
+//	    home_team_id = COALESCE($1, home_team_id),
+//	    away_team_id = COALESCE($2, away_team_id),
+//	    game_time = COALESCE($3, game_time),
+//	    home_score = COALESCE($4, home_score),
+//	    away_score = COALESCE($5, away_score),
+//	    status = COALESCE($6, status),
+//	    updated_at = NOW()
+//	WHERE id = $7
+func (q *Queries) UpdateGameDynamic(ctx context.Context, arg UpdateGameDynamicParams) error {
+	_, err := q.db.Exec(ctx, updateGameDynamic,
+		arg.HomeTeamID,
+		arg.AwayTeamID,
+		arg.GameTime,
+		arg.HomeScore,
+		arg.AwayScore,
+		arg.Status,
+		arg.ID,
+	)
+	return err
+}
+
 const updateGameScoreAndStatus = `-- name: UpdateGameScoreAndStatus :exec
 UPDATE games
 SET home_score = $1, away_score = $2, status = $3, updated_at = NOW()

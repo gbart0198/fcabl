@@ -62,5 +62,6 @@ SET
   last_name = COALESCE(sqlc.narg('last_name'), last_name),
   password_hash = COALESCE(sqlc.narg('password_hash'), password_hash),
   role = COALESCE(sqlc.narg('role'), role),
-  phone_number = COALESCE(sqlc.narg('phone_number'), phone_number)
+  phone_number = COALESCE(sqlc.narg('phone_number'), phone_number),
+  updated_at = NOW()
 WHERE id = sqlc.arg('id');

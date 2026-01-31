@@ -67,11 +67,11 @@ type CreateGameWithoutScoreRequest struct {
 }
 
 type CreateGameWithScoreRequest struct {
-	HomeTeamID int64            `json:"homeTeamId" binding:"required"`
-	AwayTeamID int64            `json:"awayTeamId" binding:"required"`
-	GameTime   pgtype.Timestamp `json:"gameTime" binding:"required"`
-	HomeScore  int32            `json:"homeScore" binding:"required"`
-	AwayScore  int32            `json:"awayScore" binding:"required"`
+	HomeTeamID *int64     `json:"homeTeamId" binding:"required,gt=0"`
+	AwayTeamID *int64     `json:"awayTeamId" binding:"required,gt=0"`
+	GameTime   *time.Time `json:"gameTime" binding:"required"`
+	HomeScore  *int32     `json:"homeScore" binding:"required,gt=0"`
+	AwayScore  *int32     `json:"awayScore" binding:"required,gt=0"`
 }
 
 type PartialUpdateGameRequest struct {

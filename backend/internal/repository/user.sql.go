@@ -248,7 +248,8 @@ SET
   last_name = COALESCE($3, last_name),
   password_hash = COALESCE($4, password_hash),
   role = COALESCE($5, role),
-  phone_number = COALESCE($6, phone_number)
+  phone_number = COALESCE($6, phone_number),
+  updated_at = NOW()
 WHERE id = $7
 `
 
@@ -271,7 +272,8 @@ type UpdateUserDynamicParams struct {
 //	  last_name = COALESCE($3, last_name),
 //	  password_hash = COALESCE($4, password_hash),
 //	  role = COALESCE($5, role),
-//	  phone_number = COALESCE($6, phone_number)
+//	  phone_number = COALESCE($6, phone_number),
+//	  updated_at = NOW()
 //	WHERE id = $7
 func (q *Queries) UpdateUserDynamic(ctx context.Context, arg UpdateUserDynamicParams) error {
 	_, err := q.db.Exec(ctx, updateUserDynamic,

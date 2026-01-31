@@ -59,3 +59,15 @@ FROM games g
 INNER JOIN teams ht ON g.home_team_id = ht.id
 INNER JOIN teams at ON g.away_team_id = at.id
 ORDER BY g.game_time;
+
+-- name: UpdateGameDynamic :exec
+UPDATE games
+SET
+    home_team_id = COALESCE(sqlc.narg('home_team_id'), home_team_id),
+    away_team_id = COALESCE(sqlc.narg('away_team_id'), away_team_id),
+    game_time = COALESCE(sqlc.narg('game_time'), game_time),
+    home_score = COALESCE(sqlc.narg('home_score'), home_score),
+    away_score = COALESCE(sqlc.narg('away_score'), away_score),
+    status = COALESCE(sqlc.narg('status'), status),
+    updated_at = NOW()
+WHERE id = sqlc.arg('id');

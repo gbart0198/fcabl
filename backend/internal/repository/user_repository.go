@@ -2,10 +2,8 @@ package repository
 
 import (
 	"context"
-	"time"
 
 	"github.com/gbart/fcabl-api/internal/models"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type UserRepository interface {
@@ -136,26 +134,4 @@ func rowToUserDetailedResponseFromEmail(u *GetUserByEmailRow) models.UserDetaile
 		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
 		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
 	}
-}
-
-func toText(s *string) pgtype.Text {
-	if s == nil {
-		return pgtype.Text{Valid: false}
-	}
-	return pgtype.Text{String: *s, Valid: true}
-}
-
-func stringPtr(s string) *string {
-	if s == "" {
-		return nil
-	}
-	return &s
-}
-
-func pgTimestampToTimePtr(ts pgtype.Timestamp) *time.Time {
-	if !ts.Valid {
-		return nil
-	}
-	t := ts.Time
-	return &t
 }
