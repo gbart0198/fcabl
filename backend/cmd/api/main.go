@@ -47,10 +47,10 @@ func main() {
 
 	// Initialize handlers
 	queries := repository.New(pg.DB)
-	container := service.NewContainer(queries, cfg)
+	container := service.NewContainer(queries, cfg, jwtService)
 
 	// Setup router
-	r := router.SetupRouter(container, cfg.FrontendURL, jwtService)
+	r := router.SetupRouter(container, cfg, jwtService)
 
 	// Start server
 	addr := fmt.Sprintf(":%s", cfg.Port)

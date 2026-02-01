@@ -61,6 +61,11 @@ type PasswordResetTokenResponse struct {
 	ExpiresAt time.Time `json:"expiresAt"`
 }
 
+type AuthResponse struct {
+	Token string       `json:"token"`
+	User  UserResponse `json:"user"`
+}
+
 // =============================================================================
 // DETAILED ENTITY RESPONSES (Full fields + optional timestamps)
 // =============================================================================

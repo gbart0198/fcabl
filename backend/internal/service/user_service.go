@@ -7,16 +7,19 @@ import (
 
 	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/models"
+	"github.com/gbart/fcabl-api/internal/repository"
 )
 
 type UserRepository interface {
 	ListUsers(ctx context.Context) ([]models.UserResponse, error)
 	GetUserByID(ctx context.Context, userID int64) (models.UserDetailedResponse, error)
 	GetUserByEmail(ctx context.Context, email string) (models.UserDetailedResponse, error)
+	GetUserByEmailWithPassword(ctx context.Context, email string) (repository.User, error)
 	CreateUser(ctx context.Context, user models.CreateUserRequest) (int64, error)
 	UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error
 	PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error
 	DeleteUser(ctx context.Context, userID int64) error
+	UpdateUserPassword(ctx context.Context, userID int64, hashedPassword string) error
 }
 
 type UserService interface {

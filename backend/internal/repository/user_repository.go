@@ -2,18 +2,22 @@ package repository
 
 import (
 	"context"
+	"time"
 
 	"github.com/gbart/fcabl-api/internal/models"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type UserRepository interface {
 	ListUsers(ctx context.Context) ([]models.UserResponse, error)
 	GetUserByID(ctx context.Context, userID int64) (models.UserDetailedResponse, error)
 	GetUserByEmail(ctx context.Context, email string) (models.UserDetailedResponse, error)
+	GetUserByEmailWithPassword(ctx context.Context, email string) (User, error)
 	CreateUser(ctx context.Context, user models.CreateUserRequest) (int64, error)
 	UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error
 	PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error
 	DeleteUser(ctx context.Context, userID int64) error
+	UpdateUserPassword(ctx context.Context, userID int64, hashedPassword string) error
 }
 
 type userRepository struct {
@@ -54,6 +58,10 @@ func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (mode
 	}
 
 	return userRow.toUserDetailedResponse(), nil
+}
+
+func (r *userRepository) GetUserByEmailWithPassword(ctx context.Context, email string) (User, error) {
+	return r.queries.GetUserByEmailWithPassword(ctx, email)
 }
 
 func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserRequest) (int64, error) {
@@ -98,6 +106,21 @@ func (r *userRepository) PartialUpdateUser(ctx context.Context, userID int64, us
 
 func (r *userRepository) DeleteUser(ctx context.Context, userID int64) error {
 	return r.queries.DeleteUser(ctx, userID)
+}
+
+func (r *userRepository) UpdateUserPassword(ctx context.Context, userID int64, hashedPassword string) error {
+	return r.queries.UpdateUserPassword(ctx, UpdateUserPasswordParams{
+		ID:           userID,
+		PasswordHash: hashedPassword,
+		UpdatedAt:    pgtype.Timestamp{Valid: true, Time: timePtrOrNow(nil)},
+	})
+}
+
+func timePtrOrNow(t *time.Time) time.Time {
+	if t != nil {
+		return *t
+	}
+	return time.Now()
 }
 
 func (u *ListUsersRow) toUserResponse() models.UserResponse {

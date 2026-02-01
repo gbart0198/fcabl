@@ -176,6 +176,34 @@ type UpdateGameDetailScoreRequest struct {
 	Score    *int32 `json:"score" binding:"required,gt-0"` // making a pointer because 0 is a valid value.
 }
 
+// Auth request models
+
+type RegisterRequest struct {
+	FirstName   string `json:"firstName" binding:"required,min=2"`
+	LastName    string `json:"lastName" binding:"required,min=2"`
+	Email       string `json:"email" binding:"required,email"`
+	PhoneNumber string `json:"phoneNumber" binding:"required"`
+	Password    string `json:"password" binding:"required,min=8"`
+}
+
+type LoginRequest struct {
+	Email    string `json:"email" binding:"required,email"`
+	Password string `json:"password" binding:"required"`
+}
+
+type VerifyTokenRequest struct {
+	Token string `json:"token" binding:"required"`
+}
+
+type RequestPasswordResetRequest struct {
+	Email string `json:"email" binding:"required,email"`
+}
+
+type ResetPasswordRequest struct {
+	Token    string `json:"token" binding:"required"`
+	Password string `json:"password" binding:"required,min=8"`
+}
+
 // Helper functions to map from simple to verbose response objects
 
 func (gd *GameDetailResponse) ToVerbose() GameDetailVerboseResponse {

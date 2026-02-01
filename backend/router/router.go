@@ -4,13 +4,14 @@ package router
 
 import (
 	"github.com/gbart/fcabl-api/internal/auth"
+	"github.com/gbart/fcabl-api/internal/config"
 	"github.com/gbart/fcabl-api/internal/handlers"
 	"github.com/gbart/fcabl-api/internal/service"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
-func SetupRouter(services *service.Container, frontendURL string, jwtService auth.JWTService) *gin.Engine {
+func SetupRouter(services *service.Container, cfg *config.Config, jwtService auth.JWTService) *gin.Engine {
 	r := gin.Default()
 
 	// CORS configuration for HTTP-only cookies
@@ -32,6 +33,7 @@ func SetupRouter(services *service.Container, frontendURL string, jwtService aut
 	gameDetailsH := handlers.NewGameDetailHandler(services.GameDetail)
 	playerH := handlers.NewPlayerHandler(services.Player)
 	paymentH := handlers.NewPaymentHandler(services.Payment)
+	authH := handlers.NewAuthHandler(services.Auth, cfg)
 
 	public := r.Group("/api")
 
@@ -76,6 +78,24 @@ func SetupRouter(services *service.Container, frontendURL string, jwtService aut
 		publicTeamGroup.PUT("/:id", teamH.UpdateTeam)
 		publicTeamGroup.PATCH("/:id", teamH.PartialUpdateTeam)
 		publicTeamGroup.DELETE("/:id", teamH.DeleteTeam)
+	}
+
+	publicPaymentGroup := public.Group("/payment")
+	{
+		publicPaymentGroup.GET("/", paymentH.ListPayments)
+		publicPaymentGroup.POST("/", paymentH.CreatePayment)
+		publicPaymentGroup.PUT("/:id", paymentH.UpdatePaymentStatus)
+		publicPaymentGroup.DELETE("/:id", paymentH.DeletePayment)
+	}
+
+	authGroup := public.Group("/auth")
+	{
+		authGroup.POST("/register", authH.Register)
+		authGroup.POST("/login", authH.Login)
+		authGroup.POST("/verify", authH.VerifyToken)
+		authGroup.POST("/logout", authH.Logout)
+		authGroup.POST("/password-reset/request", authH.RequestPasswordReset)
+		authGroup.POST("/password-reset/confirm", authH.ResetPassword)
 	}
 
 	// public.GET("/ping", func(c *gin.Context) {
