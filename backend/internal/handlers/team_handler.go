@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/gbart/fcabl-api/internal/models"
@@ -21,7 +22,8 @@ func NewTeamHandler(service service.TeamService) *TeamHandler {
 
 func (h *TeamHandler) ListTeams(c *gin.Context) {
 	includes := strings.Split(c.Query("include"), ",")
-	teams, err := h.service.ListTeams(c.Request.Context(), includes)
+	includePlayers := slices.Contains(includes, "players")
+	teams, err := h.service.ListTeams(c.Request.Context(), includePlayers)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to fetch teams",
@@ -42,13 +44,7 @@ func (h *TeamHandler) GetTeam(c *gin.Context) {
 	}
 
 	includes := strings.Split(c.Query("include"), ",")
-	includePlayers := false
-	for _, include := range includes {
-		if include == "players" {
-			includePlayers = true
-			break
-		}
-	}
+	includePlayers := slices.Contains(includes, "players")
 
 	team, err := h.service.GetTeam(c.Request.Context(), teamID, includePlayers)
 	if err != nil {

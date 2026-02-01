@@ -44,38 +44,21 @@ func (r *teamRepository) ListTeamsWithPlayers(ctx context.Context) ([]models.Tea
 		return nil, err
 	}
 
-	// Group rows by team
 	teamMap := make(map[int64]*models.TeamWithPlayersResponse)
 	for _, row := range rows {
 		if _, exists := teamMap[row.ID]; !exists {
 			teamMap[row.ID] = &models.TeamWithPlayersResponse{
-				TeamDetailedResponse: models.TeamDetailedResponse{
-					ID:        row.ID,
-					Name:      row.Name,
-					CreatedAt: pgTimestampToTimePtr(row.CreatedAt),
-					UpdatedAt: pgTimestampToTimePtr(row.UpdatedAt),
-				},
-				Players: []models.PlayerInfo{},
+				TeamDetailedResponse: row.toTeamDetailed(),
+				Players:              []models.PlayerInfo{},
 			}
 		}
 
-		// Add player if exists (check if UserID is valid)
 		if row.UserID.Valid {
-			player := models.PlayerInfo{
-				ID:           row.PlayerID.Int64,
-				UserID:       row.UserID.Int64,
-				FirstName:    row.FirstName.String,
-				LastName:     row.LastName.String,
-				Email:        stringPtr(row.Email.String),
-				PhoneNumber:  stringPtr(row.PhoneNumber.String),
-				JerseyNumber: int4Ptr(row.JerseyNumber),
-				FeeRemainder: int4Ptr(row.FeeRemainder),
-			}
+			player := row.toPlayerInfo()
 			teamMap[row.ID].Players = append(teamMap[row.ID].Players, player)
 		}
 	}
 
-	// Convert map to slice
 	result := make([]models.TeamWithPlayersResponse, 0, len(teamMap))
 	for _, team := range teamMap {
 		result = append(result, *team)
@@ -98,7 +81,6 @@ func (r *teamRepository) GetTeamWithPlayers(ctx context.Context, teamID int64) (
 	}
 
 	if len(rows) == 0 {
-		// Team exists but has no players, get team info
 		team, err := r.queries.GetTeamById(ctx, teamID)
 		if err != nil {
 			return models.TeamWithPlayersResponse{}, err
@@ -109,29 +91,13 @@ func (r *teamRepository) GetTeamWithPlayers(ctx context.Context, teamID int64) (
 		}, nil
 	}
 
-	// First row has team info
 	result := models.TeamWithPlayersResponse{
-		TeamDetailedResponse: models.TeamDetailedResponse{
-			ID:        rows[0].ID,
-			Name:      rows[0].Name,
-			CreatedAt: pgTimestampToTimePtr(rows[0].CreatedAt),
-			UpdatedAt: pgTimestampToTimePtr(rows[0].UpdatedAt),
-		},
-		Players: []models.PlayerInfo{},
+		TeamDetailedResponse: rows[0].toTeamDetailed(),
+		Players:              []models.PlayerInfo{},
 	}
 
-	// Add all players
 	for _, row := range rows {
-		player := models.PlayerInfo{
-			ID:           row.PlayerID,
-			UserID:       row.UserID,
-			FirstName:    row.FirstName,
-			LastName:     row.LastName,
-			Email:        stringPtr(row.Email),
-			PhoneNumber:  stringPtr(row.PhoneNumber),
-			JerseyNumber: int4Ptr(row.JerseyNumber),
-			FeeRemainder: &row.FeeRemainder,
-		}
+		player := row.toPlayerInfo()
 		result.Players = append(result.Players, player)
 	}
 
@@ -193,6 +159,50 @@ func (r *Team) teamToTeamDetailedResponse() models.TeamDetailedResponse {
 		Name:      r.Name,
 		CreatedAt: pgTimestampToTimePtr(r.CreatedAt),
 		UpdatedAt: pgTimestampToTimePtr(r.UpdatedAt),
+	}
+}
+
+func (r *ListTeamsWithPlayersDetailedRow) toTeamDetailed() models.TeamDetailedResponse {
+	return models.TeamDetailedResponse{
+		ID:        r.ID,
+		Name:      r.Name,
+		CreatedAt: pgTimestampToTimePtr(r.CreatedAt),
+		UpdatedAt: pgTimestampToTimePtr(r.UpdatedAt),
+	}
+}
+
+func (r *GetTeamWithPlayersDetailedRow) toTeamDetailed() models.TeamDetailedResponse {
+	return models.TeamDetailedResponse{
+		ID:        r.ID,
+		Name:      r.Name,
+		CreatedAt: pgTimestampToTimePtr(r.CreatedAt),
+		UpdatedAt: pgTimestampToTimePtr(r.UpdatedAt),
+	}
+}
+
+func (r *GetTeamWithPlayersDetailedRow) toPlayerInfo() models.PlayerInfo {
+	return models.PlayerInfo{
+		ID:           r.PlayerID,
+		UserID:       r.UserID,
+		FirstName:    r.FirstName,
+		LastName:     r.LastName,
+		Email:        stringPtr(r.Email),
+		PhoneNumber:  stringPtr(r.PhoneNumber),
+		JerseyNumber: int4Ptr(r.JerseyNumber),
+		FeeRemainder: &r.FeeRemainder,
+	}
+}
+
+func (r *ListTeamsWithPlayersDetailedRow) toPlayerInfo() models.PlayerInfo {
+	return models.PlayerInfo{
+		ID:           r.PlayerID.Int64,
+		UserID:       r.UserID.Int64,
+		FirstName:    r.FirstName.String,
+		LastName:     r.LastName.String,
+		Email:        stringPtr(r.Email.String),
+		PhoneNumber:  stringPtr(r.PhoneNumber.String),
+		JerseyNumber: int4Ptr(r.JerseyNumber),
+		FeeRemainder: int4Ptr(r.FeeRemainder),
 	}
 }
 

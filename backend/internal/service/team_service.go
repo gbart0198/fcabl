@@ -8,7 +8,7 @@ import (
 )
 
 type TeamService interface {
-	ListTeams(ctx context.Context, includes []string) ([]models.TeamWithPlayersResponse, error)
+	ListTeams(ctx context.Context, includePlayers bool) ([]models.TeamWithPlayersResponse, error)
 	GetTeam(ctx context.Context, teamID int64, includePlayers bool) (models.TeamWithPlayersResponse, error)
 	CreateTeam(ctx context.Context, team models.CreateTeamRequest) (int64, error)
 	UpdateTeam(ctx context.Context, teamID int64, team models.UpdateTeamRequest) error
@@ -25,27 +25,16 @@ func NewTeamService(repo repository.TeamRepository) TeamService {
 	return &teamService{repo: repo}
 }
 
-func (s *teamService) ListTeams(ctx context.Context, includes []string) ([]models.TeamWithPlayersResponse, error) {
-	// Check if players should be included
-	includePlayers := false
-	for _, include := range includes {
-		if include == "players" {
-			includePlayers = true
-			break
-		}
-	}
-
+func (s *teamService) ListTeams(ctx context.Context, includePlayers bool) ([]models.TeamWithPlayersResponse, error) {
 	if includePlayers {
 		return s.repo.ListTeamsWithPlayers(ctx)
 	}
 
-	// Get simple teams and convert to detailed response format
 	teams, err := s.repo.ListTeams(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	// Convert TeamResponse to TeamWithPlayersResponse (empty players)
 	result := make([]models.TeamWithPlayersResponse, len(teams))
 	for i, team := range teams {
 		result[i] = models.TeamWithPlayersResponse{
@@ -64,7 +53,6 @@ func (s *teamService) GetTeam(ctx context.Context, teamID int64, includePlayers 
 		return s.repo.GetTeamWithPlayers(ctx, teamID)
 	}
 
-	// Get simple team and wrap in response format
 	team, err := s.repo.GetTeam(ctx, teamID)
 	if err != nil {
 		return models.TeamWithPlayersResponse{}, err

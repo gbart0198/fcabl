@@ -140,7 +140,7 @@ func TestListTeams_Simple_Success(t *testing.T) {
 	svc := NewTeamService(mockRepo)
 	ctx := context.Background()
 
-	results, err := svc.ListTeams(ctx, []string{})
+	results, err := svc.ListTeams(ctx, false)
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -161,7 +161,7 @@ func TestListTeams_Simple_Empty(t *testing.T) {
 	svc := NewTeamService(mockRepo)
 	ctx := context.Background()
 
-	results, err := svc.ListTeams(ctx, []string{})
+	results, err := svc.ListTeams(ctx, false)
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -177,7 +177,7 @@ func TestListTeams_Simple_Error(t *testing.T) {
 	svc := NewTeamService(mockRepo)
 	ctx := context.Background()
 
-	results, err := svc.ListTeams(ctx, []string{})
+	results, err := svc.ListTeams(ctx, false)
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
@@ -196,7 +196,7 @@ func TestListTeams_WithPlayers_Success(t *testing.T) {
 	svc := NewTeamService(mockRepo)
 	ctx := context.Background()
 
-	results, err := svc.ListTeams(ctx, []string{"players"})
+	results, err := svc.ListTeams(ctx, true)
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -218,7 +218,7 @@ func TestListTeams_WithPlayers_Error(t *testing.T) {
 	svc := NewTeamService(mockRepo)
 	ctx := context.Background()
 
-	results, err := svc.ListTeams(ctx, []string{"players"})
+	results, err := svc.ListTeams(ctx, true)
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
