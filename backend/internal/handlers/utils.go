@@ -52,7 +52,7 @@ func getBoolQueryParam(paramName string, c *gin.Context) bool {
 	stringValue := c.Query(paramName)
 
 	if stringValue == "" {
-		slog.Error("%w: parameter '%s' is empty", ErrParamEmpty, paramName)
+		slog.Error("Query parameter is empty", "error", ErrParamEmpty, "param", paramName)
 		return false
 	}
 
