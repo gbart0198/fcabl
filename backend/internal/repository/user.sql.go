@@ -14,7 +14,7 @@ import (
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (email, phone_number, password_hash, first_name, last_name, role)
 VALUES ($1, $2, $3, $4, $5, $6)
-RETURNING id
+RETURNING id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at
 `
 
 type CreateUserParams struct {
@@ -30,8 +30,8 @@ type CreateUserParams struct {
 //
 //	INSERT INTO users (email, phone_number, password_hash, first_name, last_name, role)
 //	VALUES ($1, $2, $3, $4, $5, $6)
-//	RETURNING id
-func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (int64, error) {
+//	RETURNING id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
 	row := q.db.QueryRow(ctx, createUser,
 		arg.Email,
 		arg.PhoneNumber,
@@ -40,9 +40,19 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (int64, 
 		arg.LastName,
 		arg.Role,
 	)
-	var id int64
-	err := row.Scan(&id)
-	return id, err
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.PhoneNumber,
+		&i.PasswordHash,
+		&i.FirstName,
+		&i.LastName,
+		&i.Role,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }
 
 const deleteUser = `-- name: DeleteUser :exec
@@ -242,25 +252,23 @@ func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) error {
 
 const updateUserDynamic = `-- name: UpdateUserDynamic :exec
 UPDATE users
-SET 
+SET
   email = COALESCE($1, email),
   first_name = COALESCE($2, first_name),
   last_name = COALESCE($3, last_name),
-  password_hash = COALESCE($4, password_hash),
-  role = COALESCE($5, role),
-  phone_number = COALESCE($6, phone_number),
+  role = COALESCE($4, role),
+  phone_number = COALESCE($5, phone_number),
   updated_at = NOW()
-WHERE id = $7
+WHERE id = $6
 `
 
 type UpdateUserDynamicParams struct {
-	Email        pgtype.Text `json:"email"`
-	FirstName    pgtype.Text `json:"firstName"`
-	LastName     pgtype.Text `json:"lastName"`
-	PasswordHash pgtype.Text `json:"passwordHash"`
-	Role         pgtype.Text `json:"role"`
-	PhoneNumber  pgtype.Text `json:"phoneNumber"`
-	ID           int64       `json:"id"`
+	Email       pgtype.Text `json:"email"`
+	FirstName   pgtype.Text `json:"firstName"`
+	LastName    pgtype.Text `json:"lastName"`
+	Role        pgtype.Text `json:"role"`
+	PhoneNumber pgtype.Text `json:"phoneNumber"`
+	ID          int64       `json:"id"`
 }
 
 // UpdateUserDynamic
@@ -270,17 +278,15 @@ type UpdateUserDynamicParams struct {
 //	  email = COALESCE($1, email),
 //	  first_name = COALESCE($2, first_name),
 //	  last_name = COALESCE($3, last_name),
-//	  password_hash = COALESCE($4, password_hash),
-//	  role = COALESCE($5, role),
-//	  phone_number = COALESCE($6, phone_number),
+//	  role = COALESCE($4, role),
+//	  phone_number = COALESCE($5, phone_number),
 //	  updated_at = NOW()
-//	WHERE id = $7
+//	WHERE id = $6
 func (q *Queries) UpdateUserDynamic(ctx context.Context, arg UpdateUserDynamicParams) error {
 	_, err := q.db.Exec(ctx, updateUserDynamic,
 		arg.Email,
 		arg.FirstName,
 		arg.LastName,
-		arg.PasswordHash,
 		arg.Role,
 		arg.PhoneNumber,
 		arg.ID,

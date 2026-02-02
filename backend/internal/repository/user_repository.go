@@ -12,8 +12,8 @@ type UserRepository interface {
 	ListUsers(ctx context.Context) ([]models.UserResponse, error)
 	GetUserByID(ctx context.Context, userID int64) (models.UserDetailedResponse, error)
 	GetUserByEmail(ctx context.Context, email string) (models.UserDetailedResponse, error)
-	GetUserByEmailWithPassword(ctx context.Context, email string) (User, error)
-	CreateUser(ctx context.Context, user models.CreateUserRequest) (int64, error)
+	GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPassword, error)
+	CreateUser(ctx context.Context, user models.CreateUserRequest, hashedPassword string) (models.UserDetailedResponse, error)
 	UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error
 	PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error
 	DeleteUser(ctx context.Context, userID int64) error
@@ -60,24 +60,29 @@ func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (mode
 	return userRow.toUserDetailedResponse(), nil
 }
 
-func (r *userRepository) GetUserByEmailWithPassword(ctx context.Context, email string) (User, error) {
-	return r.queries.GetUserByEmailWithPassword(ctx, email)
+func (r *userRepository) GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPassword, error) {
+	userRow, err := r.queries.GetUserByEmailWithPassword(ctx, email)
+	if err != nil {
+		return models.UserWithPassword{}, err
+	}
+
+	return userRow.toUserWithPasswordResponse(), nil
 }
 
-func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserRequest) (int64, error) {
-	userID, err := r.queries.CreateUser(ctx, CreateUserParams{
+func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserRequest, hashedPassword string) (models.UserDetailedResponse, error) {
+	newUser, err := r.queries.CreateUser(ctx, CreateUserParams{
 		Email:        user.Email,
 		FirstName:    user.FirstName,
 		LastName:     user.LastName,
 		Role:         user.Role,
-		PasswordHash: user.PasswordHash,
+		PasswordHash: hashedPassword,
 		PhoneNumber:  user.PhoneNumber,
 	})
 
 	if err != nil {
-		return 0, err
+		return models.UserDetailedResponse{}, err
 	}
-	return userID, nil
+	return newUser.toUserDetailedResponse(), nil
 }
 
 func (r *userRepository) UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error {
@@ -93,13 +98,12 @@ func (r *userRepository) UpdateUser(ctx context.Context, userID int64, user mode
 
 func (r *userRepository) PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error {
 	return r.queries.UpdateUserDynamic(ctx, UpdateUserDynamicParams{
-		ID:           userID,
-		Email:        toText(user.Email),
-		FirstName:    toText(user.FirstName),
-		LastName:     toText(user.LastName),
-		PhoneNumber:  toText(user.PhoneNumber),
-		Role:         toText(user.Role),
-		PasswordHash: toText(user.PasswordHash),
+		ID:          userID,
+		Email:       toText(user.Email),
+		FirstName:   toText(user.FirstName),
+		LastName:    toText(user.LastName),
+		PhoneNumber: toText(user.PhoneNumber),
+		Role:        toText(user.Role),
 	})
 
 }
@@ -156,5 +160,32 @@ func (u *GetUserByEmailRow) toUserDetailedResponse() models.UserDetailedResponse
 		Role:        stringPtr(u.Role),
 		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
 		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
+	}
+}
+
+func (u *User) toUserDetailedResponse() models.UserDetailedResponse {
+	return models.UserDetailedResponse{
+		ID:          u.ID,
+		Email:       u.Email,
+		PhoneNumber: stringPtr(u.PhoneNumber),
+		FirstName:   u.FirstName,
+		LastName:    u.LastName,
+		Role:        stringPtr(u.Role),
+		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
+	}
+}
+
+func (u *User) toUserWithPasswordResponse() models.UserWithPassword {
+	return models.UserWithPassword{
+		ID:           u.ID,
+		Email:        u.Email,
+		PhoneNumber:  stringPtr(u.PhoneNumber),
+		FirstName:    u.FirstName,
+		LastName:     u.LastName,
+		Role:         stringPtr(u.Role),
+		CreatedAt:    pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:    pgTimestampToTimePtr(u.UpdatedAt),
+		PasswordHash: u.PasswordHash,
 	}
 }

@@ -10,11 +10,11 @@ import (
 // =============================================================================
 
 type UserResponse struct {
-	ID        int64   `json:"id"`
-	Email     string  `json:"email"`
-	FirstName string  `json:"firstName"`
-	LastName  string  `json:"lastName"`
-	Role      *string `json:"role,omitempty"`
+	ID        int64   `json:"id" example:"1"`
+	Email     string  `json:"email" example:"john.doe@example.com"`
+	FirstName string  `json:"firstName" example:"John"`
+	LastName  string  `json:"lastName" example:"Doe"`
+	Role      *string `json:"role,omitempty" example:"user"`
 }
 
 type TeamResponse struct {
@@ -71,14 +71,26 @@ type AuthResponse struct {
 // =============================================================================
 
 type UserDetailedResponse struct {
-	ID          int64      `json:"id"`
-	Email       string     `json:"email"`
-	PhoneNumber *string    `json:"phoneNumber,omitempty"`
-	FirstName   string     `json:"firstName"`
-	LastName    string     `json:"lastName"`
-	Role        *string    `json:"role,omitempty"`
-	CreatedAt   *time.Time `json:"createdAt,omitempty"`
-	UpdatedAt   *time.Time `json:"updatedAt,omitempty"`
+	ID          int64      `json:"id" example:"1"`
+	Email       string     `json:"email" example:"john.doe@example.com"`
+	PhoneNumber *string    `json:"phoneNumber,omitempty" example:"+1234567890"`
+	FirstName   string     `json:"firstName" example:"John"`
+	LastName    string     `json:"lastName" example:"Doe"`
+	Role        *string    `json:"role,omitempty" example:"admin"`
+	CreatedAt   *time.Time `json:"createdAt,omitempty" example:"2024-01-15T10:30:00Z"`
+	UpdatedAt   *time.Time `json:"updatedAt,omitempty" example:"2024-01-15T10:30:00Z"`
+}
+
+type UserWithPassword struct {
+	ID           int64      `json:"id"`
+	Email        string     `json:"email"`
+	PhoneNumber  *string    `json:"phoneNumber,omitempty"`
+	FirstName    string     `json:"firstName"`
+	LastName     string     `json:"lastName"`
+	Role         *string    `json:"role,omitempty"`
+	CreatedAt    *time.Time `json:"createdAt,omitempty"`
+	UpdatedAt    *time.Time `json:"updatedAt,omitempty"`
+	PasswordHash string     `json:"passwordHash"`
 }
 
 type TeamDetailedResponse struct {
@@ -182,4 +194,33 @@ type PlayerPaymentSummaryResponse struct {
 	TotalPaid     int64 `json:"totalPaid"`
 	TotalPending  int64 `json:"totalPending"`
 	TotalFailed   int64 `json:"totalFailed"`
+}
+
+// =============================================================================
+// API RESPONSE WRAPPERS (For Swagger documentation)
+// =============================================================================
+
+// UserListResponse represents the response structure for listing users
+type UserListResponse struct {
+	Data []UserResponse `json:"data"`
+}
+
+// UserDetailedResponseWrapper represents the response structure for getting a single user
+type UserDetailedResponseWrapper struct {
+	Data UserDetailedResponse `json:"data"`
+}
+
+// UserIDResponse represents the response structure returning a user ID
+type UserIDResponse struct {
+	Data int64 `json:"data" example:"42"`
+}
+
+// EmptyResponse represents an empty success response
+type EmptyResponse struct {
+	Data interface{} `json:"data"`
+}
+
+// ErrorResponse represents an error response
+type ErrorResponse struct {
+	Error string `json:"error" example:"Failed to fetch user"`
 }

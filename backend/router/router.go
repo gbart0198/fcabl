@@ -3,12 +3,17 @@
 package router
 
 import (
+	"net/http"
+
+	_ "github.com/gbart/fcabl-api/docs" // Import generated docs
 	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/config"
 	"github.com/gbart/fcabl-api/internal/handlers"
 	"github.com/gbart/fcabl-api/internal/service"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
 func SetupRouter(services *service.Container, cfg *config.Config, jwtService auth.JWTService) *gin.Engine {
@@ -37,18 +42,11 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 
 	public := r.Group("/api")
 
-	public.GET("/users", userH.ListUsers)
-	public.GET("/games", gameH.ListGames)
-	public.GET("/teams", teamH.ListTeams)
-	public.GET("/game-details", gameDetailsH.ListGameDetails)
-	public.GET("/players", playerH.ListPlayers)
-	public.GET("/payments", paymentH.ListPayments)
-
-	publicPlayerGroup := public.Group("/player")
+	publicPlayerGroup := public.Group("/players")
 	{
 		publicPlayerGroup.GET("/", playerH.ListPlayers)
 	}
-	publicUserGroup := public.Group("/user") // TODO: Update this to correct admin RCAB access after testing
+	publicUserGroup := public.Group("/users") // TODO: Update this to correct admin RCAB access after testing
 	{
 		publicUserGroup.GET("/:id", userH.GetUser)
 		publicUserGroup.GET("/", userH.ListUsers)
@@ -59,7 +57,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 
 	}
 
-	publicGameGroup := public.Group("/game") // TODO: Update this to correct admin RCAB access after testing
+	publicGameGroup := public.Group("/games") // TODO: Update this to correct admin RCAB access after testing
 	{
 		publicGameGroup.GET("/", gameH.ListGames)
 		publicGameGroup.GET("/:id", gameH.GetGame)
@@ -69,7 +67,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		publicGameGroup.DELETE("/:id", gameH.DeleteGame)
 	}
 
-	publicTeamGroup := public.Group("/team") // TODO: Update this to correct admin RCAB access after testing
+	publicTeamGroup := public.Group("/teams") // TODO: Update this to correct admin RCAB access after testing
 	{
 		publicTeamGroup.GET("/", teamH.ListTeams)
 		publicTeamGroup.GET("/:id", teamH.GetTeam)
@@ -80,12 +78,21 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		publicTeamGroup.DELETE("/:id", teamH.DeleteTeam)
 	}
 
-	publicPaymentGroup := public.Group("/payment")
+	publicPaymentGroup := public.Group("/payments")
 	{
 		publicPaymentGroup.GET("/", paymentH.ListPayments)
 		publicPaymentGroup.POST("/", paymentH.CreatePayment)
 		publicPaymentGroup.PUT("/:id", paymentH.UpdatePaymentStatus)
 		publicPaymentGroup.DELETE("/:id", paymentH.DeletePayment)
+	}
+
+	gameDetailsGroup := public.Group("/game-details")
+	{
+		gameDetailsGroup.GET("/", gameDetailsH.ListGameDetails)
+		gameDetailsGroup.POST("/", gameDetailsH.CreateGameDetail)
+		gameDetailsGroup.PATCH("/:id", gameDetailsH.UpdateGameDetailsScore)
+		gameDetailsGroup.DELETE("/:id", gameDetailsH.DeleteGameDetailByID)
+		gameDetailsGroup.DELETE("/", gameDetailsH.DeleteGameDetails)
 	}
 
 	authGroup := public.Group("/auth")
@@ -98,41 +105,14 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		authGroup.POST("/password-reset/confirm", authH.ResetPassword)
 	}
 
-	// public.GET("/ping", func(c *gin.Context) {
-	// 	c.JSON(http.StatusOK, gin.H{
-	// 		"message": "pongerino",
-	// 	})
-	// })
+	public.GET("/ping", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{
+			"message": "pongerino",
+		})
+	})
 
-	// authGroup := public.Group("/auth")
-	// {
-	// 	authGroup.POST("/register", h.Register)
-	// 	authGroup.POST("/login", h.Login)
-	// 	authGroup.POST("/verify", h.VerifyToken)
-	// 	authGroup.POST("/logout", h.Logout)
-	// 	authGroup.POST("/password-reset/request", h.RequestPasswordReset)
-	// 	authGroup.POST("/password-reset/confirm", h.ResetPassword)
-	// }
-
-	// publicTeamGroup := public.Group("/team")
-	// {
-	// 	publicTeamGroup.GET("/", h.ListTeams)
-	// 	publicTeamGroup.GET("/:id", h.GetTeam)
-	// 	publicTeamGroup.GET("/:id/schedule", h.ListTeamSchedule)
-	// 	publicTeamGroup.GET("/:id/games", h.ListGamesByTeam)
-	// 	publicTeamGroup.GET("/:id/players", h.ListPlayersByTeam)
-	// }
-
-	// publicScheduleGroup := public.Group("/schedule")
-	// {
-	// 	publicScheduleGroup.GET("/", h.ListAllSchedules)
-	// }
-
-	// publicGameGroup := public.Group("/game")
-	// {
-	// 	publicGameGroup.GET("/:id", h.GetGame)
-	// 	publicGameGroup.GET("/", h.ListGames)
-	// }
+	// Swagger UI endpoint
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	// protected := r.Group("/api")
 	// protected.Use(middleware.AuthMiddleware(jwtService))

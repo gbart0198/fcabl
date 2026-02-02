@@ -8,31 +8,32 @@ import (
 )
 
 type CreateUserRequest struct {
-	Email        string `json:"email" binding:"required,email"`
-	PhoneNumber  string `json:"phoneNumber" binding:"required,e164"`
-	FirstName    string `json:"firstName" binding:"required,min=1"`
-	LastName     string `json:"lastName" binding:"required,min=1"`
-	Role         string `json:"role" binding:"required,oneofci=admin user"`
-	Password     string `json:"password" binding:"required,min=1"`
-	PasswordHash string
+	Email       string `json:"email" binding:"required,email" example:"john.doe@example.com"`
+	PhoneNumber string `json:"phoneNumber" binding:"required,e164" example:"+1234567890"`
+	FirstName   string `json:"firstName" binding:"required,min=1" example:"John"`
+	LastName    string `json:"lastName" binding:"required,min=1" example:"Doe"`
+	Role        string `json:"role" binding:"required,oneofci=admin user" example:"user"`
+	Password    string `json:"password" binding:"required,min=1" example:"password123"`
 }
 
 type PartialUpdateUserRequest struct {
-	Email        *string `json:"email,omitempty" binding:"omitempty,email"`
-	PhoneNumber  *string `json:"phoneNumber,omitempty" binding:"omitempty,e164"`
-	FirstName    *string `json:"firstName,omitempty" binding:"omitempty,min=1"`
-	LastName     *string `json:"lastName,omitempty" binding:"omitempty,min=1"`
-	Role         *string `json:"role,omitempty" binding:"omitempty,oneofci=admin user"`
-	Password     *string `json:"password,omitempty" binding:"omitempty,min=1"`
-	PasswordHash *string
+	Email       *string `json:"email,omitempty" binding:"omitempty,email" example:"john.doe@example.com"`
+	PhoneNumber *string `json:"phoneNumber,omitempty" binding:"omitempty,e164" example:"+1234567890"`
+	FirstName   *string `json:"firstName,omitempty" binding:"omitempty,min=1" example:"John"`
+	LastName    *string `json:"lastName,omitempty" binding:"omitempty,min=1" example:"Doe"`
+	Role        *string `json:"role,omitempty" binding:"omitempty,oneofci=admin user" example:"admin"`
 }
 
 type UpdateUserRequest struct {
-	Email       string `json:"email" binding:"required,email"`
-	PhoneNumber string `json:"phoneNumber" binding:"required,e164"`
-	FirstName   string `json:"firstName" binding:"required,min=1"`
-	LastName    string `json:"lastName" binding:"required,min=1"`
-	Role        string `json:"role" binding:"required,oneofci=admin user"`
+	Email       string `json:"email" binding:"required,email" example:"john.doe@example.com"`
+	PhoneNumber string `json:"phoneNumber" binding:"required,e164" example:"+1234567890"`
+	FirstName   string `json:"firstName" binding:"required,min=1" example:"John"`
+	LastName    string `json:"lastName" binding:"required,min=1" example:"Doe"`
+	Role        string `json:"role" binding:"required,oneofci=admin user" example:"user"`
+}
+
+type UpdateUserPasswordRequest struct {
+	Password string `json:"password" binding:"required,min=1" example:"newpassword123"`
 }
 
 type CreatePlayerRequest struct {

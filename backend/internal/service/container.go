@@ -26,6 +26,6 @@ func NewContainer(repo *repository.Queries, cfg *config.Config, jwtService auth.
 		Player:     NewPlayerService(repository.NewPlayerRepository(repo)),
 		GameDetail: NewGameDetailService(repository.NewGameDetailRepository(repo)),
 		Payment:    NewPaymentService(repository.NewPaymentRepository(repo)),
-		Auth:       NewAuthService(userRepo, passwordService, jwtService, cfg),
+		Auth:       NewAuthService(userRepo, passwordService, jwtService),
 	}
 }

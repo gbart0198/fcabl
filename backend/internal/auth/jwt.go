@@ -26,7 +26,7 @@ type jwtService struct {
 	expirationHours int
 }
 
-// NewJWTService creates a new JWTService instance
+// NewJWTService creates a new JWTService instance with the given secret and expiration time
 func NewJWTService(secret string, expirationHours int) JWTService {
 	return &jwtService{
 		secret:          []byte(secret),

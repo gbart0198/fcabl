@@ -6,8 +6,8 @@ import (
 	"log/slog"
 
 	"github.com/gbart/fcabl-api/internal/auth"
-	"github.com/gbart/fcabl-api/internal/config"
 	"github.com/gbart/fcabl-api/internal/models"
+	"github.com/gbart/fcabl-api/internal/repository"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -20,23 +20,20 @@ type AuthService interface {
 }
 
 type authService struct {
-	userRepo        UserRepository
+	userRepo        repository.UserRepository
 	passwordService auth.PasswordService
 	jwtService      auth.JWTService
-	config          *config.Config
 }
 
-func NewAuthService(userRepo UserRepository, passwordService auth.PasswordService, jwtService auth.JWTService, cfg *config.Config) AuthService {
+func NewAuthService(userRepo repository.UserRepository, passwordService auth.PasswordService, jwtService auth.JWTService) AuthService {
 	return &authService{
 		userRepo:        userRepo,
 		passwordService: passwordService,
 		jwtService:      jwtService,
-		config:          cfg,
 	}
 }
 
 func (s *authService) Register(ctx context.Context, req models.RegisterRequest) (models.AuthResponse, error) {
-	// Check if user already exists
 	_, err := s.userRepo.GetUserByEmail(ctx, req.Email)
 	if err == nil {
 		return models.AuthResponse{}, errors.New("email already registered")
@@ -45,37 +42,29 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 		return models.AuthResponse{}, errors.New("registration failed")
 	}
 
-	// Hash password
+	if err := s.passwordService.VerifyPasswordStrength(req.Password); err != nil {
+		return models.AuthResponse{}, errors.New("Password does not meet strength requirements")
+	}
 	hashedPassword, err := s.passwordService.HashPassword(req.Password)
 	if err != nil {
 		slog.Error("Failed to hash password", "error", err)
 		return models.AuthResponse{}, errors.New("registration failed")
 	}
 
-	// Create user
 	createReq := models.CreateUserRequest{
-		Email:        req.Email,
-		PhoneNumber:  req.PhoneNumber,
-		PasswordHash: hashedPassword,
-		FirstName:    req.FirstName,
-		LastName:     req.LastName,
-		Role:         "user",
+		Email:       req.Email,
+		PhoneNumber: req.PhoneNumber,
+		FirstName:   req.FirstName,
+		LastName:    req.LastName,
+		Role:        "user",
 	}
 
-	userID, err := s.userRepo.CreateUser(ctx, createReq)
+	user, err := s.userRepo.CreateUser(ctx, createReq, hashedPassword)
 	if err != nil {
 		slog.Error("Failed to create user", "error", err)
 		return models.AuthResponse{}, errors.New("registration failed")
 	}
 
-	// Fetch created user
-	user, err := s.userRepo.GetUserByID(ctx, userID)
-	if err != nil {
-		slog.Error("Failed to fetch created user", "error", err)
-		return models.AuthResponse{}, errors.New("registration failed")
-	}
-
-	// Generate JWT token
 	token, err := s.jwtService.GenerateToken(user.ID, user.Email, *user.Role)
 	if err != nil {
 		slog.Error("Failed to generate token", "error", err)
@@ -89,7 +78,6 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 }
 
 func (s *authService) Login(ctx context.Context, req models.LoginRequest) (models.AuthResponse, error) {
-	// Get user with password hash for verification
 	userWithPassword, err := s.userRepo.GetUserByEmailWithPassword(ctx, req.Email)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -99,14 +87,12 @@ func (s *authService) Login(ctx context.Context, req models.LoginRequest) (model
 		return models.AuthResponse{}, errors.New("login failed")
 	}
 
-	// Verify password
 	if err := s.passwordService.VerifyPassword(userWithPassword.PasswordHash, req.Password); err != nil {
 		slog.Error("Failed to verify password", "error", err)
 		return models.AuthResponse{}, errors.New("invalid credentials")
 	}
 
-	// Generate JWT token
-	token, err := s.jwtService.GenerateToken(userWithPassword.ID, userWithPassword.Email, userWithPassword.Role)
+	token, err := s.jwtService.GenerateToken(userWithPassword.ID, userWithPassword.Email, *userWithPassword.Role)
 	if err != nil {
 		slog.Error("Failed to generate token", "error", err)
 		return models.AuthResponse{}, errors.New("login failed")
@@ -119,7 +105,7 @@ func (s *authService) Login(ctx context.Context, req models.LoginRequest) (model
 			Email:     userWithPassword.Email,
 			FirstName: userWithPassword.FirstName,
 			LastName:  userWithPassword.LastName,
-			Role:      &userWithPassword.Role,
+			Role:      userWithPassword.Role,
 		},
 	}, nil
 }
