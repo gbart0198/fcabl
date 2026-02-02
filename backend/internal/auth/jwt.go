@@ -15,20 +15,27 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
-type JWTService struct {
+// JWTService defines the interface for JWT operations
+type JWTService interface {
+	GenerateToken(userID int64, email, role string) (string, error)
+	ValidateToken(tokenString string) (*Claims, error)
+}
+
+type jwtService struct {
 	secret          []byte
 	expirationHours int
 }
 
-func NewJWTService(secret string, expirationHours int) *JWTService {
-	return &JWTService{
+// NewJWTService creates a new JWTService instance with the given secret and expiration time
+func NewJWTService(secret string, expirationHours int) JWTService {
+	return &jwtService{
 		secret:          []byte(secret),
 		expirationHours: expirationHours,
 	}
 }
 
 // GenerateToken creates a new JWT token for a user
-func (s *JWTService) GenerateToken(userID int64, email, role string) (string, error) {
+func (s *jwtService) GenerateToken(userID int64, email, role string) (string, error) {
 	claims := &Claims{
 		UserID: userID,
 		Email:  email,
@@ -45,7 +52,7 @@ func (s *JWTService) GenerateToken(userID int64, email, role string) (string, er
 }
 
 // ValidateToken validates and parses a JWT token
-func (s *JWTService) ValidateToken(tokenString string) (*Claims, error) {
+func (s *jwtService) ValidateToken(tokenString string) (*Claims, error) {
 	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (interface{}, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, errors.New("invalid signing method")

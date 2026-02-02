@@ -8,7 +8,7 @@ import (
 )
 
 // AuthMiddleware validates JWT tokens from HTTP-only cookies
-func AuthMiddleware(jwtService *auth.JWTService) gin.HandlerFunc {
+func AuthMiddleware(jwtService auth.JWTService) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		// Get token from cookie
 		token, err := c.Cookie("auth_token")

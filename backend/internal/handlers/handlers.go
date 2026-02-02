@@ -13,12 +13,12 @@ import (
 // Handler holds dependencies for all HTTP handlers
 type Handler struct {
 	queries    *repository.Queries
-	jwtService *auth.JWTService
+	jwtService auth.JWTService
 	config     *config.Config
 }
 
 // NewHandler creates a new Handler instance with the provided database connection
-func NewHandler(pg *db.Postgres, jwtService *auth.JWTService, cfg *config.Config) *Handler {
+func NewHandler(pg *db.Postgres, jwtService auth.JWTService, cfg *config.Config) *Handler {
 	return &Handler{
 		queries:    repository.New(pg.DB),
 		jwtService: jwtService,

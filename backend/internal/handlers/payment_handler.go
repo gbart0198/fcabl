@@ -1,360 +1,149 @@
 package handlers
 
 import (
-	"log/slog"
+	"errors"
 	"net/http"
-	"strconv"
 
 	"github.com/gbart/fcabl-api/internal/models"
-	"github.com/gbart/fcabl-api/internal/repository"
+	"github.com/gbart/fcabl-api/internal/service"
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
 )
 
-// ListPayments handles GET requests to list all payments
-func (h *Handler) ListPayments(c *gin.Context) {
-	payments, err := h.queries.ListPayments(c.Request.Context())
-	if err != nil {
-		if err == pgx.ErrNoRows {
-			slog.Warn("No payments found.")
-			c.JSON(http.StatusOK, gin.H{
-				"data": []repository.Payment{},
-			})
-		} else {
-			slog.Error("Failed to fetch payments", "error", err)
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error": "Failed to fetch payments",
-			})
-		}
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"data": payments,
-	})
+type PaymentHandler struct {
+	service service.PaymentService
 }
 
-// GetPayment handles GET requests for a single payment.
-// Query parameters must be used, either id or stripeId.
-// Id will take precedence over stripeId.
-func (h *Handler) GetPayment(c *gin.Context) {
-	paymentIDStr := c.Query("id")
-	stripeID := c.Query("stripeId")
-	slog.Info("Starting GetPayment", "paymentIdStr", paymentIDStr, "stripeId", stripeID)
+func NewPaymentHandler(service service.PaymentService) *PaymentHandler {
+	return &PaymentHandler{service: service}
+}
 
-	if paymentIDStr == "" {
-		if stripeID == "" {
-			slog.Warn("Payment ID and Stripe ID are empty.")
-			c.JSON(http.StatusBadRequest, gin.H{
-				"error": "Please provide either a payment id or stripe id.",
-			})
+func (h *PaymentHandler) ListPayments(c *gin.Context) {
+	ctx := c.Request.Context()
+
+	if idStr := c.Query("id"); idStr != "" {
+		id, err := getIntQueryParam("id", c)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid id parameter"})
 			return
 		}
-
-		payment, err := h.queries.GetPaymentByStripeId(c.Request.Context(), stripeID)
+		payment, err := h.service.GetPaymentByID(ctx, id)
 		if err != nil {
-			if err == pgx.ErrNoRows {
-				slog.Warn("No payment found.")
-				c.JSON(http.StatusOK, gin.H{
-					"data": []repository.Payment{},
-				})
-			} else {
-				slog.Error("Error retrieving payment", "error", err)
-				c.JSON(http.StatusInternalServerError, gin.H{
-					"error": "Error retrieving payment.",
-				})
+			if errors.Is(err, pgx.ErrNoRows) {
+				c.JSON(http.StatusNotFound, gin.H{"error": "Payment not found"})
+				return
 			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch payment"})
 			return
 		}
+		c.JSON(http.StatusOK, gin.H{"data": payment})
+		return
+	}
 
-		c.JSON(http.StatusOK, gin.H{
-			"data": payment,
-		})
-	} else {
-		paymentID, err := strconv.ParseInt(paymentIDStr, 10, 64)
+	if transactionID := c.Query("transactionId"); transactionID != "" {
+		payment, err := h.service.GetPaymentByTransactionID(ctx, transactionID)
 		if err != nil {
-			slog.Error("Failed to parse payment id", "error", err)
-			c.JSON(http.StatusBadRequest, gin.H{
-				"error": "Failed to parse payment id. Please provide a valid id.",
-			})
-			return
-		}
-
-		payment, err := h.queries.GetPaymentById(c.Request.Context(), paymentID)
-		if err != nil {
-			if err == pgx.ErrNoRows {
-				slog.Warn("No payment found.")
-				c.JSON(http.StatusOK, gin.H{
-					"data": []repository.Payment{},
-				})
-			} else {
-				slog.Error("Error retrieving payment", "error", err)
-				c.JSON(http.StatusInternalServerError, gin.H{
-					"error": "Error retrieving payment.",
-				})
+			if errors.Is(err, pgx.ErrNoRows) {
+				c.JSON(http.StatusNotFound, gin.H{"error": "Payment not found"})
+				return
 			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch payment"})
 			return
 		}
-
-		c.JSON(http.StatusOK, gin.H{
-			"data": payment,
-		})
-	}
-}
-
-// CreatePayment handles POST requests to create a new payment
-func (h *Handler) CreatePayment(c *gin.Context) {
-	var createPaymentRequest models.CreatePaymentRequest
-	if err := c.ShouldBindJSON(&createPaymentRequest); err != nil {
-		slog.Error("Failed to bind JSON", "error", err)
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Invalid parameters for creating payment.",
-		})
+		c.JSON(http.StatusOK, gin.H{"data": payment})
 		return
 	}
 
-	newPayment, err := h.queries.CreatePayment(c.Request.Context(), createPaymentRequest.IntoDBModel())
-	if err != nil {
-		slog.Error("Failed to create payment", "error", err)
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to create payment.",
-		})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"data": newPayment,
-	})
-}
-
-// UpdatePaymentStatus handles PATCH requests to update a payment's status
-func (h *Handler) UpdatePaymentStatus(c *gin.Context) {
-	var updatePaymentStatusRequest models.UpdatePaymentStatusRequest
-	if err := c.ShouldBindJSON(&updatePaymentStatusRequest); err != nil {
-		slog.Error("Failed to bind JSON", "error", err)
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Invalid parameters for updating payment status.",
-		})
-		return
-	}
-
-	if err := h.queries.UpdatePaymentStatus(c.Request.Context(), updatePaymentStatusRequest.IntoDBModel()); err != nil {
-		slog.Error("Failed to update payment status", "error", err)
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to update payment status.",
-		})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{})
-}
-
-// DeletePayment handles DELETE requests to delete a payment
-func (h *Handler) DeletePayment(c *gin.Context) {
-	paymentIDStr := c.Param("id")
-
-	paymentID, err := strconv.ParseInt(paymentIDStr, 10, 64)
-	if err != nil {
-		slog.Error("Failed to parse payment id", "error", err)
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Failed to parse payment id. Please provide a valid id.",
-		})
-		return
-	}
-
-	if err := h.queries.DeletePayment(c.Request.Context(), paymentID); err != nil {
-		slog.Error("Failed to delete payment", "error", err)
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to delete payment.",
-		})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{})
-}
-
-// ListPaymentsByPlayer handles GET requests to list payments by player ID
-func (h *Handler) ListPaymentsByPlayer(c *gin.Context) {
-	playerIDStr := c.Query("playerId")
-	slog.Info("Starting ListPaymentsByPlayer", "playerIdStr", playerIDStr)
-
-	if playerIDStr == "" {
-		slog.Warn("Player ID is empty.")
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Please provide a player id.",
-		})
-		return
-	}
-
-	playerID, err := strconv.ParseInt(playerIDStr, 10, 64)
-	if err != nil {
-		slog.Error("Failed to parse player id", "error", err)
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Failed to parse player id. Please provide a valid id.",
-		})
-		return
-	}
-
-	payments, err := h.queries.ListPaymentsByPlayer(c.Request.Context(), playerID)
-	if err != nil {
-		if err == pgx.ErrNoRows {
-			slog.Warn("No payments found for player.")
-			c.JSON(http.StatusOK, gin.H{
-				"data": []repository.Payment{},
-			})
-		} else {
-			slog.Error("Failed to fetch payments by player", "error", err)
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error": "Failed to fetch payments by player",
-			})
+	if playerIDStr := c.Query("playerId"); playerIDStr != "" {
+		playerID, err := getIntQueryParam("playerId", c)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid playerId parameter"})
+			return
 		}
+		payments, err := h.service.ListPaymentsByPlayer(ctx, playerID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch payments"})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"data": payments})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data": payments,
-	})
+	if status := c.Query("status"); status != "" {
+		payments, err := h.service.ListPaymentsByStatus(ctx, status)
+		if err != nil {
+			if err.Error()[:7] == "invalid" {
+				c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch payments"})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"data": payments})
+		return
+	}
+
+	payments, err := h.service.ListPayments(ctx)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch payments"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": payments})
 }
 
-// ListPaymentsByStatus handles GET requests to list payments by status
-func (h *Handler) ListPaymentsByStatus(c *gin.Context) {
-	status := c.Query("status")
-	slog.Info("Starting ListPaymentsByStatus", "status", status)
-
-	if status == "" {
-		slog.Warn("Status is empty.")
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Please provide a status.",
-		})
+func (h *PaymentHandler) CreatePayment(c *gin.Context) {
+	var req models.CreatePaymentRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	payments, err := h.queries.ListPaymentsByStatus(c.Request.Context(), status)
+	payment, err := h.service.CreatePayment(c.Request.Context(), req)
 	if err != nil {
-		if err == pgx.ErrNoRows {
-			slog.Warn("No payments found with status.")
-			c.JSON(http.StatusOK, gin.H{
-				"data": []repository.Payment{},
-			})
-		} else {
-			slog.Error("Failed to fetch payments by status", "error", err)
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error": "Failed to fetch payments by status",
-			})
-		}
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data": payments,
-	})
+	c.JSON(http.StatusCreated, gin.H{"data": payment})
 }
 
-// GetPaymentWithPlayer handles GET requests for a payment with player details
-func (h *Handler) GetPaymentWithPlayer(c *gin.Context) {
-	paymentIDStr := c.Query("id")
-	slog.Info("Starting GetPaymentWithPlayer", "paymentIdStr", paymentIDStr)
-
-	if paymentIDStr == "" {
-		slog.Warn("Payment ID is empty.")
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Please provide a payment id.",
-		})
+func (h *PaymentHandler) UpdatePaymentStatus(c *gin.Context) {
+	id, err := getIntPathParam("id", c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid payment ID"})
 		return
 	}
 
-	paymentID, err := strconv.ParseInt(paymentIDStr, 10, 64)
-	if err != nil {
-		slog.Error("Failed to parse payment id", "error", err)
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Failed to parse payment id. Please provide a valid id.",
-		})
+	var req models.UpdatePaymentStatusRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	payment, err := h.queries.GetPaymentWithPlayer(c.Request.Context(), paymentID)
-	if err != nil {
-		if err == pgx.ErrNoRows {
-			slog.Warn("No payment found.")
-			c.JSON(http.StatusOK, gin.H{
-				"data": repository.GetPaymentWithPlayerRow{},
-			})
-		} else {
-			slog.Error("Error retrieving payment with player", "error", err)
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error": "Error retrieving payment with player.",
-			})
+	if err := h.service.UpdatePaymentStatus(c.Request.Context(), id, req.Status); err != nil {
+		if err.Error()[:7] == "invalid" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
 		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update payment status"})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data": payment,
-	})
+	c.JSON(http.StatusOK, gin.H{"message": "Payment status updated successfully"})
 }
 
-// ListPaymentsWithPlayerInfo handles GET requests to list all payments with player info
-func (h *Handler) ListPaymentsWithPlayerInfo(c *gin.Context) {
-	payments, err := h.queries.ListPaymentsWithPlayerInfo(c.Request.Context())
+func (h *PaymentHandler) DeletePayment(c *gin.Context) {
+	id, err := getIntPathParam("id", c)
 	if err != nil {
-		if err == pgx.ErrNoRows {
-			slog.Warn("No payments found.")
-			c.JSON(http.StatusOK, gin.H{
-				"data": []repository.ListPaymentsWithPlayerInfoRow{},
-			})
-		} else {
-			slog.Error("Failed to fetch payments with player info", "error", err)
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error": "Failed to fetch payments with player info",
-			})
-		}
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid payment ID"})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data": payments,
-	})
-}
-
-// GetPlayerPaymentSummary handles GET requests to get a player's payment summary
-func (h *Handler) GetPlayerPaymentSummary(c *gin.Context) {
-	playerIDStr := c.Query("playerId")
-	slog.Info("Starting GetPlayerPaymentSummary", "playerIdStr", playerIDStr)
-
-	if playerIDStr == "" {
-		slog.Warn("Player ID is empty.")
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Please provide a player id.",
-		})
+	if err := h.service.DeletePayment(c.Request.Context(), id); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete payment"})
 		return
 	}
 
-	playerID, err := strconv.ParseInt(playerIDStr, 10, 64)
-	if err != nil {
-		slog.Error("Failed to parse player id", "error", err)
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Failed to parse player id. Please provide a valid id.",
-		})
-		return
-	}
-
-	summary, err := h.queries.GetPlayerPaymentSummary(c.Request.Context(), playerID)
-	if err != nil {
-		if err == pgx.ErrNoRows {
-			slog.Warn("No payment summary found for player.")
-			c.JSON(http.StatusOK, gin.H{
-				"data": repository.GetPlayerPaymentSummaryRow{},
-			})
-		} else {
-			slog.Error("Failed to fetch player payment summary", "error", err)
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error": "Failed to fetch player payment summary",
-			})
-		}
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"data": summary,
-	})
+	c.JSON(http.StatusOK, gin.H{"message": "Payment deleted successfully"})
 }
