@@ -372,9 +372,6 @@ const docTemplate = `{
                     "minLength": 1,
                     "example": "password123"
                 },
-                "passwordHash": {
-                    "type": "string"
-                },
                 "phoneNumber": {
                     "type": "string",
                     "example": "+1234567890"
@@ -416,14 +413,6 @@ const docTemplate = `{
                     "type": "string",
                     "minLength": 1,
                     "example": "Doe"
-                },
-                "password": {
-                    "type": "string",
-                    "minLength": 1,
-                    "example": "newpassword123"
-                },
-                "passwordHash": {
-                    "type": "string"
                 },
                 "phoneNumber": {
                     "type": "string",

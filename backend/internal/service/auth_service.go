@@ -43,7 +43,7 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 	}
 
 	if err := s.passwordService.VerifyPasswordStrength(req.Password); err != nil {
-		return models.AuthResponse{}, errors.New("Password does not meet strength requirements")
+		return models.AuthResponse{}, errors.New("password does not meet strength requirements")
 	}
 	hashedPassword, err := s.passwordService.HashPassword(req.Password)
 	if err != nil {
@@ -56,7 +56,7 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 		PhoneNumber: req.PhoneNumber,
 		FirstName:   req.FirstName,
 		LastName:    req.LastName,
-		Role:        "user",
+		Role:        "admin", // TODO: Change this back to normal
 	}
 
 	user, err := s.userRepo.CreateUser(ctx, createReq, hashedPassword)

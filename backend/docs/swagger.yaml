@@ -17,8 +17,6 @@ definitions:
         example: password123
         minLength: 1
         type: string
-      passwordHash:
-        type: string
       phoneNumber:
         example: "+1234567890"
         type: string
@@ -55,12 +53,6 @@ definitions:
       lastName:
         example: Doe
         minLength: 1
-        type: string
-      password:
-        example: newpassword123
-        minLength: 1
-        type: string
-      passwordHash:
         type: string
       phoneNumber:
         example: "+1234567890"

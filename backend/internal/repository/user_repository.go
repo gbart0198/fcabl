@@ -78,7 +78,6 @@ func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserR
 		PasswordHash: hashedPassword,
 		PhoneNumber:  user.PhoneNumber,
 	})
-
 	if err != nil {
 		return models.UserDetailedResponse{}, err
 	}
@@ -105,7 +104,6 @@ func (r *userRepository) PartialUpdateUser(ctx context.Context, userID int64, us
 		PhoneNumber: toText(user.PhoneNumber),
 		Role:        toText(user.Role),
 	})
-
 }
 
 func (r *userRepository) DeleteUser(ctx context.Context, userID int64) error {
