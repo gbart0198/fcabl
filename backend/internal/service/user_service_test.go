@@ -289,7 +289,7 @@ func TestCreateUser_Success(t *testing.T) {
 		UpdatedAt:   &now,
 	}
 	mockRepo := &MockUserRepo{createdUser: createdUser, mockErr: nil}
-	mockPasswordService := &MockPasswordService{}
+	mockPasswordService := &MockPasswordService{mockHashResult: "hashed-password"}
 	svc := NewUserService(mockRepo, mockPasswordService)
 	ctx := context.Background()
 
@@ -323,7 +323,7 @@ func TestCreateUser_Success(t *testing.T) {
 func TestCreateUser_Error(t *testing.T) {
 	expectedErr := errors.New("duplicate email")
 	mockRepo := &MockUserRepo{mockErr: expectedErr}
-	mockPasswordService := &MockPasswordService{}
+	mockPasswordService := &MockPasswordService{mockHashResult: "hashed-password"}
 	svc := NewUserService(mockRepo, mockPasswordService)
 	ctx := context.Background()
 

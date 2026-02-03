@@ -7,11 +7,9 @@ import (
 )
 
 type GameRepository interface {
-	ListGames(ctx context.Context) ([]models.GameResponse, error)
-	ListGamesWithTeams(ctx context.Context) ([]models.GameDetailedResponse, error)
+	ListGames(ctx context.Context, includes []string) ([]models.GameDetailedResponse, error)
 	ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailedResponse, error)
-	GetGame(ctx context.Context, gameID int64) (models.GameResponse, error)
-	GetGameWithTeams(ctx context.Context, gameID int64) (models.GameDetailedResponse, error)
+	GetGame(ctx context.Context, gameID int64, includes []string) (models.GameDetailedResponse, error)
 	CreateGameWithScore(ctx context.Context, game models.CreateGameWithScoreRequest) (int64, error)
 	CreateGameWithoutScore(ctx context.Context, game models.CreateGameWithoutScoreRequest) (int64, error)
 	UpdateGame(ctx context.Context, gameID int64, game models.UpdateGameRequest) error
@@ -27,25 +25,14 @@ func NewGameRepository(queries *Queries) GameRepository {
 	return &gameRepository{queries: queries}
 }
 
-func (r *gameRepository) ListGames(ctx context.Context) ([]models.GameResponse, error) {
+func (r *gameRepository) ListGames(ctx context.Context, includes []string) ([]models.GameDetailedResponse, error) {
 	games, err := r.queries.ListGames(ctx)
-	if err != nil {
-		return nil, err
-	}
-	gameResponses := make([]models.GameResponse, len(games))
-	for i, game := range games {
-		gameResponses[i] = game.gameToGameResponse()
-	}
-	return gameResponses, nil
-}
-func (r *gameRepository) ListGamesWithTeams(ctx context.Context) ([]models.GameDetailedResponse, error) {
-	games, err := r.queries.ListGamesWithTeams(ctx)
 	if err != nil {
 		return nil, err
 	}
 	gameResponses := make([]models.GameDetailedResponse, len(games))
 	for i, game := range games {
-		gameResponses[i] = game.rowToGameDetailedResponse()
+		gameResponses[i] = game.gameToGameResponse()
 	}
 	return gameResponses, nil
 }
@@ -63,20 +50,12 @@ func (r *gameRepository) ListGamesByTeamID(ctx context.Context, teamID int64) ([
 	return gameResponses, nil
 }
 
-func (r *gameRepository) GetGame(ctx context.Context, gameID int64) (models.GameResponse, error) {
+func (r *gameRepository) GetGame(ctx context.Context, gameID int64, includes []string) (models.GameDetailedResponse, error) {
 	game, err := r.queries.GetGameById(ctx, gameID)
-	if err != nil {
-		return models.GameResponse{}, err
-	}
-	return game.gameToGameResponse(), nil
-}
-
-func (r *gameRepository) GetGameWithTeams(ctx context.Context, gameID int64) (models.GameDetailedResponse, error) {
-	game, err := r.queries.GetGameWithTeams(ctx, gameID)
 	if err != nil {
 		return models.GameDetailedResponse{}, err
 	}
-	return game.rowToGameResponse(), nil
+	return game.gameToGameResponse(), nil
 }
 
 func (r *gameRepository) CreateGameWithScore(ctx context.Context, game models.CreateGameWithScoreRequest) (int64, error) {
@@ -126,8 +105,8 @@ func (r *gameRepository) DeleteGame(ctx context.Context, gameID int64) error {
 // Helper functions to convert DB rows to response models
 // ----------------------------------------------------------------------------
 
-func (r *Game) gameToGameResponse() models.GameResponse {
-	return models.GameResponse{
+func (r *Game) gameToGameResponse() models.GameDetailedResponse {
+	return models.GameDetailedResponse{
 		ID:         r.ID,
 		HomeTeamID: r.HomeTeamID,
 		AwayTeamID: r.AwayTeamID,
@@ -135,38 +114,6 @@ func (r *Game) gameToGameResponse() models.GameResponse {
 		AwayScore:  r.AwayScore,
 		GameTime:   r.GameTime.Time,
 		Status:     r.Status,
-	}
-}
-
-func (r *GetGameWithTeamsRow) rowToGameResponse() models.GameDetailedResponse {
-	return models.GameDetailedResponse{
-		ID:           r.ID,
-		HomeTeamID:   r.HomeTeamID,
-		AwayTeamID:   r.AwayTeamID,
-		HomeScore:    r.HomeScore,
-		AwayScore:    r.AwayScore,
-		GameTime:     r.GameTime.Time,
-		Status:       r.Status,
-		HomeTeamName: &r.HomeTeamName,
-		AwayTeamName: &r.AwayTeamName,
-		CreatedAt:    pgTimestampToTimePtr(r.CreatedAt),
-		UpdatedAt:    pgTimestampToTimePtr(r.UpdatedAt),
-	}
-}
-
-func (r *ListGamesWithTeamsRow) rowToGameDetailedResponse() models.GameDetailedResponse {
-	return models.GameDetailedResponse{
-		ID:           r.ID,
-		HomeTeamID:   r.HomeTeamID,
-		AwayTeamID:   r.AwayTeamID,
-		HomeScore:    r.HomeScore,
-		AwayScore:    r.AwayScore,
-		GameTime:     r.GameTime.Time,
-		Status:       r.Status,
-		HomeTeamName: &r.HomeTeamName,
-		AwayTeamName: &r.AwayTeamName,
-		CreatedAt:    pgTimestampToTimePtr(r.CreatedAt),
-		UpdatedAt:    pgTimestampToTimePtr(r.UpdatedAt),
 	}
 }
 

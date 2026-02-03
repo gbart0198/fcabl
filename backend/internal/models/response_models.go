@@ -217,7 +217,7 @@ type UserIDResponse struct {
 
 // EmptyResponse represents an empty success response
 type EmptyResponse struct {
-	Data interface{} `json:"data"`
+	Data any `json:"data"`
 }
 
 // ErrorResponse represents an error response

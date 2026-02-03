@@ -3,7 +3,6 @@ package service
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 
 	"github.com/gbart/fcabl-api/internal/auth"
@@ -46,17 +45,13 @@ func (s *userService) GetUserByEmail(ctx context.Context, email string) (models.
 }
 func (s *userService) CreateUser(ctx context.Context, user models.CreateUserRequest) (models.UserDetailedResponse, error) {
 	if err := s.passwordService.VerifyPasswordStrength(user.Password); err != nil {
-		return models.UserDetailedResponse{}, errors.New("password failed strength check")
+		return models.UserDetailedResponse{}, err
 	}
 
 	hashedPassword, err := s.passwordService.HashPassword(user.Password)
 	if err != nil {
 		slog.Error(err.Error())
-		return models.UserDetailedResponse{}, errors.New("failed to create user")
-	}
-
-	if hashedPassword == "" {
-		return models.UserDetailedResponse{}, errors.New("failed to create user")
+		return models.UserDetailedResponse{}, err
 	}
 
 	return s.repo.CreateUser(ctx, user, hashedPassword)

@@ -11,12 +11,12 @@ import (
 )
 
 type MockGameRepo struct {
-	mockGamesResponse         []models.GameResponse
 	mockGamesDetailedResponse []models.GameDetailedResponse
-	mockGameResponse          models.GameResponse
 	mockGameDetailedResponse  models.GameDetailedResponse
 	createdGameID             int64
 	mockErr                   error
+
+	lastIncludes []string
 
 	lastTeamID                int64
 	lastGameID                int64
@@ -26,11 +26,8 @@ type MockGameRepo struct {
 	lastPartialUpdateReq      *models.PartialUpdateGameRequest
 }
 
-func (m *MockGameRepo) ListGames(ctx context.Context) ([]models.GameResponse, error) {
-	return m.mockGamesResponse, m.mockErr
-}
-
-func (m *MockGameRepo) ListGamesWithTeams(ctx context.Context) ([]models.GameDetailedResponse, error) {
+func (m *MockGameRepo) ListGames(ctx context.Context, includes []string) ([]models.GameDetailedResponse, error) {
+	m.lastIncludes = includes
 	return m.mockGamesDetailedResponse, m.mockErr
 }
 
@@ -39,13 +36,9 @@ func (m *MockGameRepo) ListGamesByTeamID(ctx context.Context, teamID int64) ([]m
 	return m.mockGamesDetailedResponse, m.mockErr
 }
 
-func (m *MockGameRepo) GetGame(ctx context.Context, gameID int64) (models.GameResponse, error) {
+func (m *MockGameRepo) GetGame(ctx context.Context, gameID int64, includes []string) (models.GameDetailedResponse, error) {
 	m.lastGameID = gameID
-	return m.mockGameResponse, m.mockErr
-}
-
-func (m *MockGameRepo) GetGameWithTeams(ctx context.Context, gameID int64) (models.GameDetailedResponse, error) {
-	m.lastGameID = gameID
+	m.lastIncludes = includes
 	return m.mockGameDetailedResponse, m.mockErr
 }
 
@@ -76,18 +69,6 @@ func (m *MockGameRepo) DeleteGame(ctx context.Context, gameID int64) error {
 	return m.mockErr
 }
 
-func createMockGameResponse(id int64) models.GameResponse {
-	return models.GameResponse{
-		ID:         id,
-		HomeTeamID: 1,
-		AwayTeamID: 2,
-		HomeScore:  10,
-		AwayScore:  5,
-		GameTime:   time.Now(),
-		Status:     "completed",
-	}
-}
-
 func createMockGameDetailedResponse(id int64) models.GameDetailedResponse {
 	homeName := "Team A"
 	awayName := "Team B"
@@ -105,15 +86,16 @@ func createMockGameDetailedResponse(id int64) models.GameDetailedResponse {
 }
 
 func TestListGames_Success(t *testing.T) {
-	mockData := []models.GameResponse{
-		createMockGameResponse(1),
-		createMockGameResponse(2),
+	mockData := []models.GameDetailedResponse{
+		createMockGameDetailedResponse(1),
+		createMockGameDetailedResponse(2),
 	}
-	mockRepo := &MockGameRepo{mockGamesResponse: mockData}
+	mockRepo := &MockGameRepo{mockGamesDetailedResponse: mockData}
 	svc := NewGameService(mockRepo)
 	ctx := context.Background()
+	includes := []string{"teams"}
 
-	results, err := svc.ListGames(ctx)
+	results, err := svc.ListGames(ctx, includes)
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -121,8 +103,8 @@ func TestListGames_Success(t *testing.T) {
 	if len(results) != 2 {
 		t.Errorf("expected 2 games, got %d", len(results))
 	}
-	if results[0].ID != 1 {
-		t.Errorf("expected game ID 1, got %d", results[0].ID)
+	if mockRepo.lastIncludes == nil || len(mockRepo.lastIncludes) != 1 || mockRepo.lastIncludes[0] != "teams" {
+		t.Errorf("expected includes to contain 'teams', got %v", mockRepo.lastIncludes)
 	}
 }
 
@@ -131,46 +113,28 @@ func TestListGames_Error(t *testing.T) {
 	mockRepo := &MockGameRepo{mockErr: expectedErr}
 	svc := NewGameService(mockRepo)
 	ctx := context.Background()
+	includes := []string{"teams"}
 
-	_, err := svc.ListGames(ctx)
+	_, err := svc.ListGames(ctx, includes)
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
 	}
 }
 
-func TestListGamesWithTeams_Success(t *testing.T) {
-	mockData := []models.GameDetailedResponse{
-		createMockGameDetailedResponse(1),
-		createMockGameDetailedResponse(2),
-	}
-	mockRepo := &MockGameRepo{mockGamesDetailedResponse: mockData}
+func TestListGames_IncludesForwarded(t *testing.T) {
+	mockRepo := &MockGameRepo{}
 	svc := NewGameService(mockRepo)
 	ctx := context.Background()
+	includes := []string{"teams", "details"}
 
-	results, err := svc.ListGamesWithTeams(ctx)
+	_, err := svc.ListGames(ctx, includes)
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
 	}
-	if len(results) != 2 {
-		t.Errorf("expected 2 games, got %d", len(results))
-	}
-	if results[0].ID != 1 {
-		t.Errorf("expected game ID 1, got %d", results[0].ID)
-	}
-}
-
-func TestListGamesWithTeams_Error(t *testing.T) {
-	expectedErr := errors.New("database error")
-	mockRepo := &MockGameRepo{mockErr: expectedErr}
-	svc := NewGameService(mockRepo)
-	ctx := context.Background()
-
-	_, err := svc.ListGamesWithTeams(ctx)
-
-	if err != expectedErr {
-		t.Errorf("expected error %v, got %v", expectedErr, err)
+	if len(mockRepo.lastIncludes) != 2 || mockRepo.lastIncludes[0] != "teams" || mockRepo.lastIncludes[1] != "details" {
+		t.Errorf("expected includes %v, got %v", includes, mockRepo.lastIncludes)
 	}
 }
 
@@ -214,13 +178,14 @@ func TestListGamesByTeamID_Error(t *testing.T) {
 }
 
 func TestGetGame_Success(t *testing.T) {
-	mockData := createMockGameResponse(1)
-	mockRepo := &MockGameRepo{mockGameResponse: mockData}
+	mockData := createMockGameDetailedResponse(1)
+	mockRepo := &MockGameRepo{mockGameDetailedResponse: mockData}
 	svc := NewGameService(mockRepo)
 	ctx := context.Background()
 	gameID := int64(1)
+	includes := []string{"teams"}
 
-	result, err := svc.GetGame(ctx, gameID)
+	result, err := svc.GetGame(ctx, gameID, includes)
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -230,6 +195,9 @@ func TestGetGame_Success(t *testing.T) {
 	}
 	if mockRepo.lastGameID != gameID {
 		t.Errorf("expected gameID %d, got %d", gameID, mockRepo.lastGameID)
+	}
+	if len(mockRepo.lastIncludes) != 1 || mockRepo.lastIncludes[0] != "teams" {
+		t.Errorf("expected includes %v, got %v", includes, mockRepo.lastIncludes)
 	}
 }
 
@@ -239,45 +207,9 @@ func TestGetGame_Error(t *testing.T) {
 	svc := NewGameService(mockRepo)
 	ctx := context.Background()
 	gameID := int64(999)
+	includes := []string{}
 
-	_, err := svc.GetGame(ctx, gameID)
-
-	if err != expectedErr {
-		t.Errorf("expected error %v, got %v", expectedErr, err)
-	}
-	if mockRepo.lastGameID != gameID {
-		t.Errorf("expected gameID %d, got %d", gameID, mockRepo.lastGameID)
-	}
-}
-
-func TestGetGameWithTeams_Success(t *testing.T) {
-	mockData := createMockGameDetailedResponse(1)
-	mockRepo := &MockGameRepo{mockGameDetailedResponse: mockData}
-	svc := NewGameService(mockRepo)
-	ctx := context.Background()
-	gameID := int64(1)
-
-	result, err := svc.GetGameWithTeams(ctx, gameID)
-
-	if err != nil {
-		t.Errorf("expected no error, got %v", err)
-	}
-	if result.ID != gameID {
-		t.Errorf("expected game ID %d, got %d", gameID, result.ID)
-	}
-	if mockRepo.lastGameID != gameID {
-		t.Errorf("expected gameID %d, got %d", gameID, mockRepo.lastGameID)
-	}
-}
-
-func TestGetGameWithTeams_Error(t *testing.T) {
-	expectedErr := errors.New("game not found")
-	mockRepo := &MockGameRepo{mockErr: expectedErr}
-	svc := NewGameService(mockRepo)
-	ctx := context.Background()
-	gameID := int64(999)
-
-	_, err := svc.GetGameWithTeams(ctx, gameID)
+	_, err := svc.GetGame(ctx, gameID, includes)
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)

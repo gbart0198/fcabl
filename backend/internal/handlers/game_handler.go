@@ -35,19 +35,8 @@ func (h *GameHandler) ListGames(c *gin.Context) {
 	}
 
 	includes := strings.Split(c.Query("include"), ",")
-	for _, include := range includes {
-		if include == "teams" {
-			games, err := h.service.ListGamesWithTeams(c.Request.Context())
-			if err != nil {
-				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch games"})
-				return
-			}
-			c.JSON(http.StatusOK, gin.H{"data": games})
-			return
-		}
-	}
 
-	games, err := h.service.ListGames(c.Request.Context())
+	games, err := h.service.ListGames(c.Request.Context(), includes)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch games"})
 		return
@@ -66,19 +55,8 @@ func (h *GameHandler) GetGame(c *gin.Context) {
 	}
 
 	includes := strings.Split(c.Query("include"), ",")
-	for _, include := range includes {
-		if include == "teams" {
-			game, err := h.service.GetGameWithTeams(c.Request.Context(), gameID)
-			if err != nil {
-				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch games"})
-				return
-			}
-			c.JSON(http.StatusOK, gin.H{"data": game})
-			return
-		}
-	}
 
-	game, err := h.service.GetGame(c.Request.Context(), gameID)
+	game, err := h.service.GetGame(c.Request.Context(), gameID, includes)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch game"})
 		return
@@ -133,7 +111,7 @@ func (h *GameHandler) UpdateGame(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"data": gameID})
+	c.JSON(http.StatusNoContent, gin.H{})
 }
 
 func (h *GameHandler) PartialUpdateGame(c *gin.Context) {
@@ -155,7 +133,7 @@ func (h *GameHandler) PartialUpdateGame(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"data": gameID})
+	c.JSON(http.StatusNoContent, gin.H{})
 }
 
 func (h *GameHandler) DeleteGame(c *gin.Context) {

@@ -8,11 +8,9 @@ import (
 )
 
 type GameService interface {
-	ListGames(ctx context.Context) ([]models.GameResponse, error)
-	ListGamesWithTeams(ctx context.Context) ([]models.GameDetailedResponse, error)
+	ListGames(ctx context.Context, includes []string) ([]models.GameDetailedResponse, error)
 	ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailedResponse, error)
-	GetGame(ctx context.Context, gameID int64) (models.GameResponse, error)
-	GetGameWithTeams(ctx context.Context, gameID int64) (models.GameDetailedResponse, error)
+	GetGame(ctx context.Context, gameID int64, includes []string) (models.GameDetailedResponse, error)
 	CreateGameWithScore(ctx context.Context, game models.CreateGameWithScoreRequest) (int64, error)
 	CreateGameWithoutScore(ctx context.Context, game models.CreateGameWithoutScoreRequest) (int64, error)
 	UpdateGame(ctx context.Context, gameID int64, game models.UpdateGameRequest) error
@@ -28,24 +26,23 @@ func NewGameService(repo repository.GameRepository) GameService {
 	return &gameService{repo: repo}
 }
 
-func (s *gameService) ListGames(ctx context.Context) ([]models.GameResponse, error) {
-	return s.repo.ListGames(ctx)
-}
+func (s *gameService) ListGames(ctx context.Context, includes []string) ([]models.GameDetailedResponse, error) {
+	games, err := s.repo.ListGames(ctx, includes)
+	if err != nil {
+		return nil, err
+	}
 
-func (s *gameService) ListGamesWithTeams(ctx context.Context) ([]models.GameDetailedResponse, error) {
-	return s.repo.ListGamesWithTeams(ctx)
+	detailedGames := make([]models.GameDetailedResponse, len(games))
+
+	return detailedGames, nil
 }
 
 func (s *gameService) ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailedResponse, error) {
 	return s.repo.ListGamesByTeamID(ctx, teamID)
 }
 
-func (s *gameService) GetGame(ctx context.Context, gameID int64) (models.GameResponse, error) {
-	return s.repo.GetGame(ctx, gameID)
-}
-
-func (s *gameService) GetGameWithTeams(ctx context.Context, gameID int64) (models.GameDetailedResponse, error) {
-	return s.repo.GetGameWithTeams(ctx, gameID)
+func (s *gameService) GetGame(ctx context.Context, gameID int64, includes []string) (models.GameDetailedResponse, error) {
+	return s.repo.GetGame(ctx, gameID, includes)
 }
 
 func (s *gameService) CreateGameWithScore(ctx context.Context, game models.CreateGameWithScoreRequest) (int64, error) {
