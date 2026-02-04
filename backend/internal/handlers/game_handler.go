@@ -19,13 +19,14 @@ func NewGameHandler(service service.GameService) *GameHandler {
 
 func (h *GameHandler) ListGames(c *gin.Context) {
 	teamIdStr := c.Query("teamId")
+	includes := strings.Split(c.Query("include"), ",")
 	if teamIdStr != "" {
 		teamID, err := getIntQueryParam("teamId", c)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid team ID"})
 			return
 		}
-		games, err := h.service.ListGamesByTeamID(c.Request.Context(), teamID)
+		games, err := h.service.ListGamesByTeamID(c.Request.Context(), teamID, includes)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch games"})
 			return
@@ -33,8 +34,6 @@ func (h *GameHandler) ListGames(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"data": games})
 		return
 	}
-
-	includes := strings.Split(c.Query("include"), ",")
 
 	games, err := h.service.ListGames(c.Request.Context(), includes)
 	if err != nil {

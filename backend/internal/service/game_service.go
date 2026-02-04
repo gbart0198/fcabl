@@ -9,7 +9,7 @@ import (
 
 type GameService interface {
 	ListGames(ctx context.Context, includes []string) ([]models.GameResponse, error)
-	ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameResponse, error)
+	ListGamesByTeamID(ctx context.Context, teamID int64, includes []string) ([]models.GameResponse, error)
 	GetGame(ctx context.Context, gameID int64, includes []string) (models.GameResponse, error)
 	CreateGameWithScore(ctx context.Context, game models.CreateGameWithScoreRequest) (int64, error)
 	CreateGameWithoutScore(ctx context.Context, game models.CreateGameWithoutScoreRequest) (int64, error)
@@ -30,7 +30,7 @@ func (s *gameService) ListGames(ctx context.Context, includes []string) ([]model
 	return s.repo.ListGames(ctx, includes)
 }
 
-func (s *gameService) ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameResponse, error) {
+func (s *gameService) ListGamesByTeamID(ctx context.Context, teamID int64, includes []string) ([]models.GameResponse, error) {
 	return s.repo.ListGamesByTeamID(ctx, teamID)
 }
 

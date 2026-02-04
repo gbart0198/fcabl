@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"log/slog"
+	"slices"
 
 	"github.com/gbart/fcabl-api/internal/models"
 )
@@ -26,13 +28,25 @@ func NewGameRepository(queries *Queries) GameRepository {
 }
 
 func (r *gameRepository) ListGames(ctx context.Context, includes []string) ([]models.GameResponse, error) {
-	games, err := r.queries.ListGames(ctx)
-	if err != nil {
-		return nil, err
+	var games []models.GameResponse
+	var err error
+	if slices.Contains(includes, "games") {
+		games, err = r.queries.ListGamesWithTeams(ctx)
+		if err != nil {
+			slog.Error(err.Error())
+			return nil, err
+		}
+	} else {
+		games, err := r.queries.ListGames(ctx)
+		if err != nil {
+			slog.Error(err.Error())
+			return nil, err
+		}
+
 	}
 	gameResponses := make([]models.GameResponse, len(games))
 	for i, game := range games {
-		gameResponses[i] = game.gameToGameResponse()
+		gameResponses[i] = game.toGameResponse()
 	}
 	return gameResponses, nil
 }
@@ -44,7 +58,7 @@ func (r *gameRepository) ListGamesByTeamID(ctx context.Context, teamID int64) ([
 	}
 	gameResponses := make([]models.GameResponse, len(games))
 	for i, game := range games {
-		gameResponses[i] = game.rowToGameResponse()
+		gameResponses[i] = game.toGameResponse()
 	}
 
 	return gameResponses, nil
@@ -55,7 +69,7 @@ func (r *gameRepository) GetGame(ctx context.Context, gameID int64, includes []s
 	if err != nil {
 		return models.GameResponse{}, err
 	}
-	return game.gameToGameResponse(), nil
+	return game.toGameResponse(), nil
 }
 
 func (r *gameRepository) CreateGameWithScore(ctx context.Context, game models.CreateGameWithScoreRequest) (int64, error) {
@@ -105,7 +119,7 @@ func (r *gameRepository) DeleteGame(ctx context.Context, gameID int64) error {
 // Helper functions to convert DB rows to response models
 // ----------------------------------------------------------------------------
 
-func (r *Game) gameToGameResponse() models.GameResponse {
+func (r *Game) toGameResponse() models.GameResponse {
 	return models.GameResponse{
 		ID:         r.ID,
 		HomeTeamID: r.HomeTeamID,
@@ -117,7 +131,7 @@ func (r *Game) gameToGameResponse() models.GameResponse {
 	}
 }
 
-func (r *ListGamesByTeamRow) rowToGameResponse() models.GameResponse {
+func (r *ListGamesByTeamRow) toGameResponse() models.GameResponse {
 	return models.GameResponse{
 		ID:           r.ID,
 		HomeTeamID:   r.HomeTeamID,
