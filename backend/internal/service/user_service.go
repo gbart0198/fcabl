@@ -12,9 +12,9 @@ import (
 
 type UserService interface {
 	ListUsers(ctx context.Context, includes []string) ([]models.UserResponse, error)
-	GetUserByID(ctx context.Context, userID int64) (models.UserDetailedResponse, error)
-	GetUserByEmail(ctx context.Context, email string) (models.UserDetailedResponse, error)
-	CreateUser(ctx context.Context, user models.CreateUserRequest) (models.UserDetailedResponse, error)
+	GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error)
+	GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error)
+	CreateUser(ctx context.Context, user models.CreateUserRequest) (models.UserResponse, error)
 	UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error
 	PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error
 	DeleteUser(ctx context.Context, userID int64) error
@@ -37,21 +37,21 @@ func (s *userService) ListUsers(ctx context.Context, includes []string) ([]model
 	return s.repo.ListUsers(ctx)
 }
 
-func (s *userService) GetUserByID(ctx context.Context, userID int64) (models.UserDetailedResponse, error) {
+func (s *userService) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
 	return s.repo.GetUserByID(ctx, userID)
 }
-func (s *userService) GetUserByEmail(ctx context.Context, email string) (models.UserDetailedResponse, error) {
+func (s *userService) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
 	return s.repo.GetUserByEmail(ctx, email)
 }
-func (s *userService) CreateUser(ctx context.Context, user models.CreateUserRequest) (models.UserDetailedResponse, error) {
+func (s *userService) CreateUser(ctx context.Context, user models.CreateUserRequest) (models.UserResponse, error) {
 	if err := s.passwordService.VerifyPasswordStrength(user.Password); err != nil {
-		return models.UserDetailedResponse{}, err
+		return models.UserResponse{}, err
 	}
 
 	hashedPassword, err := s.passwordService.HashPassword(user.Password)
 	if err != nil {
 		slog.Error(err.Error())
-		return models.UserDetailedResponse{}, err
+		return models.UserResponse{}, err
 	}
 
 	return s.repo.CreateUser(ctx, user, hashedPassword)

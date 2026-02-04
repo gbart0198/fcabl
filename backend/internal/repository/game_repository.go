@@ -7,9 +7,9 @@ import (
 )
 
 type GameRepository interface {
-	ListGames(ctx context.Context, includes []string) ([]models.GameDetailedResponse, error)
-	ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailedResponse, error)
-	GetGame(ctx context.Context, gameID int64, includes []string) (models.GameDetailedResponse, error)
+	ListGames(ctx context.Context, includes []string) ([]models.GameResponse, error)
+	ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameResponse, error)
+	GetGame(ctx context.Context, gameID int64, includes []string) (models.GameResponse, error)
 	CreateGameWithScore(ctx context.Context, game models.CreateGameWithScoreRequest) (int64, error)
 	CreateGameWithoutScore(ctx context.Context, game models.CreateGameWithoutScoreRequest) (int64, error)
 	UpdateGame(ctx context.Context, gameID int64, game models.UpdateGameRequest) error
@@ -25,35 +25,35 @@ func NewGameRepository(queries *Queries) GameRepository {
 	return &gameRepository{queries: queries}
 }
 
-func (r *gameRepository) ListGames(ctx context.Context, includes []string) ([]models.GameDetailedResponse, error) {
+func (r *gameRepository) ListGames(ctx context.Context, includes []string) ([]models.GameResponse, error) {
 	games, err := r.queries.ListGames(ctx)
 	if err != nil {
 		return nil, err
 	}
-	gameResponses := make([]models.GameDetailedResponse, len(games))
+	gameResponses := make([]models.GameResponse, len(games))
 	for i, game := range games {
 		gameResponses[i] = game.gameToGameResponse()
 	}
 	return gameResponses, nil
 }
 
-func (r *gameRepository) ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailedResponse, error) {
+func (r *gameRepository) ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameResponse, error) {
 	games, err := r.queries.ListGamesByTeam(ctx, teamID)
 	if err != nil {
 		return nil, err
 	}
-	gameResponses := make([]models.GameDetailedResponse, len(games))
+	gameResponses := make([]models.GameResponse, len(games))
 	for i, game := range games {
-		gameResponses[i] = game.rowToGameDetailedResponse()
+		gameResponses[i] = game.rowToGameResponse()
 	}
 
 	return gameResponses, nil
 }
 
-func (r *gameRepository) GetGame(ctx context.Context, gameID int64, includes []string) (models.GameDetailedResponse, error) {
+func (r *gameRepository) GetGame(ctx context.Context, gameID int64, includes []string) (models.GameResponse, error) {
 	game, err := r.queries.GetGameById(ctx, gameID)
 	if err != nil {
-		return models.GameDetailedResponse{}, err
+		return models.GameResponse{}, err
 	}
 	return game.gameToGameResponse(), nil
 }
@@ -105,8 +105,8 @@ func (r *gameRepository) DeleteGame(ctx context.Context, gameID int64) error {
 // Helper functions to convert DB rows to response models
 // ----------------------------------------------------------------------------
 
-func (r *Game) gameToGameResponse() models.GameDetailedResponse {
-	return models.GameDetailedResponse{
+func (r *Game) gameToGameResponse() models.GameResponse {
+	return models.GameResponse{
 		ID:         r.ID,
 		HomeTeamID: r.HomeTeamID,
 		AwayTeamID: r.AwayTeamID,
@@ -117,8 +117,8 @@ func (r *Game) gameToGameResponse() models.GameDetailedResponse {
 	}
 }
 
-func (r *ListGamesByTeamRow) rowToGameDetailedResponse() models.GameDetailedResponse {
-	return models.GameDetailedResponse{
+func (r *ListGamesByTeamRow) rowToGameResponse() models.GameResponse {
+	return models.GameResponse{
 		ID:           r.ID,
 		HomeTeamID:   r.HomeTeamID,
 		AwayTeamID:   r.AwayTeamID,

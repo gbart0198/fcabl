@@ -11,10 +11,10 @@ import (
 )
 
 type MockGameRepo struct {
-	mockGamesDetailedResponse []models.GameDetailedResponse
-	mockGameDetailedResponse  models.GameDetailedResponse
-	createdGameID             int64
-	mockErr                   error
+	mockGamesResponse []models.GameResponse
+	mockGameResponse  models.GameResponse
+	createdGameID     int64
+	mockErr           error
 
 	lastIncludes []string
 
@@ -26,20 +26,20 @@ type MockGameRepo struct {
 	lastPartialUpdateReq      *models.PartialUpdateGameRequest
 }
 
-func (m *MockGameRepo) ListGames(ctx context.Context, includes []string) ([]models.GameDetailedResponse, error) {
+func (m *MockGameRepo) ListGames(ctx context.Context, includes []string) ([]models.GameResponse, error) {
 	m.lastIncludes = includes
-	return m.mockGamesDetailedResponse, m.mockErr
+	return m.mockGamesResponse, m.mockErr
 }
 
-func (m *MockGameRepo) ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailedResponse, error) {
+func (m *MockGameRepo) ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameResponse, error) {
 	m.lastTeamID = teamID
-	return m.mockGamesDetailedResponse, m.mockErr
+	return m.mockGamesResponse, m.mockErr
 }
 
-func (m *MockGameRepo) GetGame(ctx context.Context, gameID int64, includes []string) (models.GameDetailedResponse, error) {
+func (m *MockGameRepo) GetGame(ctx context.Context, gameID int64, includes []string) (models.GameResponse, error) {
 	m.lastGameID = gameID
 	m.lastIncludes = includes
-	return m.mockGameDetailedResponse, m.mockErr
+	return m.mockGameResponse, m.mockErr
 }
 
 func (m *MockGameRepo) CreateGameWithScore(ctx context.Context, game models.CreateGameWithScoreRequest) (int64, error) {
@@ -69,10 +69,10 @@ func (m *MockGameRepo) DeleteGame(ctx context.Context, gameID int64) error {
 	return m.mockErr
 }
 
-func createMockGameDetailedResponse(id int64) models.GameDetailedResponse {
+func createMockGameResponse(id int64) models.GameResponse {
 	homeName := "Team A"
 	awayName := "Team B"
-	return models.GameDetailedResponse{
+	return models.GameResponse{
 		ID:           id,
 		HomeTeamID:   1,
 		AwayTeamID:   2,
@@ -86,11 +86,11 @@ func createMockGameDetailedResponse(id int64) models.GameDetailedResponse {
 }
 
 func TestListGames_Success(t *testing.T) {
-	mockData := []models.GameDetailedResponse{
-		createMockGameDetailedResponse(1),
-		createMockGameDetailedResponse(2),
+	mockData := []models.GameResponse{
+		createMockGameResponse(1),
+		createMockGameResponse(2),
 	}
-	mockRepo := &MockGameRepo{mockGamesDetailedResponse: mockData}
+	mockRepo := &MockGameRepo{mockGamesResponse: mockData}
 	svc := NewGameService(mockRepo)
 	ctx := context.Background()
 	includes := []string{"teams"}
@@ -139,10 +139,10 @@ func TestListGames_IncludesForwarded(t *testing.T) {
 }
 
 func TestListGamesByTeamID_Success(t *testing.T) {
-	mockData := []models.GameDetailedResponse{
-		createMockGameDetailedResponse(1),
+	mockData := []models.GameResponse{
+		createMockGameResponse(1),
 	}
-	mockRepo := &MockGameRepo{mockGamesDetailedResponse: mockData}
+	mockRepo := &MockGameRepo{mockGamesResponse: mockData}
 	svc := NewGameService(mockRepo)
 	ctx := context.Background()
 	teamID := int64(5)
@@ -178,8 +178,8 @@ func TestListGamesByTeamID_Error(t *testing.T) {
 }
 
 func TestGetGame_Success(t *testing.T) {
-	mockData := createMockGameDetailedResponse(1)
-	mockRepo := &MockGameRepo{mockGameDetailedResponse: mockData}
+	mockData := createMockGameResponse(1)
+	mockRepo := &MockGameRepo{mockGameResponse: mockData}
 	svc := NewGameService(mockRepo)
 	ctx := context.Background()
 	gameID := int64(1)

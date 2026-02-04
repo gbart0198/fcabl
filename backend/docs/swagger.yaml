@@ -87,7 +87,20 @@ definitions:
     - phoneNumber
     - role
     type: object
-  github_com_gbart_fcabl-api_internal_models.UserDetailedResponse:
+  github_com_gbart_fcabl-api_internal_models.UserIDResponse:
+    properties:
+      data:
+        example: 42
+        type: integer
+    type: object
+  github_com_gbart_fcabl-api_internal_models.UserListResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/github_com_gbart_fcabl-api_internal_models.UserResource'
+        type: array
+    type: object
+  github_com_gbart_fcabl-api_internal_models.UserResource:
     properties:
       createdAt:
         example: "2024-01-15T10:30:00Z"
@@ -114,41 +127,10 @@ definitions:
         example: "2024-01-15T10:30:00Z"
         type: string
     type: object
-  github_com_gbart_fcabl-api_internal_models.UserDetailedResponseWrapper:
+  github_com_gbart_fcabl-api_internal_models.UserResourceWrapper:
     properties:
       data:
-        $ref: '#/definitions/github_com_gbart_fcabl-api_internal_models.UserDetailedResponse'
-    type: object
-  github_com_gbart_fcabl-api_internal_models.UserIDResponse:
-    properties:
-      data:
-        example: 42
-        type: integer
-    type: object
-  github_com_gbart_fcabl-api_internal_models.UserListResponse:
-    properties:
-      data:
-        items:
-          $ref: '#/definitions/github_com_gbart_fcabl-api_internal_models.UserResponse'
-        type: array
-    type: object
-  github_com_gbart_fcabl-api_internal_models.UserResponse:
-    properties:
-      email:
-        example: john.doe@example.com
-        type: string
-      firstName:
-        example: John
-        type: string
-      id:
-        example: 1
-        type: integer
-      lastName:
-        example: Doe
-        type: string
-      role:
-        example: user
-        type: string
+        $ref: '#/definitions/github_com_gbart_fcabl-api_internal_models.UserResource'
     type: object
 host: localhost:8080
 info:
@@ -204,7 +186,7 @@ paths:
         "201":
           description: Created user
           schema:
-            $ref: '#/definitions/github_com_gbart_fcabl-api_internal_models.UserDetailedResponseWrapper'
+            $ref: '#/definitions/github_com_gbart_fcabl-api_internal_models.UserResourceWrapper'
         "400":
           description: Invalid user data
           schema:
@@ -263,7 +245,7 @@ paths:
         "200":
           description: User details
           schema:
-            $ref: '#/definitions/github_com_gbart_fcabl-api_internal_models.UserDetailedResponseWrapper'
+            $ref: '#/definitions/github_com_gbart_fcabl-api_internal_models.UserResourceWrapper'
         "400":
           description: Invalid user ID
           schema:

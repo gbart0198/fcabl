@@ -8,9 +8,9 @@ import (
 )
 
 type GameService interface {
-	ListGames(ctx context.Context, includes []string) ([]models.GameDetailedResponse, error)
-	ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailedResponse, error)
-	GetGame(ctx context.Context, gameID int64, includes []string) (models.GameDetailedResponse, error)
+	ListGames(ctx context.Context, includes []string) ([]models.GameResponse, error)
+	ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameResponse, error)
+	GetGame(ctx context.Context, gameID int64, includes []string) (models.GameResponse, error)
 	CreateGameWithScore(ctx context.Context, game models.CreateGameWithScoreRequest) (int64, error)
 	CreateGameWithoutScore(ctx context.Context, game models.CreateGameWithoutScoreRequest) (int64, error)
 	UpdateGame(ctx context.Context, gameID int64, game models.UpdateGameRequest) error
@@ -26,22 +26,15 @@ func NewGameService(repo repository.GameRepository) GameService {
 	return &gameService{repo: repo}
 }
 
-func (s *gameService) ListGames(ctx context.Context, includes []string) ([]models.GameDetailedResponse, error) {
-	games, err := s.repo.ListGames(ctx, includes)
-	if err != nil {
-		return nil, err
-	}
-
-	detailedGames := make([]models.GameDetailedResponse, len(games))
-
-	return detailedGames, nil
+func (s *gameService) ListGames(ctx context.Context, includes []string) ([]models.GameResponse, error) {
+	return s.repo.ListGames(ctx, includes)
 }
 
-func (s *gameService) ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailedResponse, error) {
+func (s *gameService) ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameResponse, error) {
 	return s.repo.ListGamesByTeamID(ctx, teamID)
 }
 
-func (s *gameService) GetGame(ctx context.Context, gameID int64, includes []string) (models.GameDetailedResponse, error) {
+func (s *gameService) GetGame(ctx context.Context, gameID int64, includes []string) (models.GameResponse, error) {
 	return s.repo.GetGame(ctx, gameID, includes)
 }
 

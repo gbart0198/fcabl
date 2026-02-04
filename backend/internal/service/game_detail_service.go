@@ -9,8 +9,8 @@ import (
 )
 
 type GameDetailService interface {
-	ListGameDetails(ctx context.Context, verbose bool) ([]models.GameDetailVerboseResponse, error)
-	ListGameDetailsByGameID(ctx context.Context, gameID int64, verbose bool) ([]models.GameDetailVerboseResponse, error)
+	ListGameDetails(ctx context.Context, verbose bool) ([]models.GameDetailResponse, error)
+	ListGameDetailsByGameID(ctx context.Context, gameID int64, verbose bool) ([]models.GameDetailResponse, error)
 	CreateGameDetail(ctx context.Context, req models.CreateGameDetailRequest) (int64, error)
 	UpdateGameDetailsScore(ctx context.Context, req models.UpdateGameDetailScoreRequest) error
 	DeleteGameDetail(ctx context.Context, id int64) error
@@ -27,7 +27,7 @@ func NewGameDetailService(repo repository.GameDetailRepository) GameDetailServic
 	return &gameDetailService{repo: repo}
 }
 
-func (s *gameDetailService) ListGameDetails(ctx context.Context, verbose bool) ([]models.GameDetailVerboseResponse, error) {
+func (s *gameDetailService) ListGameDetails(ctx context.Context, verbose bool) ([]models.GameDetailResponse, error) {
 	if verbose {
 		games, err := s.repo.ListGameDetailsVerbose(ctx)
 		if err != nil {
@@ -39,15 +39,11 @@ func (s *gameDetailService) ListGameDetails(ctx context.Context, verbose bool) (
 		if err != nil {
 			return nil, err
 		}
-		var gameDetails []models.GameDetailVerboseResponse
-		for _, game := range games {
-			gameDetails = append(gameDetails, game.ToVerbose())
-		}
-		return gameDetails, nil
+		return games, nil
 	}
 }
 
-func (s *gameDetailService) ListGameDetailsByGameID(ctx context.Context, gameID int64, verbose bool) ([]models.GameDetailVerboseResponse, error) {
+func (s *gameDetailService) ListGameDetailsByGameID(ctx context.Context, gameID int64, verbose bool) ([]models.GameDetailResponse, error) {
 	if verbose {
 		games, err := s.repo.ListGameDetailsByGameIDVerbose(ctx, gameID)
 		if err != nil {
@@ -59,11 +55,7 @@ func (s *gameDetailService) ListGameDetailsByGameID(ctx context.Context, gameID 
 		if err != nil {
 			return nil, err
 		}
-		var gameDetails []models.GameDetailVerboseResponse
-		for _, game := range games {
-			gameDetails = append(gameDetails, game.ToVerbose())
-		}
-		return gameDetails, nil
+		return games, nil
 	}
 }
 

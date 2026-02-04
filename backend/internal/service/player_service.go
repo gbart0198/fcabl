@@ -10,11 +10,11 @@ import (
 
 type PlayerService interface {
 	ListPlayers(ctx context.Context, userID *int64, teamID *int64) ([]models.PlayerResponse, error)
-	ListPlayersWithUsers(ctx context.Context) ([]models.PlayerWithUserResponse, error)
-	GetPlayer(ctx context.Context, playerID int64) (models.PlayerDetailedResponse, error)
-	GetPlayerWithUser(ctx context.Context, playerID int64) (models.PlayerWithUserResponse, error)
-	GetPlayerWithTeam(ctx context.Context, playerID int64) (models.PlayerWithUserResponse, error)
-	CreatePlayer(ctx context.Context, player models.CreatePlayerRequest) (models.PlayerDetailedResponse, error)
+	ListPlayersWithUsers(ctx context.Context) ([]models.PlayerResponse, error)
+	GetPlayer(ctx context.Context, playerID int64) (models.PlayerResponse, error)
+	GetPlayerWithUser(ctx context.Context, playerID int64) (models.PlayerResponse, error)
+	GetPlayerWithTeam(ctx context.Context, playerID int64) (models.PlayerResponse, error)
+	CreatePlayer(ctx context.Context, player models.CreatePlayerRequest) (models.PlayerResponse, error)
 	UpdatePlayer(ctx context.Context, playerID int64, player models.UpdatePlayerRequest) error
 	UpdatePlayerTeam(ctx context.Context, playerID int64, teamID pgtype.Int8) error
 	UpdatePlayerRegistrationStatus(ctx context.Context, playerID int64, feeRemainder int32) error
@@ -39,23 +39,23 @@ func (s *playerService) ListPlayers(ctx context.Context, userID *int64, teamID *
 	return s.repository.ListPlayers(ctx)
 }
 
-func (s *playerService) ListPlayersWithUsers(ctx context.Context) ([]models.PlayerWithUserResponse, error) {
+func (s *playerService) ListPlayersWithUsers(ctx context.Context) ([]models.PlayerResponse, error) {
 	return s.repository.ListPlayersWithUsers(ctx)
 }
 
-func (s *playerService) GetPlayer(ctx context.Context, playerID int64) (models.PlayerDetailedResponse, error) {
+func (s *playerService) GetPlayer(ctx context.Context, playerID int64) (models.PlayerResponse, error) {
 	return s.repository.GetPlayer(ctx, playerID)
 }
 
-func (s *playerService) GetPlayerWithUser(ctx context.Context, playerID int64) (models.PlayerWithUserResponse, error) {
+func (s *playerService) GetPlayerWithUser(ctx context.Context, playerID int64) (models.PlayerResponse, error) {
 	return s.repository.GetPlayerWithUser(ctx, playerID)
 }
 
-func (s *playerService) GetPlayerWithTeam(ctx context.Context, playerID int64) (models.PlayerWithUserResponse, error) {
+func (s *playerService) GetPlayerWithTeam(ctx context.Context, playerID int64) (models.PlayerResponse, error) {
 	return s.repository.GetPlayerWithTeam(ctx, playerID)
 }
 
-func (s *playerService) CreatePlayer(ctx context.Context, player models.CreatePlayerRequest) (models.PlayerDetailedResponse, error) {
+func (s *playerService) CreatePlayer(ctx context.Context, player models.CreatePlayerRequest) (models.PlayerResponse, error) {
 	return s.repository.CreatePlayer(ctx, player)
 }
 

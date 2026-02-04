@@ -73,7 +73,7 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 
 	return models.AuthResponse{
 		Token: token,
-		User:  toUserResponse(user),
+		User:  user,
 	}, nil
 }
 
@@ -103,8 +103,8 @@ func (s *authService) Login(ctx context.Context, req models.LoginRequest) (model
 		User: models.UserResponse{
 			ID:        userWithPassword.ID,
 			Email:     userWithPassword.Email,
-			FirstName: userWithPassword.FirstName,
-			LastName:  userWithPassword.LastName,
+			FirstName: &userWithPassword.FirstName,
+			LastName:  &userWithPassword.LastName,
 			Role:      userWithPassword.Role,
 		},
 	}, nil
@@ -125,7 +125,7 @@ func (s *authService) VerifyToken(ctx context.Context, token string) (models.Use
 		return models.UserResponse{}, errors.New("verification failed")
 	}
 
-	return toUserResponse(user), nil
+	return user, nil
 }
 
 func (s *authService) RequestPasswordReset(ctx context.Context, email string) (string, error) {
@@ -174,12 +174,5 @@ func (s *authService) ResetPassword(ctx context.Context, token string, newPasswo
 	return errors.New("reset password not fully implemented - need token verification and user update")
 }
 
-func toUserResponse(user models.UserDetailedResponse) models.UserResponse {
-	return models.UserResponse{
-		ID:        user.ID,
-		Email:     user.Email,
-		FirstName: user.FirstName,
-		LastName:  user.LastName,
-		Role:      user.Role,
-	}
-}
+// Deprecated: kept temporarily for compatibility; prefer using UserResource directly.
+func toUserResponse(user models.UserResponse) models.UserResponse { return user }

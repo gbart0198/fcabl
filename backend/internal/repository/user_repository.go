@@ -10,10 +10,10 @@ import (
 
 type UserRepository interface {
 	ListUsers(ctx context.Context) ([]models.UserResponse, error)
-	GetUserByID(ctx context.Context, userID int64) (models.UserDetailedResponse, error)
-	GetUserByEmail(ctx context.Context, email string) (models.UserDetailedResponse, error)
-	GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPassword, error)
-	CreateUser(ctx context.Context, user models.CreateUserRequest, hashedPassword string) (models.UserDetailedResponse, error)
+	GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error)
+	GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error)
+	GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPasswordResponse, error)
+	CreateUser(ctx context.Context, user models.CreateUserRequest, hashedPassword string) (models.UserResponse, error)
 	UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error
 	PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error
 	DeleteUser(ctx context.Context, userID int64) error
@@ -42,34 +42,34 @@ func (r *userRepository) ListUsers(ctx context.Context) ([]models.UserResponse, 
 	return users, nil
 }
 
-func (r *userRepository) GetUserByID(ctx context.Context, userID int64) (models.UserDetailedResponse, error) {
+func (r *userRepository) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
 	userRow, err := r.queries.GetUserById(ctx, userID)
 	if err != nil {
-		return models.UserDetailedResponse{}, err
+		return models.UserResponse{}, err
 	}
 
 	return userRow.toUserDetailedResponse(), nil
 }
 
-func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (models.UserDetailedResponse, error) {
+func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
 	userRow, err := r.queries.GetUserByEmail(ctx, email)
 	if err != nil {
-		return models.UserDetailedResponse{}, err
+		return models.UserResponse{}, err
 	}
 
 	return userRow.toUserDetailedResponse(), nil
 }
 
-func (r *userRepository) GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPassword, error) {
+func (r *userRepository) GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPasswordResponse, error) {
 	userRow, err := r.queries.GetUserByEmailWithPassword(ctx, email)
 	if err != nil {
-		return models.UserWithPassword{}, err
+		return models.UserWithPasswordResponse{}, err
 	}
 
 	return userRow.toUserWithPasswordResponse(), nil
 }
 
-func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserRequest, hashedPassword string) (models.UserDetailedResponse, error) {
+func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserRequest, hashedPassword string) (models.UserResponse, error) {
 	newUser, err := r.queries.CreateUser(ctx, CreateUserParams{
 		Email:        user.Email,
 		FirstName:    user.FirstName,
@@ -79,7 +79,7 @@ func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserR
 		PhoneNumber:  user.PhoneNumber,
 	})
 	if err != nil {
-		return models.UserDetailedResponse{}, err
+		return models.UserResponse{}, err
 	}
 	return newUser.toUserDetailedResponse(), nil
 }
@@ -129,53 +129,53 @@ func (u *ListUsersRow) toUserResponse() models.UserResponse {
 	return models.UserResponse{
 		ID:        u.ID,
 		Email:     u.Email,
-		FirstName: u.FirstName,
-		LastName:  u.LastName,
+		FirstName: &u.FirstName,
+		LastName:  &u.LastName,
 		Role:      stringPtr(u.Role),
 	}
 }
 
-func (u *GetUserByIdRow) toUserDetailedResponse() models.UserDetailedResponse {
-	return models.UserDetailedResponse{
+func (u *GetUserByIdRow) toUserDetailedResponse() models.UserResponse {
+	return models.UserResponse{
 		ID:          u.ID,
 		Email:       u.Email,
 		PhoneNumber: stringPtr(u.PhoneNumber),
-		FirstName:   u.FirstName,
-		LastName:    u.LastName,
+		FirstName:   &u.FirstName,
+		LastName:    &u.LastName,
 		Role:        stringPtr(u.Role),
 		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
 		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
 	}
 }
 
-func (u *GetUserByEmailRow) toUserDetailedResponse() models.UserDetailedResponse {
-	return models.UserDetailedResponse{
+func (u *GetUserByEmailRow) toUserDetailedResponse() models.UserResponse {
+	return models.UserResponse{
 		ID:          u.ID,
 		Email:       u.Email,
 		PhoneNumber: stringPtr(u.PhoneNumber),
-		FirstName:   u.FirstName,
-		LastName:    u.LastName,
+		FirstName:   &u.FirstName,
+		LastName:    &u.LastName,
 		Role:        stringPtr(u.Role),
 		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
 		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
 	}
 }
 
-func (u *User) toUserDetailedResponse() models.UserDetailedResponse {
-	return models.UserDetailedResponse{
+func (u *User) toUserDetailedResponse() models.UserResponse {
+	return models.UserResponse{
 		ID:          u.ID,
 		Email:       u.Email,
 		PhoneNumber: stringPtr(u.PhoneNumber),
-		FirstName:   u.FirstName,
-		LastName:    u.LastName,
+		FirstName:   &u.FirstName,
+		LastName:    &u.LastName,
 		Role:        stringPtr(u.Role),
 		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
 		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
 	}
 }
 
-func (u *User) toUserWithPasswordResponse() models.UserWithPassword {
-	return models.UserWithPassword{
+func (u *User) toUserWithPasswordResponse() models.UserWithPasswordResponse {
+	return models.UserWithPasswordResponse{
 		ID:           u.ID,
 		Email:        u.Email,
 		PhoneNumber:  stringPtr(u.PhoneNumber),

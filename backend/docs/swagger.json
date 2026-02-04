@@ -84,7 +84,7 @@
                     "201": {
                         "description": "Created user",
                         "schema": {
-                            "$ref": "#/definitions/github_com_gbart_fcabl-api_internal_models.UserDetailedResponseWrapper"
+                            "$ref": "#/definitions/github_com_gbart_fcabl-api_internal_models.UserResourceWrapper"
                         }
                     },
                     "400": {
@@ -129,7 +129,7 @@
                     "200": {
                         "description": "User details",
                         "schema": {
-                            "$ref": "#/definitions/github_com_gbart_fcabl-api_internal_models.UserDetailedResponseWrapper"
+                            "$ref": "#/definitions/github_com_gbart_fcabl-api_internal_models.UserResourceWrapper"
                         }
                     },
                     "400": {
@@ -455,7 +455,27 @@
                 }
             }
         },
-        "github_com_gbart_fcabl-api_internal_models.UserDetailedResponse": {
+        "github_com_gbart_fcabl-api_internal_models.UserIDResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "integer",
+                    "example": 42
+                }
+            }
+        },
+        "github_com_gbart_fcabl-api_internal_models.UserListResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_gbart_fcabl-api_internal_models.UserResource"
+                    }
+                }
+            }
+        },
+        "github_com_gbart_fcabl-api_internal_models.UserResource": {
             "type": "object",
             "properties": {
                 "createdAt": {
@@ -492,56 +512,11 @@
                 }
             }
         },
-        "github_com_gbart_fcabl-api_internal_models.UserDetailedResponseWrapper": {
+        "github_com_gbart_fcabl-api_internal_models.UserResourceWrapper": {
             "type": "object",
             "properties": {
                 "data": {
-                    "$ref": "#/definitions/github_com_gbart_fcabl-api_internal_models.UserDetailedResponse"
-                }
-            }
-        },
-        "github_com_gbart_fcabl-api_internal_models.UserIDResponse": {
-            "type": "object",
-            "properties": {
-                "data": {
-                    "type": "integer",
-                    "example": 42
-                }
-            }
-        },
-        "github_com_gbart_fcabl-api_internal_models.UserListResponse": {
-            "type": "object",
-            "properties": {
-                "data": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/github_com_gbart_fcabl-api_internal_models.UserResponse"
-                    }
-                }
-            }
-        },
-        "github_com_gbart_fcabl-api_internal_models.UserResponse": {
-            "type": "object",
-            "properties": {
-                "email": {
-                    "type": "string",
-                    "example": "john.doe@example.com"
-                },
-                "firstName": {
-                    "type": "string",
-                    "example": "John"
-                },
-                "id": {
-                    "type": "integer",
-                    "example": 1
-                },
-                "lastName": {
-                    "type": "string",
-                    "example": "Doe"
-                },
-                "role": {
-                    "type": "string",
-                    "example": "user"
+                    "$ref": "#/definitions/github_com_gbart_fcabl-api_internal_models.UserResource"
                 }
             }
         }

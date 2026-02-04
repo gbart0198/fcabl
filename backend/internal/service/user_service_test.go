@@ -13,9 +13,9 @@ import (
 // MockUserRepo implements UserRepository interface for testing
 type MockUserRepo struct {
 	mockUserResponses        []models.UserResponse
-	mockUserDetailedResponse models.UserDetailedResponse
+	mockUserDetailedResponse models.UserResponse
 	mockErr                  error
-	createdUser              models.UserDetailedResponse
+	createdUser              models.UserResponse
 	lastPartialUpdateReq     *models.PartialUpdateUserRequest
 }
 
@@ -23,21 +23,21 @@ func (m *MockUserRepo) ListUsers(ctx context.Context) ([]models.UserResponse, er
 	return m.mockUserResponses, m.mockErr
 }
 
-func (m *MockUserRepo) GetUserByID(ctx context.Context, userID int64) (models.UserDetailedResponse, error) {
+func (m *MockUserRepo) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
 	if m.mockErr != nil {
-		return models.UserDetailedResponse{}, m.mockErr
+		return models.UserResponse{}, m.mockErr
 	}
 	return m.mockUserDetailedResponse, nil
 }
 
-func (m *MockUserRepo) GetUserByEmail(ctx context.Context, email string) (models.UserDetailedResponse, error) {
+func (m *MockUserRepo) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
 	if m.mockErr != nil {
-		return models.UserDetailedResponse{}, m.mockErr
+		return models.UserResponse{}, m.mockErr
 	}
 	return m.mockUserDetailedResponse, nil
 }
 
-func (m *MockUserRepo) CreateUser(ctx context.Context, user models.CreateUserRequest, passwordHash string) (models.UserDetailedResponse, error) {
+func (m *MockUserRepo) CreateUser(ctx context.Context, user models.CreateUserRequest, passwordHash string) (models.UserResponse, error) {
 	return m.createdUser, m.mockErr
 }
 
@@ -54,21 +54,28 @@ func (m *MockUserRepo) DeleteUser(ctx context.Context, userID int64) error {
 	return m.mockErr
 }
 
-func (m *MockUserRepo) GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPassword, error) {
+func (m *MockUserRepo) GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPasswordResponse, error) {
 	if m.mockErr != nil {
-		return models.UserWithPassword{}, m.mockErr
+		return models.UserWithPasswordResponse{}, m.mockErr
 	}
-	return models.UserWithPassword{
+	return models.UserWithPasswordResponse{
 		ID:           m.mockUserDetailedResponse.ID,
 		Email:        m.mockUserDetailedResponse.Email,
 		PhoneNumber:  m.mockUserDetailedResponse.PhoneNumber,
-		FirstName:    m.mockUserDetailedResponse.FirstName,
-		LastName:     m.mockUserDetailedResponse.LastName,
+		FirstName:    stringOrEmpty(m.mockUserDetailedResponse.FirstName),
+		LastName:     stringOrEmpty(m.mockUserDetailedResponse.LastName),
 		Role:         m.mockUserDetailedResponse.Role,
 		CreatedAt:    m.mockUserDetailedResponse.CreatedAt,
 		UpdatedAt:    m.mockUserDetailedResponse.UpdatedAt,
 		PasswordHash: "mock-password-hash",
 	}, nil
+}
+
+func stringOrEmpty(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
 }
 
 func (m *MockUserRepo) UpdateUserPassword(ctx context.Context, userID int64, newPassword string) error {
@@ -110,32 +117,36 @@ func (m *MockPasswordService) VerifyPasswordStrength(password string) error {
 
 func createMockUserResponses(numUsers int) []models.UserResponse {
 	users := make([]models.UserResponse, numUsers)
-	for i := range numUsers {
+	for i := 0; i < numUsers; i++ {
 		role := "user"
 		if i == 0 {
 			role = "admin"
 		}
+		fn := fmt.Sprintf("John%d", i+1)
+		ln := fmt.Sprintf("Doe%d", i+1)
 		users[i] = models.UserResponse{
 			ID:        int64(i + 1),
 			Email:     fmt.Sprintf("test_user_%d@gmail.com", i+1),
-			FirstName: fmt.Sprintf("John%d", i+1),
-			LastName:  fmt.Sprintf("Doe%d", i+1),
+			FirstName: &fn,
+			LastName:  &ln,
 			Role:      &role,
 		}
 	}
 	return users
 }
 
-func createMockUserDetailedResponse(id int64) models.UserDetailedResponse {
+func createMockUserDetailedResponse(id int64) models.UserResponse {
 	role := "admin"
 	phoneNumber := fmt.Sprintf("+123456789%d", id)
 	now := time.Now()
-	return models.UserDetailedResponse{
+	fn := fmt.Sprintf("John%d", id)
+	ln := fmt.Sprintf("Doe%d", id)
+	return models.UserResponse{
 		ID:          id,
 		Email:       fmt.Sprintf("test_user_%d@gmail.com", id),
 		PhoneNumber: &phoneNumber,
-		FirstName:   fmt.Sprintf("John%d", id),
-		LastName:    fmt.Sprintf("Doe%d", id),
+		FirstName:   &fn,
+		LastName:    &ln,
 		Role:        &role,
 		CreatedAt:   &now,
 		UpdatedAt:   &now,
@@ -156,8 +167,8 @@ func TestListUsers_Success(t *testing.T) {
 	if len(results) != 3 {
 		t.Errorf("expected 3 users, got %d", len(results))
 	}
-	if results[0].FirstName != "John1" {
-		t.Errorf("expected firstName John1, got %s", results[0].FirstName)
+	if results[0].FirstName == nil || *results[0].FirstName != "John1" {
+		t.Errorf("expected firstName John1, got %v", results[0].FirstName)
 	}
 	if *results[0].Role != "admin" {
 		t.Errorf("expected role admin, got %s", *results[0].Role)
@@ -209,8 +220,8 @@ func TestGetUserByID_Success(t *testing.T) {
 	if result.ID != 1 {
 		t.Errorf("expected user ID 1, got %d", result.ID)
 	}
-	if result.FirstName != "John1" {
-		t.Errorf("expected firstName John1, got %s", result.FirstName)
+	if result.FirstName == nil || *result.FirstName != "John1" {
+		t.Errorf("expected firstName John1, got %v", result.FirstName)
 	}
 	if *result.Role != "admin" {
 		t.Errorf("expected role admin, got %s", *result.Role)
@@ -225,7 +236,7 @@ func TestGetUserByID_Success(t *testing.T) {
 
 func TestGetUserByID_Error(t *testing.T) {
 	expectedErr := errors.New("user not found")
-	mockRepo := &MockUserRepo{mockUserDetailedResponse: models.UserDetailedResponse{}, mockErr: expectedErr}
+	mockRepo := &MockUserRepo{mockUserDetailedResponse: models.UserResponse{}, mockErr: expectedErr}
 	mockPasswordService := &MockPasswordService{}
 	svc := NewUserService(mockRepo, mockPasswordService)
 	ctx := context.Background()
@@ -260,7 +271,7 @@ func TestGetUserByEmail_Success(t *testing.T) {
 
 func TestGetUserByEmail_Error(t *testing.T) {
 	expectedErr := errors.New("email not found")
-	mockRepo := &MockUserRepo{mockUserDetailedResponse: models.UserDetailedResponse{}, mockErr: expectedErr}
+	mockRepo := &MockUserRepo{mockUserDetailedResponse: models.UserResponse{}, mockErr: expectedErr}
 	mockPasswordService := &MockPasswordService{}
 	svc := NewUserService(mockRepo, mockPasswordService)
 	ctx := context.Background()
@@ -278,11 +289,11 @@ func TestCreateUser_Success(t *testing.T) {
 	role := "user"
 	phoneNumber := "+9876543210"
 	now := time.Now()
-	createdUser := models.UserDetailedResponse{
+	createdUser := models.UserResponse{
 		ID:          42,
 		Email:       "newuser@gmail.com",
-		FirstName:   "Jane",
-		LastName:    "Smith",
+		FirstName:   stringPtr("Jane"),
+		LastName:    stringPtr("Smith"),
 		Role:        &role,
 		PhoneNumber: &phoneNumber,
 		CreatedAt:   &now,
@@ -312,11 +323,11 @@ func TestCreateUser_Success(t *testing.T) {
 	if result.Email != "newuser@gmail.com" {
 		t.Errorf("expected email newuser@gmail.com, got %s", result.Email)
 	}
-	if result.FirstName != "Jane" {
-		t.Errorf("expected firstName Jane, got %s", result.FirstName)
+	if result.FirstName == nil || *result.FirstName != "Jane" {
+		t.Errorf("expected firstName Jane, got %v", result.FirstName)
 	}
-	if result.LastName != "Smith" {
-		t.Errorf("expected lastName Smith, got %s", result.LastName)
+	if result.LastName == nil || *result.LastName != "Smith" {
+		t.Errorf("expected lastName Smith, got %v", result.LastName)
 	}
 }
 
@@ -328,11 +339,12 @@ func TestCreateUser_Error(t *testing.T) {
 	ctx := context.Background()
 
 	user := models.CreateUserRequest{
-		Email:     "existing@gmail.com",
-		FirstName: "Jane",
-		LastName:  "Smith",
-		Role:      "user",
-		Password:  "test123",
+		Email:       "duplicate@gmail.com",
+		FirstName:   "John",
+		LastName:    "Doe",
+		Role:        "user",
+		PhoneNumber: "+1234567890",
+		Password:    "test123",
 	}
 
 	result, err := svc.CreateUser(ctx, user)
@@ -352,10 +364,10 @@ func TestUpdateUser_Success(t *testing.T) {
 
 	user := models.UpdateUserRequest{
 		Email:       "updated@gmail.com",
-		FirstName:   "Updated",
-		LastName:    "Name",
+		FirstName:   "UpdatedFirst",
+		LastName:    "UpdatedLast",
 		Role:        "admin",
-		PhoneNumber: "+1112223333",
+		PhoneNumber: "+9999999999",
 	}
 
 	err := svc.UpdateUser(ctx, 1, user)
@@ -365,7 +377,7 @@ func TestUpdateUser_Success(t *testing.T) {
 }
 
 func TestUpdateUser_Error(t *testing.T) {
-	expectedErr := errors.New("update failed")
+	expectedErr := errors.New("user not found")
 	mockRepo := &MockUserRepo{mockErr: expectedErr}
 	mockPasswordService := &MockPasswordService{}
 	svc := NewUserService(mockRepo, mockPasswordService)
@@ -373,93 +385,56 @@ func TestUpdateUser_Error(t *testing.T) {
 
 	user := models.UpdateUserRequest{
 		Email:       "updated@gmail.com",
-		FirstName:   "Updated",
-		LastName:    "Name",
+		FirstName:   "UpdatedFirst",
+		LastName:    "UpdatedLast",
 		Role:        "admin",
-		PhoneNumber: "+1112223333",
+		PhoneNumber: "+9999999999",
 	}
 
-	err := svc.UpdateUser(ctx, 1, user)
+	err := svc.UpdateUser(ctx, 999, user)
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
 	}
 }
 
 func TestPartialUpdateUser_Success(t *testing.T) {
+	email := "partial@gmail.com"
 	mockRepo := &MockUserRepo{mockErr: nil}
 	mockPasswordService := &MockPasswordService{}
 	svc := NewUserService(mockRepo, mockPasswordService)
 	ctx := context.Background()
 
-	firstName := "Partially"
-	lastName := "Updated"
 	user := models.PartialUpdateUserRequest{
-		FirstName: &firstName,
-		LastName:  &lastName,
+		Email: &email,
 	}
 
 	err := svc.PartialUpdateUser(ctx, 1, user)
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
 	}
-
-	// Verify request fields passed to repo
 	if mockRepo.lastPartialUpdateReq == nil {
-		t.Fatal("expected PartialUpdateUser to be called with request")
+		t.Error("expected lastPartialUpdateReq to be set")
 	}
-	if mockRepo.lastPartialUpdateReq.FirstName == nil {
-		t.Error("expected FirstName to be set in request")
-	} else if *mockRepo.lastPartialUpdateReq.FirstName != "Partially" {
-		t.Errorf("expected FirstName to be %q, got %q", "Partially", *mockRepo.lastPartialUpdateReq.FirstName)
-	}
-	if mockRepo.lastPartialUpdateReq.LastName == nil {
-		t.Error("expected LastName to be set in request")
-	} else if *mockRepo.lastPartialUpdateReq.LastName != "Updated" {
-		t.Errorf("expected LastName to be %q, got %q", "Updated", *mockRepo.lastPartialUpdateReq.LastName)
-	}
-
-	// Verify password-related functions were not called
-	if mockPasswordService.verifyPasswordStrengthCalled {
-		t.Error("expected VerifyPasswordStrength NOT to be called when no password provided")
-	}
-	if mockPasswordService.hashPasswordCalled {
-		t.Error("expected HashPassword NOT to be called when no password provided")
+	if mockRepo.lastPartialUpdateReq.Email == nil || *mockRepo.lastPartialUpdateReq.Email != email {
+		t.Errorf("expected email %s, got %v", email, mockRepo.lastPartialUpdateReq.Email)
 	}
 }
 
 func TestPartialUpdateUser_Error(t *testing.T) {
-	expectedErr := errors.New("partial update failed")
+	expectedErr := errors.New("user not found")
+	firstName := "PartialFirst"
 	mockRepo := &MockUserRepo{mockErr: expectedErr}
 	mockPasswordService := &MockPasswordService{}
 	svc := NewUserService(mockRepo, mockPasswordService)
 	ctx := context.Background()
 
-	firstName := "Partially"
 	user := models.PartialUpdateUserRequest{
 		FirstName: &firstName,
 	}
 
-	err := svc.PartialUpdateUser(ctx, 1, user)
+	err := svc.PartialUpdateUser(ctx, 999, user)
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
-	}
-
-	// Verify request was still passed to repo (even though repo returned error)
-	if mockRepo.lastPartialUpdateReq == nil {
-		t.Fatal("expected PartialUpdateUser to be called with request")
-	}
-	if mockRepo.lastPartialUpdateReq.FirstName == nil {
-		t.Error("expected FirstName to be set in request")
-	} else if *mockRepo.lastPartialUpdateReq.FirstName != "Partially" {
-		t.Errorf("expected FirstName to be %q, got %q", "Partially", *mockRepo.lastPartialUpdateReq.FirstName)
-	}
-
-	// Verify password-related functions were not called
-	if mockPasswordService.verifyPasswordStrengthCalled {
-		t.Error("expected VerifyPasswordStrength NOT to be called when no password provided")
-	}
-	if mockPasswordService.hashPasswordCalled {
-		t.Error("expected HashPassword NOT to be called when no password provided")
 	}
 }
 

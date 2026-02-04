@@ -204,13 +204,4 @@ type ResetPasswordRequest struct {
 	Password string `json:"password" binding:"required,min=8"`
 }
 
-// Helper functions to map from simple to verbose response objects
-
-func (gd *GameDetailResponse) ToVerbose() GameDetailVerboseResponse {
-	return GameDetailVerboseResponse{
-		ID:       gd.ID,
-		PlayerID: gd.PlayerID,
-		GameID:   gd.GameID,
-		Score:    gd.Score,
-	}
-}
+// Helper functions removed - GameDetailResource is now the single superset struct

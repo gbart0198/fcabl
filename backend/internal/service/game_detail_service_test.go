@@ -11,10 +11,9 @@ import (
 
 // MockGameDetailRepo implements GameDetailRepository interface for testing
 type MockGameDetailRepo struct {
-	mockGameDetailResponses        []models.GameDetailResponse
-	mockGameDetailVerboseResponses []models.GameDetailVerboseResponse
-	createdGameDetailID            int64
-	mockErr                        error
+	mockGameDetailResources []models.GameDetailResponse
+	createdGameDetailID     int64
+	mockErr                 error
 
 	lastGameID         int64
 	lastPlayerID       int64
@@ -26,21 +25,21 @@ type MockGameDetailRepo struct {
 }
 
 func (m *MockGameDetailRepo) ListGameDetails(ctx context.Context) ([]models.GameDetailResponse, error) {
-	return m.mockGameDetailResponses, m.mockErr
+	return m.mockGameDetailResources, m.mockErr
 }
 
-func (m *MockGameDetailRepo) ListGameDetailsVerbose(ctx context.Context) ([]models.GameDetailVerboseResponse, error) {
-	return m.mockGameDetailVerboseResponses, m.mockErr
+func (m *MockGameDetailRepo) ListGameDetailsVerbose(ctx context.Context) ([]models.GameDetailResponse, error) {
+	return m.mockGameDetailResources, m.mockErr
 }
 
 func (m *MockGameDetailRepo) ListGameDetailsByGameID(ctx context.Context, gameID int64) ([]models.GameDetailResponse, error) {
 	m.lastGameID = gameID
-	return m.mockGameDetailResponses, m.mockErr
+	return m.mockGameDetailResources, m.mockErr
 }
 
-func (m *MockGameDetailRepo) ListGameDetailsByGameIDVerbose(ctx context.Context, gameID int64) ([]models.GameDetailVerboseResponse, error) {
+func (m *MockGameDetailRepo) ListGameDetailsByGameIDVerbose(ctx context.Context, gameID int64) ([]models.GameDetailResponse, error) {
 	m.lastGameID = gameID
-	return m.mockGameDetailVerboseResponses, m.mockErr
+	return m.mockGameDetailResources, m.mockErr
 }
 
 func (m *MockGameDetailRepo) CreateGameDetail(ctx context.Context, arg repository.CreateGameDetailsParams) (int64, error) {
@@ -78,7 +77,7 @@ func (m *MockGameDetailRepo) DeleteGameDetailsByGameAndPlayer(ctx context.Contex
 
 // Helper functions to create mock data
 
-func createMockGameDetailResponse(id int64) models.GameDetailResponse {
+func createMockGameDetailResource(id int64) models.GameDetailResponse {
 	return models.GameDetailResponse{
 		ID:       id,
 		GameID:   1,
@@ -87,18 +86,18 @@ func createMockGameDetailResponse(id int64) models.GameDetailResponse {
 	}
 }
 
-func createMockGameDetailVerboseResponse(id int64) models.GameDetailVerboseResponse {
+func createMockGameDetailResourceVerbose(id int64) models.GameDetailResponse {
 	firstName := "Player"
 	lastName := "Name"
 	teamID := int64(1)
 	jerseyNumber := int32(int64(id))
-	return models.GameDetailVerboseResponse{
+	return models.GameDetailResponse{
 		ID:           id,
 		GameID:       1,
 		PlayerID:     int64(id + 100),
 		TeamID:       &teamID,
-		FirstName:    firstName,
-		LastName:     lastName,
+		FirstName:    &firstName,
+		LastName:     &lastName,
 		JerseyNumber: &jerseyNumber,
 		Score:        int32(id * 10),
 	}
@@ -107,11 +106,11 @@ func createMockGameDetailVerboseResponse(id int64) models.GameDetailVerboseRespo
 // ListGameDetails Tests
 
 func TestListGameDetails_Verbose_Success(t *testing.T) {
-	mockData := []models.GameDetailVerboseResponse{
-		createMockGameDetailVerboseResponse(1),
-		createMockGameDetailVerboseResponse(2),
+	mockData := []models.GameDetailResponse{
+		createMockGameDetailResourceVerbose(1),
+		createMockGameDetailResourceVerbose(2),
 	}
-	mockRepo := &MockGameDetailRepo{mockGameDetailVerboseResponses: mockData}
+	mockRepo := &MockGameDetailRepo{mockGameDetailResources: mockData}
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
 
@@ -126,8 +125,8 @@ func TestListGameDetails_Verbose_Success(t *testing.T) {
 	if results[0].ID != 1 {
 		t.Errorf("expected game detail ID 1, got %d", results[0].ID)
 	}
-	if results[0].FirstName != "Player" {
-		t.Errorf("expected firstName 'Player', got %s", results[0].FirstName)
+	if *results[0].FirstName != "Player" {
+		t.Errorf("expected firstName 'Player', got %s", *results[0].FirstName)
 	}
 }
 
@@ -149,10 +148,10 @@ func TestListGameDetails_Verbose_Error(t *testing.T) {
 
 func TestListGameDetails_NonVerbose_Success(t *testing.T) {
 	mockData := []models.GameDetailResponse{
-		createMockGameDetailResponse(1),
-		createMockGameDetailResponse(2),
+		createMockGameDetailResource(1),
+		createMockGameDetailResource(2),
 	}
-	mockRepo := &MockGameDetailRepo{mockGameDetailResponses: mockData}
+	mockRepo := &MockGameDetailRepo{mockGameDetailResources: mockData}
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
 
@@ -189,7 +188,7 @@ func TestListGameDetails_NonVerbose_Error(t *testing.T) {
 }
 
 func TestListGameDetails_Empty(t *testing.T) {
-	mockRepo := &MockGameDetailRepo{mockGameDetailResponses: []models.GameDetailResponse{}}
+	mockRepo := &MockGameDetailRepo{mockGameDetailResources: []models.GameDetailResponse{}}
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
 
@@ -206,11 +205,11 @@ func TestListGameDetails_Empty(t *testing.T) {
 // ListGameDetailsByGameID Tests
 
 func TestListGameDetailsByGameID_Verbose_Success(t *testing.T) {
-	mockData := []models.GameDetailVerboseResponse{
-		createMockGameDetailVerboseResponse(1),
-		createMockGameDetailVerboseResponse(2),
+	mockData := []models.GameDetailResponse{
+		createMockGameDetailResourceVerbose(1),
+		createMockGameDetailResourceVerbose(2),
 	}
-	mockRepo := &MockGameDetailRepo{mockGameDetailVerboseResponses: mockData}
+	mockRepo := &MockGameDetailRepo{mockGameDetailResources: mockData}
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
 	gameID := int64(5)
@@ -250,10 +249,10 @@ func TestListGameDetailsByGameID_Verbose_Error(t *testing.T) {
 
 func TestListGameDetailsByGameID_NonVerbose_Success(t *testing.T) {
 	mockData := []models.GameDetailResponse{
-		createMockGameDetailResponse(1),
-		createMockGameDetailResponse(2),
+		createMockGameDetailResource(1),
+		createMockGameDetailResource(2),
 	}
-	mockRepo := &MockGameDetailRepo{mockGameDetailResponses: mockData}
+	mockRepo := &MockGameDetailRepo{mockGameDetailResources: mockData}
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
 	gameID := int64(5)
