@@ -92,9 +92,7 @@ func (h *GameDetailHandler) UpdateGameDetailsScore(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data": "Score updated successfully",
-	})
+	c.JSON(http.StatusNoContent, gin.H{})
 }
 
 func (h *GameDetailHandler) DeleteGameDetailByID(c *gin.Context) {

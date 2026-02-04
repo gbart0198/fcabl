@@ -130,7 +130,7 @@ func (h *PlayerHandler) UpdatePlayer(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"data": playerID})
+	c.JSON(http.StatusNoContent, gin.H{})
 }
 
 func (h *PlayerHandler) DeletePlayer(c *gin.Context) {

@@ -125,7 +125,6 @@ type CreateTeamRequest struct {
 
 type UpdateTeamRequest struct {
 	Name string `json:"name" binding:"required"`
-	ID   int64
 }
 
 type PartialUpdateTeamRequest struct {

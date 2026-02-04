@@ -90,7 +90,7 @@ func (h *TeamHandler) UpdateTeam(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"data": teamID})
+	c.JSON(http.StatusNoContent, gin.H{})
 }
 
 func (h *TeamHandler) PartialUpdateTeam(c *gin.Context) {
@@ -112,7 +112,7 @@ func (h *TeamHandler) PartialUpdateTeam(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"data": teamID})
+	c.JSON(http.StatusNoContent, gin.H{})
 }
 
 func (h *TeamHandler) DeleteTeam(c *gin.Context) {

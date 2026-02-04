@@ -124,6 +124,22 @@ type GameDetailedResponse struct {
 	UpdatedAt    *time.Time `json:"updatedAt,omitempty"`
 }
 
+type DetailedGameWithStatsResponse struct {
+	ID           int64                       `json:"id"`
+	HomeTeamID   int64                       `json:"homeTeamId"`
+	AwayTeamID   int64                       `json:"awayTeamId"`
+	HomeScore    int32                       `json:"homeScore"`
+	AwayScore    int32                       `json:"awayScore"`
+	GameTime     time.Time                   `json:"gameTime"`
+	Status       string                      `json:"status"`
+	HomeTeamName *string                     `json:"homeTeamName,omitempty"`
+	AwayTeamName *string                     `json:"awayTeamName,omitempty"`
+	CreatedAt    *time.Time                  `json:"createdAt,omitempty"`
+	UpdatedAt    *time.Time                  `json:"updatedAt,omitempty"`
+	HomeStats    []GameDetailVerboseResponse `json:"homeStats"`
+	AwayStats    []GameDetailVerboseResponse `json:"awayStats"`
+}
+
 type PaymentDetailedResponse struct {
 	ID            int64     `json:"id"`
 	PlayerID      int64     `json:"playerId"`

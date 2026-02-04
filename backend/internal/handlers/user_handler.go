@@ -166,9 +166,7 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data": userID,
-	})
+	c.JSON(http.StatusNoContent, gin.H{})
 }
 
 // PartialUpdateUser godoc
@@ -208,9 +206,7 @@ func (h *UserHandler) PartialUpdateUser(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data": userID,
-	})
+	c.JSON(http.StatusNoContent, gin.H{})
 }
 
 // DeleteUser godoc
