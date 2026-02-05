@@ -22,6 +22,10 @@ type gameRepository struct {
 	queries *Queries
 }
 
+type gameRow interface {
+	toGameResponse() models.GameResponse
+}
+
 func NewGameRepository(queries *Queries) GameRepository {
 	return &gameRepository{queries: queries}
 }
@@ -130,24 +134,23 @@ func (r *gameRepository) ListGamesByTeamID(ctx context.Context, teamID int64, in
 }
 
 func (r *gameRepository) GetGame(ctx context.Context, gameID int64, includes []string) (models.GameResponse, error) {
+	var gameRow gameRow
+	var err error
 	var includesMap = make(map[string]bool)
 	for _, include := range includes {
 		includesMap[include] = true
 	}
-	var game models.GameResponse
+
 	if includesMap["teams"] {
-		row, err := r.queries.GetGameWithTeams(ctx, gameID)
-		if err != nil {
-			return models.GameResponse{}, r.logErr(err)
-		}
-		game = row.toGameResponse()
+		gameRow, err = r.queries.GetGameWithTeams(ctx, gameID)
 	} else {
-		row, err := r.queries.GetGameById(ctx, gameID)
-		if err != nil {
-			return models.GameResponse{}, r.logErr(err)
-		}
-		game = row.toGameResponse()
+		gameRow, err = r.queries.GetGameById(ctx, gameID)
 	}
+
+	if err != nil {
+		return models.GameResponse{}, r.logErr(err)
+	}
+	game := gameRow.toGameResponse()
 
 	if includesMap["stats"] {
 		details, err := r.queries.ListGameDetailsByGameIdVerbose(ctx, gameID)
@@ -215,7 +218,7 @@ func (r *gameRepository) DeleteGame(ctx context.Context, gameID int64) error {
 // Helper functions to convert DB rows to response models
 // ----------------------------------------------------------------------------
 
-func (r *Game) toGameResponse() models.GameResponse {
+func (r Game) toGameResponse() models.GameResponse {
 	return models.GameResponse{
 		ID:         r.ID,
 		HomeTeamID: r.HomeTeamID,
@@ -259,7 +262,7 @@ func (r *ListGamesWithTeamsRow) toGameResponse() models.GameResponse {
 	}
 }
 
-func (r *GetGameWithTeamsRow) toGameResponse() models.GameResponse {
+func (r GetGameWithTeamsRow) toGameResponse() models.GameResponse {
 	return models.GameResponse{
 		ID:           r.ID,
 		HomeTeamID:   r.HomeTeamID,
