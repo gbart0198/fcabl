@@ -103,8 +103,8 @@ func (s *authService) Login(ctx context.Context, req models.LoginRequest) (model
 		User: models.UserResponse{
 			ID:        userWithPassword.ID,
 			Email:     userWithPassword.Email,
-			FirstName: &userWithPassword.FirstName,
-			LastName:  &userWithPassword.LastName,
+			FirstName: userWithPassword.FirstName,
+			LastName:  userWithPassword.LastName,
 			Role:      userWithPassword.Role,
 		},
 	}, nil
@@ -173,6 +173,3 @@ func (s *authService) ResetPassword(ctx context.Context, token string, newPasswo
 
 	return errors.New("reset password not fully implemented - need token verification and user update")
 }
-
-// Deprecated: kept temporarily for compatibility; prefer using UserResource directly.
-func toUserResponse(user models.UserResponse) models.UserResponse { return user }

@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 	"log/slog"
-	"slices"
 
 	"github.com/gbart/fcabl-api/internal/models"
 )
@@ -27,28 +26,59 @@ func NewGameRepository(queries *Queries) GameRepository {
 	return &gameRepository{queries: queries}
 }
 
+func (r *gameRepository) logErr(err error) error {
+	slog.Error(err.Error())
+	return err
+}
+
 func (r *gameRepository) ListGames(ctx context.Context, includes []string) ([]models.GameResponse, error) {
-	var games []models.GameResponse
-	var err error
-	if slices.Contains(includes, "games") {
-		games, err = r.queries.ListGamesWithTeams(ctx)
+	var gameMap = make(map[int64]*models.GameResponse)
+	var includesMap = make(map[string]bool)
+	for _, include := range includes {
+		includesMap[include] = true
+	}
+	if includesMap["teams"] {
+		rows, err := r.queries.ListGamesWithTeams(ctx)
 		if err != nil {
-			slog.Error(err.Error())
-			return nil, err
+			return nil, r.logErr(err)
+		}
+		for _, row := range rows {
+			resp := row.toGameResponse()
+			gameMap[row.ID] = &resp
 		}
 	} else {
-		games, err := r.queries.ListGames(ctx)
+		rows, err := r.queries.ListGames(ctx)
 		if err != nil {
-			slog.Error(err.Error())
-			return nil, err
+			return nil, r.logErr(err)
+		}
+		for _, row := range rows {
+			resp := row.toGameResponse()
+			gameMap[row.ID] = &resp
+		}
+	}
+
+	if includesMap["stats"] {
+		gameDetails, err := r.queries.ListGameDetailsVerbose(ctx)
+		if err != nil {
+			return nil, r.logErr(err)
 		}
 
+		for _, detail := range gameDetails {
+			if gameRow, ok := gameMap[detail.GameID]; ok {
+				if gameRow.HomeTeamID == detail.TeamID.Int64 {
+					gameRow.HomeStats = append(gameRow.HomeStats, detail.toGameDetailVerboseResponse())
+				} else if gameRow.AwayTeamID == detail.TeamID.Int64 {
+					gameRow.AwayStats = append(gameRow.AwayStats, detail.toGameDetailVerboseResponse())
+				}
+			}
+		}
 	}
-	gameResponses := make([]models.GameResponse, len(games))
-	for i, game := range games {
-		gameResponses[i] = game.toGameResponse()
+
+	games := make([]models.GameResponse, 0, len(gameMap))
+	for _, val := range gameMap {
+		games = append(games, *val)
 	}
-	return gameResponses, nil
+	return games, nil
 }
 
 func (r *gameRepository) ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameResponse, error) {
@@ -142,6 +172,22 @@ func (r *ListGamesByTeamRow) toGameResponse() models.GameResponse {
 		Status:       r.Status,
 		HomeTeamName: &r.HomeName,
 		AwayTeamName: &r.AwayName,
+		CreatedAt:    pgTimestampToTimePtr(r.CreatedAt),
+		UpdatedAt:    pgTimestampToTimePtr(r.UpdatedAt),
+	}
+}
+
+func (r *ListGamesWithTeamsRow) toGameResponse() models.GameResponse {
+	return models.GameResponse{
+		ID:           r.ID,
+		HomeTeamID:   r.HomeTeamID,
+		AwayTeamID:   r.AwayTeamID,
+		HomeScore:    r.HomeScore,
+		AwayScore:    r.AwayScore,
+		GameTime:     r.GameTime.Time,
+		Status:       r.Status,
+		HomeTeamName: &r.HomeTeamName,
+		AwayTeamName: &r.AwayTeamName,
 		CreatedAt:    pgTimestampToTimePtr(r.CreatedAt),
 		UpdatedAt:    pgTimestampToTimePtr(r.UpdatedAt),
 	}

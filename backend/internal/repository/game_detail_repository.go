@@ -124,8 +124,8 @@ func (d *ListGameDetailsVerboseRow) toGameDetailVerboseResponse() models.GameDet
 		PlayerID:     d.PlayerID,
 		GameID:       d.GameID,
 		TeamID:       int8Ptr(d.TeamID),
-		FirstName:    &d.FirstName,
-		LastName:     &d.LastName,
+		FirstName:    textPtr(d.FirstName),
+		LastName:     textPtr(d.LastName),
 		JerseyNumber: int4Ptr(d.JerseyNumber),
 		Score:        d.Score,
 	}
@@ -136,8 +136,8 @@ func (d *ListGameDetailsByGameIdVerboseRow) toGameDetailVerboseResponse() models
 		PlayerID:     d.PlayerID,
 		GameID:       d.GameID,
 		TeamID:       int8Ptr(d.TeamID),
-		FirstName:    &d.FirstName,
-		LastName:     &d.LastName,
+		FirstName:    textPtr(d.FirstName),
+		LastName:     textPtr(d.LastName),
 		JerseyNumber: int4Ptr(d.JerseyNumber),
 		Score:        d.Score,
 	}

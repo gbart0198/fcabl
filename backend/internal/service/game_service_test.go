@@ -147,7 +147,7 @@ func TestListGamesByTeamID_Success(t *testing.T) {
 	ctx := context.Background()
 	teamID := int64(5)
 
-	results, err := svc.ListGamesByTeamID(ctx, teamID)
+	results, err := svc.ListGamesByTeamID(ctx, teamID, nil)
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -167,7 +167,7 @@ func TestListGamesByTeamID_Error(t *testing.T) {
 	ctx := context.Background()
 	teamID := int64(5)
 
-	_, err := svc.ListGamesByTeamID(ctx, teamID)
+	_, err := svc.ListGamesByTeamID(ctx, teamID, nil)
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)

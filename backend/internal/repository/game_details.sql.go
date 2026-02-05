@@ -183,8 +183,8 @@ func (q *Queries) ListGameDetailsByGameId(ctx context.Context, gameID int64) ([]
 const listGameDetailsByGameIdVerbose = `-- name: ListGameDetailsByGameIdVerbose :many
 SELECT gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
 FROM game_details as gd
-INNER JOIN players as p ON gd.player_id = p.id
-INNER JOIN users as u on u.id = p.user_id
+LEFT JOIN players as p ON gd.player_id = p.id
+LEFT JOIN users as u on u.id = p.user_id
 where gd.game_id = $1
 order by game_id, team_id
 `
@@ -193,8 +193,8 @@ type ListGameDetailsByGameIdVerboseRow struct {
 	PlayerID     int64       `json:"playerId"`
 	GameID       int64       `json:"gameId"`
 	TeamID       pgtype.Int8 `json:"teamId"`
-	FirstName    string      `json:"firstName"`
-	LastName     string      `json:"lastName"`
+	FirstName    pgtype.Text `json:"firstName"`
+	LastName     pgtype.Text `json:"lastName"`
 	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
 	Score        int32       `json:"score"`
 }
@@ -203,8 +203,8 @@ type ListGameDetailsByGameIdVerboseRow struct {
 //
 //	SELECT gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
 //	FROM game_details as gd
-//	INNER JOIN players as p ON gd.player_id = p.id
-//	INNER JOIN users as u on u.id = p.user_id
+//	LEFT JOIN players as p ON gd.player_id = p.id
+//	LEFT JOIN users as u on u.id = p.user_id
 //	where gd.game_id = $1
 //	order by game_id, team_id
 func (q *Queries) ListGameDetailsByGameIdVerbose(ctx context.Context, gameID int64) ([]ListGameDetailsByGameIdVerboseRow, error) {
@@ -310,8 +310,8 @@ func (q *Queries) ListGameDetailsByTeamId(ctx context.Context, teamID pgtype.Int
 const listGameDetailsVerbose = `-- name: ListGameDetailsVerbose :many
 SELECT gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
 FROM game_details as gd
-INNER JOIN players as p ON gd.player_id = p.id
-INNER JOIN users as u on u.id = p.user_id
+LEFT JOIN players as p ON gd.player_id = p.id
+LEFT JOIN users as u on u.id = p.user_id
 order by game_id, team_id
 `
 
@@ -319,8 +319,8 @@ type ListGameDetailsVerboseRow struct {
 	PlayerID     int64       `json:"playerId"`
 	GameID       int64       `json:"gameId"`
 	TeamID       pgtype.Int8 `json:"teamId"`
-	FirstName    string      `json:"firstName"`
-	LastName     string      `json:"lastName"`
+	FirstName    pgtype.Text `json:"firstName"`
+	LastName     pgtype.Text `json:"lastName"`
 	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
 	Score        int32       `json:"score"`
 }
@@ -329,8 +329,8 @@ type ListGameDetailsVerboseRow struct {
 //
 //	SELECT gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
 //	FROM game_details as gd
-//	INNER JOIN players as p ON gd.player_id = p.id
-//	INNER JOIN users as u on u.id = p.user_id
+//	LEFT JOIN players as p ON gd.player_id = p.id
+//	LEFT JOIN users as u on u.id = p.user_id
 //	order by game_id, team_id
 func (q *Queries) ListGameDetailsVerbose(ctx context.Context) ([]ListGameDetailsVerboseRow, error) {
 	rows, err := q.db.Query(ctx, listGameDetailsVerbose)

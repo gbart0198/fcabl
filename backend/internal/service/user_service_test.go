@@ -62,20 +62,13 @@ func (m *MockUserRepo) GetUserByEmailWithPassword(ctx context.Context, email str
 		ID:           m.mockUserDetailedResponse.ID,
 		Email:        m.mockUserDetailedResponse.Email,
 		PhoneNumber:  m.mockUserDetailedResponse.PhoneNumber,
-		FirstName:    stringOrEmpty(m.mockUserDetailedResponse.FirstName),
-		LastName:     stringOrEmpty(m.mockUserDetailedResponse.LastName),
+		FirstName:    m.mockUserDetailedResponse.FirstName,
+		LastName:     m.mockUserDetailedResponse.LastName,
 		Role:         m.mockUserDetailedResponse.Role,
 		CreatedAt:    m.mockUserDetailedResponse.CreatedAt,
 		UpdatedAt:    m.mockUserDetailedResponse.UpdatedAt,
 		PasswordHash: "mock-password-hash",
 	}, nil
-}
-
-func stringOrEmpty(s *string) string {
-	if s == nil {
-		return ""
-	}
-	return *s
 }
 
 func (m *MockUserRepo) UpdateUserPassword(ctx context.Context, userID int64, newPassword string) error {
@@ -117,7 +110,7 @@ func (m *MockPasswordService) VerifyPasswordStrength(password string) error {
 
 func createMockUserResponses(numUsers int) []models.UserResponse {
 	users := make([]models.UserResponse, numUsers)
-	for i := 0; i < numUsers; i++ {
+	for i := range numUsers {
 		role := "user"
 		if i == 0 {
 			role = "admin"
@@ -127,8 +120,8 @@ func createMockUserResponses(numUsers int) []models.UserResponse {
 		users[i] = models.UserResponse{
 			ID:        int64(i + 1),
 			Email:     fmt.Sprintf("test_user_%d@gmail.com", i+1),
-			FirstName: &fn,
-			LastName:  &ln,
+			FirstName: fn,
+			LastName:  ln,
 			Role:      &role,
 		}
 	}
@@ -145,8 +138,8 @@ func createMockUserDetailedResponse(id int64) models.UserResponse {
 		ID:          id,
 		Email:       fmt.Sprintf("test_user_%d@gmail.com", id),
 		PhoneNumber: &phoneNumber,
-		FirstName:   &fn,
-		LastName:    &ln,
+		FirstName:   fn,
+		LastName:    ln,
 		Role:        &role,
 		CreatedAt:   &now,
 		UpdatedAt:   &now,
@@ -167,7 +160,7 @@ func TestListUsers_Success(t *testing.T) {
 	if len(results) != 3 {
 		t.Errorf("expected 3 users, got %d", len(results))
 	}
-	if results[0].FirstName == nil || *results[0].FirstName != "John1" {
+	if results[0].FirstName != "John1" {
 		t.Errorf("expected firstName John1, got %v", results[0].FirstName)
 	}
 	if *results[0].Role != "admin" {
@@ -220,7 +213,7 @@ func TestGetUserByID_Success(t *testing.T) {
 	if result.ID != 1 {
 		t.Errorf("expected user ID 1, got %d", result.ID)
 	}
-	if result.FirstName == nil || *result.FirstName != "John1" {
+	if result.FirstName != "John1" {
 		t.Errorf("expected firstName John1, got %v", result.FirstName)
 	}
 	if *result.Role != "admin" {
@@ -292,8 +285,8 @@ func TestCreateUser_Success(t *testing.T) {
 	createdUser := models.UserResponse{
 		ID:          42,
 		Email:       "newuser@gmail.com",
-		FirstName:   stringPtr("Jane"),
-		LastName:    stringPtr("Smith"),
+		FirstName:   "Jane",
+		LastName:    "Smith",
 		Role:        &role,
 		PhoneNumber: &phoneNumber,
 		CreatedAt:   &now,
@@ -323,10 +316,10 @@ func TestCreateUser_Success(t *testing.T) {
 	if result.Email != "newuser@gmail.com" {
 		t.Errorf("expected email newuser@gmail.com, got %s", result.Email)
 	}
-	if result.FirstName == nil || *result.FirstName != "Jane" {
+	if result.FirstName != "Jane" {
 		t.Errorf("expected firstName Jane, got %v", result.FirstName)
 	}
-	if result.LastName == nil || *result.LastName != "Smith" {
+	if result.LastName != "Smith" {
 		t.Errorf("expected lastName Smith, got %v", result.LastName)
 	}
 }

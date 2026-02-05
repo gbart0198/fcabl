@@ -54,6 +54,13 @@ func timePtrtoPgTimestamp(ts *time.Time) pgtype.Timestamp {
 	return pgTs
 }
 
+func textPtr(t pgtype.Text) *string {
+	if !t.Valid {
+		return nil
+	}
+	return &t.String
+}
+
 func int8Ptr(i pgtype.Int8) *int64 {
 	if !i.Valid {
 		return nil
