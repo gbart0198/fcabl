@@ -10,7 +10,7 @@ import (
 type TeamRepository interface {
 	ListTeams(ctx context.Context) ([]models.TeamResponse, error)
 	ListTeamsWithPlayers(ctx context.Context) ([]models.TeamResponse, error)
-	GetTeam(ctx context.Context, teamID int64) (models.TeamResponse, error)
+	GetTeam(ctx context.Context, teamID int64, includes []string) (models.TeamResponse, error)
 	GetTeamWithPlayers(ctx context.Context, teamID int64) (models.TeamResponse, error)
 	CreateTeam(ctx context.Context, team models.CreateTeamRequest) (int64, error)
 	UpdateTeam(ctx context.Context, teamID int64, team models.UpdateTeamRequest) error
@@ -21,6 +21,10 @@ type TeamRepository interface {
 
 type teamRepository struct {
 	queries *Queries
+}
+
+type teamRow interface {
+	toTeamResponse() models.TeamResponse
 }
 
 func NewTeamRepository(queries *Queries) TeamRepository {
@@ -70,48 +74,26 @@ func (r *teamRepository) ListTeamsWithPlayers(ctx context.Context) ([]models.Tea
 	return result, nil
 }
 
-func (r *teamRepository) GetTeam(ctx context.Context, teamID int64) (models.TeamResponse, error) {
+func (r *teamRepository) GetTeam(ctx context.Context, teamID int64, includes []string) (models.TeamResponse, error) {
+	includesMap := make(map[string]bool)
+	for _, include := range includes {
+		includesMap[include] = true
+	}
+
 	team, err := r.queries.GetTeamById(ctx, teamID)
+
 	if err != nil {
 		return models.TeamResponse{}, err
+	}
+
+	if includesMap["players"] {
+		// do something to get players
+	}
+
+	if includesMap["games"] {
+		// do something to get games
 	}
 	return team.teamToTeamDetailedResponse(), nil
-}
-
-func (r *teamRepository) GetTeamWithPlayers(ctx context.Context, teamID int64) (models.TeamResponse, error) {
-	rows, err := r.queries.GetTeamWithPlayersDetailed(ctx, toPgInt8(&teamID))
-	if err != nil {
-		return models.TeamResponse{}, err
-	}
-
-	if len(rows) == 0 {
-		team, err := r.queries.GetTeamById(ctx, teamID)
-		if err != nil {
-			return models.TeamResponse{}, err
-		}
-		return models.TeamResponse{
-			ID:        team.ID,
-			Name:      team.Name,
-			CreatedAt: pgTimestampToTimePtr(team.CreatedAt),
-			UpdatedAt: pgTimestampToTimePtr(team.UpdatedAt),
-			Players:   []models.PlayerResponse{},
-		}, nil
-	}
-
-	result := models.TeamResponse{
-		ID:        rows[0].ID,
-		Name:      rows[0].Name,
-		CreatedAt: pgTimestampToTimePtr(rows[0].CreatedAt),
-		UpdatedAt: pgTimestampToTimePtr(rows[0].UpdatedAt),
-		Players:   []models.PlayerResponse{},
-	}
-
-	for _, row := range rows {
-		player := row.toPlayerResource()
-		result.Players = append(result.Players, player)
-	}
-
-	return result, nil
 }
 
 func (r *teamRepository) CreateTeam(ctx context.Context, team models.CreateTeamRequest) (int64, error) {

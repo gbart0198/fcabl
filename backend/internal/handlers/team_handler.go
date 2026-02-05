@@ -44,7 +44,6 @@ func (h *TeamHandler) GetTeam(c *gin.Context) {
 	}
 
 	includes := strings.Split(c.Query("include"), ",")
-	includePlayers := slices.Contains(includes, "players")
 
 	team, err := h.service.GetTeam(c.Request.Context(), teamID, includePlayers)
 	if err != nil {

@@ -33,12 +33,8 @@ func (s *teamService) ListTeams(ctx context.Context, includePlayers bool) ([]mod
 	return s.repo.ListTeams(ctx)
 }
 
-func (s *teamService) GetTeam(ctx context.Context, teamID int64, includePlayers bool) (models.TeamResponse, error) {
-	if includePlayers {
-		return s.repo.GetTeamWithPlayers(ctx, teamID)
-	}
-
-	return s.repo.GetTeam(ctx, teamID)
+func (s *teamService) GetTeam(ctx context.Context, teamID int64, includes []string) (models.TeamResponse, error) {
+	return s.repo.GetTeam(ctx, teamID, includes)
 }
 
 func (s *teamService) CreateTeam(ctx context.Context, team models.CreateTeamRequest) (int64, error) {
