@@ -31,7 +31,7 @@ func (s *gameService) ListGames(ctx context.Context, includes []string) ([]model
 }
 
 func (s *gameService) ListGamesByTeamID(ctx context.Context, teamID int64, includes []string) ([]models.GameResponse, error) {
-	return s.repo.ListGamesByTeamID(ctx, teamID)
+	return s.repo.ListGamesByTeamID(ctx, teamID, includes)
 }
 
 func (s *gameService) GetGame(ctx context.Context, gameID int64, includes []string) (models.GameResponse, error) {

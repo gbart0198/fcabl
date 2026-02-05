@@ -14,6 +14,7 @@ LEFT JOIN users as u on u.id = p.user_id
 where gd.game_id = $1
 order by game_id, team_id;
 
+
 -- name: ListGameDetailsByTeamId :many
 SELECT *
 FROM game_details
@@ -28,6 +29,14 @@ SELECT gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_
 FROM game_details as gd
 LEFT JOIN players as p ON gd.player_id = p.id
 LEFT JOIN users as u on u.id = p.user_id
+order by game_id, team_id;
+
+-- name: ListGameDetailsByTeamIdVerbose :many
+SELECT gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
+FROM game_details as gd
+LEFT JOIN players as p ON gd.player_id = p.id
+LEFT JOIN users as u on u.id = p.user_id
+where p.team_id = $1
 order by game_id, team_id;
 
 -- name: CreateGameDetails :one

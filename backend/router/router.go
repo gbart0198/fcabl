@@ -49,8 +49,8 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	publicUserGroup := public.Group("/users") // TODO: Update this to correct admin RCAB access after testing
 	{
 		publicUserGroup.GET("/:id", userH.GetUser)
-		publicUserGroup.GET("/", userH.ListUsers)
-		publicUserGroup.POST("/", userH.CreateUser)
+		publicUserGroup.GET("", userH.ListUsers)
+		publicUserGroup.POST("", userH.CreateUser)
 		publicUserGroup.PUT("/:id", userH.UpdateUser)
 		publicUserGroup.PATCH("/:id", userH.PartialUpdateUser)
 		publicUserGroup.DELETE("/:id", userH.DeleteUser)
@@ -59,9 +59,9 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 
 	publicGameGroup := public.Group("/games") // TODO: Update this to correct admin RCAB access after testing
 	{
-		publicGameGroup.GET("/", gameH.ListGames)
+		publicGameGroup.GET("", gameH.ListGames)
 		publicGameGroup.GET("/:id", gameH.GetGame)
-		publicGameGroup.POST("/", gameH.CreateGame)
+		publicGameGroup.POST("", gameH.CreateGame)
 		publicGameGroup.PUT("/:id", gameH.UpdateGame)
 		publicGameGroup.PATCH("/:id", gameH.PartialUpdateGame)
 		publicGameGroup.DELETE("/:id", gameH.DeleteGame)
@@ -69,10 +69,10 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 
 	publicTeamGroup := public.Group("/teams") // TODO: Update this to correct admin RCAB access after testing
 	{
-		publicTeamGroup.GET("/", teamH.ListTeams)
+		publicTeamGroup.GET("", teamH.ListTeams)
 		publicTeamGroup.GET("/:id", teamH.GetTeam)
 		publicTeamGroup.GET("/:id/schedule", teamH.ListTeamSchedule)
-		publicTeamGroup.POST("/", teamH.CreateTeam)
+		publicTeamGroup.POST("", teamH.CreateTeam)
 		publicTeamGroup.PUT("/:id", teamH.UpdateTeam)
 		publicTeamGroup.PATCH("/:id", teamH.PartialUpdateTeam)
 		publicTeamGroup.DELETE("/:id", teamH.DeleteTeam)
@@ -80,19 +80,19 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 
 	publicPaymentGroup := public.Group("/payments")
 	{
-		publicPaymentGroup.GET("/", paymentH.ListPayments)
-		publicPaymentGroup.POST("/", paymentH.CreatePayment)
+		publicPaymentGroup.GET("", paymentH.ListPayments)
+		publicPaymentGroup.POST("", paymentH.CreatePayment)
 		publicPaymentGroup.PUT("/:id", paymentH.UpdatePaymentStatus)
 		publicPaymentGroup.DELETE("/:id", paymentH.DeletePayment)
 	}
 
 	gameDetailsGroup := public.Group("/game-details")
 	{
-		gameDetailsGroup.GET("/", gameDetailsH.ListGameDetails)
-		gameDetailsGroup.POST("/", gameDetailsH.CreateGameDetail)
+		gameDetailsGroup.GET("", gameDetailsH.ListGameDetails)
+		gameDetailsGroup.POST("", gameDetailsH.CreateGameDetail)
 		gameDetailsGroup.PATCH("/:id", gameDetailsH.UpdateGameDetailsScore)
 		gameDetailsGroup.DELETE("/:id", gameDetailsH.DeleteGameDetailByID)
-		gameDetailsGroup.DELETE("/", gameDetailsH.DeleteGameDetails)
+		gameDetailsGroup.DELETE("", gameDetailsH.DeleteGameDetails)
 	}
 
 	authGroup := public.Group("/auth")

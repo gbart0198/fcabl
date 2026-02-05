@@ -9,7 +9,7 @@ import (
 
 type GameRepository interface {
 	ListGames(ctx context.Context, includes []string) ([]models.GameResponse, error)
-	ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameResponse, error)
+	ListGamesByTeamID(ctx context.Context, teamID int64, includes []string) ([]models.GameResponse, error)
 	GetGame(ctx context.Context, gameID int64, includes []string) (models.GameResponse, error)
 	CreateGameWithScore(ctx context.Context, game models.CreateGameWithScoreRequest) (int64, error)
 	CreateGameWithoutScore(ctx context.Context, game models.CreateGameWithoutScoreRequest) (int64, error)
@@ -81,25 +81,91 @@ func (r *gameRepository) ListGames(ctx context.Context, includes []string) ([]mo
 	return games, nil
 }
 
-func (r *gameRepository) ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameResponse, error) {
-	games, err := r.queries.ListGamesByTeam(ctx, teamID)
-	if err != nil {
-		return nil, err
+func (r *gameRepository) ListGamesByTeamID(ctx context.Context, teamID int64, includes []string) ([]models.GameResponse, error) {
+	var includesMap = make(map[string]bool)
+	for _, include := range includes {
+		includesMap[include] = true
 	}
-	gameResponses := make([]models.GameResponse, len(games))
-	for i, game := range games {
-		gameResponses[i] = game.toGameResponse()
+	rows, err := r.queries.ListGamesByTeam(ctx, teamID)
+	if err != nil {
+		return nil, r.logErr(err)
+	}
+	if includesMap["stats"] {
+		details, err := r.queries.ListGameDetailsByTeamIdVerbose(ctx, toPgInt8(&teamID))
+		if err != nil {
+			return nil, r.logErr(err)
+		}
+
+		gameMap := make(map[int64]*models.GameResponse)
+		for _, row := range rows {
+			resp := row.toGameResponse()
+			gameMap[row.ID] = &resp
+		}
+
+		for _, detail := range details {
+			if gameRow, ok := gameMap[detail.GameID]; ok {
+				switch detail.TeamID.Int64 {
+				case gameRow.HomeTeamID:
+					gameRow.HomeStats = append(gameRow.HomeStats, detail.toGameDetailVerboseResponse())
+				case gameRow.AwayTeamID:
+					gameRow.AwayStats = append(gameRow.AwayStats, detail.toGameDetailVerboseResponse())
+				}
+			}
+		}
+
+		games := make([]models.GameResponse, 0, len(gameMap))
+		for _, val := range gameMap {
+			games = append(games, *val)
+		}
+		return games, nil
+
+	} else {
+		games := make([]models.GameResponse, 0, len(rows))
+		for _, row := range rows {
+			games = append(games, row.toGameResponse())
+		}
+		return games, nil
 	}
 
-	return gameResponses, nil
 }
 
 func (r *gameRepository) GetGame(ctx context.Context, gameID int64, includes []string) (models.GameResponse, error) {
-	game, err := r.queries.GetGameById(ctx, gameID)
-	if err != nil {
-		return models.GameResponse{}, err
+	var includesMap = make(map[string]bool)
+	for _, include := range includes {
+		includesMap[include] = true
 	}
-	return game.toGameResponse(), nil
+	var game models.GameResponse
+	if includesMap["teams"] {
+		row, err := r.queries.GetGameWithTeams(ctx, gameID)
+		if err != nil {
+			return models.GameResponse{}, r.logErr(err)
+		}
+		game = row.toGameResponse()
+	} else {
+		row, err := r.queries.GetGameById(ctx, gameID)
+		if err != nil {
+			return models.GameResponse{}, r.logErr(err)
+		}
+		game = row.toGameResponse()
+	}
+
+	if includesMap["stats"] {
+		details, err := r.queries.ListGameDetailsByGameIdVerbose(ctx, gameID)
+		if err != nil {
+			return models.GameResponse{}, r.logErr(err)
+		}
+
+		for _, detail := range details {
+			switch detail.TeamID.Int64 {
+			case game.HomeTeamID:
+				game.HomeStats = append(game.HomeStats, detail.toGameDetailVerboseResponse())
+			case game.AwayTeamID:
+				game.AwayStats = append(game.AwayStats, detail.toGameDetailVerboseResponse())
+			}
+		}
+	}
+
+	return game, nil
 }
 
 func (r *gameRepository) CreateGameWithScore(ctx context.Context, game models.CreateGameWithScoreRequest) (int64, error) {
@@ -178,6 +244,22 @@ func (r *ListGamesByTeamRow) toGameResponse() models.GameResponse {
 }
 
 func (r *ListGamesWithTeamsRow) toGameResponse() models.GameResponse {
+	return models.GameResponse{
+		ID:           r.ID,
+		HomeTeamID:   r.HomeTeamID,
+		AwayTeamID:   r.AwayTeamID,
+		HomeScore:    r.HomeScore,
+		AwayScore:    r.AwayScore,
+		GameTime:     r.GameTime.Time,
+		Status:       r.Status,
+		HomeTeamName: &r.HomeTeamName,
+		AwayTeamName: &r.AwayTeamName,
+		CreatedAt:    pgTimestampToTimePtr(r.CreatedAt),
+		UpdatedAt:    pgTimestampToTimePtr(r.UpdatedAt),
+	}
+}
+
+func (r *GetGameWithTeamsRow) toGameResponse() models.GameResponse {
 	return models.GameResponse{
 		ID:           r.ID,
 		HomeTeamID:   r.HomeTeamID,

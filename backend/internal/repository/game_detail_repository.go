@@ -142,3 +142,15 @@ func (d *ListGameDetailsByGameIdVerboseRow) toGameDetailVerboseResponse() models
 		Score:        d.Score,
 	}
 }
+
+func (d *ListGameDetailsByTeamIdVerboseRow) toGameDetailVerboseResponse() models.GameDetailResponse {
+	return models.GameDetailResponse{
+		PlayerID:     d.PlayerID,
+		GameID:       d.GameID,
+		TeamID:       int8Ptr(d.TeamID),
+		FirstName:    textPtr(d.FirstName),
+		LastName:     textPtr(d.LastName),
+		JerseyNumber: int4Ptr(d.JerseyNumber),
+		Score:        d.Score,
+	}
+}

@@ -307,6 +307,61 @@ func (q *Queries) ListGameDetailsByTeamId(ctx context.Context, teamID pgtype.Int
 	return items, nil
 }
 
+const listGameDetailsByTeamIdVerbose = `-- name: ListGameDetailsByTeamIdVerbose :many
+SELECT gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
+FROM game_details as gd
+LEFT JOIN players as p ON gd.player_id = p.id
+LEFT JOIN users as u on u.id = p.user_id
+where p.team_id = $1
+order by game_id, team_id
+`
+
+type ListGameDetailsByTeamIdVerboseRow struct {
+	PlayerID     int64       `json:"playerId"`
+	GameID       int64       `json:"gameId"`
+	TeamID       pgtype.Int8 `json:"teamId"`
+	FirstName    pgtype.Text `json:"firstName"`
+	LastName     pgtype.Text `json:"lastName"`
+	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
+	Score        int32       `json:"score"`
+}
+
+// ListGameDetailsByTeamIdVerbose
+//
+//	SELECT gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
+//	FROM game_details as gd
+//	LEFT JOIN players as p ON gd.player_id = p.id
+//	LEFT JOIN users as u on u.id = p.user_id
+//	where p.team_id = $1
+//	order by game_id, team_id
+func (q *Queries) ListGameDetailsByTeamIdVerbose(ctx context.Context, teamID pgtype.Int8) ([]ListGameDetailsByTeamIdVerboseRow, error) {
+	rows, err := q.db.Query(ctx, listGameDetailsByTeamIdVerbose, teamID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListGameDetailsByTeamIdVerboseRow{}
+	for rows.Next() {
+		var i ListGameDetailsByTeamIdVerboseRow
+		if err := rows.Scan(
+			&i.PlayerID,
+			&i.GameID,
+			&i.TeamID,
+			&i.FirstName,
+			&i.LastName,
+			&i.JerseyNumber,
+			&i.Score,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listGameDetailsVerbose = `-- name: ListGameDetailsVerbose :many
 SELECT gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
 FROM game_details as gd

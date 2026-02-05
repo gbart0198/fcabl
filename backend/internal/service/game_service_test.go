@@ -31,7 +31,7 @@ func (m *MockGameRepo) ListGames(ctx context.Context, includes []string) ([]mode
 	return m.mockGamesResponse, m.mockErr
 }
 
-func (m *MockGameRepo) ListGamesByTeamID(ctx context.Context, teamID int64) ([]models.GameResponse, error) {
+func (m *MockGameRepo) ListGamesByTeamID(ctx context.Context, teamID int64, includes []string) ([]models.GameResponse, error) {
 	m.lastTeamID = teamID
 	return m.mockGamesResponse, m.mockErr
 }
