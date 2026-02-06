@@ -8,10 +8,8 @@ import (
 )
 
 type TeamRepository interface {
-	ListTeams(ctx context.Context) ([]models.TeamResponse, error)
-	ListTeamsWithPlayers(ctx context.Context) ([]models.TeamResponse, error)
+	ListTeams(ctx context.Context, includes []string) ([]models.TeamResponse, error)
 	GetTeam(ctx context.Context, teamID int64, includes []string) (models.TeamResponse, error)
-	GetTeamWithPlayers(ctx context.Context, teamID int64) (models.TeamResponse, error)
 	CreateTeam(ctx context.Context, team models.CreateTeamRequest) (int64, error)
 	UpdateTeam(ctx context.Context, teamID int64, team models.UpdateTeamRequest) error
 	PartialUpdateTeam(ctx context.Context, teamID int64, team models.PartialUpdateTeamRequest) error
@@ -31,7 +29,7 @@ func NewTeamRepository(queries *Queries) TeamRepository {
 	return &teamRepository{queries: queries}
 }
 
-func (r *teamRepository) ListTeams(ctx context.Context) ([]models.TeamResponse, error) {
+func (r *teamRepository) ListTeams(ctx context.Context, includes []string) ([]models.TeamResponse, error) {
 	teams, err := r.queries.ListTeams(ctx)
 	if err != nil {
 		return nil, err
@@ -41,37 +39,6 @@ func (r *teamRepository) ListTeams(ctx context.Context) ([]models.TeamResponse, 
 		teamResponses[i] = team.teamToTeamResponse()
 	}
 	return teamResponses, nil
-}
-
-func (r *teamRepository) ListTeamsWithPlayers(ctx context.Context) ([]models.TeamResponse, error) {
-	rows, err := r.queries.ListTeamsWithPlayersDetailed(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	teamMap := make(map[int64]*models.TeamResponse)
-	for _, row := range rows {
-		if _, exists := teamMap[row.ID]; !exists {
-			teamMap[row.ID] = &models.TeamResponse{
-				ID:        row.ID,
-				Name:      row.Name,
-				CreatedAt: pgTimestampToTimePtr(row.CreatedAt),
-				UpdatedAt: pgTimestampToTimePtr(row.UpdatedAt),
-				Players:   []models.PlayerResponse{},
-			}
-		}
-
-		if row.UserID.Valid {
-			player := row.toPlayerResource()
-			teamMap[row.ID].Players = append(teamMap[row.ID].Players, player)
-		}
-	}
-
-	result := make([]models.TeamResponse, 0, len(teamMap))
-	for _, team := range teamMap {
-		result = append(result, *team)
-	}
-	return result, nil
 }
 
 func (r *teamRepository) GetTeam(ctx context.Context, teamID int64, includes []string) (models.TeamResponse, error) {

@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/gbart/fcabl-api/internal/models"
 	"github.com/gbart/fcabl-api/internal/service"
@@ -18,7 +19,7 @@ func NewGameDetailHandler(service service.GameDetailService) *GameDetailHandler 
 
 func (h *GameDetailHandler) ListGameDetails(c *gin.Context) {
 	gameIDStr := c.Query("gameId")
-	verbose := getBoolQueryParam("verbose", c)
+	includes := strings.Split(c.Query("include"), ",")
 	if gameIDStr != "" {
 		gameID, err := getIntQueryParam("gameId", c)
 		if err != nil {
@@ -27,7 +28,7 @@ func (h *GameDetailHandler) ListGameDetails(c *gin.Context) {
 			})
 			return
 		}
-		details, err := h.service.ListGameDetailsByGameID(c.Request.Context(), gameID, verbose)
+		details, err := h.service.ListGameDetailsByGameID(c.Request.Context(), gameID, includes)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": "Failed to fetch game details",
@@ -40,7 +41,7 @@ func (h *GameDetailHandler) ListGameDetails(c *gin.Context) {
 		return
 	}
 
-	details, err := h.service.ListGameDetails(c.Request.Context(), verbose)
+	details, err := h.service.ListGameDetails(c.Request.Context(), includes)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to fetch game details",

@@ -9,8 +9,8 @@ import (
 )
 
 type GameDetailService interface {
-	ListGameDetails(ctx context.Context, verbose bool) ([]models.GameDetailResponse, error)
-	ListGameDetailsByGameID(ctx context.Context, gameID int64, verbose bool) ([]models.GameDetailResponse, error)
+	ListGameDetails(ctx context.Context, includes []string) ([]models.GameDetailResponse, error)
+	ListGameDetailsByGameID(ctx context.Context, gameID int64, includes []string) ([]models.GameDetailResponse, error)
 	CreateGameDetail(ctx context.Context, req models.CreateGameDetailRequest) (int64, error)
 	UpdateGameDetailsScore(ctx context.Context, req models.UpdateGameDetailScoreRequest) error
 	DeleteGameDetail(ctx context.Context, id int64) error
@@ -27,36 +27,20 @@ func NewGameDetailService(repo repository.GameDetailRepository) GameDetailServic
 	return &gameDetailService{repo: repo}
 }
 
-func (s *gameDetailService) ListGameDetails(ctx context.Context, verbose bool) ([]models.GameDetailResponse, error) {
-	if verbose {
-		games, err := s.repo.ListGameDetailsVerbose(ctx)
-		if err != nil {
-			return nil, err
-		}
-		return games, nil
-	} else {
-		games, err := s.repo.ListGameDetails(ctx)
-		if err != nil {
-			return nil, err
-		}
-		return games, nil
+func (s *gameDetailService) ListGameDetails(ctx context.Context, includes []string) ([]models.GameDetailResponse, error) {
+	games, err := s.repo.ListGameDetails(ctx, includes)
+	if err != nil {
+		return nil, err
 	}
+	return games, nil
 }
 
-func (s *gameDetailService) ListGameDetailsByGameID(ctx context.Context, gameID int64, verbose bool) ([]models.GameDetailResponse, error) {
-	if verbose {
-		games, err := s.repo.ListGameDetailsByGameIDVerbose(ctx, gameID)
-		if err != nil {
-			return nil, err
-		}
-		return games, nil
-	} else {
-		games, err := s.repo.ListGameDetailsByGameID(ctx, gameID)
-		if err != nil {
-			return nil, err
-		}
-		return games, nil
+func (s *gameDetailService) ListGameDetailsByGameID(ctx context.Context, gameID int64, includes []string) ([]models.GameDetailResponse, error) {
+	games, err := s.repo.ListGameDetailsByGameID(ctx, gameID, includes)
+	if err != nil {
+		return nil, err
 	}
+	return games, nil
 }
 
 func (s *gameDetailService) CreateGameDetail(ctx context.Context, req models.CreateGameDetailRequest) (int64, error) {

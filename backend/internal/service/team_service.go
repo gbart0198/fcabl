@@ -8,8 +8,8 @@ import (
 )
 
 type TeamService interface {
-	ListTeams(ctx context.Context, includePlayers bool) ([]models.TeamResponse, error)
-	GetTeam(ctx context.Context, teamID int64, includePlayers bool) (models.TeamResponse, error)
+	ListTeams(ctx context.Context, includes []string) ([]models.TeamResponse, error)
+	GetTeam(ctx context.Context, teamID int64, includes []string) (models.TeamResponse, error)
 	CreateTeam(ctx context.Context, team models.CreateTeamRequest) (int64, error)
 	UpdateTeam(ctx context.Context, teamID int64, team models.UpdateTeamRequest) error
 	PartialUpdateTeam(ctx context.Context, teamID int64, team models.PartialUpdateTeamRequest) error
@@ -25,11 +25,7 @@ func NewTeamService(repo repository.TeamRepository) TeamService {
 	return &teamService{repo: repo}
 }
 
-func (s *teamService) ListTeams(ctx context.Context, includePlayers bool) ([]models.TeamResponse, error) {
-	if includePlayers {
-		return s.repo.ListTeamsWithPlayers(ctx)
-	}
-
+func (s *teamService) ListTeams(ctx context.Context, includes []string) ([]models.TeamResponse, error) {
 	return s.repo.ListTeams(ctx)
 }
 

@@ -7,10 +7,8 @@ import (
 )
 
 type GameDetailRepository interface {
-	ListGameDetails(ctx context.Context) ([]models.GameDetailResponse, error)
-	ListGameDetailsVerbose(ctx context.Context) ([]models.GameDetailResponse, error)
-	ListGameDetailsByGameID(ctx context.Context, gameID int64) ([]models.GameDetailResponse, error)
-	ListGameDetailsByGameIDVerbose(ctx context.Context, gameID int64) ([]models.GameDetailResponse, error)
+	ListGameDetails(ctx context.Context, includes []string) ([]models.GameDetailResponse, error)
+	ListGameDetailsByGameID(ctx context.Context, gameID int64, includes []string) ([]models.GameDetailResponse, error)
 	CreateGameDetail(ctx context.Context, arg CreateGameDetailsParams) (int64, error)
 	UpdateGameDetailsScore(ctx context.Context, gameID int64, playerID int64, score int32) error
 	DeleteGameDetail(ctx context.Context, id int64) error
@@ -27,7 +25,7 @@ func NewGameDetailRepository(queries *Queries) GameDetailRepository {
 	return &gameDetailRepository{queries: queries}
 }
 
-func (r *gameDetailRepository) ListGameDetails(ctx context.Context) ([]models.GameDetailResponse, error) {
+func (r *gameDetailRepository) ListGameDetails(ctx context.Context, includes []string) ([]models.GameDetailResponse, error) {
 	rows, err := r.queries.ListGameDetails(ctx)
 	if err != nil {
 		return nil, err
@@ -39,19 +37,7 @@ func (r *gameDetailRepository) ListGameDetails(ctx context.Context) ([]models.Ga
 	return details, nil
 }
 
-func (r *gameDetailRepository) ListGameDetailsVerbose(ctx context.Context) ([]models.GameDetailResponse, error) {
-	rows, err := r.queries.ListGameDetailsVerbose(ctx)
-	if err != nil {
-		return nil, err
-	}
-	details := make([]models.GameDetailResponse, len(rows))
-	for i, row := range rows {
-		details[i] = row.toGameDetailVerboseResponse()
-	}
-	return details, nil
-}
-
-func (r *gameDetailRepository) ListGameDetailsByGameID(ctx context.Context, gameID int64) ([]models.GameDetailResponse, error) {
+func (r *gameDetailRepository) ListGameDetailsByGameID(ctx context.Context, gameID int64, includes []string) ([]models.GameDetailResponse, error) {
 	rows, err := r.queries.ListGameDetailsByGameId(ctx, gameID)
 	if err != nil {
 		return nil, err
@@ -59,18 +45,6 @@ func (r *gameDetailRepository) ListGameDetailsByGameID(ctx context.Context, game
 	details := make([]models.GameDetailResponse, len(rows))
 	for i, row := range rows {
 		details[i] = row.toGameDetailResponse()
-	}
-	return details, nil
-}
-
-func (r *gameDetailRepository) ListGameDetailsByGameIDVerbose(ctx context.Context, gameID int64) ([]models.GameDetailResponse, error) {
-	rows, err := r.queries.ListGameDetailsByGameIdVerbose(ctx, gameID)
-	if err != nil {
-		return nil, err
-	}
-	details := make([]models.GameDetailResponse, len(rows))
-	for i, row := range rows {
-		details[i] = row.toGameDetailVerboseResponse()
 	}
 	return details, nil
 }
