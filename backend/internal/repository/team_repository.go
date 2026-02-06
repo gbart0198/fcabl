@@ -136,19 +136,6 @@ func (r *ListTeamsWithPlayersDetailedRow) toPlayerResource() models.PlayerRespon
 	}
 }
 
-func (r *GetTeamWithPlayersDetailedRow) toPlayerResource() models.PlayerResponse {
-	return models.PlayerResponse{
-		ID:           r.PlayerID,
-		UserID:       r.UserID,
-		FirstName:    &r.FirstName,
-		LastName:     &r.LastName,
-		Email:        stringPtr(r.Email),
-		PhoneNumber:  stringPtr(r.PhoneNumber),
-		JerseyNumber: int4Ptr(r.JerseyNumber),
-		FeeRemainder: &r.FeeRemainder,
-	}
-}
-
 func (r *ListTeamScheduleRow) rowToGameResponse() models.GameResponse {
 	return models.GameResponse{
 		ID:           r.ID,

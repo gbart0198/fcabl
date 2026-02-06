@@ -7,11 +7,23 @@ SELECT * from game_details
 WHERE game_id = $1;
 
 -- name: ListGameDetailsByGameIdVerbose :many
-SELECT gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
+SELECT gd.id, gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
 FROM game_details as gd
 LEFT JOIN players as p ON gd.player_id = p.id
 LEFT JOIN users as u on u.id = p.user_id
 where gd.game_id = $1
+order by game_id, team_id;
+
+-- name: ListGameDetailsByPlayerId :many
+SELECT * from game_details
+WHERE player_id = $1;
+
+-- name: ListGameDetailsByPlayerIdVerbose :many
+SELECT gd.id, gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
+FROM game_details as gd
+LEFT JOIN players as p ON gd.player_id = p.id
+LEFT JOIN users as u on u.id = p.user_id
+where gd.player_id = $1
 order by game_id, team_id;
 
 
@@ -25,14 +37,14 @@ WHERE PLAYER_ID IN
 SELECT * FROM game_details;
 
 -- name: ListGameDetailsVerbose :many
-SELECT gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
+SELECT gd.id, gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
 FROM game_details as gd
 LEFT JOIN players as p ON gd.player_id = p.id
 LEFT JOIN users as u on u.id = p.user_id
 order by game_id, team_id;
 
 -- name: ListGameDetailsByTeamIdVerbose :many
-SELECT gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
+SELECT gd.id, gd.player_id, gd.game_id, p.team_id, u.first_name, u.last_name, p.jersey_number, gd.score
 FROM game_details as gd
 LEFT JOIN players as p ON gd.player_id = p.id
 LEFT JOIN users as u on u.id = p.user_id

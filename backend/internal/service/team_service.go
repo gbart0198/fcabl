@@ -26,7 +26,7 @@ func NewTeamService(repo repository.TeamRepository) TeamService {
 }
 
 func (s *teamService) ListTeams(ctx context.Context, includes []string) ([]models.TeamResponse, error) {
-	return s.repo.ListTeams(ctx)
+	return s.repo.ListTeams(ctx, includes)
 }
 
 func (s *teamService) GetTeam(ctx context.Context, teamID int64, includes []string) (models.TeamResponse, error) {

@@ -3,6 +3,7 @@ package service
 
 import (
 	"context"
+	"log/slog"
 
 	"github.com/gbart/fcabl-api/internal/models"
 	"github.com/gbart/fcabl-api/internal/repository"
@@ -11,6 +12,8 @@ import (
 type GameDetailService interface {
 	ListGameDetails(ctx context.Context, includes []string) ([]models.GameDetailResponse, error)
 	ListGameDetailsByGameID(ctx context.Context, gameID int64, includes []string) ([]models.GameDetailResponse, error)
+	ListGameDetailsByTeamID(ctx context.Context, teamID int64, includes []string) ([]models.GameDetailResponse, error)
+	ListGameDetailsByPlayerID(ctx context.Context, playerID int64, includes []string) ([]models.GameDetailResponse, error)
 	CreateGameDetail(ctx context.Context, req models.CreateGameDetailRequest) (int64, error)
 	UpdateGameDetailsScore(ctx context.Context, req models.UpdateGameDetailScoreRequest) error
 	DeleteGameDetail(ctx context.Context, id int64) error
@@ -36,7 +39,24 @@ func (s *gameDetailService) ListGameDetails(ctx context.Context, includes []stri
 }
 
 func (s *gameDetailService) ListGameDetailsByGameID(ctx context.Context, gameID int64, includes []string) ([]models.GameDetailResponse, error) {
+	slog.Info("Starting ListGameDetailsByGameID with GameId", gameID)
 	games, err := s.repo.ListGameDetailsByGameID(ctx, gameID, includes)
+	if err != nil {
+		return nil, err
+	}
+	return games, nil
+}
+
+func (s *gameDetailService) ListGameDetailsByTeamID(ctx context.Context, teamID int64, includes []string) ([]models.GameDetailResponse, error) {
+	games, err := s.repo.ListGameDetailsByTeamID(ctx, teamID, includes)
+	if err != nil {
+		return nil, err
+	}
+	return games, nil
+}
+
+func (s *gameDetailService) ListGameDetailsByPlayerID(ctx context.Context, playerID int64, includes []string) ([]models.GameDetailResponse, error) {
+	games, err := s.repo.ListGameDetailsByPlayerID(ctx, playerID, includes)
 	if err != nil {
 		return nil, err
 	}

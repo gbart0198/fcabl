@@ -18,30 +18,22 @@ func NewGameDetailHandler(service service.GameDetailService) *GameDetailHandler 
 }
 
 func (h *GameDetailHandler) ListGameDetails(c *gin.Context) {
-	gameIDStr := c.Query("gameId")
+	var response []models.GameDetailResponse
+	var err error
+	gameID, gameIdErr := getIntQueryParam("gameId", c)
+	teamID, teamIdErr := getIntQueryParam("teamId", c)
+	playerID, playerIdErr := getIntQueryParam("playerId", c)
 	includes := strings.Split(c.Query("include"), ",")
-	if gameIDStr != "" {
-		gameID, err := getIntQueryParam("gameId", c)
-		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{
-				"error": "Invalid game ID",
-			})
-			return
-		}
-		details, err := h.service.ListGameDetailsByGameID(c.Request.Context(), gameID, includes)
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error": "Failed to fetch game details",
-			})
-			return
-		}
-		c.JSON(http.StatusOK, gin.H{
-			"data": details,
-		})
-		return
+	if gameIdErr == nil {
+		response, err = h.service.ListGameDetailsByGameID(c.Request.Context(), gameID, includes)
+	} else if teamIdErr == nil {
+		response, err = h.service.ListGameDetailsByTeamID(c.Request.Context(), teamID, includes)
+	} else if playerIdErr == nil {
+		response, err = h.service.ListGameDetailsByPlayerID(c.Request.Context(), playerID, includes)
+	} else {
+		response, err = h.service.ListGameDetails(c.Request.Context(), includes)
 	}
 
-	details, err := h.service.ListGameDetails(c.Request.Context(), includes)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to fetch game details",
@@ -50,7 +42,7 @@ func (h *GameDetailHandler) ListGameDetails(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"data": details,
+		"data": response,
 	})
 }
 
