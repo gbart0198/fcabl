@@ -309,6 +309,57 @@ func (q *Queries) ListPlayersByTeam(ctx context.Context, teamID pgtype.Int8) ([]
 	return items, nil
 }
 
+const listPlayersByTeamDetailed = `-- name: ListPlayersByTeamDetailed :many
+SELECT p.id, p.user_id, p.team_id, p.jersey_number, u.first_name, u.last_name
+FROM players p
+inner join users u on p.user_id = u.id
+WHERE team_id = $1
+ORDER BY jersey_number, p.id
+`
+
+type ListPlayersByTeamDetailedRow struct {
+	ID           int64       `json:"id"`
+	UserID       int64       `json:"userId"`
+	TeamID       pgtype.Int8 `json:"teamId"`
+	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
+	FirstName    string      `json:"firstName"`
+	LastName     string      `json:"lastName"`
+}
+
+// ListPlayersByTeamDetailed
+//
+//	SELECT p.id, p.user_id, p.team_id, p.jersey_number, u.first_name, u.last_name
+//	FROM players p
+//	inner join users u on p.user_id = u.id
+//	WHERE team_id = $1
+//	ORDER BY jersey_number, p.id
+func (q *Queries) ListPlayersByTeamDetailed(ctx context.Context, teamID pgtype.Int8) ([]ListPlayersByTeamDetailedRow, error) {
+	rows, err := q.db.Query(ctx, listPlayersByTeamDetailed, teamID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListPlayersByTeamDetailedRow{}
+	for rows.Next() {
+		var i ListPlayersByTeamDetailedRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.TeamID,
+			&i.JerseyNumber,
+			&i.FirstName,
+			&i.LastName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listPlayersWithUsers = `-- name: ListPlayersWithUsers :many
 SELECT p.id, p.user_id, p.team_id, p.jersey_number, u.first_name, u.last_name
 FROM players p

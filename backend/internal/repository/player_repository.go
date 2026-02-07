@@ -203,6 +203,17 @@ func (r *GetPlayerWithUserAndTeamInfoRow) toPlayerWithUserAndTeamResponse() mode
 	}
 }
 
+func (p *ListPlayersByTeamDetailedRow) toPlayerResponse() models.PlayerResponse {
+	return models.PlayerResponse{
+		ID:           p.ID,
+		UserID:       p.UserID,
+		TeamID:       int8Ptr(p.TeamID),
+		JerseyNumber: int4Ptr(p.JerseyNumber),
+		FirstName:    &p.FirstName,
+		LastName:     &p.LastName,
+	}
+}
+
 func int4PtrToInt32Ptr(i pgtype.Int4) *int32 {
 	if !i.Valid {
 		return nil

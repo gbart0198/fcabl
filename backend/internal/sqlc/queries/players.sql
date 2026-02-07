@@ -18,6 +18,13 @@ SELECT * FROM players
 WHERE team_id = $1
 ORDER BY jersey_number, id;
 
+-- name: ListPlayersByTeamDetailed :many
+SELECT p.id, p.user_id, p.team_id, p.jersey_number, u.first_name, u.last_name
+FROM players p
+inner join users u on p.user_id = u.id
+WHERE team_id = $1
+ORDER BY jersey_number, p.id;
+
 -- name: UpdatePlayer :exec
 UPDATE players
 SET team_id = $1, fee_remainder = $2, jersey_number = $3, updated_at = NOW()

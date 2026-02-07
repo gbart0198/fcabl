@@ -6,6 +6,14 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+func createIncludesMap(includes []string) map[string]bool {
+	includesMap := make(map[string]bool)
+	for _, include := range includes {
+		includesMap[include] = true
+	}
+
+	return includesMap
+}
 func toText(s *string) pgtype.Text {
 	if s == nil {
 		return pgtype.Text{Valid: false}
