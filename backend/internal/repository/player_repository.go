@@ -37,7 +37,7 @@ func (r *playerRepository) ListPlayers(ctx context.Context) ([]models.PlayerResp
 	}
 	responses := make([]models.PlayerResponse, len(players))
 	for i, player := range players {
-		responses[i] = player.playerToResponse()
+		responses[i] = player.toPlayerResponse()
 	}
 	return responses, nil
 }
@@ -47,7 +47,7 @@ func (r *playerRepository) ListPlayersByUserID(ctx context.Context, userID int64
 	if err != nil {
 		return nil, err
 	}
-	return []models.PlayerResponse{player.playerToResponse()}, nil
+	return []models.PlayerResponse{player.toPlayerResponse()}, nil
 }
 
 func (r *playerRepository) ListPlayersByTeamID(ctx context.Context, teamID int64) ([]models.PlayerResponse, error) {
@@ -58,7 +58,7 @@ func (r *playerRepository) ListPlayersByTeamID(ctx context.Context, teamID int64
 	}
 	responses := make([]models.PlayerResponse, len(players))
 	for i, player := range players {
-		responses[i] = player.playerToResponse()
+		responses[i] = player.toPlayerResponse()
 	}
 	return responses, nil
 }
@@ -70,7 +70,7 @@ func (r *playerRepository) ListPlayersWithUsers(ctx context.Context) ([]models.P
 	}
 	responses := make([]models.PlayerResponse, len(rows))
 	for i, row := range rows {
-		responses[i] = row.toPlayerWithUserResponse()
+		responses[i] = row.toPlayerResponse()
 	}
 	return responses, nil
 }
@@ -80,7 +80,7 @@ func (r *playerRepository) GetPlayer(ctx context.Context, playerID int64) (model
 	if err != nil {
 		return models.PlayerResponse{}, err
 	}
-	return player.playerToDetailedResponse(), nil
+	return player.toPlayerResponseDetailed(), nil
 }
 
 func (r *playerRepository) GetPlayerWithUser(ctx context.Context, playerID int64) (models.PlayerResponse, error) {
@@ -88,7 +88,7 @@ func (r *playerRepository) GetPlayerWithUser(ctx context.Context, playerID int64
 	if err != nil {
 		return models.PlayerResponse{}, err
 	}
-	return row.toPlayerWithUserResponseDetailed(), nil
+	return row.toPlayerResponseDetailed(), nil
 }
 
 func (r *playerRepository) GetPlayerWithTeam(ctx context.Context, playerID int64) (models.PlayerResponse, error) {
@@ -96,7 +96,7 @@ func (r *playerRepository) GetPlayerWithTeam(ctx context.Context, playerID int64
 	if err != nil {
 		return models.PlayerResponse{}, err
 	}
-	return row.toPlayerWithUserAndTeamResponse(), nil
+	return row.toPlayerResponse(), nil
 }
 
 func (r *playerRepository) CreatePlayer(ctx context.Context, player models.CreatePlayerRequest) (models.PlayerResponse, error) {
@@ -109,7 +109,7 @@ func (r *playerRepository) CreatePlayer(ctx context.Context, player models.Creat
 	if err != nil {
 		return models.PlayerResponse{}, err
 	}
-	return created.playerToDetailedResponse(), nil
+	return created.toPlayerResponseDetailed(), nil
 }
 
 func (r *playerRepository) UpdatePlayer(ctx context.Context, playerID int64, player models.UpdatePlayerRequest) error {
@@ -141,7 +141,7 @@ func (r *playerRepository) DeletePlayer(ctx context.Context, playerID int64) err
 
 // Helper conversion functions
 
-func (p *Player) playerToResponse() models.PlayerResponse {
+func (p *Player) toPlayerResponse() models.PlayerResponse {
 	return models.PlayerResponse{
 		ID:           p.ID,
 		UserID:       p.UserID,
@@ -150,19 +150,19 @@ func (p *Player) playerToResponse() models.PlayerResponse {
 	}
 }
 
-func (p *Player) playerToDetailedResponse() models.PlayerResponse {
+func (p *Player) toPlayerResponseDetailed() models.PlayerResponse {
 	return models.PlayerResponse{
 		ID:           p.ID,
 		UserID:       p.UserID,
 		TeamID:       int8Ptr(p.TeamID),
-		FeeRemainder: int4PtrToInt32Ptr(p.JerseyNumber),
+		FeeRemainder: int4Ptr(p.JerseyNumber),
 		JerseyNumber: int4Ptr(p.JerseyNumber),
 		CreatedAt:    pgTimestampToTimePtr(p.CreatedAt),
 		UpdatedAt:    pgTimestampToTimePtr(p.UpdatedAt),
 	}
 }
 
-func (r *ListPlayersWithUsersRow) toPlayerWithUserResponse() models.PlayerResponse {
+func (r *ListPlayersWithUsersRow) toPlayerResponse() models.PlayerResponse {
 	return models.PlayerResponse{
 		ID:           r.ID,
 		UserID:       r.UserID,
@@ -173,7 +173,7 @@ func (r *ListPlayersWithUsersRow) toPlayerWithUserResponse() models.PlayerRespon
 	}
 }
 
-func (r *GetPlayerWithUserInfoDetailedRow) toPlayerWithUserResponseDetailed() models.PlayerResponse {
+func (r *GetPlayerWithUserInfoDetailedRow) toPlayerResponseDetailed() models.PlayerResponse {
 	return models.PlayerResponse{
 		ID:           r.ID,
 		UserID:       r.UserID,
@@ -190,7 +190,7 @@ func (r *GetPlayerWithUserInfoDetailedRow) toPlayerWithUserResponseDetailed() mo
 	}
 }
 
-func (r *GetPlayerWithUserAndTeamInfoRow) toPlayerWithUserAndTeamResponse() models.PlayerResponse {
+func (r *GetPlayerWithUserAndTeamInfoRow) toPlayerResponse() models.PlayerResponse {
 	teamName := r.Name
 	return models.PlayerResponse{
 		ID:           r.ID,
@@ -212,11 +212,4 @@ func (p *ListPlayersByTeamDetailedRow) toPlayerResponse() models.PlayerResponse 
 		FirstName:    &p.FirstName,
 		LastName:     &p.LastName,
 	}
-}
-
-func int4PtrToInt32Ptr(i pgtype.Int4) *int32 {
-	if !i.Valid {
-		return nil
-	}
-	return &i.Int32
 }
