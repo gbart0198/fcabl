@@ -49,6 +49,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	publicUserGroup := public.Group("/users") // TODO: Update this to correct admin RCAB access after testing
 	{
 		publicUserGroup.GET("/:id", userH.GetUser)
+		publicUserGroup.GET("/:id/player", userH.GetUserPlayerProfile)
 		publicUserGroup.GET("", userH.ListUsers)
 		publicUserGroup.POST("", userH.CreateUser)
 		publicUserGroup.PUT("/:id", userH.UpdateUser)

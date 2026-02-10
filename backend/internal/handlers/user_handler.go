@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"net/http"
-	"strings"
 
 	"github.com/gbart/fcabl-api/internal/models"
 	"github.com/gbart/fcabl-api/internal/service"
@@ -20,26 +19,7 @@ func NewUserHandler(service service.UserService) *UserHandler {
 }
 
 func (h *UserHandler) ListUsers(c *gin.Context) {
-	email := c.Query("email")
-	if email != "" {
-		user, err := h.service.GetUserByEmail(c.Request.Context(), email)
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error": "Failed to fetch user",
-			})
-			return
-		}
-
-		users := []models.UserResponse{user}
-
-		c.JSON(http.StatusOK, gin.H{
-			"data": users,
-		})
-		return
-	}
-
-	includes := strings.Split(c.Query("includes"), ",")
-	users, err := h.service.ListUsers(c.Request.Context(), includes)
+	users, err := h.service.ListUsers(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to fetch users",
@@ -61,6 +41,27 @@ func (h *UserHandler) GetUser(c *gin.Context) {
 		return
 	}
 	user, err := h.service.GetUserByID(c.Request.Context(), userID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to fetch user",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"data": user,
+	})
+}
+
+func (h *UserHandler) GetUserPlayerProfile(c *gin.Context) {
+	userID, err := getIntPathParam("id", c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid user ID",
+		})
+		return
+	}
+	user, err := h.service.GetUserPlayerProfile(c.Request.Context(), userID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to fetch user",

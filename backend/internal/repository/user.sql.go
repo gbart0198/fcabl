@@ -167,6 +167,42 @@ func (q *Queries) GetUserById(ctx context.Context, id int64) (GetUserByIdRow, er
 	return i, err
 }
 
+const getUserPlayerProfile = `-- name: GetUserPlayerProfile :one
+SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
+FROM users WHERE id = $1
+`
+
+type GetUserPlayerProfileRow struct {
+	ID          int64            `json:"id"`
+	Email       string           `json:"email"`
+	PhoneNumber string           `json:"phoneNumber"`
+	FirstName   string           `json:"firstName"`
+	LastName    string           `json:"lastName"`
+	Role        string           `json:"role"`
+	CreatedAt   pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt   pgtype.Timestamp `json:"updatedAt"`
+}
+
+// GetUserPlayerProfile
+//
+//	SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
+//	FROM users WHERE id = $1
+func (q *Queries) GetUserPlayerProfile(ctx context.Context, id int64) (GetUserPlayerProfileRow, error) {
+	row := q.db.QueryRow(ctx, getUserPlayerProfile, id)
+	var i GetUserPlayerProfileRow
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.PhoneNumber,
+		&i.FirstName,
+		&i.LastName,
+		&i.Role,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const listUsers = `-- name: ListUsers :many
 SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
 FROM users

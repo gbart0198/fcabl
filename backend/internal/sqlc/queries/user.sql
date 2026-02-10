@@ -7,6 +7,10 @@ RETURNING *;
 SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
 FROM users WHERE id = $1;
 
+-- name: GetUserPlayerProfile :one
+SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
+FROM users WHERE id = $1;
+
 -- name: ListUsers :many
 SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
 FROM users

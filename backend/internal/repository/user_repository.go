@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"log/slog"
 	"time"
 
 	"github.com/gbart/fcabl-api/internal/models"
@@ -11,6 +12,7 @@ import (
 type UserRepository interface {
 	ListUsers(ctx context.Context) ([]models.UserResponse, error)
 	GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error)
+	GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error)
 	GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error)
 	GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPasswordResponse, error)
 	CreateUser(ctx context.Context, user models.CreateUserRequest, hashedPassword string) (models.UserResponse, error)
@@ -30,10 +32,15 @@ func NewUserRepository(queries *Queries) UserRepository {
 	}
 }
 
+func (r *userRepository) logErr(err error) error {
+	slog.Error(err.Error())
+	return err
+}
+
 func (r *userRepository) ListUsers(ctx context.Context) ([]models.UserResponse, error) {
 	userRows, err := r.queries.ListUsers(ctx)
 	if err != nil {
-		return nil, err
+		return nil, r.logErr(err)
 	}
 	users := make([]models.UserResponse, len(userRows))
 	for i, userRow := range userRows {
@@ -45,16 +52,25 @@ func (r *userRepository) ListUsers(ctx context.Context) ([]models.UserResponse, 
 func (r *userRepository) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
 	userRow, err := r.queries.GetUserById(ctx, userID)
 	if err != nil {
-		return models.UserResponse{}, err
+		return models.UserResponse{}, r.logErr(err)
 	}
 
 	return userRow.toUserDetailedResponse(), nil
 }
 
+func (r *userRepository) GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error) {
+	userRow, err := r.queries.GetUserPlayerProfile(ctx, userID)
+	if err != nil {
+		return models.UserResponse{}, r.logErr(err)
+	}
+
+	return userRow.toUserResponse(), nil
+}
+
 func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
 	userRow, err := r.queries.GetUserByEmail(ctx, email)
 	if err != nil {
-		return models.UserResponse{}, err
+		return models.UserResponse{}, r.logErr(err)
 	}
 
 	return userRow.toUserDetailedResponse(), nil
@@ -63,7 +79,7 @@ func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (mode
 func (r *userRepository) GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPasswordResponse, error) {
 	userRow, err := r.queries.GetUserByEmailWithPassword(ctx, email)
 	if err != nil {
-		return models.UserWithPasswordResponse{}, err
+		return models.UserWithPasswordResponse{}, r.logErr(err)
 	}
 
 	return userRow.toUserWithPasswordResponse(), nil
@@ -79,7 +95,7 @@ func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserR
 		PhoneNumber:  user.PhoneNumber,
 	})
 	if err != nil {
-		return models.UserResponse{}, err
+		return models.UserResponse{}, r.logErr(err)
 	}
 	return newUser.toUserDetailedResponse(), nil
 }
@@ -185,5 +201,18 @@ func (u *User) toUserWithPasswordResponse() models.UserWithPasswordResponse {
 		CreatedAt:    pgTimestampToTimePtr(u.CreatedAt),
 		UpdatedAt:    pgTimestampToTimePtr(u.UpdatedAt),
 		PasswordHash: u.PasswordHash,
+	}
+}
+
+func (u *GetUserPlayerProfileRow) toUserResponse() models.UserResponse {
+	return models.UserResponse{
+		ID:          u.ID,
+		Email:       u.Email,
+		PhoneNumber: stringPtr(u.PhoneNumber),
+		FirstName:   u.FirstName,
+		LastName:    u.LastName,
+		Role:        stringPtr(u.Role),
+		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
 	}
 }

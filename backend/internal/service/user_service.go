@@ -11,8 +11,9 @@ import (
 )
 
 type UserService interface {
-	ListUsers(ctx context.Context, includes []string) ([]models.UserResponse, error)
+	ListUsers(ctx context.Context) ([]models.UserResponse, error)
 	GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error)
+	GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error)
 	GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error)
 	CreateUser(ctx context.Context, user models.CreateUserRequest) (models.UserResponse, error)
 	UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error
@@ -32,8 +33,7 @@ func NewUserService(repo repository.UserRepository, passwordService auth.Passwor
 	}
 }
 
-func (s *userService) ListUsers(ctx context.Context, includes []string) ([]models.UserResponse, error) {
-	// TODO: Implement includes
+func (s *userService) ListUsers(ctx context.Context) ([]models.UserResponse, error) {
 	return s.repo.ListUsers(ctx)
 }
 
@@ -43,6 +43,11 @@ func (s *userService) GetUserByID(ctx context.Context, userID int64) (models.Use
 func (s *userService) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
 	return s.repo.GetUserByEmail(ctx, email)
 }
+
+func (s *userService) GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error) {
+	return s.repo.GetUserPlayerProfile(ctx, userID)
+}
+
 func (s *userService) CreateUser(ctx context.Context, user models.CreateUserRequest) (models.UserResponse, error) {
 	if err := s.passwordService.VerifyPasswordStrength(user.Password); err != nil {
 		return models.UserResponse{}, err
