@@ -67,6 +67,130 @@ func (q *Queries) GetTeamById(ctx context.Context, id int64) (Team, error) {
 	return i, err
 }
 
+const getTeamRoster = `-- name: GetTeamRoster :many
+SELECT t.id, t.name, p.user_id, u.first_name, u.last_name, p.id as player_id, p.jersey_number
+FROM teams t
+LEFT JOIN players p on t.id = p.team_id
+LEFT JOIN users u on u.id = p.user_id
+WHERE t.id = $1
+ORDER BY t.id
+`
+
+type GetTeamRosterRow struct {
+	ID           int64       `json:"id"`
+	Name         string      `json:"name"`
+	UserID       pgtype.Int8 `json:"userId"`
+	FirstName    pgtype.Text `json:"firstName"`
+	LastName     pgtype.Text `json:"lastName"`
+	PlayerID     pgtype.Int8 `json:"playerId"`
+	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
+}
+
+// GetTeamRoster
+//
+//	SELECT t.id, t.name, p.user_id, u.first_name, u.last_name, p.id as player_id, p.jersey_number
+//	FROM teams t
+//	LEFT JOIN players p on t.id = p.team_id
+//	LEFT JOIN users u on u.id = p.user_id
+//	WHERE t.id = $1
+//	ORDER BY t.id
+func (q *Queries) GetTeamRoster(ctx context.Context, id int64) ([]GetTeamRosterRow, error) {
+	rows, err := q.db.Query(ctx, getTeamRoster, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []GetTeamRosterRow{}
+	for rows.Next() {
+		var i GetTeamRosterRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.UserID,
+			&i.FirstName,
+			&i.LastName,
+			&i.PlayerID,
+			&i.JerseyNumber,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getTeamSchedule = `-- name: GetTeamSchedule :many
+SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score,
+       g.game_time, g.created_at, g.updated_at, g.status,
+       ht.name as home_team_name,
+       at.name as away_team_name
+FROM games g
+INNER JOIN teams ht ON g.home_team_id = ht.id
+INNER JOIN teams at ON g.away_team_id = at.id
+WHERE g.home_team_id = $1 OR g.away_team_id = $1
+ORDER BY g.game_time
+`
+
+type GetTeamScheduleRow struct {
+	ID           int64            `json:"id"`
+	HomeTeamID   int64            `json:"homeTeamId"`
+	AwayTeamID   int64            `json:"awayTeamId"`
+	HomeScore    int32            `json:"homeScore"`
+	AwayScore    int32            `json:"awayScore"`
+	GameTime     pgtype.Timestamp `json:"gameTime"`
+	CreatedAt    pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
+	Status       string           `json:"status"`
+	HomeTeamName string           `json:"homeTeamName"`
+	AwayTeamName string           `json:"awayTeamName"`
+}
+
+// GetTeamSchedule
+//
+//	SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score,
+//	       g.game_time, g.created_at, g.updated_at, g.status,
+//	       ht.name as home_team_name,
+//	       at.name as away_team_name
+//	FROM games g
+//	INNER JOIN teams ht ON g.home_team_id = ht.id
+//	INNER JOIN teams at ON g.away_team_id = at.id
+//	WHERE g.home_team_id = $1 OR g.away_team_id = $1
+//	ORDER BY g.game_time
+func (q *Queries) GetTeamSchedule(ctx context.Context, homeTeamID int64) ([]GetTeamScheduleRow, error) {
+	rows, err := q.db.Query(ctx, getTeamSchedule, homeTeamID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []GetTeamScheduleRow{}
+	for rows.Next() {
+		var i GetTeamScheduleRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.HomeTeamID,
+			&i.AwayTeamID,
+			&i.HomeScore,
+			&i.AwayScore,
+			&i.GameTime,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.Status,
+			&i.HomeTeamName,
+			&i.AwayTeamName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getTeamWithPlayers = `-- name: GetTeamWithPlayers :one
 SELECT t.id, t.name, p.user_id, u.first_name, u.last_name, p.id as player_id, p.jersey_number
 FROM players p
@@ -165,75 +289,6 @@ func (q *Queries) GetTeamWithPlayersDetailed(ctx context.Context, teamID pgtype.
 			&i.PlayerID,
 			&i.FeeRemainder,
 			&i.JerseyNumber,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const listTeamSchedule = `-- name: ListTeamSchedule :many
-SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score,
-       g.game_time, g.created_at, g.updated_at, g.status,
-       ht.name as home_team_name,
-       at.name as away_team_name
-FROM games g
-INNER JOIN teams ht ON g.home_team_id = ht.id
-INNER JOIN teams at ON g.away_team_id = at.id
-WHERE g.home_team_id = $1 OR g.away_team_id = $1
-ORDER BY g.game_time
-`
-
-type ListTeamScheduleRow struct {
-	ID           int64            `json:"id"`
-	HomeTeamID   int64            `json:"homeTeamId"`
-	AwayTeamID   int64            `json:"awayTeamId"`
-	HomeScore    int32            `json:"homeScore"`
-	AwayScore    int32            `json:"awayScore"`
-	GameTime     pgtype.Timestamp `json:"gameTime"`
-	CreatedAt    pgtype.Timestamp `json:"createdAt"`
-	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
-	Status       string           `json:"status"`
-	HomeTeamName string           `json:"homeTeamName"`
-	AwayTeamName string           `json:"awayTeamName"`
-}
-
-// ListTeamSchedule
-//
-//	SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score,
-//	       g.game_time, g.created_at, g.updated_at, g.status,
-//	       ht.name as home_team_name,
-//	       at.name as away_team_name
-//	FROM games g
-//	INNER JOIN teams ht ON g.home_team_id = ht.id
-//	INNER JOIN teams at ON g.away_team_id = at.id
-//	WHERE g.home_team_id = $1 OR g.away_team_id = $1
-//	ORDER BY g.game_time
-func (q *Queries) ListTeamSchedule(ctx context.Context, homeTeamID int64) ([]ListTeamScheduleRow, error) {
-	rows, err := q.db.Query(ctx, listTeamSchedule, homeTeamID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []ListTeamScheduleRow{}
-	for rows.Next() {
-		var i ListTeamScheduleRow
-		if err := rows.Scan(
-			&i.ID,
-			&i.HomeTeamID,
-			&i.AwayTeamID,
-			&i.HomeScore,
-			&i.AwayScore,
-			&i.GameTime,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-			&i.Status,
-			&i.HomeTeamName,
-			&i.AwayTeamName,
 		); err != nil {
 			return nil, err
 		}

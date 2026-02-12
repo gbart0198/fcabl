@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log/slog"
 	"net/http"
 	"strings"
 
@@ -128,14 +129,48 @@ func (h *TeamHandler) DeleteTeam(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": teamID})
 }
 
-func (h *TeamHandler) ListTeamSchedule(c *gin.Context) {
+func (h *TeamHandler) GetTeamStats(c *gin.Context) {
+	teamID, err := getIntPathParam("id", c)
+	slog.Info("GetTeamStats called", "teamID", teamID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid team ID"})
+		return
+	}
+
+	stats, err := h.service.GetTeamStats(c.Request.Context(), teamID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch team stats"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": stats})
+}
+
+func (h *TeamHandler) GetTeamRoster(c *gin.Context) {
 	teamID, err := getIntPathParam("id", c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid team ID"})
 		return
 	}
 
-	games, err := h.service.ListTeamSchedule(c.Request.Context(), teamID)
+	roster, err := h.service.GetTeamRoster(c.Request.Context(), teamID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch team roster"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": roster})
+
+}
+
+func (h *TeamHandler) GetTeamSchedule(c *gin.Context) {
+	teamID, err := getIntPathParam("id", c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid team ID"})
+		return
+	}
+
+	games, err := h.service.GetTeamSchedule(c.Request.Context(), teamID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch team schedule"})
 		return

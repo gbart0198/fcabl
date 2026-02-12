@@ -10,7 +10,7 @@ import (
 type GameDetailRepository interface {
 	ListGameDetails(ctx context.Context, includes []string) ([]models.GameDetailResponse, error)
 	ListGameDetailsByGameID(ctx context.Context, gameID int64, includes []string) ([]models.GameDetailResponse, error)
-	ListGameDetailsByTeamID(ctx context.Context, teamID int64, includes []string) ([]models.GameDetailResponse, error)
+	ListGameDetailsByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailResponse, error)
 	ListGameDetailsByPlayerID(ctx context.Context, playerID int64, includes []string) ([]models.GameDetailResponse, error)
 	CreateGameDetail(ctx context.Context, arg CreateGameDetailsParams) (int64, error)
 	UpdateGameDetailsScore(ctx context.Context, gameID int64, playerID int64, score int32) error
@@ -104,34 +104,19 @@ func (r *gameDetailRepository) ListGameDetailsByGameID(ctx context.Context, game
 	return gameDetails, nil
 }
 
-func (r *gameDetailRepository) ListGameDetailsByTeamID(ctx context.Context, teamID int64, includes []string) ([]models.GameDetailResponse, error) {
-	includesMap := make(map[string]bool)
-	var gameDetails []models.GameDetailResponse
-	for _, include := range includes {
-		includesMap[include] = true
+func (r *gameDetailRepository) ListGameDetailsByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailResponse, error) {
+	rows, err := r.queries.ListGameDetailsByTeamIdVerbose(ctx, toPgInt8(&teamID))
+	if err != nil {
+		return nil, r.logErr(err)
 	}
 
-	if includesMap["player"] {
-		rows, err := r.queries.ListGameDetailsByTeamIdVerbose(ctx, toPgInt8(&teamID))
-		if err != nil {
-			return nil, r.logErr(err)
-		}
+	slog.Info("ListGameDetailsByTeamID - repo", "teamID", teamID, "len of rows", len(rows))
 
-		gameDetails = make([]models.GameDetailResponse, len(rows))
-		for i, row := range rows {
-			gameDetails[i] = row.toGameDetailVerboseResponse()
-		}
-	} else {
-
-		rows, err := r.queries.ListGameDetailsByTeamId(ctx, toPgInt8(&teamID))
-		if err != nil {
-			return nil, r.logErr(err)
-		}
-		gameDetails = make([]models.GameDetailResponse, len(rows))
-		for i, row := range rows {
-			gameDetails[i] = row.toGameDetailResponse()
-		}
+	gameDetails := make([]models.GameDetailResponse, len(rows))
+	for i, row := range rows {
+		gameDetails[i] = row.toGameDetailVerboseResponse()
 	}
+
 	return gameDetails, nil
 }
 

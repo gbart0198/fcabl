@@ -27,7 +27,7 @@ func (h *GameDetailHandler) ListGameDetails(c *gin.Context) {
 	if gameIdErr == nil {
 		response, err = h.service.ListGameDetailsByGameID(c.Request.Context(), gameID, includes)
 	} else if teamIdErr == nil {
-		response, err = h.service.ListGameDetailsByTeamID(c.Request.Context(), teamID, includes)
+		response, err = h.service.ListGameDetailsByTeamID(c.Request.Context(), teamID)
 	} else if playerIdErr == nil {
 		response, err = h.service.ListGameDetailsByPlayerID(c.Request.Context(), playerID, includes)
 	} else {

@@ -5,7 +5,6 @@ import (
 	"log/slog"
 
 	"github.com/gbart/fcabl-api/internal/models"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type TeamRepository interface {
@@ -15,7 +14,8 @@ type TeamRepository interface {
 	UpdateTeam(ctx context.Context, teamID int64, team models.UpdateTeamRequest) error
 	PartialUpdateTeam(ctx context.Context, teamID int64, team models.PartialUpdateTeamRequest) error
 	DeleteTeam(ctx context.Context, teamID int64) error
-	ListTeamSchedule(ctx context.Context, teamID int64) ([]models.GameResponse, error)
+	GetTeamSchedule(ctx context.Context, teamID int64) ([]models.GameResponse, error)
+	GetTeamRoster(ctx context.Context, teamID int64) ([]models.PlayerResponse, error)
 }
 
 type teamRepository struct {
@@ -125,21 +125,29 @@ func (r *teamRepository) DeleteTeam(ctx context.Context, teamID int64) error {
 	return r.queries.DeleteTeam(ctx, teamID)
 }
 
-func (r *teamRepository) ListTeamSchedule(ctx context.Context, teamID int64) ([]models.GameResponse, error) {
-	rows, err := r.queries.ListTeamSchedule(ctx, teamID)
+func (r *teamRepository) GetTeamSchedule(ctx context.Context, teamID int64) ([]models.GameResponse, error) {
+	rows, err := r.queries.GetTeamSchedule(ctx, teamID)
 	if err != nil {
 		return nil, err
 	}
 	games := make([]models.GameResponse, len(rows))
 	for i, row := range rows {
-		games[i] = row.rowToGameResponse()
+		games[i] = row.toGameResponse()
 	}
 	return games, nil
 }
 
-// ----------------------------------------------------------------------------
-// Helper functions to convert DB rows to response models
-// ----------------------------------------------------------------------------
+func (r *teamRepository) GetTeamRoster(ctx context.Context, teamID int64) ([]models.PlayerResponse, error) {
+	rows, err := r.queries.GetTeamRoster(ctx, teamID)
+	if err != nil {
+		return nil, err
+	}
+	players := make([]models.PlayerResponse, len(rows))
+	for i, row := range rows {
+		players[i] = row.toPlayerResponse()
+	}
+	return players, nil
+}
 
 func (r *Team) toTeamResponse() models.TeamResponse {
 	return models.TeamResponse{
@@ -150,20 +158,7 @@ func (r *Team) toTeamResponse() models.TeamResponse {
 	}
 }
 
-func (r *ListTeamsWithPlayersDetailedRow) toPlayerResource() models.PlayerResponse {
-	return models.PlayerResponse{
-		ID:           r.PlayerID.Int64,
-		UserID:       r.UserID.Int64,
-		FirstName:    stringPtrToPtr(r.FirstName),
-		LastName:     stringPtrToPtr(r.LastName),
-		Email:        stringPtr(r.Email.String),
-		PhoneNumber:  stringPtr(r.PhoneNumber.String),
-		JerseyNumber: int4Ptr(r.JerseyNumber),
-		FeeRemainder: int4Ptr(r.FeeRemainder),
-	}
-}
-
-func (r *ListTeamScheduleRow) rowToGameResponse() models.GameResponse {
+func (r *GetTeamScheduleRow) toGameResponse() models.GameResponse {
 	return models.GameResponse{
 		ID:           r.ID,
 		HomeTeamID:   r.HomeTeamID,
@@ -179,13 +174,6 @@ func (r *ListTeamScheduleRow) rowToGameResponse() models.GameResponse {
 	}
 }
 
-func stringPtrToPtr(s pgtype.Text) *string {
-	if !s.Valid {
-		return nil
-	}
-	return &s.String
-}
-
 func (r *ListTeamsWithPlayersRow) toTeamResponse() models.TeamResponse {
 	return models.TeamResponse{
 		ID:   r.ID,
@@ -194,6 +182,16 @@ func (r *ListTeamsWithPlayersRow) toTeamResponse() models.TeamResponse {
 }
 
 func (r *ListTeamsWithPlayersRow) toPlayerResponse() models.PlayerResponse {
+	return models.PlayerResponse{
+		ID:           *int8Ptr(r.PlayerID),
+		UserID:       *int8Ptr(r.UserID),
+		FirstName:    textPtr(r.FirstName),
+		LastName:     textPtr(r.LastName),
+		JerseyNumber: int4Ptr(r.JerseyNumber),
+	}
+}
+
+func (r *GetTeamRosterRow) toPlayerResponse() models.PlayerResponse {
 	return models.PlayerResponse{
 		ID:           *int8Ptr(r.PlayerID),
 		UserID:       *int8Ptr(r.UserID),

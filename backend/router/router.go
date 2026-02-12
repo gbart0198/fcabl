@@ -72,7 +72,9 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	{
 		publicTeamGroup.GET("", teamH.ListTeams)
 		publicTeamGroup.GET("/:id", teamH.GetTeam)
-		publicTeamGroup.GET("/:id/schedule", teamH.ListTeamSchedule)
+		publicTeamGroup.GET("/:id/schedule", teamH.GetTeamSchedule)
+		publicTeamGroup.GET("/:id/roster", teamH.GetTeamRoster)
+		publicTeamGroup.GET("/:id/stats", teamH.GetTeamStats)
 		publicTeamGroup.POST("", teamH.CreateTeam)
 		publicTeamGroup.PUT("/:id", teamH.UpdateTeam)
 		publicTeamGroup.PATCH("/:id", teamH.PartialUpdateTeam)

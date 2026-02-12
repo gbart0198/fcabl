@@ -12,7 +12,7 @@ import (
 type GameDetailService interface {
 	ListGameDetails(ctx context.Context, includes []string) ([]models.GameDetailResponse, error)
 	ListGameDetailsByGameID(ctx context.Context, gameID int64, includes []string) ([]models.GameDetailResponse, error)
-	ListGameDetailsByTeamID(ctx context.Context, teamID int64, includes []string) ([]models.GameDetailResponse, error)
+	ListGameDetailsByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailResponse, error)
 	ListGameDetailsByPlayerID(ctx context.Context, playerID int64, includes []string) ([]models.GameDetailResponse, error)
 	CreateGameDetail(ctx context.Context, req models.CreateGameDetailRequest) (int64, error)
 	UpdateGameDetailsScore(ctx context.Context, req models.UpdateGameDetailScoreRequest) error
@@ -47,8 +47,8 @@ func (s *gameDetailService) ListGameDetailsByGameID(ctx context.Context, gameID 
 	return games, nil
 }
 
-func (s *gameDetailService) ListGameDetailsByTeamID(ctx context.Context, teamID int64, includes []string) ([]models.GameDetailResponse, error) {
-	games, err := s.repo.ListGameDetailsByTeamID(ctx, teamID, includes)
+func (s *gameDetailService) ListGameDetailsByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailResponse, error) {
+	games, err := s.repo.ListGameDetailsByTeamID(ctx, teamID)
 	if err != nil {
 		return nil, err
 	}

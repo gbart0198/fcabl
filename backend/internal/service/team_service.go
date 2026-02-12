@@ -14,41 +14,52 @@ type TeamService interface {
 	UpdateTeam(ctx context.Context, teamID int64, team models.UpdateTeamRequest) error
 	PartialUpdateTeam(ctx context.Context, teamID int64, team models.PartialUpdateTeamRequest) error
 	DeleteTeam(ctx context.Context, teamID int64) error
-	ListTeamSchedule(ctx context.Context, teamID int64) ([]models.GameResponse, error)
+	GetTeamSchedule(ctx context.Context, teamID int64) ([]models.GameResponse, error)
+	GetTeamRoster(ctx context.Context, teamID int64) ([]models.PlayerResponse, error)
+	GetTeamStats(ctx context.Context, teamID int64) ([]models.GameDetailResponse, error)
 }
 
 type teamService struct {
-	repo repository.TeamRepository
+	teamRepo        repository.TeamRepository
+	gameDetailsRepo repository.GameDetailRepository
 }
 
-func NewTeamService(repo repository.TeamRepository) TeamService {
-	return &teamService{repo: repo}
+func NewTeamService(teamRepo repository.TeamRepository, gameDetailsRepo repository.GameDetailRepository) TeamService {
+	return &teamService{teamRepo: teamRepo, gameDetailsRepo: gameDetailsRepo}
 }
 
 func (s *teamService) ListTeams(ctx context.Context, includes []string) ([]models.TeamResponse, error) {
-	return s.repo.ListTeams(ctx, includes)
+	return s.teamRepo.ListTeams(ctx, includes)
 }
 
 func (s *teamService) GetTeam(ctx context.Context, teamID int64, includes []string) (models.TeamResponse, error) {
-	return s.repo.GetTeam(ctx, teamID, includes)
+	return s.teamRepo.GetTeam(ctx, teamID, includes)
 }
 
 func (s *teamService) CreateTeam(ctx context.Context, team models.CreateTeamRequest) (int64, error) {
-	return s.repo.CreateTeam(ctx, team)
+	return s.teamRepo.CreateTeam(ctx, team)
 }
 
 func (s *teamService) UpdateTeam(ctx context.Context, teamID int64, team models.UpdateTeamRequest) error {
-	return s.repo.UpdateTeam(ctx, teamID, team)
+	return s.teamRepo.UpdateTeam(ctx, teamID, team)
 }
 
 func (s *teamService) PartialUpdateTeam(ctx context.Context, teamID int64, team models.PartialUpdateTeamRequest) error {
-	return s.repo.PartialUpdateTeam(ctx, teamID, team)
+	return s.teamRepo.PartialUpdateTeam(ctx, teamID, team)
 }
 
 func (s *teamService) DeleteTeam(ctx context.Context, teamID int64) error {
-	return s.repo.DeleteTeam(ctx, teamID)
+	return s.teamRepo.DeleteTeam(ctx, teamID)
 }
 
-func (s *teamService) ListTeamSchedule(ctx context.Context, teamID int64) ([]models.GameResponse, error) {
-	return s.repo.ListTeamSchedule(ctx, teamID)
+func (s *teamService) GetTeamSchedule(ctx context.Context, teamID int64) ([]models.GameResponse, error) {
+	return s.teamRepo.GetTeamSchedule(ctx, teamID)
+}
+
+func (s *teamService) GetTeamRoster(ctx context.Context, teamID int64) ([]models.PlayerResponse, error) {
+	return s.teamRepo.GetTeamRoster(ctx, teamID)
+}
+
+func (s *teamService) GetTeamStats(ctx context.Context, teamID int64) ([]models.GameDetailResponse, error) {
+	return s.gameDetailsRepo.ListGameDetailsByTeamID(ctx, teamID)
 }

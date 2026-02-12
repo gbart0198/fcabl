@@ -19,12 +19,13 @@ type Container struct {
 func NewContainer(repo *repository.Queries, cfg *config.Config, jwtService auth.JWTService) *Container {
 	passwordService := auth.NewPasswordService()
 	userRepo := repository.NewUserRepository(repo)
+	gameDetailsRepo := repository.NewGameDetailRepository(repo)
 	return &Container{
 		User:       NewUserService(userRepo, passwordService),
 		Game:       NewGameService(repository.NewGameRepository(repo)),
-		Team:       NewTeamService(repository.NewTeamRepository(repo)),
+		Team:       NewTeamService(repository.NewTeamRepository(repo), gameDetailsRepo),
 		Player:     NewPlayerService(repository.NewPlayerRepository(repo)),
-		GameDetail: NewGameDetailService(repository.NewGameDetailRepository(repo)),
+		GameDetail: NewGameDetailService(gameDetailsRepo),
 		Payment:    NewPaymentService(repository.NewPaymentRepository(repo)),
 		Auth:       NewAuthService(userRepo, passwordService, jwtService),
 	}

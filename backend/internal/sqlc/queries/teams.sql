@@ -51,7 +51,15 @@ LEFT JOIN players p on t.id = p.team_id
 LEFT JOIN users u on u.id = p.user_id
 ORDER BY t.id;
 
--- name: ListTeamSchedule :many
+-- name: GetTeamRoster :many
+SELECT t.id, t.name, p.user_id, u.first_name, u.last_name, p.id as player_id, p.jersey_number
+FROM teams t
+LEFT JOIN players p on t.id = p.team_id
+LEFT JOIN users u on u.id = p.user_id
+WHERE t.id = $1
+ORDER BY t.id;
+
+-- name: GetTeamSchedule :many
 SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score,
        g.game_time, g.created_at, g.updated_at, g.status,
        ht.name as home_team_name,
