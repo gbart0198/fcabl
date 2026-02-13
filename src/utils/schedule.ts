@@ -1,0 +1,106 @@
+import type { Game, Team, TeamMap } from '../types';
+
+/**
+ * Groups games by their date (YYYY-MM-DD format)
+ * Returns a Map with date strings as keys and arrays of games as values
+ */
+export function groupGamesByDate(games: Game[]): Map<string, Game[]> {
+  const grouped = new Map<string, Game[]>();
+
+  for (const game of games) {
+    const dateKey = game.gameTime.split('T')[0];
+    const existing = grouped.get(dateKey) ?? [];
+    existing.push(game);
+    grouped.set(dateKey, existing);
+  }
+
+  return grouped;
+}
+
+/**
+ * Sorts games chronologically (oldest to newest)
+ */
+export function sortGamesChronologically(games: Game[]): Game[] {
+  return [...games].sort(
+    (a, b) => new Date(a.gameTime).getTime() - new Date(b.gameTime).getTime()
+  );
+}
+
+/**
+ * Sorts games within a day by time (earliest to latest)
+ */
+export function sortGamesByTime(games: Game[]): Game[] {
+  return [...games].sort(
+    (a, b) => new Date(a.gameTime).getTime() - new Date(b.gameTime).getTime()
+  );
+}
+
+/**
+ * Formats a date string for display (e.g., "Saturday, February 10, 2024")
+ */
+export function formatGameDate(dateString: string): string {
+  const date = new Date(dateString + 'T00:00:00');
+  return date.toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+
+/**
+ * Formats a game time for display (e.g., "2:00 PM")
+ */
+export function formatGameTime(gameTime: string): string {
+  const date = new Date(gameTime);
+  return date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+}
+
+/**
+ * Determines the winner of a completed game
+ * Returns 'home', 'away', 'tie', or null (if game not completed)
+ */
+export function getWinner(game: Game): 'home' | 'away' | 'tie' | null {
+  if (game.status !== 'completed') {
+    return null;
+  }
+
+  if (game.homeScore > game.awayScore) {
+    return 'home';
+  } else if (game.awayScore > game.homeScore) {
+    return 'away';
+  } else {
+    return 'tie';
+  }
+}
+
+/**
+ * Creates a Map from team ID to team object for quick lookups
+ */
+export function createTeamMap(teams: Team[]): TeamMap {
+  const map = new Map<number, Team>();
+  for (const team of teams) {
+    map.set(team.id, team);
+  }
+  return map;
+}
+
+/**
+ * Gets a team name from the team map, with fallback
+ */
+export function getTeamName(teamMap: TeamMap, teamId: number): string {
+  return teamMap.get(teamId)?.name ?? `Team ${teamId}`;
+}
+
+/**
+ * Gets sorted date keys from a grouped games map
+ */
+export function getSortedDateKeys(groupedGames: Map<string, Game[]>): string[] {
+  return Array.from(groupedGames.keys()).sort(
+    (a, b) => new Date(a).getTime() - new Date(b).getTime()
+  );
+}
