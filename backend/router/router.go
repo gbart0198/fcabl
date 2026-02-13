@@ -42,11 +42,11 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 
 	public := r.Group("/api")
 
-	publicPlayerGroup := public.Group("/players")
+	publicPlayerGroup := public.Group("/player")
 	{
 		publicPlayerGroup.GET("/", playerH.ListPlayers)
 	}
-	publicUserGroup := public.Group("/users") // TODO: Update this to correct admin RCAB access after testing
+	publicUserGroup := public.Group("/user") // TODO: Update this to correct admin RCAB access after testing
 	{
 		publicUserGroup.GET("/:id", userH.GetUser)
 		publicUserGroup.GET("/:id/player", userH.GetUserPlayerProfile)
@@ -58,7 +58,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 
 	}
 
-	publicGameGroup := public.Group("/games") // TODO: Update this to correct admin RCAB access after testing
+	publicGameGroup := public.Group("/game") // TODO: Update this to correct admin RCAB access after testing
 	{
 		publicGameGroup.GET("", gameH.ListGames)
 		publicGameGroup.GET("/:id", gameH.GetGame)
@@ -68,7 +68,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		publicGameGroup.DELETE("/:id", gameH.DeleteGame)
 	}
 
-	publicTeamGroup := public.Group("/teams") // TODO: Update this to correct admin RCAB access after testing
+	publicTeamGroup := public.Group("/team") // TODO: Update this to correct admin RCAB access after testing
 	{
 		publicTeamGroup.GET("", teamH.ListTeams)
 		publicTeamGroup.GET("/:id", teamH.GetTeam)
@@ -81,7 +81,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		publicTeamGroup.DELETE("/:id", teamH.DeleteTeam)
 	}
 
-	publicPaymentGroup := public.Group("/payments")
+	publicPaymentGroup := public.Group("/payment")
 	{
 		publicPaymentGroup.GET("", paymentH.ListPayments)
 		publicPaymentGroup.POST("", paymentH.CreatePayment)
@@ -89,7 +89,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		publicPaymentGroup.DELETE("/:id", paymentH.DeletePayment)
 	}
 
-	gameDetailsGroup := public.Group("/game-details")
+	gameDetailsGroup := public.Group("/game-detail")
 	{
 		gameDetailsGroup.GET("", gameDetailsH.ListGameDetails)
 		gameDetailsGroup.POST("", gameDetailsH.CreateGameDetail)
