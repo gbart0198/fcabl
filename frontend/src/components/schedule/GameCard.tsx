@@ -1,7 +1,7 @@
-import { Component, Show, createSignal } from 'solid-js';
-import type { Game, TeamMap } from '../../types';
-import { formatGameTime, getWinner, getTeamName } from '../../utils/schedule';
-import GameStats from './GameStats';
+import { Component, Show, createSignal } from "solid-js";
+import type { Game, TeamMap } from "../../types";
+import { formatGameTime, getWinner, getTeamName } from "../../utils/schedule";
+import GameStats from "./GameStats";
 
 interface GameCardProps {
   game: Game;
@@ -10,7 +10,7 @@ interface GameCardProps {
 
 const ChevronIcon: Component<{ expanded: boolean }> = (props) => (
   <svg
-    class={`w-5 h-5 transition-transform duration-200 ${props.expanded ? 'rotate-180' : ''}`}
+    class={`w-5 h-5 transition-transform duration-200 ${props.expanded ? "rotate-180" : ""}`}
     fill="none"
     stroke="currentColor"
     viewBox="0 0 24 24"
@@ -29,20 +29,20 @@ interface TeamRowProps {
   score: number;
   isWinner: boolean;
   isCompleted: boolean;
-  side: 'home' | 'away';
+  side: "home" | "away";
 }
 
 const TeamRow: Component<TeamRowProps> = (props) => {
   const bgClass = () => {
-    if (!props.isCompleted) return '';
-    if (props.isWinner) return 'bg-green-50';
-    return '';
+    if (!props.isCompleted) return "";
+    if (props.isWinner) return "bg-green-50";
+    return "";
   };
 
   const textClass = () => {
-    if (!props.isCompleted) return 'text-gray-700';
-    if (props.isWinner) return 'text-green-800 font-bold';
-    return 'text-gray-500';
+    if (!props.isCompleted) return "text-gray-700";
+    if (props.isWinner) return "text-green-800 font-bold";
+    return "text-gray-500";
   };
 
   return (
@@ -51,7 +51,7 @@ const TeamRow: Component<TeamRowProps> = (props) => {
     >
       <div class="flex items-center gap-2 min-w-0 flex-1">
         <span class="text-xs text-gray-400 uppercase w-10 shrink-0">
-          {props.side === 'home' ? 'HOME' : 'AWAY'}
+          {props.side === "home" ? "HOME" : "AWAY"}
         </span>
         <span class={`truncate ${textClass()}`}>{props.teamName}</span>
       </div>
@@ -68,7 +68,7 @@ const GameCard: Component<GameCardProps> = (props) => {
   const [expanded, setExpanded] = createSignal(false);
 
   const winner = () => getWinner(props.game);
-  const isCompleted = () => props.game.status === 'completed';
+  const isCompleted = () => props.game.status === "completed";
   const homeTeamName = () => getTeamName(props.teamMap, props.game.homeTeamId);
   const awayTeamName = () => getTeamName(props.teamMap, props.game.awayTeamId);
 
@@ -88,24 +88,23 @@ const GameCard: Component<GameCardProps> = (props) => {
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
       {/* Game Header */}
       <div
-        class={`p-4 ${canExpand() ? 'cursor-pointer hover:bg-gray-50' : ''}`}
+        class={`p-4 ${canExpand() ? "cursor-pointer hover:bg-gray-50" : ""}`}
         onClick={handleToggle}
       >
         <div class="flex items-center justify-between mb-2">
-          <span class="text-sm text-gray-500">{formatGameTime(props.game.gameTime)}</span>
+          <span class="text-sm text-gray-500">
+            {formatGameTime(props.game.gameTime)}
+          </span>
           <div class="flex items-center gap-2">
             <Show when={!isCompleted()}>
               <span class="text-xs font-medium px-2 py-1 rounded bg-blue-100 text-blue-700">
                 Scheduled
               </span>
             </Show>
-            <Show when={isCompleted() && winner() === 'tie'}>
+            <Show when={isCompleted() && winner() === "tie"}>
               <span class="text-xs font-medium px-2 py-1 rounded bg-gray-100 text-gray-700">
                 Tie
               </span>
-            </Show>
-            <Show when={canExpand()}>
-              <ChevronIcon expanded={expanded()} />
             </Show>
           </div>
         </div>
@@ -115,17 +114,22 @@ const GameCard: Component<GameCardProps> = (props) => {
           <TeamRow
             teamName={homeTeamName()}
             score={props.game.homeScore}
-            isWinner={winner() === 'home'}
+            isWinner={winner() === "home"}
             isCompleted={isCompleted()}
             side="home"
           />
           <TeamRow
             teamName={awayTeamName()}
             score={props.game.awayScore}
-            isWinner={winner() === 'away'}
+            isWinner={winner() === "away"}
             isCompleted={isCompleted()}
             side="away"
           />
+        </div>
+        <div class="flex justify-center pt-3">
+          <Show when={canExpand()}>
+            <ChevronIcon expanded={expanded()} />
+          </Show>
         </div>
       </div>
 

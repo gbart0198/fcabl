@@ -1,13 +1,13 @@
-import { Component, Show, createResource } from 'solid-js';
-import { fetchGames } from '../api/games';
-import { fetchTeams } from '../api/teams';
-import { createTeamMap } from '../utils/schedule';
-import { ScheduleList } from '../components/schedule';
+import { Component, Show, createResource } from "solid-js";
+import { fetchGames } from "../api/games";
+import { fetchTeams } from "../api/teams";
+import { createTeamMap } from "../utils/schedule";
+import { ScheduleList } from "../components/schedule";
 
-const LoadingState: Component = () => (
+const LoadingState: Component<{ message: string }> = (props) => (
   <div class="flex flex-col items-center justify-center py-16">
     <div class="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mb-4" />
-    <p class="text-gray-600">Loading schedule...</p>
+    <p class="text-gray-600">{props.message}</p>
   </div>
 );
 
@@ -24,10 +24,10 @@ const ErrorState: Component<{ message: string }> = (props) => (
 const EmptyState: Component = () => (
   <div class="bg-white rounded-lg shadow-md p-8 text-center">
     <div class="text-6xl mb-4">📅</div>
-    <h2 class="text-2xl font-semibold text-gray-700 mb-4">No Games Scheduled</h2>
-    <p class="text-gray-600">
-      Check back soon for upcoming games and results.
-    </p>
+    <h2 class="text-2xl font-semibold text-gray-700 mb-4">
+      No Games Scheduled
+    </h2>
+    <p class="text-gray-600">Check back soon for upcoming games and results.</p>
   </div>
 );
 
@@ -38,7 +38,7 @@ const Schedule: Component = () => {
   const isLoading = () => gamesData.loading || teamsData.loading;
   const hasError = () => gamesData.error || teamsData.error;
   const errorMessage = () =>
-    gamesData.error?.message ?? teamsData.error?.message ?? 'Unknown error';
+    gamesData.error?.message ?? teamsData.error?.message ?? "Unknown error";
 
   const games = () => gamesData()?.data ?? [];
   const teamMap = () => createTeamMap(teamsData()?.data ?? []);
@@ -52,7 +52,7 @@ const Schedule: Component = () => {
         </h1>
 
         <Show when={isLoading()}>
-          <LoadingState />
+          <LoadingState message="Loading schedules..." />
         </Show>
 
         <Show when={!isLoading() && hasError()}>
