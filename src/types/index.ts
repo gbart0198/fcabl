@@ -41,6 +41,40 @@ export interface TeamsResponse {
 
 export type TeamMap = Map<number, Team>;
 
+// Team Detail Types
+export interface TeamRecord {
+  wins: number;
+  losses: number;
+}
+
+export interface TeamWithRecord extends Team {
+  record: TeamRecord;
+}
+
+export interface Player {
+  id: number;
+  firstName: string;
+  lastName: string;
+  jerseyNumber?: number;
+  teamId: number;
+}
+
+export interface TeamDetailResponse {
+  data: TeamWithRecord;
+}
+
+export interface RosterResponse {
+  data: Player[];
+}
+
+export interface TeamStatsResponse {
+  data: PlayerStat[];
+}
+
+export interface TeamScheduleResponse {
+  data: Game[];
+}
+
 export interface NavItem {
   label: string;
   href: string;
