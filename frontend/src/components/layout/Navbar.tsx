@@ -1,12 +1,14 @@
 import { createSignal, For, Show } from 'solid-js';
-import { A } from '@solidjs/router';
+import { A, useLocation } from '@solidjs/router';
 import { navItems } from '../../utils/constants';
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = createSignal(false);
+  const location = useLocation();
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen());
   const closeMenu = () => setIsMenuOpen(false);
+  const isActive = (href: string) => location.pathname === href;
 
   return (
     <nav class="bg-primary text-white sticky top-0 z-40">
@@ -18,12 +20,16 @@ export default function Navbar() {
           </A>
 
           {/* Desktop Navigation */}
-          <div class="hidden md:flex space-x-8">
+          <div class="hidden md:flex space-x-2">
             <For each={navItems}>
               {(item) => (
                 <A
                   href={item.href}
-                  class="hover:text-secondary transition-colors duration-200"
+                  class={`px-3 py-1.5 rounded-md transition-colors duration-200 ${
+                    isActive(item.href)
+                      ? 'bg-white/10 text-secondary'
+                      : 'hover:text-secondary'
+                  }`}
                 >
                   {item.label}
                 </A>

@@ -15,7 +15,6 @@ export const navItems: NavItem[] = [
     { label: 'Home', href: '/' },
     { label: 'Schedule', href: '/schedule' },
     { label: 'Teams', href: '/teams' },
-    { label: 'Admin', href: '/admin' },
 ];
 
 // Carousel placeholder images

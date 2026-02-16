@@ -5,29 +5,29 @@ import Footer from './components/layout/Footer';
 import Home from './pages/Home';
 import Schedule from './pages/Schedule';
 import Teams from './pages/Teams';
-import Admin from './pages/Admin';
+import TeamDetail from './pages/TeamDetail';
 
 const Layout: Component<ParentProps> = (props) => {
-  return (
-    <div class="min-h-screen flex flex-col">
-      <Navbar />
-      <main class="flex-1">
-        {props.children}
-      </main>
-      <Footer />
-    </div>
-  );
+    return (
+        <div class="min-h-screen flex flex-col">
+            <Navbar />
+            <main class="flex-1">
+                {props.children}
+            </main>
+            <Footer />
+        </div>
+    );
 };
 
 const App: Component = () => {
-  return (
-    <Router root={Layout}>
-      <Route path="/" component={Home} />
-      <Route path="/schedule" component={Schedule} />
-      <Route path="/teams" component={Teams} />
-      <Route path="/admin" component={Admin} />
-    </Router>
-  );
+    return (
+        <Router root={Layout}>
+            <Route path="/" component={Home} />
+            <Route path="/schedule" component={Schedule} />
+            <Route path="/teams" component={Teams} />
+            <Route path="/teams/:id" component={TeamDetail} />
+        </Router>
+    );
 };
 
 export default App;
