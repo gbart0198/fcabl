@@ -14,17 +14,16 @@ interface ButtonProps {
 export default function Button(props: ButtonProps) {
   const variant = () => props.variant ?? 'primary';
 
-  const baseClasses =
-    'px-6 py-3 font-semibold rounded-lg transition-colors duration-200 cursor-pointer';
+  const baseStyle = 'px-6 py-3 font-semibold rounded-lg transition-all duration-200 cursor-pointer';
 
-  const variantClasses = () => {
+  const variantStyle = () => {
     switch (variant()) {
       case 'primary':
-        return 'bg-primary text-white hover:bg-primary-light';
+        return 'bg-white/10 text-white border border-white/20 hover:bg-white/20';
       case 'secondary':
         return 'bg-secondary text-primary hover:bg-secondary-light';
       case 'outline':
-        return 'border-2 border-primary text-primary hover:bg-primary hover:text-white';
+        return 'border-2 border-white/30 text-white hover:bg-white/10';
       default:
         return '';
     }
@@ -33,7 +32,7 @@ export default function Button(props: ButtonProps) {
   return (
     <button
       type={props.type ?? 'button'}
-      class={`${baseClasses} ${variantClasses()} ${props.class ?? ''} ${props.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+      class={`${baseStyle} ${variantStyle()} ${props.class ?? ''} ${props.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
       onClick={props.onClick}
       disabled={props.disabled}
     >

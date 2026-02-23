@@ -1,234 +1,296 @@
 import { createSignal, Show } from 'solid-js';
 import Modal from './Modal';
 import Button from './Button';
+import PhoneInput from './PhoneInput';
 import { useAuth } from '@/store/auth';
 import { ApiError } from '@/api/client';
 
 interface AuthModalProps {
-    isOpen: boolean;
-    onClose: () => void;
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 type Tab = 'login' | 'register';
 
+const inputClass =
+  'w-full px-3 py-2.5 rounded-lg text-sm text-white placeholder-white/25 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all duration-150';
+const inputStyle =
+  'background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: #ffffff;';
+const labelStyle = 'display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.4); margin-bottom: 0.4rem;';
+
 export default function AuthModal(props: AuthModalProps) {
-    const auth = useAuth();
-    const [tab, setTab] = createSignal<Tab>('login');
-    const [error, setError] = createSignal('');
-    const [loading, setLoading] = createSignal(false);
+  const auth = useAuth();
+  const [tab, setTab] = createSignal<Tab>('login');
+  const [error, setError] = createSignal('');
+  const [loading, setLoading] = createSignal(false);
 
-    // Login fields
-    const [loginEmail, setLoginEmail] = createSignal('');
-    const [loginPassword, setLoginPassword] = createSignal('');
+  const [loginEmail, setLoginEmail] = createSignal('');
+  const [loginPassword, setLoginPassword] = createSignal('');
 
-    // Register fields
-    const [regFirstName, setRegFirstName] = createSignal('');
-    const [regLastName, setRegLastName] = createSignal('');
-    const [regEmail, setRegEmail] = createSignal('');
-    const [regPhone, setRegPhone] = createSignal('');
-    const [regPassword, setRegPassword] = createSignal('');
+  const [regFirstName, setRegFirstName] = createSignal('');
+  const [regLastName, setRegLastName] = createSignal('');
+  const [regEmail, setRegEmail] = createSignal('');
+  const [regPhone, setRegPhone] = createSignal('');
+  const [regPhoneValid, setRegPhoneValid] = createSignal(false);
+  const [regPassword, setRegPassword] = createSignal('');
 
-    const switchTab = (t: Tab) => {
-        setTab(t);
-        setError('');
-    };
+  const switchTab = (t: Tab) => {
+    setTab(t);
+    setError('');
+  };
 
-    const handleLogin = async (e: Event) => {
-        e.preventDefault();
-        setError('');
-        setLoading(true);
-        try {
-            await auth.login({ email: loginEmail(), password: loginPassword() });
-            props.onClose();
-        } catch (err) {
-            setError(err instanceof ApiError ? err.message : 'Login failed. Please try again.');
-        } finally {
-            setLoading(false);
+  const handleLogin = async (e: Event) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      await auth.login({ email: loginEmail(), password: loginPassword() });
+      props.onClose();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Login failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = async (e: Event) => {
+    e.preventDefault();
+    setError('');
+    if (!regPhoneValid()) {
+      setError('Please enter a valid phone number.');
+      return;
+    }
+    setLoading(true);
+    try {
+      await auth.register({
+        email: regEmail(),
+        password: regPassword(),
+        firstName: regFirstName(),
+        lastName: regLastName(),
+        phoneNumber: regPhone(),
+      });
+      props.onClose();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Registration failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = () => {
+    window.location.href = '/api/auth/google';
+  };
+
+  return (
+    <>
+      <style>{`
+        .auth-phone-wrap .iti { width: 100%; }
+        .auth-phone-wrap .iti__tel-input {
+          background: rgba(255,255,255,0.07) !important;
+          border: 1px solid rgba(255,255,255,0.12) !important;
+          border-radius: 8px !important;
+          color: #ffffff !important;
+          width: 100%;
+          padding: 0.625rem 0.75rem 0.625rem 52px !important;
+          font-size: 0.875rem;
+          font-family: 'DM Sans', system-ui, sans-serif;
+          transition: all 0.15s ease;
         }
-    };
-
-    const handleRegister = async (e: Event) => {
-        e.preventDefault();
-        setError('');
-        setLoading(true);
-        try {
-            await auth.register({
-                email: regEmail(),
-                password: regPassword(),
-                firstName: regFirstName(),
-                lastName: regLastName(),
-                phoneNumber: regPhone(),
-            });
-            props.onClose();
-        } catch (err) {
-            setError(err instanceof ApiError ? err.message : 'Registration failed. Please try again.');
-        } finally {
-            setLoading(false);
+        .auth-phone-wrap .iti__tel-input:focus {
+          background: rgba(255,255,255,0.10) !important;
+          border-color: rgba(212,185,63,0.55) !important;
+          box-shadow: 0 0 0 3px rgba(212,185,63,0.12) !important;
+          outline: none !important;
         }
-    };
+        .auth-phone-wrap .iti__tel-input::placeholder {
+          color: rgba(255,255,255,0.25) !important;
+        }
+        .auth-phone-wrap .iti__flag-container {
+          background: transparent !important;
+        }
+        .auth-phone-wrap .iti__selected-dial-code {
+          color: rgba(255,255,255,0.65) !important;
+          font-size: 0.8rem;
+        }
+        .auth-phone-wrap .iti__dropdown-content {
+          background: #1a3050 !important;
+          border: 1px solid rgba(255,255,255,0.12) !important;
+          border-radius: 10px !important;
+          box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
+        }
+        .auth-phone-wrap .iti__country {
+          color: rgba(255,255,255,0.8) !important;
+        }
+        .auth-phone-wrap .iti__country:hover,
+        .auth-phone-wrap .iti__country--highlight {
+          background: rgba(212,185,63,0.12) !important;
+        }
+        .auth-phone-wrap .iti__search-input {
+          background: rgba(255,255,255,0.07) !important;
+          border-color: rgba(255,255,255,0.12) !important;
+          color: #ffffff !important;
+          border-radius: 6px !important;
+        }
+      `}</style>
+      <Modal isOpen={props.isOpen} onClose={props.onClose}>
+      {/* Tabs */}
+      <div style="display: flex; border-bottom: 1px solid rgba(255,255,255,0.10); margin-bottom: 1.25rem;">
+        <button
+          style={tab() === 'login'
+            ? 'flex: 1; padding: 0.6rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 2px solid #d4b93f; color: #d4b93f; background: transparent; transition: all 0.2s; margin-bottom: -1px;'
+            : 'flex: 1; padding: 0.6rem; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.35); background: transparent; transition: all 0.2s; border-bottom: 2px solid transparent; margin-bottom: -1px;'}
+          onClick={() => switchTab('login')}
+        >
+          Login
+        </button>
+        <button
+          style={tab() === 'register'
+            ? 'flex: 1; padding: 0.6rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 2px solid #d4b93f; color: #d4b93f; background: transparent; transition: all 0.2s; margin-bottom: -1px;'
+            : 'flex: 1; padding: 0.6rem; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.35); background: transparent; transition: all 0.2s; border-bottom: 2px solid transparent; margin-bottom: -1px;'}
+          onClick={() => switchTab('register')}
+        >
+          Register
+        </button>
+      </div>
 
-    const handleGoogleSignIn = () => {
-        window.location.href = '/api/auth/google';
-    };
+      {/* Google Sign-In */}
+      <button
+        type="button"
+        onClick={handleGoogleSignIn}
+        style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.6rem 1rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; font-size: 0.85rem; font-weight: 600; color: rgba(255,255,255,0.75); transition: all 0.2s; margin-bottom: 1rem;"
+        onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.10)')}
+        onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.06)')}
+      >
+        <svg style="width: 1.1rem; height: 1.1rem; flex-shrink: 0;" viewBox="0 0 24 24">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05" />
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+        </svg>
+        Sign in with Google
+      </button>
 
-    const inputClass =
-        'w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent';
-    const labelClass = 'block text-sm font-medium text-gray-700 mb-1';
+      {/* Divider */}
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+        <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.08);" />
+        <span style="font-size: 0.7rem; color: rgba(255,255,255,0.25); text-transform: uppercase; letter-spacing: 0.06em;">or</span>
+        <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.08);" />
+      </div>
 
-    return (
-        <Modal isOpen={props.isOpen} onClose={props.onClose}>
-            {/* Tabs */}
-            <div class="flex border-b border-gray-200 mb-6">
-                <button
-                    class={`flex-1 py-2 text-sm font-semibold transition-colors ${tab() === 'login' ? 'border-b-2 border-primary text-primary' : 'text-gray-500 hover:text-gray-700'}`}
-                    onClick={() => switchTab('login')}
-                >
-                    Login
-                </button>
-                <button
-                    class={`flex-1 py-2 text-sm font-semibold transition-colors ${tab() === 'register' ? 'border-b-2 border-primary text-primary' : 'text-gray-500 hover:text-gray-700'}`}
-                    onClick={() => switchTab('register')}
-                >
-                    Register
-                </button>
+      {/* Error banner */}
+      <Show when={error()}>
+        <div style="background: rgba(239,68,68,0.10); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; padding: 0.6rem 0.85rem; font-size: 0.82rem; color: #fca5a5; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem;">
+          <svg style="width: 0.9rem; height: 0.9rem; flex-shrink: 0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" stroke-width="2" />
+            <line x1="12" y1="8" x2="12" y2="12" stroke-width="2" stroke-linecap="round" />
+            <line x1="12" y1="16" x2="12.01" y2="16" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          {error()}
+        </div>
+      </Show>
+
+      {/* Login form */}
+      <Show when={tab() === 'login'}>
+        <form onSubmit={handleLogin} class="space-y-4">
+          <div>
+            <label style={labelStyle}>Email</label>
+            <input
+              type="email"
+              class={inputClass}
+              style={inputStyle}
+              value={loginEmail()}
+              onInput={(e) => setLoginEmail(e.currentTarget.value)}
+              required
+              autocomplete="email"
+            />
+          </div>
+          <div>
+            <label style={labelStyle}>Password</label>
+            <input
+              type="password"
+              class={inputClass}
+              style={inputStyle}
+              value={loginPassword()}
+              onInput={(e) => setLoginPassword(e.currentTarget.value)}
+              required
+              autocomplete="current-password"
+            />
+          </div>
+          <Button type="submit" variant="primary" class="w-full">
+            {loading() ? 'Signing in…' : 'Sign In'}
+          </Button>
+        </form>
+      </Show>
+
+      {/* Register form */}
+      <Show when={tab() === 'register'}>
+        <form onSubmit={handleRegister} class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label style={labelStyle}>First name</label>
+              <input
+                type="text"
+                class={inputClass}
+                style={inputStyle}
+                value={regFirstName()}
+                onInput={(e) => setRegFirstName(e.currentTarget.value)}
+                required
+                autocomplete="given-name"
+              />
             </div>
-
-            {/* Google Sign-In */}
-            <button
-                type="button"
-                onClick={handleGoogleSignIn}
-                class="w-full flex items-center justify-center gap-3 px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors mb-4"
-            >
-                <svg class="w-5 h-5" viewBox="0 0 24 24">
-                    <path
-                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                        fill="#4285F4"
-                    />
-                    <path
-                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                        fill="#34A853"
-                    />
-                    <path
-                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
-                        fill="#FBBC05"
-                    />
-                    <path
-                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                        fill="#EA4335"
-                    />
-                </svg>
-                Sign in with Google
-            </button>
-
-            {/* Divider */}
-            <div class="flex items-center gap-3 mb-4">
-                <div class="flex-1 h-px bg-gray-200" />
-                <span class="text-xs text-gray-400">or</span>
-                <div class="flex-1 h-px bg-gray-200" />
+            <div>
+              <label style={labelStyle}>Last name</label>
+              <input
+                type="text"
+                class={inputClass}
+                style={inputStyle}
+                value={regLastName()}
+                onInput={(e) => setRegLastName(e.currentTarget.value)}
+                required
+                autocomplete="family-name"
+              />
             </div>
-
-            {/* Error message */}
-            <Show when={error()}>
-                <p class="text-sm text-red-600 mb-4">{error()}</p>
-            </Show>
-
-            {/* Login form */}
-            <Show when={tab() === 'login'}>
-                <form onSubmit={handleLogin} class="space-y-4">
-                    <div>
-                        <label class={labelClass}>Email</label>
-                        <input
-                            type="email"
-                            class={inputClass}
-                            value={loginEmail()}
-                            onInput={(e) => setLoginEmail(e.currentTarget.value)}
-                            required
-                            autocomplete="email"
-                        />
-                    </div>
-                    <div>
-                        <label class={labelClass}>Password</label>
-                        <input
-                            type="password"
-                            class={inputClass}
-                            value={loginPassword()}
-                            onInput={(e) => setLoginPassword(e.currentTarget.value)}
-                            required
-                            autocomplete="current-password"
-                        />
-                    </div>
-                    <Button type="submit" variant="primary" class="w-full">
-                        {loading() ? 'Signing in…' : 'Sign In'}
-                    </Button>
-                </form>
-            </Show>
-
-            {/* Register form */}
-            <Show when={tab() === 'register'}>
-                <form onSubmit={handleRegister} class="space-y-4">
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class={labelClass}>First name</label>
-                            <input
-                                type="text"
-                                class={inputClass}
-                                value={regFirstName()}
-                                onInput={(e) => setRegFirstName(e.currentTarget.value)}
-                                required
-                                autocomplete="given-name"
-                            />
-                        </div>
-                        <div>
-                            <label class={labelClass}>Last name</label>
-                            <input
-                                type="text"
-                                class={inputClass}
-                                value={regLastName()}
-                                onInput={(e) => setRegLastName(e.currentTarget.value)}
-                                required
-                                autocomplete="family-name"
-                            />
-                        </div>
-                    </div>
-                    <div>
-                        <label class={labelClass}>Email</label>
-                        <input
-                            type="email"
-                            class={inputClass}
-                            value={regEmail()}
-                            onInput={(e) => setRegEmail(e.currentTarget.value)}
-                            required
-                            autocomplete="email"
-                        />
-                    </div>
-                    <div>
-                        <label class={labelClass}>Phone number</label>
-                        <input
-                            type="tel"
-                            class={inputClass}
-                            placeholder="+12034567890"
-                            value={regPhone()}
-                            onInput={(e) => setRegPhone(e.currentTarget.value)}
-                            required
-                            autocomplete="tel"
-                        />
-                    </div>
-                    <div>
-                        <label class={labelClass}>Password</label>
-                        <input
-                            type="password"
-                            class={inputClass}
-                            value={regPassword()}
-                            onInput={(e) => setRegPassword(e.currentTarget.value)}
-                            required
-                            autocomplete="new-password"
-                        />
-                    </div>
-                    <Button type="submit" variant="primary" class="w-full">
-                        {loading() ? 'Creating account…' : 'Create Account'}
-                    </Button>
-                </form>
-            </Show>
-        </Modal>
-    );
+          </div>
+          <div>
+            <label style={labelStyle}>Email</label>
+            <input
+              type="email"
+              class={inputClass}
+              style={inputStyle}
+              value={regEmail()}
+              onInput={(e) => setRegEmail(e.currentTarget.value)}
+              required
+              autocomplete="email"
+            />
+          </div>
+          <div class="auth-phone-wrap">
+            <label style={labelStyle}>Phone number</label>
+            <PhoneInput
+              onValue={(e164, valid) => {
+                setRegPhone(e164);
+                setRegPhoneValid(valid);
+              }}
+              required
+            />
+          </div>
+          <div>
+            <label style={labelStyle}>Password</label>
+            <input
+              type="password"
+              class={inputClass}
+              style={inputStyle}
+              value={regPassword()}
+              onInput={(e) => setRegPassword(e.currentTarget.value)}
+              required
+              autocomplete="new-password"
+            />
+          </div>
+          <Button type="submit" variant="primary" class="w-full" disabled={loading() || !regPhoneValid()}>
+            {loading() ? 'Creating account…' : 'Create Account'}
+          </Button>
+        </form>
+      </Show>
+    </Modal>
+    </>
+  );
 }
