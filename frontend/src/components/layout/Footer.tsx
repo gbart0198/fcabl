@@ -2,12 +2,18 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer class="bg-primary text-white py-8 mt-auto">
+    <footer
+      style="background: #060e1a; border-top: 1px solid rgba(255,255,255,0.07);"
+      class="text-white py-8 mt-auto"
+    >
       <div class="max-w-6xl mx-auto px-4 text-center">
-        <p class="text-lg font-semibold mb-2">
+        <p
+          style="font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.1em; color: rgba(255,255,255,0.8);"
+          class="mb-1 uppercase"
+        >
           Fairfield County Adult Basketball League
         </p>
-        <p class="text-gray-300 text-sm">
+        <p style="color: rgba(255,255,255,0.3); font-size: 0.8rem;">
           {currentYear} FCABL. All rights reserved.
         </p>
       </div>

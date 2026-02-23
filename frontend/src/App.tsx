@@ -14,7 +14,7 @@ const Layout: Component<ParentProps> = (props) => {
     const auth = useAuth();
 
     return (
-        <div class="min-h-screen flex flex-col">
+        <div class="min-h-screen flex flex-col" style="background: linear-gradient(160deg, #0a1628 0%, #0d1b2e 40%, #0a1628 100%); color: #f1f5f9;">
             <Navbar />
             <main class="flex-1">
                 {props.children}

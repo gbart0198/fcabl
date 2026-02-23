@@ -20,25 +20,28 @@ export default function Navbar() {
   };
 
   return (
-    <nav class="bg-primary text-white sticky top-0 z-40">
+    <nav style="background: rgba(10, 22, 40, 0.92); border-bottom: 1px solid rgba(255,255,255,0.07); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);" class="text-white sticky top-0 z-40">
       <div class="max-w-6xl mx-auto px-4">
         <div class="flex justify-between items-center h-16">
           {/* Logo */}
-          <A href="/" class="text-2xl font-bold tracking-tight" onClick={closeMenu}>
+          <A
+            href="/"
+            style="font-family: 'Barlow Condensed', sans-serif; font-size: 1.6rem; font-weight: 800; letter-spacing: 0.06em; color: #d4b93f;"
+            onClick={closeMenu}
+          >
             FCABL
           </A>
 
           {/* Desktop Navigation */}
-          <div class="hidden md:flex items-center space-x-2">
+          <div class="hidden md:flex items-center space-x-1">
             <For each={navItems}>
               {(item) => (
                 <A
                   href={item.href}
-                  class={`px-3 py-1.5 rounded-md transition-colors duration-200 ${
-                    isActive(item.href)
-                      ? 'bg-white/10 text-secondary'
-                      : 'hover:text-secondary'
-                  }`}
+                  style={isActive(item.href)
+                    ? 'color: #d4b93f; background: rgba(212,185,63,0.10); border-radius: 6px;'
+                    : 'color: rgba(255,255,255,0.7); border-radius: 6px;'}
+                  class="px-3 py-1.5 text-sm font-medium transition-all duration-200 hover:text-secondary"
                 >
                   {item.label}
                 </A>
@@ -49,18 +52,26 @@ export default function Navbar() {
               when={auth.isAuthenticated()}
               fallback={
                 <button
-                  class="ml-2 px-4 py-1.5 rounded-md border border-white/40 hover:bg-white/10 transition-colors duration-200 text-sm font-semibold"
+                  style="border: 1px solid rgba(212,185,63,0.4); color: #d4b93f; border-radius: 8px;"
+                  class="ml-3 px-4 py-1.5 text-sm font-semibold hover:bg-secondary/10 transition-colors duration-200"
                   onClick={() => setIsAuthOpen(true)}
                 >
                   Login
                 </button>
               }
             >
-              <A href="/profile" class="ml-2 text-sm text-white/80 hover:text-secondary transition-colors">
-                {auth.user()?.firstName} {auth.user()?.lastName}
+              <A
+                href="/profile"
+                style={isActive('/profile')
+                  ? 'color: #d4b93f; background: rgba(212,185,63,0.10); border-radius: 6px;'
+                  : 'color: rgba(255,255,255,0.7); border-radius: 6px;'}
+                class="ml-3 px-3 py-1.5 text-sm font-medium transition-all duration-200 hover:text-secondary"
+              >
+                Profile
               </A>
               <button
-                class="ml-2 px-4 py-1.5 rounded-md border border-white/40 hover:bg-white/10 transition-colors duration-200 text-sm font-semibold"
+                style="border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.6); border-radius: 8px;"
+                class="ml-2 px-4 py-1.5 text-sm font-semibold hover:bg-white/8 transition-colors duration-200"
                 onClick={handleLogout}
               >
                 Logout
@@ -70,7 +81,8 @@ export default function Navbar() {
 
           {/* Mobile Menu Button */}
           <button
-            class="md:hidden p-2"
+            class="md:hidden p-2 rounded-lg hover:bg-white/8 transition-colors"
+            style="color: rgba(255,255,255,0.7);"
             onClick={toggleMenu}
             aria-label="Toggle menu"
           >
@@ -91,12 +103,18 @@ export default function Navbar() {
 
         {/* Mobile Navigation */}
         <Show when={isMenuOpen()}>
-          <div class="md:hidden pb-4 space-y-2">
+          <div
+            class="md:hidden pb-4 space-y-1"
+            style="border-top: 1px solid rgba(255,255,255,0.07); padding-top: 0.75rem; margin-top: 0;"
+          >
             <For each={navItems}>
               {(item) => (
                 <A
                   href={item.href}
-                  class="block py-2 px-4 hover:bg-primary-light rounded transition-colors"
+                  style={isActive(item.href)
+                    ? 'color: #d4b93f; background: rgba(212,185,63,0.08);'
+                    : 'color: rgba(255,255,255,0.7);'}
+                  class="block py-2 px-4 rounded-lg text-sm font-medium transition-all duration-200 hover:text-secondary"
                   onClick={closeMenu}
                 >
                   {item.label}
@@ -107,31 +125,32 @@ export default function Navbar() {
             <Show
               when={auth.isAuthenticated()}
               fallback={
-                <div class="px-4 pt-1">
-                  <button
-                    class="w-full text-left py-2 font-semibold hover:text-secondary transition-colors"
-                    onClick={() => { closeMenu(); setIsAuthOpen(true); }}
-                  >
-                    Login
-                  </button>
-                </div>
+                <button
+                  class="block w-full text-left py-2 px-4 rounded-lg text-sm font-medium transition-all duration-200 hover:text-secondary"
+                  style="color: rgba(255,255,255,0.7);"
+                  onClick={() => { closeMenu(); setIsAuthOpen(true); }}
+                >
+                  Login
+                </button>
               }
             >
-              <div class="px-4 pt-1 space-y-1">
-                <A
-                  href="/profile"
-                  onClick={closeMenu}
-                  class="block text-sm text-white/70 hover:text-secondary transition-colors"
-                >
-                  {auth.user()?.firstName} {auth.user()?.lastName}
-                </A>
-                <button
-                  class="w-full text-left py-2 font-semibold hover:text-secondary transition-colors"
-                  onClick={handleLogout}
-                >
-                  Logout
-                </button>
-              </div>
+              <A
+                href="/profile"
+                onClick={closeMenu}
+                style={isActive('/profile')
+                  ? 'color: #d4b93f; background: rgba(212,185,63,0.08);'
+                  : 'color: rgba(255,255,255,0.7);'}
+                class="block py-2 px-4 rounded-lg text-sm font-medium transition-all duration-200 hover:text-secondary"
+              >
+                Profile
+              </A>
+              <button
+                class="block w-full text-left py-2 px-4 rounded-lg text-sm font-medium transition-all duration-200 hover:text-secondary"
+                style="color: rgba(255,255,255,0.7);"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
             </Show>
           </div>
         </Show>

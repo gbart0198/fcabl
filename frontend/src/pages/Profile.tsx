@@ -145,7 +145,6 @@ const Profile: Component = () => {
       <style>{`
         .profile-page {
           min-height: calc(100vh - 130px);
-          background: linear-gradient(160deg, #0d1f33 0%, #1e3a5f 55%, #162d4a 100%);
           display: flex;
           align-items: flex-start;
           justify-content: center;
@@ -179,7 +178,6 @@ const Profile: Component = () => {
           display: flex;
           align-items: center;
           gap: 1.25rem;
-          position: relative;
         }
 
         .profile-avatar {
@@ -218,9 +216,8 @@ const Profile: Component = () => {
         }
 
         .profile-edit-btn {
-          position: absolute;
-          top: 1.25rem;
-          right: 1.25rem;
+          margin-left: auto;
+          flex-shrink: 0;
           background: rgba(212, 185, 63, 0.12);
           border: 1px solid rgba(212, 185, 63, 0.3);
           color: #d4b93f;
