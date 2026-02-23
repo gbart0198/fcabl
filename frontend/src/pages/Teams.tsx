@@ -152,66 +152,124 @@ const Teams: Component = () => {
         </Show>
 
         <Show when={standings().length > 0}>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto">
-            <For each={standings()}>
-              {(standing) => (
-                <A href={`/teams/${standing.team.id}`}>
-                  <div
-                    style="position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; overflow: hidden; transition: all 0.25s ease; cursor: pointer;"
-                    class="group"
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(255,255,255,0.07)';
-                      e.currentTarget.style.borderColor = 'rgba(212,185,63,0.25)';
-                      e.currentTarget.style.transform = 'translateY(-2px)';
-                      e.currentTarget.style.boxShadow = '0 8px 30px rgba(0,0,0,0.3)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(255,255,255,0.04)';
-                      e.currentTarget.style.borderColor = 'rgba(255,255,255,0.09)';
-                      e.currentTarget.style.transform = 'translateY(0)';
-                      e.currentTarget.style.boxShadow = 'none';
-                    }}
-                  >
-                    {/* Gold accent bar */}
-                    <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #d4b93f, #b4992f);" />
-                    <div style="padding: 1.25rem 1.25rem 1.25rem;">
-                      <div style="display: flex; align-items: center; gap: 1rem;">
-                        {/* Avatar + rank badge */}
-                        <div style="position: relative; flex-shrink: 0;">
-                          <div
-                            style="width: 3.5rem; height: 3.5rem; background: linear-gradient(135deg, #d4b93f, #b4992f); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 1.3rem; font-weight: 800; color: #0d1b2e; transition: transform 0.25s ease; box-shadow: 0 4px 12px rgba(212,185,63,0.3);"
-                            class="group-hover:scale-105"
-                          >
+          <style>{`
+            .standings-grid {
+              display: grid;
+              grid-template-columns: 3rem 1fr 5rem 5rem 5rem;
+              gap: 0;
+              align-items: center;
+            }
+            .standings-header {
+              display: grid;
+              grid-template-columns: 3rem 1fr 5rem 5rem 5rem;
+              gap: 0;
+              padding: 0 1rem 0.5rem;
+              align-items: center;
+            }
+            .standings-col-ppg,
+            .standings-col-opp,
+            .standings-header-ppg,
+            .standings-header-opp,
+            .standings-avatar {
+              display: flex;
+            }
+            @media (max-width: 480px) {
+              .standings-grid {
+                grid-template-columns: 2.5rem 1fr 4.5rem;
+              }
+              .standings-header {
+                grid-template-columns: 2.5rem 1fr 4.5rem;
+              }
+              .standings-col-ppg,
+              .standings-col-opp,
+              .standings-header-ppg,
+              .standings-header-opp,
+              .standings-avatar {
+                display: none;
+              }
+            }
+          `}</style>
+          <div style="max-width: 48rem; margin: 0 auto;">
+            {/* Header row */}
+            <div class="standings-header">
+              <span style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.25);">#</span>
+              <span style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.25);">Team</span>
+              <span style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.25); text-align: center;">W-L</span>
+              <span class="standings-header-ppg" style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.25); text-align: center; justify-content: center;">PPG</span>
+              <span class="standings-header-opp" style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.25); text-align: center; justify-content: center;">OPP</span>
+            </div>
+
+            {/* Standings rows */}
+            <div style="display: flex; flex-direction: column; gap: 0.35rem;">
+              <For each={standings()}>
+                {(standing) => {
+                  const isFirst = () => standing.rank === 1;
+                  return (
+                    <A href={`/teams/${standing.team.id}`}>
+                      <div
+                        class="standings-grid"
+                        style={isFirst()
+                          ? 'position: relative; background: rgba(212,185,63,0.08); border: 1px solid rgba(212,185,63,0.25); border-radius: 10px; padding: 0.85rem 1rem; transition: all 0.2s ease; cursor: pointer;'
+                          : 'position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 0.85rem 1rem; transition: all 0.2s ease; cursor: pointer;'}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = isFirst() ? 'rgba(212,185,63,0.13)' : 'rgba(255,255,255,0.07)';
+                          e.currentTarget.style.borderColor = 'rgba(212,185,63,0.3)';
+                          e.currentTarget.style.transform = 'translateX(3px)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = isFirst() ? 'rgba(212,185,63,0.08)' : 'rgba(255,255,255,0.04)';
+                          e.currentTarget.style.borderColor = isFirst() ? 'rgba(212,185,63,0.25)' : 'rgba(255,255,255,0.07)';
+                          e.currentTarget.style.transform = 'translateX(0)';
+                        }}
+                      >
+                        {/* Rank */}
+                        <div style="display: flex; align-items: center; justify-content: center;">
+                          <span style={isFirst()
+                            ? 'font-family: Barlow Condensed, sans-serif; font-size: 1.5rem; font-weight: 800; color: #d4b93f; line-height: 1;'
+                            : standing.rank <= 3
+                              ? 'font-family: Barlow Condensed, sans-serif; font-size: 1.5rem; font-weight: 800; color: rgba(255,255,255,0.55); line-height: 1;'
+                              : 'font-family: Barlow Condensed, sans-serif; font-size: 1.5rem; font-weight: 800; color: rgba(255,255,255,0.2); line-height: 1;'
+                          }>
+                            {standing.rank}
+                          </span>
+                        </div>
+
+                        {/* Team name */}
+                        <div style="min-width: 0; padding-right: 0.75rem; display: flex; align-items: center; gap: 0.6rem;">
+                          <div class="standings-avatar" style="width: 2rem; height: 2rem; min-width: 2rem; background: linear-gradient(135deg, #d4b93f, #b4992f); border-radius: 6px; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 0.9rem; font-weight: 800; color: #0d1b2e; flex-shrink: 0;">
                             {standing.team.name.charAt(0).toUpperCase()}
                           </div>
-                          <div style="position: absolute; top: -4px; right: -4px; width: 1.35rem; height: 1.35rem; background: #0d1b2e; border: 2px solid #d4b93f; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 800; color: #d4b93f; font-family: 'Barlow Condensed', sans-serif;">
-                            {standing.rank}
-                          </div>
-                        </div>
-                        {/* Info */}
-                        <div style="flex: 1; min-width: 0;">
-                          <h3
-                            style="font-family: 'Barlow Condensed', sans-serif; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 0.2s ease;"
-                            class="group-hover:text-secondary"
-                          >
+                          <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                             {standing.team.name}
-                          </h3>
-                          <p style="font-size: 1rem; font-weight: 600; color: rgba(255,255,255,0.75); line-height: 1.3;">
-                            {standing.wins} - {standing.losses}
-                          </p>
-                          <div style="display: flex; gap: 0.75rem; font-size: 0.78rem; color: rgba(255,255,255,0.35); margin-top: 0.1rem;">
-                            <span>{standing.avgPoints.toFixed(1)} PPG</span>
-                            <span>{standing.avgPointsAgainst.toFixed(1)} Opp</span>
-                          </div>
+                          </span>
+                        </div>
+
+                        {/* W-L */}
+                        <div style="text-align: center;">
+                          <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 1.15rem; font-weight: 700; color: #ffffff; letter-spacing: 0.02em;">
+                            {standing.wins}-{standing.losses}
+                          </span>
+                        </div>
+
+                        {/* PPG */}
+                        <div class="standings-col-ppg" style="justify-content: center;">
+                          <span style="font-size: 0.88rem; font-weight: 600; color: rgba(255,255,255,0.6);">
+                            {standing.avgPoints.toFixed(1)}
+                          </span>
+                        </div>
+
+                        {/* OPP */}
+                        <div class="standings-col-opp" style="justify-content: center;">
+                          <span style="font-size: 0.88rem; font-weight: 600; color: rgba(255,255,255,0.35);">
+                            {standing.avgPointsAgainst.toFixed(1)}
+                          </span>
                         </div>
                       </div>
-                    </div>
-                    {/* Gold bottom slide indicator */}
-                    <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: #d4b93f; transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease;" class="group-hover:scale-x-100" />
-                  </div>
-                </A>
-              )}
-            </For>
+                    </A>
+                  );
+                }}
+              </For>
+            </div>
           </div>
         </Show>
       </div>
