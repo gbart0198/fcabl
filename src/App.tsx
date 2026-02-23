@@ -1,4 +1,4 @@
-import { Component, ParentProps } from 'solid-js';
+import { Component, ParentProps, Show } from 'solid-js';
 import { Router, Route } from '@solidjs/router';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
@@ -6,10 +6,13 @@ import Home from './pages/Home';
 import Schedule from './pages/Schedule';
 import Teams from './pages/Teams';
 import TeamDetail from './pages/TeamDetail';
-import SignInPage from './pages/SignIn';
-import SignUpPage from './pages/SignUp';
+import Profile from './pages/Profile';
+import { AuthProvider, useAuth } from './store/auth';
+import CompleteProfileModal from './components/ui/CompleteProfileModal';
 
 const Layout: Component<ParentProps> = (props) => {
+    const auth = useAuth();
+
     return (
         <div class="min-h-screen flex flex-col">
             <Navbar />
@@ -17,20 +20,24 @@ const Layout: Component<ParentProps> = (props) => {
                 {props.children}
             </main>
             <Footer />
+            <Show when={auth.isAuthenticated() && !auth.isProfileComplete()}>
+                <CompleteProfileModal />
+            </Show>
         </div>
     );
 };
 
 const App: Component = () => {
     return (
-        <Router root={Layout}>
-            <Route path="/" component={Home} />
-            <Route path="/schedule" component={Schedule} />
-            <Route path="/teams" component={Teams} />
-            <Route path="/teams/:id" component={TeamDetail} />
-            <Route path="/sign-in" component={SignInPage} />
-            <Route path="/sign-up" component={SignUpPage} />
-        </Router>
+        <AuthProvider>
+            <Router root={Layout}>
+                <Route path="/" component={Home} />
+                <Route path="/schedule" component={Schedule} />
+                <Route path="/teams" component={Teams} />
+                <Route path="/teams/:id" component={TeamDetail} />
+                <Route path="/profile" component={Profile} />
+            </Router>
+        </AuthProvider>
     );
 };
 

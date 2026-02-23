@@ -1,0 +1,649 @@
+import { Component, createSignal, onMount, Show } from 'solid-js';
+import { useNavigate } from '@solidjs/router';
+import { useAuth } from '@/store/auth';
+import { updateProfile } from '@/api/profile';
+import { ApiError } from '@/api/client';
+import PhoneInput from '@/components/ui/PhoneInput';
+import Button from '@/components/ui/Button';
+
+// ─── SVG Icons ────────────────────────────────────────────────────────────────
+
+const IconUser = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+  </svg>
+);
+
+const IconMail = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+    <rect x="2" y="4" width="20" height="16" rx="2" />
+    <path d="m2 7 10 7 10-7" />
+  </svg>
+);
+
+const IconPhone = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.07 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16.92z" />
+  </svg>
+);
+
+const IconPencil = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+  </svg>
+);
+
+const IconCheck = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const IconX = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+// ─── Component ────────────────────────────────────────────────────────────────
+
+const Profile: Component = () => {
+  const auth = useAuth();
+  const navigate = useNavigate();
+
+  onMount(() => {
+    if (!auth.isAuthenticated()) navigate('/');
+  });
+
+  const u = () => auth.user()!;
+
+  const [editing, setEditing] = createSignal(false);
+  const [firstName, setFirstName] = createSignal('');
+  const [lastName, setLastName] = createSignal('');
+  const [phoneNumber, setPhoneNumber] = createSignal('');
+  const [phoneValid, setPhoneValid] = createSignal(false);
+  const [loading, setLoading] = createSignal(false);
+  const [error, setError] = createSignal('');
+  const [success, setSuccess] = createSignal(false);
+
+  const enterEdit = () => {
+    setFirstName(u()?.firstName ?? '');
+    setLastName(u()?.lastName ?? '');
+    setPhoneNumber(u()?.phoneNumber ?? '');
+    setPhoneValid(false);
+    setError('');
+    setSuccess(false);
+    setEditing(true);
+  };
+
+  const cancelEdit = () => {
+    setError('');
+    setEditing(false);
+  };
+
+  const canSubmit = () => {
+    if (loading()) return false;
+    if (!firstName().trim()) return false;
+    if (!lastName().trim()) return false;
+    if (!phoneValid()) return false;
+    return true;
+  };
+
+  const handleSubmit = async (e: Event) => {
+    e.preventDefault();
+    setError('');
+
+    if (!phoneValid()) {
+      setError('Please enter a valid phone number.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const payload = {
+        firstName: firstName().trim(),
+        lastName: lastName().trim(),
+        phoneNumber: phoneNumber(),
+      };
+
+      await updateProfile(u().id, payload);
+      auth.updateUser({ ...u(), ...payload });
+      setSuccess(true);
+      setEditing(false);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Failed to save profile. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Derive initials from the user object
+  const initials = () => {
+    const user = u();
+    if (!user) return '?';
+    const f = user.firstName?.charAt(0)?.toUpperCase() ?? '';
+    const l = user.lastName?.charAt(0)?.toUpperCase() ?? '';
+    return (f + l) || (user.email?.charAt(0)?.toUpperCase() ?? '?');
+  };
+
+  const fullName = () => {
+    const user = u();
+    if (!user) return '';
+    const parts = [user.firstName, user.lastName].filter(Boolean);
+    return parts.length > 0 ? parts.join(' ') : user.email;
+  };
+
+  const inputClass =
+    'profile-input w-full px-3 py-2.5 rounded-lg text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all duration-150';
+  const labelClass = 'block text-xs font-semibold uppercase tracking-widest mb-1.5 profile-label';
+
+  return (
+    <>
+      <style>{`
+        .profile-page {
+          min-height: calc(100vh - 130px);
+          background: linear-gradient(160deg, #0d1f33 0%, #1e3a5f 55%, #162d4a 100%);
+          display: flex;
+          align-items: flex-start;
+          justify-content: center;
+          padding: 3rem 1rem 4rem;
+          font-family: 'DM Sans', system-ui, sans-serif;
+        }
+
+        .profile-card {
+          width: 100%;
+          max-width: 480px;
+          background: rgba(255, 255, 255, 0.04);
+          border: 1px solid rgba(255, 255, 255, 0.10);
+          border-radius: 20px;
+          backdrop-filter: blur(12px);
+          box-shadow:
+            0 0 0 1px rgba(212, 185, 63, 0.06),
+            0 24px 60px rgba(0, 0, 0, 0.45),
+            0 8px 20px rgba(0, 0, 0, 0.30);
+          overflow: hidden;
+          animation: cardEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes cardEntrance {
+          from { opacity: 0; transform: translateY(20px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-header {
+          padding: 2rem 2rem 1.5rem;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+          display: flex;
+          align-items: center;
+          gap: 1.25rem;
+          position: relative;
+        }
+
+        .profile-avatar {
+          width: 72px;
+          height: 72px;
+          min-width: 72px;
+          background: linear-gradient(135deg, #d4b93f 0%, #b4992f 100%);
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-family: 'Barlow Condensed', sans-serif;
+          font-size: 1.75rem;
+          font-weight: 700;
+          color: #0d1f33;
+          letter-spacing: 0.02em;
+          box-shadow: 0 4px 16px rgba(212, 185, 63, 0.35);
+          flex-shrink: 0;
+        }
+
+        .profile-name {
+          font-family: 'Barlow Condensed', sans-serif;
+          font-size: 1.65rem;
+          font-weight: 700;
+          color: #ffffff;
+          letter-spacing: 0.02em;
+          line-height: 1.15;
+          text-transform: uppercase;
+        }
+
+        .profile-email-sub {
+          font-size: 0.8rem;
+          color: rgba(255, 255, 255, 0.45);
+          margin-top: 0.2rem;
+          font-weight: 400;
+        }
+
+        .profile-edit-btn {
+          position: absolute;
+          top: 1.25rem;
+          right: 1.25rem;
+          background: rgba(212, 185, 63, 0.12);
+          border: 1px solid rgba(212, 185, 63, 0.3);
+          color: #d4b93f;
+          border-radius: 8px;
+          padding: 0.4rem 0.75rem;
+          font-size: 0.75rem;
+          font-weight: 600;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 0.35rem;
+          transition: all 0.2s ease;
+          font-family: 'DM Sans', system-ui, sans-serif;
+        }
+
+        .profile-edit-btn:hover {
+          background: rgba(212, 185, 63, 0.22);
+          border-color: rgba(212, 185, 63, 0.55);
+          box-shadow: 0 0 12px rgba(212, 185, 63, 0.15);
+        }
+
+        .profile-body {
+          padding: 1.75rem 2rem;
+        }
+
+        .profile-field-row {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          padding: 1rem 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .profile-field-row:last-child {
+          border-bottom: none;
+          padding-bottom: 0;
+        }
+
+        .profile-field-row:first-child {
+          padding-top: 0;
+        }
+
+        .profile-field-icon {
+          width: 34px;
+          height: 34px;
+          min-width: 34px;
+          background: rgba(212, 185, 63, 0.10);
+          border: 1px solid rgba(212, 185, 63, 0.18);
+          border-radius: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #d4b93f;
+        }
+
+        .profile-field-label {
+          font-size: 0.7rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: rgba(255, 255, 255, 0.35);
+          margin-bottom: 0.15rem;
+        }
+
+        .profile-field-value {
+          font-size: 0.92rem;
+          color: rgba(255, 255, 255, 0.88);
+          font-weight: 400;
+        }
+
+        .profile-field-empty {
+          font-size: 0.88rem;
+          color: rgba(255, 255, 255, 0.22);
+          font-style: italic;
+        }
+
+        /* Edit mode */
+        .profile-form-section {
+          padding: 1.75rem 2rem;
+        }
+
+        .profile-form-title {
+          font-family: 'Barlow Condensed', sans-serif;
+          font-size: 1.1rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: rgba(255, 255, 255, 0.55);
+          margin-bottom: 1.25rem;
+        }
+
+        .profile-input {
+          background: rgba(255, 255, 255, 0.07);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          color: #ffffff;
+        }
+
+        .profile-input::placeholder {
+          color: rgba(255, 255, 255, 0.25);
+        }
+
+        .profile-input:focus {
+          background: rgba(255, 255, 255, 0.10);
+          border-color: rgba(212, 185, 63, 0.55);
+          box-shadow: 0 0 0 3px rgba(212, 185, 63, 0.12);
+        }
+
+        .profile-label {
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .profile-actions {
+          display: flex;
+          gap: 0.75rem;
+          margin-top: 1.5rem;
+          padding-top: 1.25rem;
+          border-top: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .profile-btn-save {
+          flex: 1;
+          background: linear-gradient(135deg, #d4b93f 0%, #b4992f 100%);
+          color: #0d1f33;
+          border: none;
+          border-radius: 10px;
+          padding: 0.7rem 1.25rem;
+          font-size: 0.875rem;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          cursor: pointer;
+          font-family: 'DM Sans', system-ui, sans-serif;
+          transition: all 0.2s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.4rem;
+        }
+
+        .profile-btn-save:hover:not(:disabled) {
+          background: linear-gradient(135deg, #e4c94f 0%, #c4a93f 100%);
+          box-shadow: 0 4px 16px rgba(212, 185, 63, 0.35);
+          transform: translateY(-1px);
+        }
+
+        .profile-btn-save:disabled {
+          opacity: 0.4;
+          cursor: not-allowed;
+          transform: none;
+        }
+
+        .profile-btn-cancel {
+          flex: 1;
+          background: rgba(255, 255, 255, 0.06);
+          color: rgba(255, 255, 255, 0.65);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 10px;
+          padding: 0.7rem 1.25rem;
+          font-size: 0.875rem;
+          font-weight: 600;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          cursor: pointer;
+          font-family: 'DM Sans', system-ui, sans-serif;
+          transition: all 0.2s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.4rem;
+        }
+
+        .profile-btn-cancel:hover {
+          background: rgba(255, 255, 255, 0.10);
+          color: rgba(255, 255, 255, 0.85);
+          border-color: rgba(255, 255, 255, 0.22);
+        }
+
+        .profile-banner {
+          margin: 0 2rem 0;
+          border-radius: 10px;
+          padding: 0.75rem 1rem;
+          font-size: 0.82rem;
+          font-weight: 500;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          animation: bannerIn 0.3s ease both;
+        }
+
+        @keyframes bannerIn {
+          from { opacity: 0; transform: translateY(-6px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-banner-success {
+          background: rgba(34, 197, 94, 0.12);
+          border: 1px solid rgba(34, 197, 94, 0.28);
+          color: #86efac;
+        }
+
+        .profile-banner-error {
+          background: rgba(239, 68, 68, 0.12);
+          border: 1px solid rgba(239, 68, 68, 0.28);
+          color: #fca5a5;
+        }
+
+        /* iti (phone input) dark overrides */
+        .profile-page .iti {
+          width: 100%;
+        }
+
+        .profile-page .iti__tel-input {
+          background: rgba(255, 255, 255, 0.07) !important;
+          border: 1px solid rgba(255, 255, 255, 0.12) !important;
+          border-radius: 8px !important;
+          color: #ffffff !important;
+          width: 100%;
+          padding: 0.625rem 0.75rem 0.625rem 52px !important;
+          font-size: 0.875rem;
+          font-family: 'DM Sans', system-ui, sans-serif;
+          transition: all 0.15s ease;
+        }
+
+        .profile-page .iti__tel-input:focus {
+          background: rgba(255, 255, 255, 0.10) !important;
+          border-color: rgba(212, 185, 63, 0.55) !important;
+          box-shadow: 0 0 0 3px rgba(212, 185, 63, 0.12) !important;
+          outline: none !important;
+        }
+
+        .profile-page .iti__tel-input::placeholder {
+          color: rgba(255, 255, 255, 0.25) !important;
+        }
+
+        .profile-page .iti__flag-container {
+          background: transparent !important;
+        }
+
+        .profile-page .iti__selected-dial-code {
+          color: rgba(255, 255, 255, 0.65) !important;
+          font-size: 0.8rem;
+        }
+
+        .profile-page .iti__dropdown-content {
+          background: #1a3050 !important;
+          border: 1px solid rgba(255, 255, 255, 0.12) !important;
+          border-radius: 10px !important;
+          box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
+        }
+
+        .profile-page .iti__country {
+          color: rgba(255, 255, 255, 0.8) !important;
+        }
+
+        .profile-page .iti__country:hover,
+        .profile-page .iti__country--highlight {
+          background: rgba(212, 185, 63, 0.12) !important;
+        }
+
+        .profile-page .iti__search-input {
+          background: rgba(255, 255, 255, 0.07) !important;
+          border-color: rgba(255, 255, 255, 0.12) !important;
+          color: #ffffff !important;
+          border-radius: 6px !important;
+        }
+      `}</style>
+
+      <div class="profile-page">
+        <div class="profile-card">
+
+          {/* ── Header ─────────────────────────────────────────────────── */}
+          <div class="profile-header">
+            <div class="profile-avatar">{initials()}</div>
+            <div style="flex: 1; min-width: 0;">
+              <div class="profile-name">{fullName()}</div>
+              <div class="profile-email-sub">{u()?.email}</div>
+            </div>
+            <Show when={!editing()}>
+              <button class="profile-edit-btn" onClick={enterEdit}>
+                <IconPencil />
+                Edit
+              </button>
+            </Show>
+          </div>
+
+          {/* ── Success banner ──────────────────────────────────────────── */}
+          <Show when={success()}>
+            <div style="padding: 0.75rem 2rem 0;">
+              <div class="profile-banner profile-banner-success">
+                <IconCheck />
+                Profile saved successfully.
+              </div>
+            </div>
+          </Show>
+
+          {/* ── View mode ──────────────────────────────────────────────── */}
+          <Show
+            when={editing()}
+            fallback={
+              <div class="profile-body">
+
+                <div class="profile-field-row">
+                  <div class="profile-field-icon"><IconUser /></div>
+                  <div>
+                    <div class="profile-field-label">First Name</div>
+                    <div class="profile-field-value">
+                      {u()?.firstName || <span class="profile-field-empty">Not set</span>}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="profile-field-row">
+                  <div class="profile-field-icon"><IconUser /></div>
+                  <div>
+                    <div class="profile-field-label">Last Name</div>
+                    <div class="profile-field-value">
+                      {u()?.lastName || <span class="profile-field-empty">Not set</span>}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="profile-field-row">
+                  <div class="profile-field-icon"><IconPhone /></div>
+                  <div>
+                    <div class="profile-field-label">Phone Number</div>
+                    <div class="profile-field-value">
+                      {u()?.phoneNumber || <span class="profile-field-empty">Not set</span>}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="profile-field-row">
+                  <div class="profile-field-icon"><IconMail /></div>
+                  <div>
+                    <div class="profile-field-label">Email</div>
+                    <div class="profile-field-value">{u()?.email}</div>
+                  </div>
+                </div>
+
+              </div>
+            }
+          >
+            {/* ── Edit mode ──────────────────────────────────────────────── */}
+            <div class="profile-form-section">
+              <div class="profile-form-title">Edit Profile</div>
+
+              <form onSubmit={handleSubmit}>
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                  <div>
+                    <label class={labelClass}>First Name</label>
+                    <input
+                      type="text"
+                      class={inputClass}
+                      value={firstName()}
+                      onInput={(e) => setFirstName(e.currentTarget.value)}
+                      placeholder="John"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label class={labelClass}>Last Name</label>
+                    <input
+                      type="text"
+                      class={inputClass}
+                      value={lastName()}
+                      onInput={(e) => setLastName(e.currentTarget.value)}
+                      placeholder="Doe"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="mb-1">
+                  <label class={labelClass}>Phone Number</label>
+                  <PhoneInput
+                    value={u()?.phoneNumber}
+                    onValue={(e164, valid) => {
+                      setPhoneNumber(e164);
+                      setPhoneValid(valid);
+                    }}
+                    required
+                  />
+                </div>
+
+                <Show when={error()}>
+                  <div style="margin-top: 0.75rem;">
+                    <div class="profile-banner profile-banner-error">
+                      <IconX />
+                      {error()}
+                    </div>
+                  </div>
+                </Show>
+
+                <div class="profile-actions">
+                  <button
+                    type="submit"
+                    class="profile-btn-save"
+                    disabled={!canSubmit()}
+                  >
+                    <Show when={!loading()} fallback={<span>Saving…</span>}>
+                      <IconCheck />
+                      Save Changes
+                    </Show>
+                  </button>
+                  <button
+                    type="button"
+                    class="profile-btn-cancel"
+                    onClick={cancelEdit}
+                  >
+                    <IconX />
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+          </Show>
+
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Profile;

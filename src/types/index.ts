@@ -80,6 +80,29 @@ export interface NavItem {
   href: string;
 }
 
+// Auth Types
+export interface User {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber?: string;
+  role?: string;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface RegisterPayload {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+}
+
 export interface CarouselImage {
   id: number;
   alt: string;
