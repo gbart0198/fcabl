@@ -65,11 +65,12 @@ type Team struct {
 type User struct {
 	ID           int64            `json:"id"`
 	Email        string           `json:"email"`
-	PhoneNumber  string           `json:"phoneNumber"`
-	PasswordHash string           `json:"passwordHash"`
+	PhoneNumber  pgtype.Text      `json:"phoneNumber"`
+	PasswordHash pgtype.Text      `json:"passwordHash"`
 	FirstName    string           `json:"firstName"`
 	LastName     string           `json:"lastName"`
 	Role         string           `json:"role"`
 	CreatedAt    pgtype.Timestamp `json:"createdAt"`
 	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
+	GoogleID     pgtype.Text      `json:"googleId"`
 }

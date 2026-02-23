@@ -15,6 +15,9 @@ type Config struct {
 	FrontendURL             string
 	ResetTokenExpirationMin int
 	Port                    string
+	GoogleClientID          string
+	GoogleClientSecret      string
+	GoogleRedirectURL       string
 }
 
 func Load() (*Config, error) {
@@ -39,6 +42,9 @@ func Load() (*Config, error) {
 		FrontendURL:             getEnv("FRONTEND_URL", "http://localhost:5173"),
 		ResetTokenExpirationMin: resetTokenExpMin,
 		Port:                    getEnv("PORT", "8080"),
+		GoogleClientID:          getEnv("GOOGLE_CLIENT_ID", ""),
+		GoogleClientSecret:      getEnv("GOOGLE_CLIENT_SECRET", ""),
+		GoogleRedirectURL:       getEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/api/auth/google/callback"),
 	}, nil
 }
 

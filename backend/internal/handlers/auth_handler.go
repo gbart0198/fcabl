@@ -1,6 +1,12 @@
 package handlers
 
 import (
+	"context"
+	"crypto/rand"
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 
@@ -8,6 +14,8 @@ import (
 	"github.com/gbart/fcabl-api/internal/models"
 	"github.com/gbart/fcabl-api/internal/service"
 	"github.com/gin-gonic/gin"
+	"golang.org/x/oauth2"
+	"golang.org/x/oauth2/google"
 )
 
 type AuthHandler struct {
@@ -79,16 +87,10 @@ func (h *AuthHandler) Login(c *gin.Context) {
 }
 
 func (h *AuthHandler) VerifyToken(c *gin.Context) {
-	// Try to get token from cookie first
 	token, err := c.Cookie("auth_token")
 	if err != nil {
-		// If not in cookie, check request body
-		var req models.VerifyTokenRequest
-		if err := c.ShouldBindJSON(&req); err != nil {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "No token provided"})
-			return
-		}
-		token = req.Token
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "No token provided"})
+		return
 	}
 
 	user, err := h.service.VerifyToken(c.Request.Context(), token)
@@ -143,26 +145,140 @@ func (h *AuthHandler) ResetPassword(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Password reset successfully"}})
 }
 
+// googleOAuthConfig builds an oauth2.Config from the server config.
+func (h *AuthHandler) googleOAuthConfig() *oauth2.Config {
+	return &oauth2.Config{
+		ClientID:     h.config.GoogleClientID,
+		ClientSecret: h.config.GoogleClientSecret,
+		RedirectURL:  h.config.GoogleRedirectURL,
+		Scopes: []string{
+			"https://www.googleapis.com/auth/userinfo.email",
+			"https://www.googleapis.com/auth/userinfo.profile",
+		},
+		Endpoint: google.Endpoint,
+	}
+}
+
+// generateOAuthState creates a cryptographically random state string.
+func generateOAuthState() (string, error) {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return base64.URLEncoding.EncodeToString(b), nil
+}
+
+// GoogleOAuthRedirect initiates the Google OAuth flow.
+// GET /api/auth/google
+func (h *AuthHandler) GoogleOAuthRedirect(c *gin.Context) {
+	state, err := generateOAuthState()
+	if err != nil {
+		slog.Error("Failed to generate OAuth state", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to initiate login"})
+		return
+	}
+
+	// Store state in a short-lived cookie for CSRF protection.
+	c.SetCookie("oauth_state", state, 300, "/", "", false, true)
+
+	url := h.googleOAuthConfig().AuthCodeURL(state, oauth2.AccessTypeOnline)
+	c.Redirect(http.StatusTemporaryRedirect, url)
+}
+
+// googleUserInfo is the subset of data we need from the Google userinfo API.
+type googleUserInfo struct {
+	Sub        string `json:"sub"`
+	Email      string `json:"email"`
+	GivenName  string `json:"given_name"`
+	FamilyName string `json:"family_name"`
+}
+
+// GoogleOAuthCallback handles the callback from Google after user consent.
+// GET /api/auth/google/callback
+func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
+	// Validate CSRF state.
+	cookieState, err := c.Cookie("oauth_state")
+	if err != nil || cookieState != c.Query("state") {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid OAuth state"})
+		return
+	}
+	// Clear the state cookie immediately.
+	c.SetCookie("oauth_state", "", -1, "/", "", false, true)
+
+	code := c.Query("code")
+	if code == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "missing authorization code"})
+		return
+	}
+
+	oauthCfg := h.googleOAuthConfig()
+	googleToken, err := oauthCfg.Exchange(context.Background(), code)
+	if err != nil {
+		slog.Error("Failed to exchange OAuth code", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to exchange authorization code"})
+		return
+	}
+
+	// Fetch user info from Google.
+	resp, err := oauthCfg.Client(context.Background(), googleToken).Get("https://www.googleapis.com/oauth2/v3/userinfo")
+	if err != nil {
+		slog.Error("Failed to fetch Google user info", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch user info"})
+		return
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		slog.Error("Failed to read Google user info response", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to read user info"})
+		return
+	}
+
+	var info googleUserInfo
+	if err := json.Unmarshal(body, &info); err != nil {
+		slog.Error("Failed to parse Google user info", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to parse user info"})
+		return
+	}
+
+	if info.Sub == "" || info.Email == "" {
+		slog.Error("Google user info missing required fields", "info", fmt.Sprintf("%+v", info))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "incomplete user info from Google"})
+		return
+	}
+
+	authResponse, err := h.service.GoogleLogin(c.Request.Context(), info.Sub, info.Email, info.GivenName, info.FamilyName)
+	if err != nil {
+		slog.Error("GoogleLogin service error", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "authentication failed"})
+		return
+	}
+
+	setAuthCookie(c, authResponse.Token, h.config.JWTExpirationHours)
+	c.Redirect(http.StatusFound, h.config.FrontendURL)
+}
+
 func setAuthCookie(c *gin.Context, token string, expirationHours int) {
-	c.SetCookie(
-		"auth_token",
-		token,
-		expirationHours*3600,
-		"/",
-		"",
-		false,
-		true,
-	)
+	http.SetCookie(c.Writer, &http.Cookie{
+		Name:     "auth_token",
+		Value:    token,
+		MaxAge:   expirationHours * 3600,
+		Path:     "/",
+		Secure:   true,
+		HttpOnly: true,
+		SameSite: http.SameSiteStrictMode,
+	})
 }
 
 func clearAuthCookie(c *gin.Context) {
-	c.SetCookie(
-		"auth_token",
-		"",
-		-1,
-		"/",
-		"",
-		false,
-		true,
-	)
+	http.SetCookie(c.Writer, &http.Cookie{
+		Name:     "auth_token",
+		Value:    "",
+		MaxAge:   -1,
+		Path:     "/",
+		Secure:   true,
+		HttpOnly: true,
+		SameSite: http.SameSiteStrictMode,
+	})
 }

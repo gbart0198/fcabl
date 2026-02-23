@@ -68,3 +68,15 @@ SET
   phone_number = COALESCE(sqlc.narg('phone_number'), phone_number),
   updated_at = NOW()
 WHERE id = sqlc.arg('id');
+
+-- name: GetUserByGoogleID :one
+SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
+FROM users WHERE google_id = $1;
+
+-- name: CreateOAuthUser :one
+INSERT INTO users (email, first_name, last_name, role, google_id)
+VALUES ($1, $2, $3, 'normal', $4)
+RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at;
+
+-- name: SetGoogleID :exec
+UPDATE users SET google_id = $1, updated_at = NOW() WHERE id = $2;

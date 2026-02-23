@@ -20,6 +20,10 @@ type UserRepository interface {
 	PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error
 	DeleteUser(ctx context.Context, userID int64) error
 	UpdateUserPassword(ctx context.Context, userID int64, hashedPassword string) error
+	// OAuth methods
+	GetUserByGoogleID(ctx context.Context, googleID string) (models.UserResponse, error)
+	CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string) (models.UserResponse, error)
+	SetGoogleID(ctx context.Context, userID int64, googleID string) error
 }
 
 type userRepository struct {
@@ -91,8 +95,8 @@ func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserR
 		FirstName:    user.FirstName,
 		LastName:     user.LastName,
 		Role:         user.Role,
-		PasswordHash: hashedPassword,
-		PhoneNumber:  user.PhoneNumber,
+		PasswordHash: pgtype.Text{String: hashedPassword, Valid: true},
+		PhoneNumber:  pgtype.Text{String: user.PhoneNumber, Valid: true},
 	})
 	if err != nil {
 		return models.UserResponse{}, r.logErr(err)
@@ -134,6 +138,34 @@ func (r *userRepository) UpdateUserPassword(ctx context.Context, userID int64, h
 	})
 }
 
+// GetUserByGoogleID looks up a user by their Google OAuth sub identifier.
+func (r *userRepository) GetUserByGoogleID(ctx context.Context, googleID string) (models.UserResponse, error) {
+	userRow, err := r.queries.GetUserByGoogleID(ctx, googleID)
+	if err != nil {
+		return models.UserResponse{}, err
+	}
+	return userRow.toUserDetailedResponse(), nil
+}
+
+// CreateOAuthUser creates a new user record for a Google OAuth sign-in (no password, no phone).
+func (r *userRepository) CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string) (models.UserResponse, error) {
+	userRow, err := r.queries.CreateOAuthUser(ctx, CreateOAuthUserParams{
+		Email:     email,
+		FirstName: firstName,
+		LastName:  lastName,
+		GoogleID:  googleID,
+	})
+	if err != nil {
+		return models.UserResponse{}, r.logErr(err)
+	}
+	return userRow.toUserDetailedResponse(), nil
+}
+
+// SetGoogleID links an existing email/password account to a Google identity.
+func (r *userRepository) SetGoogleID(ctx context.Context, userID int64, googleID string) error {
+	return r.queries.SetGoogleID(ctx, googleID, userID)
+}
+
 func timePtrOrNow(t *time.Time) time.Time {
 	if t != nil {
 		return *t
@@ -155,7 +187,7 @@ func (u *GetUserByIdRow) toUserDetailedResponse() models.UserResponse {
 	return models.UserResponse{
 		ID:          u.ID,
 		Email:       u.Email,
-		PhoneNumber: stringPtr(u.PhoneNumber),
+		PhoneNumber: textPtr(u.PhoneNumber),
 		FirstName:   u.FirstName,
 		LastName:    u.LastName,
 		Role:        stringPtr(u.Role),
@@ -168,7 +200,20 @@ func (u *GetUserByEmailRow) toUserDetailedResponse() models.UserResponse {
 	return models.UserResponse{
 		ID:          u.ID,
 		Email:       u.Email,
-		PhoneNumber: stringPtr(u.PhoneNumber),
+		PhoneNumber: textPtr(u.PhoneNumber),
+		FirstName:   u.FirstName,
+		LastName:    u.LastName,
+		Role:        stringPtr(u.Role),
+		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
+	}
+}
+
+func (u *GetUserByGoogleIDRow) toUserDetailedResponse() models.UserResponse {
+	return models.UserResponse{
+		ID:          u.ID,
+		Email:       u.Email,
+		PhoneNumber: textPtr(u.PhoneNumber),
 		FirstName:   u.FirstName,
 		LastName:    u.LastName,
 		Role:        stringPtr(u.Role),
@@ -181,7 +226,7 @@ func (u *User) toUserDetailedResponse() models.UserResponse {
 	return models.UserResponse{
 		ID:          u.ID,
 		Email:       u.Email,
-		PhoneNumber: stringPtr(u.PhoneNumber),
+		PhoneNumber: textPtr(u.PhoneNumber),
 		FirstName:   u.FirstName,
 		LastName:    u.LastName,
 		Role:        stringPtr(u.Role),
@@ -194,13 +239,13 @@ func (u *User) toUserWithPasswordResponse() models.UserWithPasswordResponse {
 	return models.UserWithPasswordResponse{
 		ID:           u.ID,
 		Email:        u.Email,
-		PhoneNumber:  stringPtr(u.PhoneNumber),
+		PhoneNumber:  textPtr(u.PhoneNumber),
 		FirstName:    u.FirstName,
 		LastName:     u.LastName,
 		Role:         stringPtr(u.Role),
 		CreatedAt:    pgTimestampToTimePtr(u.CreatedAt),
 		UpdatedAt:    pgTimestampToTimePtr(u.UpdatedAt),
-		PasswordHash: u.PasswordHash,
+		PasswordHash: u.PasswordHash.String,
 	}
 }
 
@@ -208,7 +253,7 @@ func (u *GetUserPlayerProfileRow) toUserResponse() models.UserResponse {
 	return models.UserResponse{
 		ID:          u.ID,
 		Email:       u.Email,
-		PhoneNumber: stringPtr(u.PhoneNumber),
+		PhoneNumber: textPtr(u.PhoneNumber),
 		FirstName:   u.FirstName,
 		LastName:    u.LastName,
 		Role:        stringPtr(u.Role),

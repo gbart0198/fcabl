@@ -106,6 +106,8 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		authGroup.POST("/logout", authH.Logout)
 		authGroup.POST("/password-reset/request", authH.RequestPasswordReset)
 		authGroup.POST("/password-reset/confirm", authH.ResetPassword)
+		authGroup.GET("/google", authH.GoogleOAuthRedirect)
+		authGroup.GET("/google/callback", authH.GoogleOAuthCallback)
 	}
 
 	public.GET("/ping", func(c *gin.Context) {
