@@ -6,6 +6,8 @@ import Home from './pages/Home';
 import Schedule from './pages/Schedule';
 import Teams from './pages/Teams';
 import TeamDetail from './pages/TeamDetail';
+import SignInPage from './pages/SignIn';
+import SignUpPage from './pages/SignUp';
 
 const Layout: Component<ParentProps> = (props) => {
     return (
@@ -26,6 +28,8 @@ const App: Component = () => {
             <Route path="/schedule" component={Schedule} />
             <Route path="/teams" component={Teams} />
             <Route path="/teams/:id" component={TeamDetail} />
+            <Route path="/sign-in" component={SignInPage} />
+            <Route path="/sign-up" component={SignUpPage} />
         </Router>
     );
 };
