@@ -7,6 +7,7 @@ interface ButtonProps {
   onClick?: () => void;
   type?: 'button' | 'submit';
   class?: string;
+  disabled?: boolean;
   children: JSX.Element;
 }
 
@@ -32,8 +33,9 @@ export default function Button(props: ButtonProps) {
   return (
     <button
       type={props.type ?? 'button'}
-      class={`${baseClasses} ${variantClasses()} ${props.class ?? ''}`}
+      class={`${baseClasses} ${variantClasses()} ${props.class ?? ''} ${props.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
       onClick={props.onClick}
+      disabled={props.disabled}
     >
       {props.children}
     </button>

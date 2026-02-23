@@ -1,3 +1,9 @@
+/* Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+/* Third-party */
+@import 'intl-tel-input/build/css/intlTelInput.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

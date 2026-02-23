@@ -9,9 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@clerk/clerk-js": "^5.125.0",
     "@solidjs/router": "^0.15.2",
-    "clerk-solidjs": "^2.0.10",
+    "intl-tel-input": "^26.7.0",
     "solid-js": "^1.9.3"
   },
   "devDependencies": {
