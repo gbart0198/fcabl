@@ -9,6 +9,7 @@ import TeamDetail from './pages/TeamDetail';
 import Profile from './pages/Profile';
 import { AuthProvider, useAuth } from './store/auth';
 import CompleteProfileModal from './components/ui/CompleteProfileModal';
+import LoadingOverlay from './components/ui/LoadingOverlay';
 
 const Layout: Component<ParentProps> = (props) => {
     const auth = useAuth();
@@ -22,6 +23,9 @@ const Layout: Component<ParentProps> = (props) => {
             <Footer />
             <Show when={auth.isAuthenticated() && !auth.isProfileComplete()}>
                 <CompleteProfileModal />
+            </Show>
+            <Show when={auth.isAuthLoading()}>
+                <LoadingOverlay />
             </Show>
         </div>
     );

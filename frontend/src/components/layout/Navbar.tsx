@@ -1,5 +1,5 @@
 import { createSignal, For, Show } from 'solid-js';
-import { A, useLocation } from '@solidjs/router';
+import { A, useLocation, useNavigate } from '@solidjs/router';
 import { navItems } from '../../utils/constants';
 import { useAuth } from '@/store/auth';
 import AuthModal from '../ui/AuthModal';
@@ -8,6 +8,7 @@ export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = createSignal(false);
   const [isAuthOpen, setIsAuthOpen] = createSignal(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const auth = useAuth();
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen());
@@ -16,7 +17,7 @@ export default function Navbar() {
 
   const handleLogout = async () => {
     await auth.logout();
-    closeMenu();
+    navigate('/');
   };
 
   return (
@@ -71,8 +72,9 @@ export default function Navbar() {
               </A>
               <button
                 style="border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.6); border-radius: 8px;"
-                class="ml-2 px-4 py-1.5 text-sm font-semibold hover:bg-white/8 transition-colors duration-200"
+                class="ml-2 px-4 py-1.5 text-sm font-semibold hover:bg-white/8 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={handleLogout}
+                disabled={auth.isAuthLoading()}
               >
                 Logout
               </button>
@@ -145,9 +147,10 @@ export default function Navbar() {
                 Profile
               </A>
               <button
-                class="block w-full text-left py-2 px-4 rounded-lg text-sm font-medium transition-all duration-200 hover:text-secondary"
+                class="block w-full text-left py-2 px-4 rounded-lg text-sm font-medium transition-all duration-200 hover:text-secondary disabled:opacity-50 disabled:cursor-not-allowed"
                 style="color: rgba(255,255,255,0.7);"
                 onClick={handleLogout}
+                disabled={auth.isAuthLoading()}
               >
                 Logout
               </button>

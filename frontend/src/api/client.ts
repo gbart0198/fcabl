@@ -10,10 +10,14 @@ export class ApiError extends Error {
     }
 }
 
+const ARTIFICIAL_DELAY_MS = 500;
+
 export async function apiClient<T>(
     endpoint: string,
     options?: RequestInit
 ): Promise<T> {
+    await new Promise((resolve) => setTimeout(resolve, ARTIFICIAL_DELAY_MS));
+
     const response = await fetch(`${API_BASE}${endpoint}`, {
         credentials: 'include',
         headers: {

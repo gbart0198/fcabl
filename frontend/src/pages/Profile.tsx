@@ -1,4 +1,4 @@
-import { Component, createSignal, onMount, Show } from 'solid-js';
+import { Component, createEffect, createSignal, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { useAuth } from '@/store/auth';
 import { updateProfile } from '@/api/profile';
@@ -54,7 +54,7 @@ const Profile: Component = () => {
   const auth = useAuth();
   const navigate = useNavigate();
 
-  onMount(() => {
+  createEffect(() => {
     if (!auth.isAuthenticated()) navigate('/');
   });
 
