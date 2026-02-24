@@ -12,6 +12,7 @@ interface AuthContextValue {
   user: () => User | null;
   isAuthenticated: () => boolean;
   isProfileComplete: () => boolean;
+  isAuthLoading: () => boolean;
   login: (payload: LoginPayload) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
   logout: () => Promise<void>;
@@ -22,6 +23,7 @@ const AuthContext = createContext<AuthContextValue>();
 
 export function AuthProvider(props: ParentProps) {
   const [user, setUser] = createSignal<User | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = createSignal(false);
 
   onMount(async () => {
     const existing = await verifyToken();
@@ -29,17 +31,37 @@ export function AuthProvider(props: ParentProps) {
   });
 
   const handleLogin = async (payload: LoginPayload) => {
-    const res = await login(payload);
-    setUser(res.user);
+    if (isAuthLoading()) return;
+    setIsAuthLoading(true);
+    try {
+      const res = await login(payload);
+      setUser(res.user);
+    } finally {
+      setIsAuthLoading(false);
+    }
   };
 
   const handleRegister = async (payload: RegisterPayload) => {
-    const res = await register(payload);
-    setUser(res.user);
+    if (isAuthLoading()) return;
+    setIsAuthLoading(true);
+    try {
+      const res = await register(payload);
+      setUser(res.user);
+    } finally {
+      setIsAuthLoading(false);
+    }
   };
 
   const handleLogout = async () => {
-    await logout();
+    if (isAuthLoading()) return;
+    setIsAuthLoading(true);
+    try {
+      await logout();
+    } catch {
+      // Best-effort: clear client state even if the API call fails
+    } finally {
+      setIsAuthLoading(false);
+    }
     setUser(null);
   };
 
@@ -55,6 +77,7 @@ export function AuthProvider(props: ParentProps) {
         user,
         isAuthenticated: () => user() !== null,
         isProfileComplete,
+        isAuthLoading,
         login: handleLogin,
         register: handleRegister,
         logout: handleLogout,

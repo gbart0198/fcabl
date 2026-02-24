@@ -1,5 +1,4 @@
-import { createSignal, Show } from 'solid-js';
-import Modal from './Modal';
+import { createSignal, Show } from 'solid-js';import Modal from './Modal';
 import Button from './Button';
 import PhoneInput from './PhoneInput';
 import { useAuth } from '@/store/auth';
@@ -22,7 +21,6 @@ export default function AuthModal(props: AuthModalProps) {
   const auth = useAuth();
   const [tab, setTab] = createSignal<Tab>('login');
   const [error, setError] = createSignal('');
-  const [loading, setLoading] = createSignal(false);
 
   const [loginEmail, setLoginEmail] = createSignal('');
   const [loginPassword, setLoginPassword] = createSignal('');
@@ -42,14 +40,11 @@ export default function AuthModal(props: AuthModalProps) {
   const handleLogin = async (e: Event) => {
     e.preventDefault();
     setError('');
-    setLoading(true);
     try {
       await auth.login({ email: loginEmail(), password: loginPassword() });
       props.onClose();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Login failed. Please try again.');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -60,7 +55,6 @@ export default function AuthModal(props: AuthModalProps) {
       setError('Please enter a valid phone number.');
       return;
     }
-    setLoading(true);
     try {
       await auth.register({
         email: regEmail(),
@@ -72,8 +66,6 @@ export default function AuthModal(props: AuthModalProps) {
       props.onClose();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Registration failed. Please try again.');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -217,7 +209,7 @@ export default function AuthModal(props: AuthModalProps) {
             />
           </div>
           <Button type="submit" variant="primary" class="w-full">
-            {loading() ? 'Signing in…' : 'Sign In'}
+            Sign In
           </Button>
         </form>
       </Show>
@@ -285,8 +277,8 @@ export default function AuthModal(props: AuthModalProps) {
               autocomplete="new-password"
             />
           </div>
-          <Button type="submit" variant="primary" class="w-full" disabled={loading() || !regPhoneValid()}>
-            {loading() ? 'Creating account…' : 'Create Account'}
+          <Button type="submit" variant="primary" class="w-full" disabled={!regPhoneValid()}>
+            Create Account
           </Button>
         </form>
       </Show>
