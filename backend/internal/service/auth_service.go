@@ -102,11 +102,12 @@ func (s *authService) Login(ctx context.Context, req models.LoginRequest) (model
 	return models.AuthResponse{
 		Token: token,
 		User: models.UserResponse{
-			ID:        userWithPassword.ID,
-			Email:     userWithPassword.Email,
-			FirstName: userWithPassword.FirstName,
-			LastName:  userWithPassword.LastName,
-			Role:      userWithPassword.Role,
+			ID:          userWithPassword.ID,
+			Email:       userWithPassword.Email,
+			FirstName:   userWithPassword.FirstName,
+			LastName:    userWithPassword.LastName,
+			Role:        userWithPassword.Role,
+			PhoneNumber: userWithPassword.PhoneNumber,
 		},
 	}, nil
 }
