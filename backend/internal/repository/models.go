@@ -55,6 +55,17 @@ type Player struct {
 	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
 }
 
+type RefreshToken struct {
+	ID          int32            `json:"id"`
+	UserID      int64            `json:"userId"`
+	TokenHash   string           `json:"tokenHash"`
+	Valid       bool             `json:"valid"`
+	NextTokenID pgtype.Int4      `json:"nextTokenId"`
+	ExpiresAt   pgtype.Timestamp `json:"expiresAt"`
+	CreatedAt   pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt   pgtype.Timestamp `json:"updatedAt"`
+}
+
 type Team struct {
 	ID        int64            `json:"id"`
 	Name      string           `json:"name"`

@@ -9,15 +9,16 @@ import (
 )
 
 type Config struct {
-	DatabaseURL             string
-	JWTSecret               string
-	JWTExpirationHours      int
-	FrontendURL             string
-	ResetTokenExpirationMin int
-	Port                    string
-	GoogleClientID          string
-	GoogleClientSecret      string
-	GoogleRedirectURL       string
+	DatabaseURL                string
+	JWTSecret                  string
+	JWTExpirationMinutes       int
+	RefreshTokenExpirationDays int
+	FrontendURL                string
+	ResetTokenExpirationMin    int
+	Port                       string
+	GoogleClientID             string
+	GoogleClientSecret         string
+	GoogleRedirectURL          string
 }
 
 func Load() (*Config, error) {
@@ -25,9 +26,14 @@ func Load() (*Config, error) {
 	if err != nil {
 		fmt.Printf("No .env file found or error loading it: %v\n", err)
 	}
-	jwtExpHours, err := strconv.Atoi(getEnv("JWT_EXPIRATION_HOURS", "24"))
+	jwtExpMinutes, err := strconv.Atoi(getEnv("JWT_EXPIRATION_MINUTES", "15"))
 	if err != nil {
-		return nil, fmt.Errorf("invalid JWT_EXPIRATION_HOURS: %v", err)
+		return nil, fmt.Errorf("invalid JWT_EXPIRATION_MINUTES: %v", err)
+	}
+
+	refreshTokenExpDays, err := strconv.Atoi(getEnv("REFRESH_TOKEN_EXPIRATION_DAYS", "7"))
+	if err != nil {
+		return nil, fmt.Errorf("invalid REFRESH_TOKEN_EXPIRATION_DAYS: %v", err)
 	}
 
 	resetTokenExpMin, err := strconv.Atoi(getEnv("RESET_TOKEN_EXPIRATION_MINUTES", "30"))
@@ -36,15 +42,16 @@ func Load() (*Config, error) {
 	}
 
 	return &Config{
-		DatabaseURL:             getEnv("DATABASE_URL", ""),
-		JWTSecret:               getEnv("JWT_SECRET", ""),
-		JWTExpirationHours:      jwtExpHours,
-		FrontendURL:             getEnv("FRONTEND_URL", "http://localhost:5173"),
-		ResetTokenExpirationMin: resetTokenExpMin,
-		Port:                    getEnv("PORT", "8080"),
-		GoogleClientID:          getEnv("GOOGLE_CLIENT_ID", ""),
-		GoogleClientSecret:      getEnv("GOOGLE_CLIENT_SECRET", ""),
-		GoogleRedirectURL:       getEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/api/auth/google/callback"),
+		DatabaseURL:                getEnv("DATABASE_URL", ""),
+		JWTSecret:                  getEnv("JWT_SECRET", ""),
+		JWTExpirationMinutes:       jwtExpMinutes,
+		RefreshTokenExpirationDays: refreshTokenExpDays,
+		FrontendURL:                getEnv("FRONTEND_URL", "http://localhost:5173"),
+		ResetTokenExpirationMin:    resetTokenExpMin,
+		Port:                       getEnv("PORT", "8080"),
+		GoogleClientID:             getEnv("GOOGLE_CLIENT_ID", ""),
+		GoogleClientSecret:         getEnv("GOOGLE_CLIENT_SECRET", ""),
+		GoogleRedirectURL:          getEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/api/auth/google/callback"),
 	}, nil
 }
 

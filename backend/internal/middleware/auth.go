@@ -3,6 +3,7 @@ package middleware
 import (
 	"log/slog"
 	"net/http"
+	"strconv"
 
 	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gin-gonic/gin"
@@ -57,18 +58,31 @@ func AdminMiddleware() gin.HandlerFunc {
 func UserMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		role, roleExists := c.Get("userRole")
-		callerID, callerIDExists := c.Get("userID")
+		callerIDVal, callerIDExists := c.Get("userID")
 		if !callerIDExists || !roleExists {
 			c.JSON(http.StatusForbidden, gin.H{"error": "User access required"})
 			c.Abort()
 			return
 		}
 
-		targetID := c.Param("id")
-		if targetID == "" {
-			// If no target ID is provided, this route is not user-specific, so allow access
+		callerID, ok := callerIDVal.(int64)
+		if !ok {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user ID in token"})
+			c.Abort()
+			return
+		}
+
+		targetIDStr := c.Param("id")
+		if targetIDStr == "" {
 			slog.Info("UserMiddleware - no target ID, user access granted")
 			c.Next()
+			return
+		}
+
+		targetID, err := strconv.ParseInt(targetIDStr, 10, 64)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid target ID in path."})
+			c.Abort()
 			return
 		}
 

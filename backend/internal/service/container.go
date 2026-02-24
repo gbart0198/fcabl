@@ -20,6 +20,7 @@ func NewContainer(repo *repository.Queries, cfg *config.Config, jwtService auth.
 	passwordService := auth.NewPasswordService()
 	userRepo := repository.NewUserRepository(repo)
 	gameDetailsRepo := repository.NewGameDetailRepository(repo)
+	refreshTokenRepo := repository.NewRefreshTokenRepository(repo)
 	return &Container{
 		User:       NewUserService(userRepo, passwordService),
 		Game:       NewGameService(repository.NewGameRepository(repo)),
@@ -27,6 +28,6 @@ func NewContainer(repo *repository.Queries, cfg *config.Config, jwtService auth.
 		Player:     NewPlayerService(repository.NewPlayerRepository(repo)),
 		GameDetail: NewGameDetailService(gameDetailsRepo),
 		Payment:    NewPaymentService(repository.NewPaymentRepository(repo)),
-		Auth:       NewAuthService(userRepo, passwordService, jwtService),
+		Auth:       NewAuthService(userRepo, refreshTokenRepo, passwordService, jwtService),
 	}
 }

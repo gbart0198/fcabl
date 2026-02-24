@@ -45,10 +45,15 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 
-	// Set HTTP-only cookie
-	setAuthCookie(c, authResponse.Token, h.config.JWTExpirationHours)
+	setAuthCookie(c, authResponse.Token, h.config.JWTExpirationMinutes)
+	refreshToken, err := generateRefreshToken()
+	if err != nil {
+		slog.Error("Failed to generate refresh token", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
+		return
+	}
+	setRefreshTokenCookie(c, refreshToken, h.config.RefreshTokenExpirationDays)
 
-	// Return response (token is in HTTP-only cookie, not in body)
 	c.JSON(http.StatusOK, gin.H{
 		"data": gin.H{
 			"user": authResponse.User,
@@ -75,10 +80,15 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	// Set HTTP-only cookie
-	setAuthCookie(c, authResponse.Token, h.config.JWTExpirationHours)
+	setAuthCookie(c, authResponse.Token, h.config.JWTExpirationMinutes)
+	refreshToken, err := generateRefreshToken()
+	if err != nil {
+		slog.Error("Failed to generate refresh token", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
+		return
+	}
+	setRefreshTokenCookie(c, refreshToken, h.config.RefreshTokenExpirationDays)
 
-	// Return response (token is in HTTP-only cookie, not in body)
 	c.JSON(http.StatusOK, gin.H{
 		"data": gin.H{
 			"user": authResponse.User,
@@ -103,7 +113,8 @@ func (h *AuthHandler) VerifyToken(c *gin.Context) {
 }
 
 func (h *AuthHandler) Logout(c *gin.Context) {
-	clearAuthCookie(c)
+	// TODO: invalidate refresh token in database
+	clearAuthCookies(c)
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Logged out successfully"}})
 }
 
@@ -255,15 +266,22 @@ func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
 		return
 	}
 
-	setAuthCookie(c, authResponse.Token, h.config.JWTExpirationHours)
+	setAuthCookie(c, authResponse.Token, h.config.JWTExpirationMinutes)
+	refreshToken, err := generateRefreshToken()
+	if err != nil {
+		slog.Error("Failed to generate refresh token", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
+		return
+	}
+	setRefreshTokenCookie(c, refreshToken, h.config.RefreshTokenExpirationDays)
 	c.Redirect(http.StatusFound, h.config.FrontendURL)
 }
 
-func setAuthCookie(c *gin.Context, token string, expirationHours int) {
+func setAuthCookie(c *gin.Context, token string, expirationMinutes int) {
 	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     "auth_token",
 		Value:    token,
-		MaxAge:   expirationHours * 3600,
+		MaxAge:   expirationMinutes * 60,
 		Path:     "/",
 		Secure:   true,
 		HttpOnly: true,
@@ -271,7 +289,7 @@ func setAuthCookie(c *gin.Context, token string, expirationHours int) {
 	})
 }
 
-func clearAuthCookie(c *gin.Context) {
+func clearAuthCookies(c *gin.Context) {
 	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     "auth_token",
 		Value:    "",
@@ -281,4 +299,33 @@ func clearAuthCookie(c *gin.Context) {
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
 	})
+	http.SetCookie(c.Writer, &http.Cookie{
+		Name:     "refresh_token",
+		Value:    "",
+		MaxAge:   -1,
+		Path:     "/api/auth/refresh",
+		Secure:   true,
+		HttpOnly: true,
+		SameSite: http.SameSiteStrictMode,
+	})
+}
+
+func setRefreshTokenCookie(c *gin.Context, token string, expirationTimeDays int) {
+	http.SetCookie(c.Writer, &http.Cookie{
+		Name:     "refresh_token",
+		Value:    token,
+		MaxAge:   expirationTimeDays * 86400,
+		Path:     "/api/auth/refresh",
+		Secure:   true,
+		HttpOnly: true,
+		SameSite: http.SameSiteStrictMode,
+	})
+}
+
+func generateRefreshToken() (string, error) {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return base64.URLEncoding.EncodeToString(b), nil
 }

@@ -49,7 +49,7 @@ func main() {
 
 	fmt.Println("Database connection established")
 
-	jwtService := auth.NewJWTService(cfg.JWTSecret, cfg.JWTExpirationHours)
+	jwtService := auth.NewJWTService(cfg.JWTSecret, cfg.JWTExpirationMinutes)
 
 	queries := repository.New(pg.DB)
 	container := service.NewContainer(queries, cfg, jwtService)

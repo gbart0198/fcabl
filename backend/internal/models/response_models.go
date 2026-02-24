@@ -103,3 +103,12 @@ type AuthResponse struct {
 	Token string       `json:"token"`
 	User  UserResponse `json:"user"`
 }
+
+type RefreshTokenResponse struct {
+	ID        int32     `json:"id"`
+	UserID    int64     `json:"userId"`
+	TokenHash string    `json:"tokenHash"`
+	Valid     bool      `json:"valid"`
+	ExpiresAt time.Time `json:"expiresAt"`
+	CreatedAt time.Time `json:"createdAt"`
+}

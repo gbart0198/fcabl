@@ -21,16 +21,19 @@ type AuthService interface {
 }
 
 type authService struct {
-	userRepo        repository.UserRepository
-	passwordService auth.PasswordService
-	jwtService      auth.JWTService
+	userRepo         repository.UserRepository
+	refreshTokenRepo repository.RefreshTokenRepository
+	passwordService  auth.PasswordService
+	jwtService       auth.JWTService
 }
 
-func NewAuthService(userRepo repository.UserRepository, passwordService auth.PasswordService, jwtService auth.JWTService) AuthService {
+func NewAuthService(userRepo repository.UserRepository, refreshTokenRepo repository.RefreshTokenRepository,
+	passwordService auth.PasswordService, jwtService auth.JWTService) AuthService {
 	return &authService{
-		userRepo:        userRepo,
-		passwordService: passwordService,
-		jwtService:      jwtService,
+		userRepo:         userRepo,
+		refreshTokenRepo: refreshTokenRepo,
+		passwordService:  passwordService,
+		jwtService:       jwtService,
 	}
 }
 
