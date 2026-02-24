@@ -90,7 +90,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	{
 		protectedUserGroup.GET("/:id", userH.GetUser)
 		protectedUserGroup.GET("/:id/player", userH.GetUserPlayerProfile)
-		protectedUserGroup.GET("", userH.ListUsers)
 	}
 	authorizedUserGroup := protected.Group("/user")
 	authorizedUserGroup.Use(middleware.UserMiddleware())
@@ -98,7 +97,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		authorizedUserGroup.POST("", userH.CreateUser)
 		authorizedUserGroup.PUT("/:id", userH.UpdateUser)
 		authorizedUserGroup.PATCH("/:id", userH.PartialUpdateUser)
-		authorizedUserGroup.DELETE("/:id", userH.DeleteUser)
 	}
 
 	protectedPlayer := protected.Group("/player")
@@ -119,6 +117,12 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	// --------------------------------------------------------------------------------------------
 	admin := protected.Group("")
 	admin.Use(middleware.AdminMiddleware())
+
+	adminUserGroup := admin.Group("/user")
+	{
+		adminUserGroup.GET("", userH.ListUsers)
+		adminUserGroup.DELETE("/:id", userH.DeleteUser)
+	}
 
 	adminGameGroup := admin.Group("/game")
 	{
