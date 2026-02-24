@@ -9,6 +9,7 @@ import (
 	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/config"
 	"github.com/gbart/fcabl-api/internal/handlers"
+	"github.com/gbart/fcabl-api/internal/middleware"
 	"github.com/gbart/fcabl-api/internal/service"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -40,133 +41,114 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	paymentH := handlers.NewPaymentHandler(services.Payment)
 	authH := handlers.NewAuthHandler(services.Auth, cfg)
 
+	// --------------------------------------------------------------------------------------------
+	// -------------------------------- Public Routes ---------------------------------------------
+	// --------------------------------------------------------------------------------------------
 	public := r.Group("/api")
-
-	publicPlayerGroup := public.Group("/player")
-	{
-		publicPlayerGroup.GET("/", playerH.ListPlayers)
-	}
-	publicUserGroup := public.Group("/user") // TODO: Update this to correct admin RCAB access after testing
-	{
-		publicUserGroup.GET("/:id", userH.GetUser)
-		publicUserGroup.GET("/:id/player", userH.GetUserPlayerProfile)
-		publicUserGroup.GET("", userH.ListUsers)
-		publicUserGroup.POST("", userH.CreateUser)
-		publicUserGroup.PUT("/:id", userH.UpdateUser)
-		publicUserGroup.PATCH("/:id", userH.PartialUpdateUser)
-		publicUserGroup.DELETE("/:id", userH.DeleteUser)
-
-	}
-
-	publicGameGroup := public.Group("/game") // TODO: Update this to correct admin RCAB access after testing
-	{
-		publicGameGroup.GET("", gameH.ListGames)
-		publicGameGroup.GET("/:id", gameH.GetGame)
-		publicGameGroup.POST("", gameH.CreateGame)
-		publicGameGroup.PUT("/:id", gameH.UpdateGame)
-		publicGameGroup.PATCH("/:id", gameH.PartialUpdateGame)
-		publicGameGroup.DELETE("/:id", gameH.DeleteGame)
-	}
-
-	publicTeamGroup := public.Group("/team") // TODO: Update this to correct admin RCAB access after testing
-	{
-		publicTeamGroup.GET("", teamH.ListTeams)
-		publicTeamGroup.GET("/:id", teamH.GetTeam)
-		publicTeamGroup.GET("/:id/schedule", teamH.GetTeamSchedule)
-		publicTeamGroup.GET("/:id/roster", teamH.GetTeamRoster)
-		publicTeamGroup.GET("/:id/stats", teamH.GetTeamStats)
-		publicTeamGroup.POST("", teamH.CreateTeam)
-		publicTeamGroup.PUT("/:id", teamH.UpdateTeam)
-		publicTeamGroup.PATCH("/:id", teamH.PartialUpdateTeam)
-		publicTeamGroup.DELETE("/:id", teamH.DeleteTeam)
-	}
-
-	publicPaymentGroup := public.Group("/payment")
-	{
-		publicPaymentGroup.GET("", paymentH.ListPayments)
-		publicPaymentGroup.POST("", paymentH.CreatePayment)
-		publicPaymentGroup.PUT("/:id", paymentH.UpdatePaymentStatus)
-		publicPaymentGroup.DELETE("/:id", paymentH.DeletePayment)
-	}
-
-	gameDetailsGroup := public.Group("/game-detail")
-	{
-		gameDetailsGroup.GET("", gameDetailsH.ListGameDetails)
-		gameDetailsGroup.POST("", gameDetailsH.CreateGameDetail)
-		gameDetailsGroup.PATCH("/:id", gameDetailsH.UpdateGameDetailsScore)
-		gameDetailsGroup.DELETE("/:id", gameDetailsH.DeleteGameDetailByID)
-		gameDetailsGroup.DELETE("", gameDetailsH.DeleteGameDetails)
-	}
-
-	authGroup := public.Group("/auth")
-	{
-		authGroup.POST("/register", authH.Register)
-		authGroup.POST("/login", authH.Login)
-		authGroup.POST("/verify", authH.VerifyToken)
-		authGroup.POST("/logout", authH.Logout)
-		authGroup.POST("/password-reset/request", authH.RequestPasswordReset)
-		authGroup.POST("/password-reset/confirm", authH.ResetPassword)
-		authGroup.GET("/google", authH.GoogleOAuthRedirect)
-		authGroup.GET("/google/callback", authH.GoogleOAuthCallback)
-	}
-
 	public.GET("/ping", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
-			"message": "pongerino",
+			"message": "Service is up and running!",
 		})
 	})
 
-	// Swagger UI endpoint
-	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+	publicPlayer := public.Group("/player")
+	{
+		publicPlayer.GET("/", playerH.ListPlayers)
+	}
+	publicGame := public.Group("/game")
+	{
+		publicGame.GET("", gameH.ListGames)
+		publicGame.GET("/:id", gameH.GetGame)
+	}
+	publicTeam := public.Group("/team")
+	{
+		publicTeam.GET("", teamH.ListTeams)
+		publicTeam.GET("/:id", teamH.GetTeam)
+		publicTeam.GET("/:id/schedule", teamH.GetTeamSchedule)
+		publicTeam.GET("/:id/roster", teamH.GetTeamRoster)
+		publicTeam.GET("/:id/stats", teamH.GetTeamStats)
+	}
+	publicGameDetails := public.Group("/game-detail")
+	{
+		publicGameDetails.GET("", gameDetailsH.ListGameDetails)
+	}
+	auth := public.Group("/auth")
+	{
+		auth.POST("/register", authH.Register)
+		auth.POST("/login", authH.Login)
+		auth.POST("/verify", authH.VerifyToken)
+		auth.POST("/logout", authH.Logout)
+		auth.POST("/password-reset/request", authH.RequestPasswordReset)
+		auth.POST("/password-reset/confirm", authH.ResetPassword)
+		auth.GET("/google", authH.GoogleOAuthRedirect)
+		auth.GET("/google/callback", authH.GoogleOAuthCallback)
+	}
 
-	// protected := r.Group("/api")
-	// protected.Use(middleware.AuthMiddleware(jwtService))
-	// {
-	// 	admin := protected.Group("")
-	// 	admin.Use(middleware.AdminMiddleware())
-	// 	{
-	// 		adminUserGroup := admin.Group("/user")
-	// 		{
-	// 			adminUserGroup.GET("/:id", h.GetUser)
-	// 			adminUserGroup.GET("/", h.GetUsers)
-	// 			adminUserGroup.POST("/", h.CreateUser)
-	// 			adminUserGroup.PATCH("/:id", h.PartialUpdateUser)
-	// 			adminUserGroup.DELETE("/:id", h.DeleteUser)
+	// --------------------------------------------------------------------------------------------
+	// -------------------------------- Protected Routes ---------------------------------------------
+	// --------------------------------------------------------------------------------------------
+	protected := r.Group("/api")
+	protected.Use(middleware.AuthMiddleware(jwtService))
 
-	// 		}
+	protectedUserGroup := protected.Group("/user")
+	{
+		protectedUserGroup.POST("", userH.CreateUser)
+		protectedUserGroup.PUT("/:id", userH.UpdateUser)
+		protectedUserGroup.PATCH("/:id", userH.PartialUpdateUser)
+		protectedUserGroup.DELETE("/:id", userH.DeleteUser)
+		protectedUserGroup.GET("/:id", userH.GetUser)
+		protectedUserGroup.GET("/:id/player", userH.GetUserPlayerProfile)
+		protectedUserGroup.GET("", userH.ListUsers)
+	}
 
-	// 		adminTeamGroup := admin.Group("/team")
-	// 		{
-	// 			adminTeamGroup.POST("/", h.CreateTeam)
-	// 			adminTeamGroup.PATCH("/:id", h.UpdateTeam)
-	// 			adminTeamGroup.DELETE("/:id", h.DeleteTeam)
-	// 		}
+	protectedPlayer := protected.Group("/player")
+	{
+		protectedPlayer.POST("", playerH.CreatePlayer)    // need to verify that userId in request matches JWT or
+		protectedPlayer.PUT("/:id", playerH.UpdatePlayer) // user is an admin
+		protectedPlayer.DELETE("/:id", playerH.DeletePlayer)
+	}
 
-	// 		adminPlayerGroup := admin.Group("/player")
-	// 		{
-	// 			adminPlayerGroup.POST("/", h.CreatePlayer)
-	// 			adminPlayerGroup.PATCH("/:id", h.UpdatePlayer)
-	// 			adminPlayerGroup.DELETE("/:id", h.DeletePlayer)
-	// 			adminPlayerGroup.GET("/:id/payment-summary", h.GetPlayerPaymentSummary)
-	// 		}
+	protectedTeam := protected.Group("/team")
+	{
+		protectedTeam.POST("", teamH.CreateTeam)
+		protectedTeam.PATCH("/:id", teamH.PartialUpdateTeam)
+	}
 
-	// 		adminGameGroup := admin.Group("/game")
-	// 		{
-	// 			adminGameGroup.POST("/", h.CreateGame)
-	// 			adminGameGroup.PATCH("/:id", h.UpdateGame)
-	// 			adminGameGroup.DELETE("/:id", h.DeleteGame)
-	// 		}
+	// --------------------------------------------------------------------------------------------
+	// -------------------------------- Admin Routes ---------------------------------------------
+	// --------------------------------------------------------------------------------------------
+	admin := protected.Group("")
+	admin.Use(middleware.AdminMiddleware())
 
-	// 		adminPaymentGroup := admin.Group("/payment")
-	// 		{
-	// 			adminPaymentGroup.GET("/", h.ListPayments)
-	// 			adminPaymentGroup.GET("/:id", h.GetPayment)
-	// 			adminPaymentGroup.POST("/", h.CreatePayment)
-	// 			adminPaymentGroup.PATCH("/:id", h.UpdatePayment)
-	// 			adminPaymentGroup.DELETE("/:id", h.DeletePayment)
-	// 		}
-	// 	}
-	// }
+	adminGameGroup := admin.Group("/game")
+	{
+		adminGameGroup.POST("", gameH.CreateGame)
+		adminGameGroup.PUT("/:id", gameH.UpdateGame)
+		adminGameGroup.PATCH("/:id", gameH.PartialUpdateGame)
+		adminGameGroup.DELETE("/:id", gameH.DeleteGame)
+	}
+
+	adminTeam := admin.Group("/team")
+	{
+		adminTeam.DELETE("/:id", teamH.DeleteTeam)
+		adminTeam.PUT("/:id", teamH.UpdateTeam)
+	}
+
+	adminPayment := admin.Group("/payment")
+	{
+		adminPayment.GET("", paymentH.ListPayments)
+		adminPayment.POST("", paymentH.CreatePayment)
+		adminPayment.PUT("/:id", paymentH.UpdatePaymentStatus)
+		adminPayment.DELETE("/:id", paymentH.DeletePayment)
+	}
+
+	adminGameDetailsGroup := admin.Group("/game-detail")
+	{
+		adminGameDetailsGroup.POST("", gameDetailsH.CreateGameDetail)
+		adminGameDetailsGroup.PATCH("/:id", gameDetailsH.UpdateGameDetailsScore)
+		adminGameDetailsGroup.DELETE("/:id", gameDetailsH.DeleteGameDetailByID)
+		adminGameDetailsGroup.DELETE("", gameDetailsH.DeleteGameDetails)
+	}
 
 	return r
 }
