@@ -17,7 +17,6 @@ import (
 func SetupRouter(services *service.Container, cfg *config.Config, jwtService auth.JWTService) *gin.Engine {
 	r := gin.Default()
 
-	// CORS configuration for HTTP-only cookies
 	r.Use(cors.New(cors.Config{
 		AllowOrigins: []string{
 			"http://localhost:5173",
@@ -26,7 +25,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 			"http://192.168.1.137:5173"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Accept"},
-		AllowCredentials: true, // Required for cookies
+		AllowCredentials: true,
 		MaxAge:           12 * 3600,
 	}))
 
@@ -69,16 +68,16 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	{
 		publicGameDetails.GET("", gameDetailsH.ListGameDetails)
 	}
-	auth := public.Group("/auth")
+	publicAuth := public.Group("/auth")
 	{
-		auth.POST("/register", authH.Register)
-		auth.POST("/login", authH.Login)
-		auth.POST("/verify", authH.VerifyToken)
-		auth.POST("/logout", authH.Logout)
-		auth.POST("/password-reset/request", authH.RequestPasswordReset)
-		auth.POST("/password-reset/confirm", authH.ResetPassword)
-		auth.GET("/google", authH.GoogleOAuthRedirect)
-		auth.GET("/google/callback", authH.GoogleOAuthCallback)
+		publicAuth.POST("/register", authH.Register)
+		publicAuth.POST("/login", authH.Login)
+		publicAuth.POST("/verify", authH.VerifyToken)
+		publicAuth.POST("/logout", authH.Logout)
+		publicAuth.POST("/password-reset/request", authH.RequestPasswordReset)
+		publicAuth.POST("/password-reset/confirm", authH.ResetPassword)
+		publicAuth.GET("/google", authH.GoogleOAuthRedirect)
+		publicAuth.GET("/google/callback", authH.GoogleOAuthCallback)
 	}
 
 	// --------------------------------------------------------------------------------------------
@@ -89,13 +88,17 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 
 	protectedUserGroup := protected.Group("/user")
 	{
-		protectedUserGroup.POST("", userH.CreateUser)
-		protectedUserGroup.PUT("/:id", userH.UpdateUser)
-		protectedUserGroup.PATCH("/:id", userH.PartialUpdateUser)
-		protectedUserGroup.DELETE("/:id", userH.DeleteUser)
 		protectedUserGroup.GET("/:id", userH.GetUser)
 		protectedUserGroup.GET("/:id/player", userH.GetUserPlayerProfile)
 		protectedUserGroup.GET("", userH.ListUsers)
+	}
+	authorizedUserGroup := protected.Group("/user")
+	authorizedUserGroup.Use(middleware.UserMiddleware())
+	{
+		authorizedUserGroup.POST("", userH.CreateUser)
+		authorizedUserGroup.PUT("/:id", userH.UpdateUser)
+		authorizedUserGroup.PATCH("/:id", userH.PartialUpdateUser)
+		authorizedUserGroup.DELETE("/:id", userH.DeleteUser)
 	}
 
 	protectedPlayer := protected.Group("/player")

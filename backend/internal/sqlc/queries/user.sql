@@ -51,7 +51,7 @@ DELETE FROM users
 where id = $1;
 
 -- name: GetUserByEmailWithPassword :one
-SELECT id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at
+SELECT id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at, google_id
 FROM users WHERE email = $1;
 
 -- name: GetUserByEmail :one
@@ -70,13 +70,13 @@ SET
 WHERE id = sqlc.arg('id');
 
 -- name: GetUserByGoogleID :one
-SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
+SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id
 FROM users WHERE google_id = $1;
 
 -- name: CreateOAuthUser :one
 INSERT INTO users (email, first_name, last_name, role, google_id)
 VALUES ($1, $2, $3, 'normal', $4)
-RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at;
+RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id;
 
 -- name: SetGoogleID :exec
 UPDATE users SET google_id = $1, updated_at = NOW() WHERE id = $2;

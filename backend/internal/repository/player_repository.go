@@ -182,7 +182,7 @@ func (r *GetPlayerWithUserInfoDetailedRow) toPlayerResponseDetailed() models.Pla
 		FirstName:    &r.FirstName,
 		LastName:     &r.LastName,
 		Email:        stringPtr(r.Email),
-		PhoneNumber:  stringPtr(r.PhoneNumber),
+		PhoneNumber:  textPtr(r.PhoneNumber),
 		Role:         stringPtr(r.Role),
 		FeeRemainder: &r.FeeRemainder,
 		CreatedAt:    pgTimestampToTimePtr(r.CreatedAt),

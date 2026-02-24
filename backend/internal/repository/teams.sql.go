@@ -252,7 +252,7 @@ type GetTeamWithPlayersDetailedRow struct {
 	FirstName    string           `json:"firstName"`
 	LastName     string           `json:"lastName"`
 	Email        string           `json:"email"`
-	PhoneNumber  string           `json:"phoneNumber"`
+	PhoneNumber  pgtype.Text      `json:"phoneNumber"`
 	PlayerID     int64            `json:"playerId"`
 	FeeRemainder int32            `json:"feeRemainder"`
 	JerseyNumber pgtype.Int4      `json:"jerseyNumber"`

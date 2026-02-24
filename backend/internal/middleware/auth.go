@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"log/slog"
 	"net/http"
 
 	"github.com/gbart/fcabl-api/internal/auth"
@@ -10,7 +11,6 @@ import (
 // AuthMiddleware validates JWT tokens from HTTP-only cookies
 func AuthMiddleware(jwtService auth.JWTService) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		// Get token from cookie
 		token, err := c.Cookie("auth_token")
 		if err != nil {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
@@ -18,7 +18,6 @@ func AuthMiddleware(jwtService auth.JWTService) gin.HandlerFunc {
 			return
 		}
 
-		// Validate token
 		claims, err := jwtService.ValidateToken(token)
 		if err != nil {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired token"})
@@ -51,6 +50,43 @@ func AdminMiddleware() gin.HandlerFunc {
 			c.Abort()
 			return
 		}
+		c.Next()
+	}
+}
+
+func UserMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		role, roleExists := c.Get("userRole")
+		callerID, callerIDExists := c.Get("userID")
+		if !callerIDExists || !roleExists {
+			c.JSON(http.StatusForbidden, gin.H{"error": "User access required"})
+			c.Abort()
+			return
+		}
+
+		targetID := c.Param("id")
+		if targetID == "" {
+			// If no target ID is provided, this route is not user-specific, so allow access
+			slog.Info("UserMiddleware - no target ID, user access granted")
+			c.Next()
+			return
+		}
+
+		// if user is admin, allow access to all routes
+		if roleExists && role == "admin" {
+			slog.Info("UserMiddleware - admin access granted")
+			c.Next()
+			return
+		}
+
+		// otherwise, check if user is accessing their own data
+		if callerID != targetID {
+			slog.Info("UserMiddleware - user access denied", "callerID", callerID, "targetID", targetID)
+			c.JSON(http.StatusForbidden, gin.H{"error": "User access required"})
+			c.Abort()
+			return
+		}
+
 		c.Next()
 	}
 }

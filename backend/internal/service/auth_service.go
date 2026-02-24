@@ -57,7 +57,7 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 		PhoneNumber: req.PhoneNumber,
 		FirstName:   req.FirstName,
 		LastName:    req.LastName,
-		Role:        "admin", // TODO: Change this back to normal
+		Role:        "normal", // TODO: Change this back to normal
 	}
 
 	user, err := s.userRepo.CreateUser(ctx, createReq, hashedPassword)

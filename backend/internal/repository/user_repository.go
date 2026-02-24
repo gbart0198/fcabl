@@ -107,7 +107,7 @@ func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserR
 func (r *userRepository) UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error {
 	return r.queries.UpdateUser(ctx, UpdateUserParams{
 		Email:       user.Email,
-		PhoneNumber: user.PhoneNumber,
+		PhoneNumber: pgtype.Text{String: user.PhoneNumber, Valid: user.PhoneNumber != ""},
 		FirstName:   user.FirstName,
 		LastName:    user.LastName,
 		Role:        user.Role,
@@ -133,14 +133,14 @@ func (r *userRepository) DeleteUser(ctx context.Context, userID int64) error {
 func (r *userRepository) UpdateUserPassword(ctx context.Context, userID int64, hashedPassword string) error {
 	return r.queries.UpdateUserPassword(ctx, UpdateUserPasswordParams{
 		ID:           userID,
-		PasswordHash: hashedPassword,
+		PasswordHash: pgtype.Text{String: hashedPassword, Valid: true},
 		UpdatedAt:    pgtype.Timestamp{Valid: true, Time: timePtrOrNow(nil)},
 	})
 }
 
 // GetUserByGoogleID looks up a user by their Google OAuth sub identifier.
 func (r *userRepository) GetUserByGoogleID(ctx context.Context, googleID string) (models.UserResponse, error) {
-	userRow, err := r.queries.GetUserByGoogleID(ctx, googleID)
+	userRow, err := r.queries.GetUserByGoogleID(ctx, pgtype.Text{String: googleID, Valid: true})
 	if err != nil {
 		return models.UserResponse{}, err
 	}
@@ -153,7 +153,7 @@ func (r *userRepository) CreateOAuthUser(ctx context.Context, email, firstName, 
 		Email:     email,
 		FirstName: firstName,
 		LastName:  lastName,
-		GoogleID:  googleID,
+		GoogleID:  pgtype.Text{String: googleID, Valid: true},
 	})
 	if err != nil {
 		return models.UserResponse{}, r.logErr(err)
@@ -163,7 +163,10 @@ func (r *userRepository) CreateOAuthUser(ctx context.Context, email, firstName, 
 
 // SetGoogleID links an existing email/password account to a Google identity.
 func (r *userRepository) SetGoogleID(ctx context.Context, userID int64, googleID string) error {
-	return r.queries.SetGoogleID(ctx, googleID, userID)
+	return r.queries.SetGoogleID(ctx, SetGoogleIDParams{
+		GoogleID: pgtype.Text{String: googleID, Valid: true},
+		ID:       userID,
+	})
 }
 
 func timePtrOrNow(t *time.Time) time.Time {
@@ -210,6 +213,19 @@ func (u *GetUserByEmailRow) toUserDetailedResponse() models.UserResponse {
 }
 
 func (u *GetUserByGoogleIDRow) toUserDetailedResponse() models.UserResponse {
+	return models.UserResponse{
+		ID:          u.ID,
+		Email:       u.Email,
+		PhoneNumber: textPtr(u.PhoneNumber),
+		FirstName:   u.FirstName,
+		LastName:    u.LastName,
+		Role:        stringPtr(u.Role),
+		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
+	}
+}
+
+func (u *CreateOAuthUserRow) toUserDetailedResponse() models.UserResponse {
 	return models.UserResponse{
 		ID:          u.ID,
 		Email:       u.Email,

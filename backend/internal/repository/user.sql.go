@@ -11,10 +11,62 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const createOAuthUser = `-- name: CreateOAuthUser :one
+INSERT INTO users (email, first_name, last_name, role, google_id)
+VALUES ($1, $2, $3, 'normal', $4)
+RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id
+`
+
+type CreateOAuthUserParams struct {
+	Email     string      `json:"email"`
+	FirstName string      `json:"firstName"`
+	LastName  string      `json:"lastName"`
+	GoogleID  pgtype.Text `json:"googleId"`
+}
+
+type CreateOAuthUserRow struct {
+	ID          int64            `json:"id"`
+	Email       string           `json:"email"`
+	PhoneNumber pgtype.Text      `json:"phoneNumber"`
+	FirstName   string           `json:"firstName"`
+	LastName    string           `json:"lastName"`
+	Role        string           `json:"role"`
+	CreatedAt   pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt   pgtype.Timestamp `json:"updatedAt"`
+	GoogleID    pgtype.Text      `json:"googleId"`
+}
+
+// CreateOAuthUser
+//
+//	INSERT INTO users (email, first_name, last_name, role, google_id)
+//	VALUES ($1, $2, $3, 'normal', $4)
+//	RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id
+func (q *Queries) CreateOAuthUser(ctx context.Context, arg CreateOAuthUserParams) (CreateOAuthUserRow, error) {
+	row := q.db.QueryRow(ctx, createOAuthUser,
+		arg.Email,
+		arg.FirstName,
+		arg.LastName,
+		arg.GoogleID,
+	)
+	var i CreateOAuthUserRow
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.PhoneNumber,
+		&i.FirstName,
+		&i.LastName,
+		&i.Role,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.GoogleID,
+	)
+	return i, err
+}
+
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (email, phone_number, password_hash, first_name, last_name, role)
 VALUES ($1, $2, $3, $4, $5, $6)
-RETURNING id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at
+RETURNING id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at, google_id
 `
 
 type CreateUserParams struct {
@@ -107,13 +159,13 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEm
 }
 
 const getUserByEmailWithPassword = `-- name: GetUserByEmailWithPassword :one
-SELECT id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at
+SELECT id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at, google_id
 FROM users WHERE email = $1
 `
 
 // GetUserByEmailWithPassword
 //
-//	SELECT id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at
+//	SELECT id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at, google_id
 //	FROM users WHERE email = $1
 func (q *Queries) GetUserByEmailWithPassword(ctx context.Context, email string) (User, error) {
 	row := q.db.QueryRow(ctx, getUserByEmailWithPassword, email)
@@ -128,6 +180,45 @@ func (q *Queries) GetUserByEmailWithPassword(ctx context.Context, email string) 
 		&i.Role,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.GoogleID,
+	)
+	return i, err
+}
+
+const getUserByGoogleID = `-- name: GetUserByGoogleID :one
+SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id
+FROM users WHERE google_id = $1
+`
+
+type GetUserByGoogleIDRow struct {
+	ID          int64            `json:"id"`
+	Email       string           `json:"email"`
+	PhoneNumber pgtype.Text      `json:"phoneNumber"`
+	FirstName   string           `json:"firstName"`
+	LastName    string           `json:"lastName"`
+	Role        string           `json:"role"`
+	CreatedAt   pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt   pgtype.Timestamp `json:"updatedAt"`
+	GoogleID    pgtype.Text      `json:"googleId"`
+}
+
+// GetUserByGoogleID
+//
+//	SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id
+//	FROM users WHERE google_id = $1
+func (q *Queries) GetUserByGoogleID(ctx context.Context, googleID pgtype.Text) (GetUserByGoogleIDRow, error) {
+	row := q.db.QueryRow(ctx, getUserByGoogleID, googleID)
+	var i GetUserByGoogleIDRow
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.PhoneNumber,
+		&i.FirstName,
+		&i.LastName,
+		&i.Role,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.GoogleID,
 	)
 	return i, err
 }
@@ -255,6 +346,23 @@ func (q *Queries) ListUsers(ctx context.Context) ([]ListUsersRow, error) {
 	return items, nil
 }
 
+const setGoogleID = `-- name: SetGoogleID :exec
+UPDATE users SET google_id = $1, updated_at = NOW() WHERE id = $2
+`
+
+type SetGoogleIDParams struct {
+	GoogleID pgtype.Text `json:"googleId"`
+	ID       int64       `json:"id"`
+}
+
+// SetGoogleID
+//
+//	UPDATE users SET google_id = $1, updated_at = NOW() WHERE id = $2
+func (q *Queries) SetGoogleID(ctx context.Context, arg SetGoogleIDParams) error {
+	_, err := q.db.Exec(ctx, setGoogleID, arg.GoogleID, arg.ID)
+	return err
+}
+
 const updateUser = `-- name: UpdateUser :exec
 UPDATE users
 SET email = $1, phone_number = $2, first_name = $3, last_name = $4, role = $5, updated_at = NOW()
@@ -262,12 +370,12 @@ WHERE id = $6
 `
 
 type UpdateUserParams struct {
-	Email       string `json:"email"`
-	PhoneNumber string `json:"phoneNumber"`
-	FirstName   string `json:"firstName"`
-	LastName    string `json:"lastName"`
-	Role        string `json:"role"`
-	ID          int64  `json:"id"`
+	Email       string      `json:"email"`
+	PhoneNumber pgtype.Text `json:"phoneNumber"`
+	FirstName   string      `json:"firstName"`
+	LastName    string      `json:"lastName"`
+	Role        string      `json:"role"`
+	ID          int64       `json:"id"`
 }
 
 // UpdateUser
@@ -381,7 +489,7 @@ WHERE id = $3
 `
 
 type UpdateUserPasswordParams struct {
-	PasswordHash string           `json:"passwordHash"`
+	PasswordHash pgtype.Text      `json:"passwordHash"`
 	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
 	ID           int64            `json:"id"`
 }
@@ -403,8 +511,8 @@ WHERE id = $2
 `
 
 type UpdateUserPhoneNumberParams struct {
-	PhoneNumber string `json:"phoneNumber"`
-	ID          int64  `json:"id"`
+	PhoneNumber pgtype.Text `json:"phoneNumber"`
+	ID          int64       `json:"id"`
 }
 
 // UpdateUserPhoneNumber
@@ -435,92 +543,5 @@ type UpdateUserRoleParams struct {
 //	WHERE id = $2
 func (q *Queries) UpdateUserRole(ctx context.Context, arg UpdateUserRoleParams) error {
 	_, err := q.db.Exec(ctx, updateUserRole, arg.Role, arg.ID)
-	return err
-}
-
-const getUserByGoogleID = `-- name: GetUserByGoogleID :one
-SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
-FROM users WHERE google_id = $1
-`
-
-type GetUserByGoogleIDRow struct {
-	ID          int64            `json:"id"`
-	Email       string           `json:"email"`
-	PhoneNumber pgtype.Text      `json:"phoneNumber"`
-	FirstName   string           `json:"firstName"`
-	LastName    string           `json:"lastName"`
-	Role        string           `json:"role"`
-	CreatedAt   pgtype.Timestamp `json:"createdAt"`
-	UpdatedAt   pgtype.Timestamp `json:"updatedAt"`
-}
-
-// GetUserByGoogleID
-//
-//	SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
-//	FROM users WHERE google_id = $1
-func (q *Queries) GetUserByGoogleID(ctx context.Context, googleID string) (GetUserByGoogleIDRow, error) {
-	row := q.db.QueryRow(ctx, getUserByGoogleID, googleID)
-	var i GetUserByGoogleIDRow
-	err := row.Scan(
-		&i.ID,
-		&i.Email,
-		&i.PhoneNumber,
-		&i.FirstName,
-		&i.LastName,
-		&i.Role,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
-	return i, err
-}
-
-const createOAuthUser = `-- name: CreateOAuthUser :one
-INSERT INTO users (email, first_name, last_name, role, google_id)
-VALUES ($1, $2, $3, 'normal', $4)
-RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at
-`
-
-type CreateOAuthUserParams struct {
-	Email     string `json:"email"`
-	FirstName string `json:"firstName"`
-	LastName  string `json:"lastName"`
-	GoogleID  string `json:"googleId"`
-}
-
-// CreateOAuthUser
-//
-//	INSERT INTO users (email, first_name, last_name, role, google_id)
-//	VALUES ($1, $2, $3, 'normal', $4)
-//	RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at
-func (q *Queries) CreateOAuthUser(ctx context.Context, arg CreateOAuthUserParams) (GetUserByGoogleIDRow, error) {
-	row := q.db.QueryRow(ctx, createOAuthUser,
-		arg.Email,
-		arg.FirstName,
-		arg.LastName,
-		arg.GoogleID,
-	)
-	var i GetUserByGoogleIDRow
-	err := row.Scan(
-		&i.ID,
-		&i.Email,
-		&i.PhoneNumber,
-		&i.FirstName,
-		&i.LastName,
-		&i.Role,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
-	return i, err
-}
-
-const setGoogleID = `-- name: SetGoogleID :exec
-UPDATE users SET google_id = $1, updated_at = NOW() WHERE id = $2
-`
-
-// SetGoogleID
-//
-//	UPDATE users SET google_id = $1, updated_at = NOW() WHERE id = $2
-func (q *Queries) SetGoogleID(ctx context.Context, googleID string, userID int64) error {
-	_, err := q.db.Exec(ctx, setGoogleID, googleID, userID)
 	return err
 }

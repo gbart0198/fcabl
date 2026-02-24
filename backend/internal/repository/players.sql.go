@@ -200,7 +200,7 @@ type GetPlayerWithUserInfoDetailedRow struct {
 	CreatedAt    pgtype.Timestamp `json:"createdAt"`
 	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
 	Email        string           `json:"email"`
-	PhoneNumber  string           `json:"phoneNumber"`
+	PhoneNumber  pgtype.Text      `json:"phoneNumber"`
 	FirstName    string           `json:"firstName"`
 	LastName     string           `json:"lastName"`
 	Role         string           `json:"role"`
@@ -426,7 +426,7 @@ type ListPlayersWithUsersDetailedRow struct {
 	CreatedAt    pgtype.Timestamp `json:"createdAt"`
 	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
 	Email        string           `json:"email"`
-	PhoneNumber  string           `json:"phoneNumber"`
+	PhoneNumber  pgtype.Text      `json:"phoneNumber"`
 	FirstName    string           `json:"firstName"`
 	LastName     string           `json:"lastName"`
 	Role         string           `json:"role"`
