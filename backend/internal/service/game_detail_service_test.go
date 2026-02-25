@@ -24,21 +24,21 @@ type MockGameDetailRepo struct {
 	lastUpdateScore    int32
 }
 
-func (m *MockGameDetailRepo) ListGameDetails(ctx context.Context) ([]models.GameDetailResponse, error) {
+func (m *MockGameDetailRepo) ListGameDetails(ctx context.Context, includes []string) ([]models.GameDetailResponse, error) {
 	return m.mockGameDetailResources, m.mockErr
 }
 
-func (m *MockGameDetailRepo) ListGameDetailsVerbose(ctx context.Context) ([]models.GameDetailResponse, error) {
-	return m.mockGameDetailResources, m.mockErr
-}
-
-func (m *MockGameDetailRepo) ListGameDetailsByGameID(ctx context.Context, gameID int64) ([]models.GameDetailResponse, error) {
+func (m *MockGameDetailRepo) ListGameDetailsByGameID(ctx context.Context, gameID int64, includes []string) ([]models.GameDetailResponse, error) {
 	m.lastGameID = gameID
 	return m.mockGameDetailResources, m.mockErr
 }
 
-func (m *MockGameDetailRepo) ListGameDetailsByGameIDVerbose(ctx context.Context, gameID int64) ([]models.GameDetailResponse, error) {
-	m.lastGameID = gameID
+func (m *MockGameDetailRepo) ListGameDetailsByPlayerID(ctx context.Context, playerID int64, includes []string) ([]models.GameDetailResponse, error) {
+	m.lastPlayerID = playerID
+	return m.mockGameDetailResources, m.mockErr
+}
+
+func (m *MockGameDetailRepo) ListGameDetailsByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailResponse, error) {
 	return m.mockGameDetailResources, m.mockErr
 }
 
@@ -114,7 +114,7 @@ func TestListGameDetails_Verbose_Success(t *testing.T) {
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
 
-	results, err := svc.ListGameDetails(ctx, true)
+	results, err := svc.ListGameDetails(ctx, []string{"verbose"})
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -136,7 +136,7 @@ func TestListGameDetails_Verbose_Error(t *testing.T) {
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
 
-	results, err := svc.ListGameDetails(ctx, true)
+	results, err := svc.ListGameDetails(ctx, []string{"verbose"})
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
@@ -155,7 +155,7 @@ func TestListGameDetails_NonVerbose_Success(t *testing.T) {
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
 
-	results, err := svc.ListGameDetails(ctx, false)
+	results, err := svc.ListGameDetails(ctx, []string{})
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -177,7 +177,7 @@ func TestListGameDetails_NonVerbose_Error(t *testing.T) {
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
 
-	results, err := svc.ListGameDetails(ctx, false)
+	results, err := svc.ListGameDetails(ctx, []string{})
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
@@ -192,7 +192,7 @@ func TestListGameDetails_Empty(t *testing.T) {
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
 
-	results, err := svc.ListGameDetails(ctx, false)
+	results, err := svc.ListGameDetails(ctx, []string{})
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -214,7 +214,7 @@ func TestListGameDetailsByGameID_Verbose_Success(t *testing.T) {
 	ctx := context.Background()
 	gameID := int64(5)
 
-	results, err := svc.ListGameDetailsByGameID(ctx, gameID, true)
+	results, err := svc.ListGameDetailsByGameID(ctx, gameID, []string{"verbose"})
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -234,7 +234,7 @@ func TestListGameDetailsByGameID_Verbose_Error(t *testing.T) {
 	ctx := context.Background()
 	gameID := int64(5)
 
-	results, err := svc.ListGameDetailsByGameID(ctx, gameID, true)
+	results, err := svc.ListGameDetailsByGameID(ctx, gameID, []string{"verbose"})
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
@@ -257,7 +257,7 @@ func TestListGameDetailsByGameID_NonVerbose_Success(t *testing.T) {
 	ctx := context.Background()
 	gameID := int64(5)
 
-	results, err := svc.ListGameDetailsByGameID(ctx, gameID, false)
+	results, err := svc.ListGameDetailsByGameID(ctx, gameID, []string{})
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -277,7 +277,7 @@ func TestListGameDetailsByGameID_NonVerbose_Error(t *testing.T) {
 	ctx := context.Background()
 	gameID := int64(5)
 
-	results, err := svc.ListGameDetailsByGameID(ctx, gameID, false)
+	results, err := svc.ListGameDetailsByGameID(ctx, gameID, []string{})
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)

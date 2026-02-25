@@ -10,8 +10,8 @@ import (
 type RefreshTokenRepository interface {
 	GetRefreshToken(ctx context.Context, tokenHash string) (models.RefreshTokenResponse, error)
 	CreateNewRefreshToken(ctx context.Context, userID int64, tokenHash string, expiresAt time.Time) (models.RefreshTokenResponse, error)
-	CreateNextRefreshToken(ctx context.Context, userID int64, tokenHash string, expiresAt time.Time, prevTokenID int) (models.RefreshTokenResponse, error)
-	InvalidateRefreshTokenFamily(ctx context.Context, tokenID int) error
+	CreateNextRefreshToken(ctx context.Context, userID int64, tokenHash string, expiresAt time.Time, prevTokenID int64) (models.RefreshTokenResponse, error)
+	InvalidateRefreshTokenFamily(ctx context.Context, tokenID int64) error
 }
 
 type refreshTokenRepository struct {
@@ -42,12 +42,13 @@ func (r *refreshTokenRepository) CreateNewRefreshToken(ctx context.Context, user
 	return tokenRow.toRefreshTokenResponse(), nil
 }
 
-func (r *refreshTokenRepository) CreateNextRefreshToken(ctx context.Context, userID int64, tokenHash string, expiresAt time.Time, prevTokenID int) (models.RefreshTokenResponse, error) {
+func (r *refreshTokenRepository) CreateNextRefreshToken(ctx context.Context, userID int64, tokenHash string,
+	expiresAt time.Time, prevTokenID int64) (models.RefreshTokenResponse, error) {
 	tokenRow, err := r.queries.CreateNextRefreshToken(ctx, CreateNextRefreshTokenParams{
 		UserID:    userID,
 		TokenHash: tokenHash,
 		ExpiresAt: timePtrtoPgTimestamp(&expiresAt),
-		ID:        int32(prevTokenID),
+		ID:        prevTokenID,
 	})
 	if err != nil {
 		return models.RefreshTokenResponse{}, err
@@ -55,8 +56,8 @@ func (r *refreshTokenRepository) CreateNextRefreshToken(ctx context.Context, use
 	return tokenRow.toRefreshTokenResponse(), nil
 }
 
-func (r *refreshTokenRepository) InvalidateRefreshTokenFamily(ctx context.Context, tokenID int) error {
-	return r.queries.InvalidateRefreshTokenFamily(ctx, int32(tokenID))
+func (r *refreshTokenRepository) InvalidateRefreshTokenFamily(ctx context.Context, tokenID int64) error {
+	return r.queries.InvalidateRefreshTokenFamily(ctx, tokenID)
 }
 
 func (r *CreateNextRefreshTokenRow) toRefreshTokenResponse() models.RefreshTokenResponse {
@@ -73,6 +74,7 @@ func (r *GetRefreshTokenByHashRow) toRefreshTokenResponse() models.RefreshTokenR
 		UserID:    r.UserID,
 		TokenHash: r.TokenHash,
 		ExpiresAt: *pgTimestampToTimePtr(r.ExpiresAt),
+		Valid:     r.Valid,
 	}
 }
 

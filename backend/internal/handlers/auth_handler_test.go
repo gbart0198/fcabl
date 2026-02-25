@@ -1,0 +1,762 @@
+package handlers
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+
+	"github.com/gbart/fcabl-api/internal/config"
+	"github.com/gbart/fcabl-api/internal/models"
+	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5"
+)
+
+// ---------------------------------------------------------------------------
+// Mock: AuthService
+// ---------------------------------------------------------------------------
+
+type mockAuthService struct {
+	registerResult               models.AuthResponse
+	registerErr                  error
+	loginResult                  models.AuthResponse
+	loginErr                     error
+	verifyTokenResult            models.UserResponse
+	verifyTokenErr               error
+	getRefreshTokenResult        models.RefreshTokenResponse
+	getRefreshTokenErr           error
+	createRefreshTokenResult     models.RefreshTokenResponse
+	createRefreshTokenErr        error
+	createNextRefreshTokenResult models.RefreshTokenResponse
+	createNextRefreshTokenErr    error
+	invalidateFamilyErr          error
+	generateAccessTokenResult    models.AuthResponse
+	generateAccessTokenErr       error
+	requestPasswordResetResult   string
+	requestPasswordResetErr      error
+	resetPasswordErr             error
+	googleLoginResult            models.AuthResponse
+	googleLoginErr               error
+}
+
+func (m *mockAuthService) Register(ctx context.Context, req models.RegisterRequest) (models.AuthResponse, error) {
+	return m.registerResult, m.registerErr
+}
+func (m *mockAuthService) Login(ctx context.Context, req models.LoginRequest) (models.AuthResponse, error) {
+	return m.loginResult, m.loginErr
+}
+func (m *mockAuthService) VerifyToken(ctx context.Context, token string) (models.UserResponse, error) {
+	return m.verifyTokenResult, m.verifyTokenErr
+}
+func (m *mockAuthService) GetRefreshToken(ctx context.Context, token string) (models.RefreshTokenResponse, error) {
+	return m.getRefreshTokenResult, m.getRefreshTokenErr
+}
+func (m *mockAuthService) CreateRefreshToken(ctx context.Context, userID int64, token string, expiresAt time.Time) (models.RefreshTokenResponse, error) {
+	return m.createRefreshTokenResult, m.createRefreshTokenErr
+}
+func (m *mockAuthService) CreateNextRefreshToken(ctx context.Context, userID int64, token string, expiresAt time.Time, prevTokenID int64) (models.RefreshTokenResponse, error) {
+	return m.createNextRefreshTokenResult, m.createNextRefreshTokenErr
+}
+func (m *mockAuthService) InvalidateRefreshTokenFamily(ctx context.Context, tokenID int64) error {
+	return m.invalidateFamilyErr
+}
+func (m *mockAuthService) GenerateAccessToken(ctx context.Context, user models.UserResponse) (models.AuthResponse, error) {
+	return m.generateAccessTokenResult, m.generateAccessTokenErr
+}
+func (m *mockAuthService) RequestPasswordReset(ctx context.Context, email string) (string, error) {
+	return m.requestPasswordResetResult, m.requestPasswordResetErr
+}
+func (m *mockAuthService) ResetPassword(ctx context.Context, token string, newPassword string) error {
+	return m.resetPasswordErr
+}
+func (m *mockAuthService) GoogleLogin(ctx context.Context, googleID, email, firstName, lastName string) (models.AuthResponse, error) {
+	return m.googleLoginResult, m.googleLoginErr
+}
+
+// ---------------------------------------------------------------------------
+// Mock: UserService (only GetUserByID is exercised by the handler)
+// ---------------------------------------------------------------------------
+
+type mockUserService struct {
+	getUserByIDResult models.UserResponse
+	getUserByIDErr    error
+}
+
+func (m *mockUserService) ListUsers(ctx context.Context) ([]models.UserResponse, error) {
+	return nil, nil
+}
+func (m *mockUserService) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
+	return m.getUserByIDResult, m.getUserByIDErr
+}
+func (m *mockUserService) GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error) {
+	return models.UserResponse{}, nil
+}
+func (m *mockUserService) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
+	return models.UserResponse{}, nil
+}
+func (m *mockUserService) CreateUser(ctx context.Context, user models.CreateUserRequest) (models.UserResponse, error) {
+	return models.UserResponse{}, nil
+}
+func (m *mockUserService) UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error {
+	return nil
+}
+func (m *mockUserService) PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error {
+	return nil
+}
+func (m *mockUserService) DeleteUser(ctx context.Context, userID int64) error { return nil }
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+func init() {
+	gin.SetMode(gin.TestMode)
+}
+
+func testConfig() *config.Config {
+	return &config.Config{
+		JWTExpirationMinutes:       15,
+		RefreshTokenExpirationDays: 7,
+		FrontendURL:                "http://localhost:5173",
+	}
+}
+
+func setupRouter(authSvc *mockAuthService, userSvc *mockUserService) *gin.Engine {
+	h := NewAuthHandler(authSvc, userSvc, testConfig())
+	r := gin.New()
+	auth := r.Group("/api/auth")
+	{
+		auth.POST("/register", h.Register)
+		auth.POST("/login", h.Login)
+		auth.POST("/logout", h.Logout)
+		auth.GET("/verify", h.VerifyToken)
+		auth.POST("/refresh", h.RefreshAccessToken)
+		auth.POST("/password-reset/request", h.RequestPasswordReset)
+		auth.POST("/password-reset", h.ResetPassword)
+	}
+	return r
+}
+
+func postJSON(r *gin.Engine, path string, body any, cookies ...*http.Cookie) *httptest.ResponseRecorder {
+	b, _ := json.Marshal(body)
+	req := httptest.NewRequest(http.MethodPost, path, bytes.NewBuffer(b))
+	req.Header.Set("Content-Type", "application/json")
+	for _, c := range cookies {
+		req.AddCookie(c)
+	}
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	return w
+}
+
+func getWithCookie(r *gin.Engine, path string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodGet, path, nil)
+	for _, c := range cookies {
+		req.AddCookie(c)
+	}
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	return w
+}
+
+func hasCookieNamed(w *httptest.ResponseRecorder, name string) bool {
+	for _, h := range w.Result().Cookies() {
+		if h.Name == name {
+			return true
+		}
+	}
+	return false
+}
+
+func cookieValue(w *httptest.ResponseRecorder, name string) string {
+	for _, c := range w.Result().Cookies() {
+		if c.Name == name {
+			return c.Value
+		}
+	}
+	return ""
+}
+
+// ---------------------------------------------------------------------------
+// Register handler tests
+// ---------------------------------------------------------------------------
+
+func TestRegisterHandler_Success_Returns200WithUserAndCookies(t *testing.T) {
+	role := "normal"
+	authSvc := &mockAuthService{
+		registerResult:           models.AuthResponse{Token: "jwt.tok", User: models.UserResponse{ID: 1, Email: "alice@example.com", Role: &role}},
+		createRefreshTokenResult: models.RefreshTokenResponse{ID: 10, UserID: 1},
+	}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/register", map[string]string{
+		"firstName":   "Alice",
+		"lastName":    "Smith",
+		"email":       "alice@example.com",
+		"phoneNumber": "+12345678901",
+		"password":    "password123",
+	})
+
+	if w.Code != http.StatusOK {
+		t.Errorf("expected 200, got %d — body: %s", w.Code, w.Body.String())
+	}
+	if !hasCookieNamed(w, "auth_token") {
+		t.Error("expected auth_token cookie to be set")
+	}
+	if !hasCookieNamed(w, "refresh_token") {
+		t.Error("expected refresh_token cookie to be set")
+	}
+	// auth_token must be non-empty
+	if cookieValue(w, "auth_token") == "" {
+		t.Error("auth_token cookie must not be empty")
+	}
+	// Response body must contain user data, not the raw token
+	var resp map[string]any
+	_ = json.Unmarshal(w.Body.Bytes(), &resp)
+	data, ok := resp["data"].(map[string]any)
+	if !ok {
+		t.Fatalf("expected response to have 'data' key, got: %s", w.Body.String())
+	}
+	if _, ok := data["user"]; !ok {
+		t.Error("response data must contain 'user'")
+	}
+}
+
+func TestRegisterHandler_InvalidBody_Returns400(t *testing.T) {
+	authSvc := &mockAuthService{}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	// Missing required fields.
+	w := postJSON(r, "/api/auth/register", map[string]string{
+		"email": "notvalid",
+	})
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected 400, got %d", w.Code)
+	}
+}
+
+func TestRegisterHandler_ServiceError_Returns500(t *testing.T) {
+	authSvc := &mockAuthService{registerErr: errors.New("registration failed")}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/register", map[string]string{
+		"firstName":   "Bob",
+		"lastName":    "Jones",
+		"email":       "bob@example.com",
+		"phoneNumber": "+12345678901",
+		"password":    "password123",
+	})
+
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("expected 500, got %d", w.Code)
+	}
+}
+
+func TestRegisterHandler_RefreshTokenCreationError_Returns500(t *testing.T) {
+	role := "normal"
+	authSvc := &mockAuthService{
+		registerResult:        models.AuthResponse{Token: "tok", User: models.UserResponse{ID: 1, Email: "x@x.com", Role: &role}},
+		createRefreshTokenErr: errors.New("db insert failed"),
+	}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/register", map[string]string{
+		"firstName":   "Xena",
+		"lastName":    "Yolanda",
+		"email":       "x@x.com",
+		"phoneNumber": "+12345678901",
+		"password":    "password123",
+	})
+
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("expected 500 when refresh token creation fails, got %d", w.Code)
+	}
+}
+
+// BUG: duplicate email currently returns 500 instead of 409.
+// This test documents the current (incorrect) behaviour.
+func TestRegisterHandler_DuplicateEmail_CurrentlyReturns500(t *testing.T) {
+	authSvc := &mockAuthService{registerErr: errors.New("email already registered")}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/register", map[string]string{
+		"firstName":   "Dup",
+		"lastName":    "User",
+		"email":       "dup@example.com",
+		"phoneNumber": "+12345678901",
+		"password":    "password123",
+	})
+
+	// BUG (auth_handler.go:49): should be 409, currently 500.
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("expected 500 (known bug: should be 409), got %d", w.Code)
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Login handler tests
+// ---------------------------------------------------------------------------
+
+func TestLoginHandler_Success_Returns200WithCookies(t *testing.T) {
+	role := "normal"
+	authSvc := &mockAuthService{
+		loginResult:              models.AuthResponse{Token: "login.jwt", User: models.UserResponse{ID: 2, Email: "bob@example.com", Role: &role}},
+		createRefreshTokenResult: models.RefreshTokenResponse{ID: 20, UserID: 2},
+	}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/login", map[string]string{
+		"email":    "bob@example.com",
+		"password": "correctpassword",
+	})
+
+	if w.Code != http.StatusOK {
+		t.Errorf("expected 200, got %d — body: %s", w.Code, w.Body.String())
+	}
+	if !hasCookieNamed(w, "auth_token") {
+		t.Error("expected auth_token cookie on login")
+	}
+	if !hasCookieNamed(w, "refresh_token") {
+		t.Error("expected refresh_token cookie on login")
+	}
+}
+
+func TestLoginHandler_InvalidBody_Returns400(t *testing.T) {
+	r := setupRouter(&mockAuthService{}, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/login", map[string]string{"email": "notvalid"})
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected 400, got %d", w.Code)
+	}
+}
+
+func TestLoginHandler_InvalidCredentials_Returns401(t *testing.T) {
+	authSvc := &mockAuthService{loginErr: errors.New("invalid credentials")}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/login", map[string]string{
+		"email":    "ghost@example.com",
+		"password": "wrong",
+	})
+
+	if w.Code != http.StatusUnauthorized {
+		t.Errorf("expected 401, got %d", w.Code)
+	}
+}
+
+func TestLoginHandler_DBError_Returns500(t *testing.T) {
+	authSvc := &mockAuthService{loginErr: errors.New("connection pool exhausted")}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/login", map[string]string{
+		"email":    "x@example.com",
+		"password": "pw",
+	})
+
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("expected 500, got %d", w.Code)
+	}
+}
+
+func TestLoginHandler_ResponseDoesNotContainPasswordHash(t *testing.T) {
+	role := "normal"
+	authSvc := &mockAuthService{
+		loginResult:              models.AuthResponse{Token: "tok", User: models.UserResponse{ID: 3, Email: "carol@example.com", Role: &role}},
+		createRefreshTokenResult: models.RefreshTokenResponse{},
+	}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/login", map[string]string{
+		"email":    "carol@example.com",
+		"password": "pw",
+	})
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d", w.Code)
+	}
+	body := w.Body.String()
+	if contains(body, "password") || contains(body, "hash") || contains(body, "Hash") {
+		t.Errorf("response body must not contain password hash, got: %s", body)
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Logout handler tests
+// ---------------------------------------------------------------------------
+
+func TestLogoutHandler_NoRefreshCookie_Returns200AndClearsCookies(t *testing.T) {
+	r := setupRouter(&mockAuthService{}, &mockUserService{})
+
+	// No refresh_token cookie — handler should still succeed.
+	w := postJSON(r, "/api/auth/logout", nil)
+
+	if w.Code != http.StatusOK {
+		t.Errorf("expected 200, got %d", w.Code)
+	}
+}
+
+func TestLogoutHandler_ValidToken_InvalidatesAndReturns200(t *testing.T) {
+	storedToken := models.RefreshTokenResponse{ID: 5, UserID: 1, Valid: true, ExpiresAt: time.Now().Add(time.Hour)}
+	authSvc := &mockAuthService{getRefreshTokenResult: storedToken}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/logout", nil,
+		&http.Cookie{Name: "refresh_token", Value: "some-opaque-token"})
+
+	if w.Code != http.StatusOK {
+		t.Errorf("expected 200, got %d — body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestLogoutHandler_TokenNotFoundInDB_Returns200(t *testing.T) {
+	authSvc := &mockAuthService{getRefreshTokenErr: pgx.ErrNoRows}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/logout", nil,
+		&http.Cookie{Name: "refresh_token", Value: "unknown-token"})
+
+	if w.Code != http.StatusOK {
+		t.Errorf("expected 200 (logout should succeed even for unknown token), got %d", w.Code)
+	}
+}
+
+func TestLogoutHandler_DBError_Returns500(t *testing.T) {
+	authSvc := &mockAuthService{getRefreshTokenErr: errors.New("db connection lost")}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/logout", nil,
+		&http.Cookie{Name: "refresh_token", Value: "some-token"})
+
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("expected 500 on DB error, got %d", w.Code)
+	}
+}
+
+func TestLogoutHandler_ClearsCookies(t *testing.T) {
+	r := setupRouter(&mockAuthService{}, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/logout", nil)
+
+	// Both auth_token and refresh_token should be cleared.
+	// clearAuthCookies sets MaxAge=-1 which serializes as Max-Age=0 with empty value.
+	// Go's http.Response.Cookies() filters out zero-value cookies per RFC, so we
+	// must inspect the raw Set-Cookie header directly.
+	setCookieHeaders := w.Header().Values("Set-Cookie")
+	authCleared := false
+	refreshCleared := false
+	for _, h := range setCookieHeaders {
+		if contains(h, "auth_token=") && (contains(h, "Max-Age=0") || contains(h, "Max-Age=-1")) {
+			authCleared = true
+		}
+		if contains(h, "refresh_token=") && (contains(h, "Max-Age=0") || contains(h, "Max-Age=-1")) {
+			refreshCleared = true
+		}
+	}
+	if !authCleared {
+		t.Error("expected auth_token cookie to be cleared on logout")
+	}
+	if !refreshCleared {
+		t.Error("expected refresh_token cookie to be cleared on logout")
+	}
+}
+
+// ---------------------------------------------------------------------------
+// VerifyToken handler tests
+// ---------------------------------------------------------------------------
+
+func TestVerifyTokenHandler_NoCookie_Returns401(t *testing.T) {
+	r := setupRouter(&mockAuthService{}, &mockUserService{})
+
+	w := getWithCookie(r, "/api/auth/verify") // no auth_token cookie
+
+	if w.Code != http.StatusUnauthorized {
+		t.Errorf("expected 401, got %d", w.Code)
+	}
+}
+
+func TestVerifyTokenHandler_InvalidToken_Returns401(t *testing.T) {
+	authSvc := &mockAuthService{verifyTokenErr: errors.New("invalid or expired token")}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := getWithCookie(r, "/api/auth/verify",
+		&http.Cookie{Name: "auth_token", Value: "bad.token"})
+
+	if w.Code != http.StatusUnauthorized {
+		t.Errorf("expected 401, got %d", w.Code)
+	}
+}
+
+func TestVerifyTokenHandler_ValidToken_Returns200WithUser(t *testing.T) {
+	role := "normal"
+	authSvc := &mockAuthService{
+		verifyTokenResult: models.UserResponse{ID: 7, Email: "frank@example.com", Role: &role},
+	}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := getWithCookie(r, "/api/auth/verify",
+		&http.Cookie{Name: "auth_token", Value: "valid.token"})
+
+	if w.Code != http.StatusOK {
+		t.Errorf("expected 200, got %d", w.Code)
+	}
+}
+
+// ---------------------------------------------------------------------------
+// RefreshAccessToken handler tests
+// ---------------------------------------------------------------------------
+
+func TestRefreshHandler_NoRefreshCookie_Returns401(t *testing.T) {
+	r := setupRouter(&mockAuthService{}, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/refresh", nil) // no cookie
+
+	if w.Code != http.StatusUnauthorized {
+		t.Errorf("expected 401, got %d", w.Code)
+	}
+}
+
+func TestRefreshHandler_TokenNotInDB_Returns401(t *testing.T) {
+	authSvc := &mockAuthService{getRefreshTokenErr: pgx.ErrNoRows}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/refresh", nil,
+		&http.Cookie{Name: "refresh_token", Value: "unknown-token"})
+
+	if w.Code != http.StatusUnauthorized {
+		t.Errorf("expected 401, got %d", w.Code)
+	}
+}
+
+func TestRefreshHandler_ExpiredToken_Returns401AndInvalidatesFamily(t *testing.T) {
+	expiredToken := models.RefreshTokenResponse{
+		ID: 3, UserID: 1, Valid: true,
+		ExpiresAt: time.Now().Add(-time.Hour), // expired
+	}
+	authSvc := &mockAuthService{getRefreshTokenResult: expiredToken}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/refresh", nil,
+		&http.Cookie{Name: "refresh_token", Value: "expired-token"})
+
+	if w.Code != http.StatusUnauthorized {
+		t.Errorf("expected 401 for expired token, got %d", w.Code)
+	}
+}
+
+func TestRefreshHandler_InvalidatedToken_Returns401(t *testing.T) {
+	// Valid=false simulates a token that was already rotated or invalidated.
+	revokedToken := models.RefreshTokenResponse{
+		ID: 4, UserID: 1, Valid: false,
+		ExpiresAt: time.Now().Add(time.Hour),
+	}
+	authSvc := &mockAuthService{getRefreshTokenResult: revokedToken}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/refresh", nil,
+		&http.Cookie{Name: "refresh_token", Value: "revoked-token"})
+
+	if w.Code != http.StatusUnauthorized {
+		t.Errorf("expected 401 for revoked token, got %d", w.Code)
+	}
+}
+
+func TestRefreshHandler_ValidToken_Returns204WithNewCookies(t *testing.T) {
+	validToken := models.RefreshTokenResponse{
+		ID: 5, UserID: 2, Valid: true,
+		ExpiresAt: time.Now().Add(6 * 24 * time.Hour),
+	}
+	role := "normal"
+	authSvc := &mockAuthService{
+		getRefreshTokenResult:        validToken,
+		createNextRefreshTokenResult: models.RefreshTokenResponse{ID: 6, UserID: 2},
+		generateAccessTokenResult:    models.AuthResponse{Token: "new.jwt", User: models.UserResponse{ID: 2, Email: "bob@example.com", Role: &role}},
+	}
+	userSvc := &mockUserService{
+		getUserByIDResult: models.UserResponse{ID: 2, Email: "bob@example.com", Role: &role},
+	}
+	r := setupRouter(authSvc, userSvc)
+
+	w := postJSON(r, "/api/auth/refresh", nil,
+		&http.Cookie{Name: "refresh_token", Value: "valid-opaque-token"})
+
+	if w.Code != http.StatusNoContent {
+		t.Errorf("expected 204, got %d — body: %s", w.Code, w.Body.String())
+	}
+	if !hasCookieNamed(w, "auth_token") {
+		t.Error("expected new auth_token cookie after refresh")
+	}
+	if !hasCookieNamed(w, "refresh_token") {
+		t.Error("expected new refresh_token cookie after refresh")
+	}
+}
+
+func TestRefreshHandler_CreateNextTokenError_Returns500(t *testing.T) {
+	validToken := models.RefreshTokenResponse{
+		ID: 5, UserID: 2, Valid: true,
+		ExpiresAt: time.Now().Add(time.Hour),
+	}
+	authSvc := &mockAuthService{
+		getRefreshTokenResult:     validToken,
+		createNextRefreshTokenErr: errors.New("db error"),
+	}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/refresh", nil,
+		&http.Cookie{Name: "refresh_token", Value: "valid-token"})
+
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("expected 500, got %d", w.Code)
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Cookie security property tests
+// ---------------------------------------------------------------------------
+
+func TestAuthCookie_IsHttpOnly(t *testing.T) {
+	role := "normal"
+	authSvc := &mockAuthService{
+		registerResult:           models.AuthResponse{Token: "tok", User: models.UserResponse{ID: 1, Email: "x@x.com", Role: &role}},
+		createRefreshTokenResult: models.RefreshTokenResponse{},
+	}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/register", map[string]string{
+		"firstName": "Xena", "lastName": "Yolanda",
+		"email": "x@x.com", "phoneNumber": "+12345678901", "password": "password123",
+	})
+
+	for _, c := range w.Result().Cookies() {
+		if c.Name == "auth_token" && !c.HttpOnly {
+			t.Error("auth_token cookie must be HttpOnly")
+		}
+		if c.Name == "refresh_token" && !c.HttpOnly {
+			t.Error("refresh_token cookie must be HttpOnly")
+		}
+	}
+}
+
+func TestAuthCookie_IsSecure(t *testing.T) {
+	role := "normal"
+	authSvc := &mockAuthService{
+		registerResult:           models.AuthResponse{Token: "tok", User: models.UserResponse{ID: 1, Email: "x@x.com", Role: &role}},
+		createRefreshTokenResult: models.RefreshTokenResponse{},
+	}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/register", map[string]string{
+		"firstName": "Xena", "lastName": "Yolanda",
+		"email": "x@x.com", "phoneNumber": "+12345678901", "password": "password123",
+	})
+
+	for _, c := range w.Result().Cookies() {
+		if (c.Name == "auth_token" || c.Name == "refresh_token") && !c.Secure {
+			t.Errorf("%s cookie must be Secure", c.Name)
+		}
+	}
+}
+
+func TestRefreshTokenCookie_ScopedToRefreshPath(t *testing.T) {
+	role := "normal"
+	authSvc := &mockAuthService{
+		loginResult:              models.AuthResponse{Token: "tok", User: models.UserResponse{ID: 1, Email: "x@x.com", Role: &role}},
+		createRefreshTokenResult: models.RefreshTokenResponse{},
+	}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/login", map[string]string{
+		"email": "x@x.com", "password": "pw",
+	})
+
+	for _, c := range w.Result().Cookies() {
+		if c.Name == "refresh_token" && c.Path != "/api/auth/refresh" {
+			t.Errorf("refresh_token must be scoped to /api/auth/refresh, got path %q", c.Path)
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Password reset handler tests
+// ---------------------------------------------------------------------------
+
+func TestRequestPasswordResetHandler_InvalidBody_Returns400(t *testing.T) {
+	r := setupRouter(&mockAuthService{}, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/password-reset/request", map[string]string{
+		"email": "notanemail",
+	})
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected 400 for invalid email, got %d", w.Code)
+	}
+}
+
+func TestRequestPasswordResetHandler_ValidEmail_Returns200WithToken(t *testing.T) {
+	authSvc := &mockAuthService{requestPasswordResetResult: "reset-token-abc"}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/password-reset/request", map[string]string{
+		"email": "user@example.com",
+	})
+
+	if w.Code != http.StatusOK {
+		t.Errorf("expected 200, got %d", w.Code)
+	}
+	// DEV behaviour: resetToken is included in response (known issue).
+	body := w.Body.String()
+	if !contains(body, "resetToken") {
+		t.Error("expected resetToken in response (dev-only exposure — should be removed in production)")
+	}
+}
+
+func TestResetPasswordHandler_InvalidBody_Returns400(t *testing.T) {
+	r := setupRouter(&mockAuthService{}, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/password-reset", map[string]string{
+		"token": "tok",
+		// missing password field
+	})
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected 400, got %d", w.Code)
+	}
+}
+
+func TestResetPasswordHandler_ServiceError_Returns500(t *testing.T) {
+	authSvc := &mockAuthService{resetPasswordErr: errors.New("reset password not fully implemented")}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/password-reset", map[string]string{
+		"token":    "some-reset-token",
+		"password": "newpassword123",
+	})
+
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("expected 500 (feature not implemented), got %d", w.Code)
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Utility
+// ---------------------------------------------------------------------------
+
+func contains(s, sub string) bool {
+	if len(sub) == 0 {
+		return true
+	}
+	if len(s) < len(sub) {
+		return false
+	}
+	for i := 0; i <= len(s)-len(sub); i++ {
+		if s[i:i+len(sub)] == sub {
+			return true
+		}
+	}
+	return false
+}

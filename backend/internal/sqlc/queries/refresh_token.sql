@@ -36,6 +36,7 @@ WITH RECURSIVE token_family AS (
     FROM refresh_token rt
     INNER JOIN token_family tf 
         ON rt.id = tf.next_token_id
+    WHERE rt.valid = TRUE
 )
 UPDATE refresh_token
 SET valid = FALSE, updated_at = NOW()

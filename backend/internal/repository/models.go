@@ -56,7 +56,7 @@ type Player struct {
 }
 
 type RefreshToken struct {
-	ID          int32            `json:"id"`
+	ID          int64            `json:"id"`
 	UserID      int64            `json:"userId"`
 	TokenHash   string           `json:"tokenHash"`
 	Valid       bool             `json:"valid"`

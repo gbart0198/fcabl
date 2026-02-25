@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"time"
 
 	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/models"
@@ -15,6 +16,11 @@ type AuthService interface {
 	Register(ctx context.Context, req models.RegisterRequest) (models.AuthResponse, error)
 	Login(ctx context.Context, req models.LoginRequest) (models.AuthResponse, error)
 	VerifyToken(ctx context.Context, token string) (models.UserResponse, error)
+	GetRefreshToken(ctx context.Context, token string) (models.RefreshTokenResponse, error)
+	GenerateAccessToken(ctx context.Context, user models.UserResponse) (models.AuthResponse, error)
+	CreateRefreshToken(ctx context.Context, userID int64, token string, expiresAt time.Time) (models.RefreshTokenResponse, error)
+	CreateNextRefreshToken(ctx context.Context, userID int64, token string, expiresAt time.Time, prevTokenID int64) (models.RefreshTokenResponse, error)
+	InvalidateRefreshTokenFamily(ctx context.Context, tokenID int64) error
 	RequestPasswordReset(ctx context.Context, email string) (string, error)
 	ResetPassword(ctx context.Context, token string, newPassword string) error
 	GoogleLogin(ctx context.Context, googleID, email, firstName, lastName string) (models.AuthResponse, error)
@@ -79,6 +85,45 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 		Token: token,
 		User:  user,
 	}, nil
+}
+
+func (s *authService) GetRefreshToken(ctx context.Context, token string) (models.RefreshTokenResponse, error) {
+	hashedToken := auth.ComputeDigest(token)
+	refreshToken, err := s.refreshTokenRepo.GetRefreshToken(ctx, hashedToken)
+	if err != nil {
+		slog.Error("Database error retrieving refresh token", "error", err)
+		return models.RefreshTokenResponse{}, err
+	}
+	return refreshToken, nil
+}
+
+func (s *authService) CreateRefreshToken(ctx context.Context, userID int64, token string, expiresAt time.Time) (models.RefreshTokenResponse, error) {
+	tokenHash := auth.ComputeDigest(token)
+	refreshToken, err := s.refreshTokenRepo.CreateNewRefreshToken(ctx, userID, tokenHash, expiresAt)
+	if err != nil {
+		slog.Error("Database error creating refresh token", "error", err)
+		return models.RefreshTokenResponse{}, err
+	}
+	return refreshToken, nil
+}
+
+func (s *authService) CreateNextRefreshToken(ctx context.Context, userID int64, token string, expiresAt time.Time,
+	prevTokenID int64) (models.RefreshTokenResponse, error) {
+	tokenHash := auth.ComputeDigest(token)
+	refreshToken, err := s.refreshTokenRepo.CreateNextRefreshToken(ctx, userID, tokenHash, expiresAt, prevTokenID)
+	if err != nil {
+		slog.Error("Database error creating next refresh token", "error", err)
+		return models.RefreshTokenResponse{}, err
+	}
+	return refreshToken, nil
+}
+
+func (s *authService) InvalidateRefreshTokenFamily(ctx context.Context, tokenID int64) error {
+	if err := s.refreshTokenRepo.InvalidateRefreshTokenFamily(ctx, tokenID); err != nil {
+		slog.Error("Database error invalidating refresh token family", "error", err)
+		return err
+	}
+	return nil
 }
 
 func (s *authService) Login(ctx context.Context, req models.LoginRequest) (models.AuthResponse, error) {
@@ -231,4 +276,16 @@ func (s *authService) GoogleLogin(ctx context.Context, googleID, email, firstNam
 		return models.AuthResponse{}, errors.New("registration failed")
 	}
 	return models.AuthResponse{Token: token, User: user}, nil
+}
+
+func (s *authService) GenerateAccessToken(ctx context.Context, user models.UserResponse) (models.AuthResponse, error) {
+	token, err := s.jwtService.GenerateToken(user.ID, user.Email, *user.Role)
+	if err != nil {
+		slog.Error("Failed to generate access token", "error", err)
+		return models.AuthResponse{}, errors.New("failed to generate access token")
+	}
+	return models.AuthResponse{
+		Token: token,
+		User:  user,
+	}, nil
 }

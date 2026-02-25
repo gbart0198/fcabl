@@ -39,7 +39,7 @@ func (s *gameDetailService) ListGameDetails(ctx context.Context, includes []stri
 }
 
 func (s *gameDetailService) ListGameDetailsByGameID(ctx context.Context, gameID int64, includes []string) ([]models.GameDetailResponse, error) {
-	slog.Info("Starting ListGameDetailsByGameID with GameId", gameID)
+	slog.Info("Starting ListGameDetailsByGameID with GameId", "gameID", gameID)
 	games, err := s.repo.ListGameDetailsByGameID(ctx, gameID, includes)
 	if err != nil {
 		return nil, err

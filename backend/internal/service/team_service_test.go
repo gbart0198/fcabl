@@ -25,7 +25,10 @@ type MockTeamRepo struct {
 	lastPartialUpdateReq    *models.PartialUpdateTeamRequest
 }
 
-func (m *MockTeamRepo) ListTeams(ctx context.Context) ([]models.TeamResponse, error) {
+func (m *MockTeamRepo) ListTeams(ctx context.Context, includes []string) ([]models.TeamResponse, error) {
+	if len(includes) > 0 {
+		return m.mockTeamWithPlayersResponses, m.mockErr
+	}
 	return m.mockTeamResponses, m.mockErr
 }
 
@@ -33,10 +36,17 @@ func (m *MockTeamRepo) ListTeamsWithPlayers(ctx context.Context) ([]models.TeamR
 	return m.mockTeamWithPlayersResponses, m.mockErr
 }
 
-func (m *MockTeamRepo) GetTeam(ctx context.Context, teamID int64) (models.TeamResponse, error) {
+func (m *MockTeamRepo) GetTeam(ctx context.Context, teamID int64, includes []string) (models.TeamResponse, error) {
 	m.lastTeamID = teamID
 	if m.mockErr != nil {
 		return models.TeamResponse{}, m.mockErr
+	}
+	if len(includes) > 0 {
+		return models.TeamResponse{
+			ID:      teamID,
+			Name:    "Test Team",
+			Players: []models.PlayerResponse{},
+		}, nil
 	}
 	return m.mockTeamDetailedResponse, nil
 }
@@ -46,7 +56,6 @@ func (m *MockTeamRepo) GetTeamWithPlayers(ctx context.Context, teamID int64) (mo
 	if m.mockErr != nil {
 		return models.TeamResponse{}, m.mockErr
 	}
-	// Return a mock team with players
 	return models.TeamResponse{
 		ID:      teamID,
 		Name:    "Test Team",
@@ -76,12 +85,20 @@ func (m *MockTeamRepo) DeleteTeam(ctx context.Context, teamID int64) error {
 	return m.mockErr
 }
 
-func (m *MockTeamRepo) ListTeamSchedule(ctx context.Context, teamID int64) ([]models.GameResponse, error) {
+func (m *MockTeamRepo) GetTeamSchedule(ctx context.Context, teamID int64) ([]models.GameResponse, error) {
 	m.lastTeamID = teamID
 	if m.mockErr != nil {
 		return nil, m.mockErr
 	}
 	return []models.GameResponse{}, nil
+}
+
+func (m *MockTeamRepo) GetTeamRoster(ctx context.Context, teamID int64) ([]models.PlayerResponse, error) {
+	m.lastTeamID = teamID
+	if m.mockErr != nil {
+		return nil, m.mockErr
+	}
+	return []models.PlayerResponse{}, nil
 }
 
 // Helper functions to create mock data
@@ -131,10 +148,10 @@ func TestListTeams_Simple_Success(t *testing.T) {
 		createMockTeamResponse(2),
 	}
 	mockRepo := &MockTeamRepo{mockTeamResponses: mockData}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
-	results, err := svc.ListTeams(ctx, false)
+	results, err := svc.ListTeams(ctx, []string{})
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -156,10 +173,10 @@ func TestListTeams_WithPlayers_Success(t *testing.T) {
 		createMockTeamWithPlayersResponse(2),
 	}
 	mockRepo := &MockTeamRepo{mockTeamWithPlayersResponses: mockData}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
-	results, err := svc.ListTeams(ctx, true)
+	results, err := svc.ListTeams(ctx, []string{"players"})
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -175,10 +192,10 @@ func TestListTeams_WithPlayers_Success(t *testing.T) {
 func TestListTeams_Error(t *testing.T) {
 	expectedErr := errors.New("database error")
 	mockRepo := &MockTeamRepo{mockErr: expectedErr}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
-	results, err := svc.ListTeams(ctx, false)
+	results, err := svc.ListTeams(ctx, []string{})
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
@@ -193,10 +210,10 @@ func TestListTeams_Error(t *testing.T) {
 func TestGetTeam_Success(t *testing.T) {
 	mockData := createMockTeamDetailedResponse(1)
 	mockRepo := &MockTeamRepo{mockTeamDetailedResponse: mockData}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
-	result, err := svc.GetTeam(ctx, 1, false)
+	result, err := svc.GetTeam(ctx, 1, []string{})
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -214,10 +231,10 @@ func TestGetTeam_Success(t *testing.T) {
 
 func TestGetTeam_WithPlayers_Success(t *testing.T) {
 	mockRepo := &MockTeamRepo{}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
-	result, err := svc.GetTeam(ctx, 1, true)
+	result, err := svc.GetTeam(ctx, 1, []string{"players"})
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -233,10 +250,10 @@ func TestGetTeam_WithPlayers_Success(t *testing.T) {
 func TestGetTeam_Error(t *testing.T) {
 	expectedErr := errors.New("team not found")
 	mockRepo := &MockTeamRepo{mockErr: expectedErr}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
-	result, err := svc.GetTeam(ctx, 999, false)
+	result, err := svc.GetTeam(ctx, 999, []string{})
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
@@ -250,7 +267,7 @@ func TestGetTeam_Error(t *testing.T) {
 
 func TestCreateTeam_Success(t *testing.T) {
 	mockRepo := &MockTeamRepo{createdTeamID: 42}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
 	req := models.CreateTeamRequest{
@@ -276,7 +293,7 @@ func TestCreateTeam_Success(t *testing.T) {
 func TestCreateTeam_Error(t *testing.T) {
 	expectedErr := errors.New("duplicate team name")
 	mockRepo := &MockTeamRepo{mockErr: expectedErr}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
 	req := models.CreateTeamRequest{
@@ -297,7 +314,7 @@ func TestCreateTeam_Error(t *testing.T) {
 
 func TestUpdateTeam_Success(t *testing.T) {
 	mockRepo := &MockTeamRepo{}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
 	req := models.UpdateTeamRequest{
@@ -323,7 +340,7 @@ func TestUpdateTeam_Success(t *testing.T) {
 func TestUpdateTeam_Error(t *testing.T) {
 	expectedErr := errors.New("team not found")
 	mockRepo := &MockTeamRepo{mockErr: expectedErr}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
 	req := models.UpdateTeamRequest{
@@ -341,7 +358,7 @@ func TestUpdateTeam_Error(t *testing.T) {
 
 func TestPartialUpdateTeam_Success(t *testing.T) {
 	mockRepo := &MockTeamRepo{}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
 	name := "Partial Update"
@@ -368,7 +385,7 @@ func TestPartialUpdateTeam_Success(t *testing.T) {
 func TestPartialUpdateTeam_Error(t *testing.T) {
 	expectedErr := errors.New("team not found")
 	mockRepo := &MockTeamRepo{mockErr: expectedErr}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
 	name := "Partial Update"
@@ -387,7 +404,7 @@ func TestPartialUpdateTeam_Error(t *testing.T) {
 
 func TestDeleteTeam_Success(t *testing.T) {
 	mockRepo := &MockTeamRepo{}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
 	err := svc.DeleteTeam(ctx, 1)
@@ -403,7 +420,7 @@ func TestDeleteTeam_Success(t *testing.T) {
 func TestDeleteTeam_Error(t *testing.T) {
 	expectedErr := errors.New("team not found")
 	mockRepo := &MockTeamRepo{mockErr: expectedErr}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
 	err := svc.DeleteTeam(ctx, 999)
@@ -413,14 +430,14 @@ func TestDeleteTeam_Error(t *testing.T) {
 	}
 }
 
-// ListTeamSchedule Tests
+// GetTeamSchedule Tests
 
-func TestListTeamSchedule_Success(t *testing.T) {
+func TestGetTeamSchedule_Success(t *testing.T) {
 	mockRepo := &MockTeamRepo{}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
-	results, err := svc.ListTeamSchedule(ctx, 1)
+	results, err := svc.GetTeamSchedule(ctx, 1)
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -433,13 +450,13 @@ func TestListTeamSchedule_Success(t *testing.T) {
 	}
 }
 
-func TestListTeamSchedule_Error(t *testing.T) {
+func TestGetTeamSchedule_Error(t *testing.T) {
 	expectedErr := errors.New("team not found")
 	mockRepo := &MockTeamRepo{mockErr: expectedErr}
-	svc := NewTeamService(mockRepo)
+	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
-	results, err := svc.ListTeamSchedule(ctx, 999)
+	results, err := svc.GetTeamSchedule(ctx, 999)
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)

@@ -5,28 +5,33 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/gbart/fcabl-api/internal/config"
 	"github.com/gbart/fcabl-api/internal/models"
 	"github.com/gbart/fcabl-api/internal/service"
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 )
 
 type AuthHandler struct {
-	service service.AuthService
-	config  *config.Config
+	authService service.AuthService
+	userService service.UserService
+	config      *config.Config
 }
 
-func NewAuthHandler(service service.AuthService, cfg *config.Config) *AuthHandler {
+func NewAuthHandler(authService service.AuthService, userService service.UserService, cfg *config.Config) *AuthHandler {
 	return &AuthHandler{
-		service: service,
-		config:  cfg,
+		authService: authService,
+		userService: userService,
+		config:      cfg,
 	}
 }
 
@@ -38,7 +43,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 
-	authResponse, err := h.service.Register(c.Request.Context(), req)
+	authResponse, err := h.authService.Register(c.Request.Context(), req)
 	if err != nil {
 		slog.Error("Registration failed", "error", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -49,6 +54,13 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	refreshToken, err := generateRefreshToken()
 	if err != nil {
 		slog.Error("Failed to generate refresh token", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
+		return
+	}
+	_, err = h.authService.CreateRefreshToken(c.Request.Context(), authResponse.User.ID, refreshToken,
+		time.Now().Add(time.Duration(h.config.RefreshTokenExpirationDays)*24*time.Hour))
+	if err != nil {
+		slog.Error("Failed to create refresh token in database", "error", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
 		return
 	}
@@ -69,7 +81,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	authResponse, err := h.service.Login(c.Request.Context(), req)
+	authResponse, err := h.authService.Login(c.Request.Context(), req)
 	if err != nil {
 		slog.Error("Login failed", "error", err)
 		if err.Error() == "invalid credentials" {
@@ -84,6 +96,13 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	refreshToken, err := generateRefreshToken()
 	if err != nil {
 		slog.Error("Failed to generate refresh token", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
+		return
+	}
+	_, err = h.authService.CreateRefreshToken(c.Request.Context(), authResponse.User.ID, refreshToken,
+		time.Now().Add(time.Duration(h.config.RefreshTokenExpirationDays)*24*time.Hour))
+	if err != nil {
+		slog.Error("Failed to create refresh token in database", "error", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
 		return
 	}
@@ -103,7 +122,7 @@ func (h *AuthHandler) VerifyToken(c *gin.Context) {
 		return
 	}
 
-	user, err := h.service.VerifyToken(c.Request.Context(), token)
+	user, err := h.authService.VerifyToken(c.Request.Context(), token)
 	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
 		return
@@ -113,8 +132,31 @@ func (h *AuthHandler) VerifyToken(c *gin.Context) {
 }
 
 func (h *AuthHandler) Logout(c *gin.Context) {
-	// TODO: invalidate refresh token in database
-	clearAuthCookies(c)
+	defer clearAuthCookies(c)
+	refreshToken, err := c.Cookie("refresh_token")
+	if err != nil {
+		slog.Warn("No refresh token provided", "err", err) // Still clear auth cookies and return success to prevent token fishing
+		c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Logged out successfully"}})
+		return
+	}
+
+	existingRefreshToken, err := h.authService.GetRefreshToken(c.Request.Context(), refreshToken)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			slog.Warn("Refresh token not found in database during logout")
+			c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Logged out successfully"}})
+		} else {
+			slog.Error("Database error while verifying refresh token during logout", "error", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to logout"})
+		}
+		return
+	}
+
+	if err := h.authService.InvalidateRefreshTokenFamily(c.Request.Context(), existingRefreshToken.ID); err != nil {
+		slog.Error("Failed to invalidate refresh token family during logout", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to logout"})
+		return
+	}
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Logged out successfully"}})
 }
 
@@ -125,7 +167,7 @@ func (h *AuthHandler) RequestPasswordReset(c *gin.Context) {
 		return
 	}
 
-	resetToken, err := h.service.RequestPasswordReset(c.Request.Context(), req.Email)
+	resetToken, err := h.authService.RequestPasswordReset(c.Request.Context(), req.Email)
 	if err != nil {
 		slog.Error("Password reset request failed", "error", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -147,13 +189,75 @@ func (h *AuthHandler) ResetPassword(c *gin.Context) {
 		return
 	}
 
-	if err := h.service.ResetPassword(c.Request.Context(), req.Token, req.Password); err != nil {
+	if err := h.authService.ResetPassword(c.Request.Context(), req.Token, req.Password); err != nil {
 		slog.Error("Password reset failed", "error", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Password reset successfully"}})
+}
+
+func (h *AuthHandler) RefreshAccessToken(c *gin.Context) {
+	refreshToken, err := c.Cookie("refresh_token")
+	if err != nil {
+		slog.Error("No refresh token provided", "error", err)
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Access Denied"})
+		return
+	}
+
+	existingRefreshToken, err := h.authService.GetRefreshToken(c.Request.Context(), refreshToken)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			slog.Warn("Refresh token not found in database")
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Access Denied"})
+		} else {
+			slog.Error("Database error while verifying refresh token", "error", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to refresh token"})
+		}
+		return
+	}
+	// verify the refresh token is not expired and valid
+	if existingRefreshToken.ExpiresAt.Before(time.Now()) || !existingRefreshToken.Valid {
+		slog.Warn("Attempted to use invalid refresh token.", "refreshTokenID",
+			existingRefreshToken.ID, "userID", existingRefreshToken.UserID)
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Access Denied"})
+
+		if err := h.authService.InvalidateRefreshTokenFamily(c.Request.Context(), existingRefreshToken.ID); err != nil {
+			slog.Error("Failed to invalidate refresh token family after expired token used", "error", err)
+		}
+		return
+	}
+
+	// refresh token is valid and not expired, generate a new refresh token and invalidate the old refresh token in the database
+	newRefreshToken, err := generateRefreshToken()
+	if err != nil {
+		slog.Error("Failed to generate new refresh token", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to refresh token"})
+		return
+	}
+	expiry := time.Now().Add(time.Duration(h.config.RefreshTokenExpirationDays) * 24 * time.Hour)
+	if _, err := h.authService.CreateNextRefreshToken(c.Request.Context(), existingRefreshToken.UserID, newRefreshToken,
+		expiry, existingRefreshToken.ID); err != nil {
+		slog.Error("Failed to create next refresh token in database", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to refresh token"})
+		return
+	}
+
+	user, err := h.userService.GetUserByID(c.Request.Context(), existingRefreshToken.UserID)
+
+	// generate a new JWT access token for the user
+	authResponse, err := h.authService.GenerateAccessToken(c.Request.Context(), user)
+	if err != nil {
+		slog.Error("Failed to generate new access token", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to refresh token"})
+		return
+	}
+
+	setAuthCookie(c, authResponse.Token, h.config.JWTExpirationMinutes)
+	setRefreshTokenCookie(c, newRefreshToken, h.config.RefreshTokenExpirationDays)
+
+	c.JSON(http.StatusNoContent, gin.H{})
 }
 
 // googleOAuthConfig builds an oauth2.Config from the server config.
@@ -259,7 +363,7 @@ func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
 		return
 	}
 
-	authResponse, err := h.service.GoogleLogin(c.Request.Context(), info.Sub, info.Email, info.GivenName, info.FamilyName)
+	authResponse, err := h.authService.GoogleLogin(c.Request.Context(), info.Sub, info.Email, info.GivenName, info.FamilyName)
 	if err != nil {
 		slog.Error("GoogleLogin service error", "error", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "authentication failed"})
@@ -270,6 +374,13 @@ func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
 	refreshToken, err := generateRefreshToken()
 	if err != nil {
 		slog.Error("Failed to generate refresh token", "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
+		return
+	}
+	_, err = h.authService.CreateRefreshToken(c.Request.Context(), authResponse.User.ID, refreshToken,
+		time.Now().Add(time.Duration(h.config.RefreshTokenExpirationDays)*24*time.Hour))
+	if err != nil {
+		slog.Error("Failed to create refresh token in database", "error", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
 		return
 	}

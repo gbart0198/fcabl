@@ -54,6 +54,13 @@ func (m *MockUserRepo) DeleteUser(ctx context.Context, userID int64) error {
 	return m.mockErr
 }
 
+func (m *MockUserRepo) GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error) {
+	if m.mockErr != nil {
+		return models.UserResponse{}, m.mockErr
+	}
+	return m.mockUserDetailedResponse, nil
+}
+
 func (m *MockUserRepo) GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPasswordResponse, error) {
 	if m.mockErr != nil {
 		return models.UserWithPasswordResponse{}, m.mockErr
@@ -72,6 +79,21 @@ func (m *MockUserRepo) GetUserByEmailWithPassword(ctx context.Context, email str
 }
 
 func (m *MockUserRepo) UpdateUserPassword(ctx context.Context, userID int64, newPassword string) error {
+	return m.mockErr
+}
+
+func (m *MockUserRepo) GetUserByGoogleID(ctx context.Context, googleID string) (models.UserResponse, error) {
+	if m.mockErr != nil {
+		return models.UserResponse{}, m.mockErr
+	}
+	return m.mockUserDetailedResponse, nil
+}
+
+func (m *MockUserRepo) CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string) (models.UserResponse, error) {
+	return m.createdUser, m.mockErr
+}
+
+func (m *MockUserRepo) SetGoogleID(ctx context.Context, userID int64, googleID string) error {
 	return m.mockErr
 }
 
@@ -153,7 +175,7 @@ func TestListUsers_Success(t *testing.T) {
 	svc := NewUserService(mockRepo, mockPasswordService)
 	ctx := context.Background()
 
-	results, err := svc.ListUsers(ctx, []string{})
+	results, err := svc.ListUsers(ctx)
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
 	}
@@ -174,7 +196,7 @@ func TestListUsers_Empty(t *testing.T) {
 	svc := NewUserService(mockRepo, mockPasswordService)
 	ctx := context.Background()
 
-	results, err := svc.ListUsers(ctx, []string{})
+	results, err := svc.ListUsers(ctx)
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
 	}
@@ -190,7 +212,7 @@ func TestListUsers_Error(t *testing.T) {
 	svc := NewUserService(mockRepo, mockPasswordService)
 	ctx := context.Background()
 
-	results, err := svc.ListUsers(ctx, []string{})
+	results, err := svc.ListUsers(ctx)
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
 	}

@@ -24,7 +24,7 @@ type CreateNewRefreshTokenParams struct {
 }
 
 type CreateNewRefreshTokenRow struct {
-	ID          int32            `json:"id"`
+	ID          int64            `json:"id"`
 	UserID      int64            `json:"userId"`
 	TokenHash   string           `json:"tokenHash"`
 	Valid       bool             `json:"valid"`
@@ -74,11 +74,11 @@ type CreateNextRefreshTokenParams struct {
 	UserID    int64            `json:"userId"`
 	TokenHash string           `json:"tokenHash"`
 	ExpiresAt pgtype.Timestamp `json:"expiresAt"`
-	ID        int32            `json:"id"`
+	ID        int64            `json:"id"`
 }
 
 type CreateNextRefreshTokenRow struct {
-	ID        int32            `json:"id"`
+	ID        int64            `json:"id"`
 	UserID    int64            `json:"userId"`
 	TokenHash string           `json:"tokenHash"`
 	Valid     bool             `json:"valid"`
@@ -128,7 +128,7 @@ WHERE token_hash = $1
 `
 
 type GetRefreshTokenByHashRow struct {
-	ID          int32            `json:"id"`
+	ID          int64            `json:"id"`
 	UserID      int64            `json:"userId"`
 	TokenHash   string           `json:"tokenHash"`
 	Valid       bool             `json:"valid"`
@@ -165,6 +165,7 @@ WITH RECURSIVE token_family AS (
     FROM refresh_token rt
     INNER JOIN token_family tf 
         ON rt.id = tf.next_token_id
+    WHERE rt.valid = TRUE
 )
 UPDATE refresh_token
 SET valid = FALSE, updated_at = NOW()
@@ -183,12 +184,13 @@ WHERE id IN
 //	    FROM refresh_token rt
 //	    INNER JOIN token_family tf
 //	        ON rt.id = tf.next_token_id
+//	    WHERE rt.valid = TRUE
 //	)
 //	UPDATE refresh_token
 //	SET valid = FALSE, updated_at = NOW()
 //	WHERE id IN
 //	    (SELECT id FROM token_family)
-func (q *Queries) InvalidateRefreshTokenFamily(ctx context.Context, id int32) error {
+func (q *Queries) InvalidateRefreshTokenFamily(ctx context.Context, id int64) error {
 	_, err := q.db.Exec(ctx, invalidateRefreshTokenFamily, id)
 	return err
 }
