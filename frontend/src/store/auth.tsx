@@ -11,6 +11,7 @@ import type { User, LoginPayload, RegisterPayload } from '@/types';
 interface AuthContextValue {
   user: () => User | null;
   isAuthenticated: () => boolean;
+  isAdmin: () => boolean;
   isProfileComplete: () => boolean;
   isAuthLoading: () => boolean;
   login: (payload: LoginPayload) => Promise<void>;
@@ -23,11 +24,15 @@ const AuthContext = createContext<AuthContextValue>();
 
 export function AuthProvider(props: ParentProps) {
   const [user, setUser] = createSignal<User | null>(null);
-  const [isAuthLoading, setIsAuthLoading] = createSignal(false);
+  const [isAuthLoading, setIsAuthLoading] = createSignal(true);
 
   onMount(async () => {
-    const existing = await verifyToken();
-    setUser(existing);
+    try {
+      const existing = await verifyToken();
+      setUser(existing);
+    } finally {
+      setIsAuthLoading(false);
+    }
   });
 
   const handleLogin = async (payload: LoginPayload) => {
@@ -76,6 +81,7 @@ export function AuthProvider(props: ParentProps) {
       value={{
         user,
         isAuthenticated: () => user() !== null,
+        isAdmin: () => user()?.role === 'admin',
         isProfileComplete,
         isAuthLoading,
         login: handleLogin,

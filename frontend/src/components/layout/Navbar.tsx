@@ -70,6 +70,17 @@ export default function Navbar() {
               >
                 Profile
               </A>
+              <Show when={auth.isAdmin()}>
+                <A
+                  href="/admin"
+                  style={isActive('/admin')
+                    ? 'color: #d4b93f; background: rgba(212,185,63,0.10); border-radius: 6px;'
+                    : 'color: rgba(255,255,255,0.7); border-radius: 6px;'}
+                  class="ml-1 px-3 py-1.5 text-sm font-medium transition-all duration-200 hover:text-secondary"
+                >
+                  Admin
+                </A>
+              </Show>
               <button
                 style="border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.6); border-radius: 8px;"
                 class="ml-2 px-4 py-1.5 text-sm font-semibold hover:bg-white/8 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -146,6 +157,18 @@ export default function Navbar() {
               >
                 Profile
               </A>
+              <Show when={auth.isAdmin()}>
+                <A
+                  href="/admin"
+                  onClick={closeMenu}
+                  style={isActive('/admin')
+                    ? 'color: #d4b93f; background: rgba(212,185,63,0.08);'
+                    : 'color: rgba(255,255,255,0.7);'}
+                  class="block py-2 px-4 rounded-lg text-sm font-medium transition-all duration-200 hover:text-secondary"
+                >
+                  Admin
+                </A>
+              </Show>
               <button
                 class="block w-full text-left py-2 px-4 rounded-lg text-sm font-medium transition-all duration-200 hover:text-secondary disabled:opacity-50 disabled:cursor-not-allowed"
                 style="color: rgba(255,255,255,0.7);"
