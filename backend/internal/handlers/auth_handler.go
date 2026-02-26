@@ -132,7 +132,7 @@ func (h *AuthHandler) VerifyToken(c *gin.Context) {
 }
 
 func (h *AuthHandler) Logout(c *gin.Context) {
-	defer clearAuthCookies(c)
+	clearAuthCookies(c)
 	refreshToken, err := c.Cookie("refresh_token")
 	if err != nil {
 		slog.Warn("No refresh token provided", "err", err) // Still clear auth cookies and return success to prevent token fishing
@@ -401,7 +401,7 @@ func setAuthCookie(c *gin.Context, token string, expirationMinutes int) {
 }
 
 func clearAuthCookies(c *gin.Context) {
-	http.SetCookie(c.Writer, &http.Cookie{
+	authCookie := &http.Cookie{
 		Name:     "auth_token",
 		Value:    "",
 		MaxAge:   -1,
@@ -409,8 +409,8 @@ func clearAuthCookies(c *gin.Context) {
 		Secure:   true,
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
-	})
-	http.SetCookie(c.Writer, &http.Cookie{
+	}
+	refreshCookie := &http.Cookie{
 		Name:     "refresh_token",
 		Value:    "",
 		MaxAge:   -1,
@@ -418,7 +418,9 @@ func clearAuthCookies(c *gin.Context) {
 		Secure:   true,
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
-	})
+	}
+	c.SetCookieData(authCookie)
+	c.SetCookieData(refreshCookie)
 }
 
 func setRefreshTokenCookie(c *gin.Context, token string, expirationTimeDays int) {

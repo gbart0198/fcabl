@@ -125,6 +125,13 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		adminUserGroup.DELETE("/:id", userH.DeleteUser)
 	}
 
+	adminPlayer := admin.Group("/player")
+	{
+		adminPlayer.GET("/:id", playerH.GetPlayer)
+		adminPlayer.PATCH("/:id/team", playerH.UpdatePlayerTeam)
+		adminPlayer.PATCH("/:id/registration-fee", playerH.UpdatePlayerRegistrationStatus)
+	}
+
 	adminGameGroup := admin.Group("/game")
 	{
 		adminGameGroup.POST("", gameH.CreateGame)
