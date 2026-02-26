@@ -13,16 +13,6 @@ import (
 	"github.com/gbart/fcabl-api/router"
 )
 
-// @title           fcabl-api
-// @version         0.1
-// @description     API used for FCABL website
-// @contact.name    GitHub
-// @contact.url     https://github.com/gbart0198
-// @contact.email
-// @host            localhost:8080
-// @BasePath        /api
-// @schemes         http
-
 func main() {
 	fmt.Println("Initializing application...")
 
