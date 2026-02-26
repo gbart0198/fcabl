@@ -7,6 +7,7 @@ import Schedule from './pages/Schedule';
 import Teams from './pages/Teams';
 import TeamDetail from './pages/TeamDetail';
 import Profile from './pages/Profile';
+import Admin from './pages/Admin';
 import { AuthProvider, useAuth } from './store/auth';
 import CompleteProfileModal from './components/ui/CompleteProfileModal';
 import LoadingOverlay from './components/ui/LoadingOverlay';
@@ -40,6 +41,7 @@ const App: Component = () => {
                 <Route path="/teams" component={Teams} />
                 <Route path="/teams/:id" component={TeamDetail} />
                 <Route path="/profile" component={Profile} />
+                <Route path="/admin" component={Admin} />
             </Router>
         </AuthProvider>
     );

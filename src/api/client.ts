@@ -52,7 +52,7 @@ export async function apiClient<T>(
 ): Promise<T> {
     const response = await fetch(`${API_BASE}${endpoint}`, buildFetchOptions(options));
 
-    if (response.status === 401 && endpoint !== '/auth/refresh') {
+    if ((response.status === 401 || response.status === 403) && endpoint !== '/auth/refresh') {
         if (!isRefreshing) {
             isRefreshing = true;
             refreshPromise = refreshAccessToken().finally(() => {

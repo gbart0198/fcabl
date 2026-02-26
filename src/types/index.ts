@@ -81,13 +81,15 @@ export interface NavItem {
 }
 
 // Auth Types
+export type Role = 'admin' | 'user';
+
 export interface User {
   id: number;
   email: string;
   firstName: string;
   lastName: string;
   phoneNumber?: string;
-  role?: string;
+  role?: Role;
 }
 
 export interface LoginPayload {
@@ -111,4 +113,74 @@ export interface CarouselImage {
 export interface Sponsor {
   id: number;
   name: string;
+}
+
+// Admin Types
+
+/**
+ * Player record. Shape varies by endpoint:
+ * - GET /player/           → id, userId, teamId, jerseyNumber only
+ * - GET /player/:id?include=user → adds feeRemainder, firstName, lastName, email, phoneNumber, role, createdAt, updatedAt
+ * - teamName is only present on GET /team/:id/roster; resolve via team list when needed.
+ */
+export interface AdminPlayer {
+  id: number;
+  userId: number;
+  teamId?: number | null;
+  jerseyNumber?: number | null;
+  feeRemainder?: number;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phoneNumber?: string;
+  role?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface UpdatePlayerPayload {
+  id: number;
+  teamId: number | null;
+  registrationFeeDue: number;
+  jerseyNumber: number | null;
+}
+
+export interface UpdateTeamPayload {
+  name: string;
+}
+
+/** Team returned by GET /team with optional embedded players */
+export interface TeamWithPlayers extends Team {
+  players?: AdminPlayer[];
+}
+
+/**
+ * User record returned by GET /user (admin only).
+ * NOTE: createdAt, updatedAt, and phoneNumber are NOT returned by GET /user list endpoint.
+ * They may be available from GET /user/:id/player (returns user record).
+ */
+export interface AdminUser {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber?: string;
+  role: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type PaymentStatus = 'completed' | 'pending' | 'failed';
+
+/**
+ * Payment record returned by GET /payment (admin only).
+ * amount is in cents (e.g. 5000 = $50.00).
+ */
+export interface AdminPayment {
+  id: number;
+  playerId: number;
+  transactionId: string;
+  amount: number;
+  status: PaymentStatus;
+  paymentDate: string;
 }
