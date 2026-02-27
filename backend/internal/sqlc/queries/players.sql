@@ -72,7 +72,7 @@ INNER JOIN users u ON p.user_id = u.id
 ORDER BY u.last_name, u.first_name;
 
 -- name: ListPlayersWithUsers :many
-SELECT p.id, p.user_id, p.team_id, p.jersey_number, u.first_name, u.last_name
+SELECT p.id, p.user_id, p.team_id, p.jersey_number, u.first_name, u.last_name, p.fee_remainder
 FROM players p
 INNER JOIN users u ON p.user_id = u.id
 ORDER BY u.last_name, u.first_name;

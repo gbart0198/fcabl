@@ -170,6 +170,7 @@ func (r *ListPlayersWithUsersRow) toPlayerResponse() models.PlayerResponse {
 		JerseyNumber: int4Ptr(r.JerseyNumber),
 		FirstName:    &r.FirstName,
 		LastName:     &r.LastName,
+		FeeRemainder: &r.FeeRemainder,
 	}
 }
 
