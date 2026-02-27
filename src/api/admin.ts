@@ -35,17 +35,6 @@ export async function updateTeam(id: number, payload: UpdateTeamPayload): Promis
 }
 
 /**
- * Fetches all player records with user info embedded.
- * GET /player/?include=user — public endpoint.
- * Returns players with teamId, jerseyNumber, firstName, lastName.
- * Note: feeRemainder is NOT available from this endpoint; use fetchPlayerById for that.
- */
-export async function fetchAllPlayers(): Promise<AdminPlayer[]> {
-    const res = await apiClient<DataWrapper<AdminPlayer[]>>('/player/?include=user');
-    return res.data;
-}
-
-/**
  * Full-replace update for a player record.
  * PUT /player/:id — any authenticated user.
  * Used to assign/unassign team and update jersey number.
@@ -121,7 +110,7 @@ export async function fetchAllPayments(): Promise<AdminPayment[]> {
  * list and then fetching each player individually in parallel.
  * Returns only players that were successfully fetched.
  */
-export async function fetchAllPlayersWithFees(): Promise<AdminPlayer[]> {
-    const list = await fetchAllPlayers();
-    return list.filter((p): p is AdminPlayer => p !== null);
+export async function fetchAllPlayersWithFees(): Promise<AdminUser[]> {
+    const list = await fetchAllUsers();
+    return list.filter((p): p is AdminUser => p !== null);
 }
