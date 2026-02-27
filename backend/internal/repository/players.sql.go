@@ -361,7 +361,7 @@ func (q *Queries) ListPlayersByTeamDetailed(ctx context.Context, teamID pgtype.I
 }
 
 const listPlayersWithUsers = `-- name: ListPlayersWithUsers :many
-SELECT p.id, p.user_id, p.team_id, p.jersey_number, u.first_name, u.last_name
+SELECT p.id, p.user_id, p.team_id, p.jersey_number, u.first_name, u.last_name, p.fee_remainder
 FROM players p
 INNER JOIN users u ON p.user_id = u.id
 ORDER BY u.last_name, u.first_name
@@ -374,11 +374,12 @@ type ListPlayersWithUsersRow struct {
 	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
 	FirstName    string      `json:"firstName"`
 	LastName     string      `json:"lastName"`
+	FeeRemainder int32       `json:"feeRemainder"`
 }
 
 // ListPlayersWithUsers
 //
-//	SELECT p.id, p.user_id, p.team_id, p.jersey_number, u.first_name, u.last_name
+//	SELECT p.id, p.user_id, p.team_id, p.jersey_number, u.first_name, u.last_name, p.fee_remainder
 //	FROM players p
 //	INNER JOIN users u ON p.user_id = u.id
 //	ORDER BY u.last_name, u.first_name
@@ -398,6 +399,7 @@ func (q *Queries) ListPlayersWithUsers(ctx context.Context) ([]ListPlayersWithUs
 			&i.JerseyNumber,
 			&i.FirstName,
 			&i.LastName,
+			&i.FeeRemainder,
 		); err != nil {
 			return nil, err
 		}
