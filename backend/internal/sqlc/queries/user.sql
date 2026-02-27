@@ -18,7 +18,7 @@ FROM users
 order by id;
 
 -- name: ListUsersSimple :many
-SELECT id, email, first_name, last_name, role, jersey_number, team_id
+SELECT id, first_name, last_name, jersey_number, team_id
 FROM users
 order by id;
 
@@ -64,7 +64,7 @@ FROM users WHERE google_id = $1;
 
 -- name: CreateOAuthUser :one
 INSERT INTO users (email, first_name, last_name, role, google_id)
-VALUES ($1, $2, $3, 'normal', $4)
+VALUES ($1, $2, $3, 'player', $4)
 RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id;
 
 -- name: SetGoogleID :exec

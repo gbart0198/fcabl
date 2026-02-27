@@ -15,7 +15,7 @@ type TeamRepository interface {
 	PartialUpdateTeam(ctx context.Context, teamID int64, team models.PartialUpdateTeamRequest) error
 	DeleteTeam(ctx context.Context, teamID int64) error
 	GetTeamSchedule(ctx context.Context, teamID int64) ([]models.GameResponse, error)
-	GetTeamRoster(ctx context.Context, teamID int64) ([]models.PlayerResponse, error)
+	GetTeamRoster(ctx context.Context, teamID int64) ([]models.UserResponse, error)
 }
 
 type teamRepository struct {
@@ -45,11 +45,11 @@ func (r *teamRepository) ListTeams(ctx context.Context, includes []string) ([]mo
 		teamMap := make(map[int64]*models.TeamResponse)
 		for _, row := range rows {
 			if team, ok := teamMap[row.ID]; ok {
-				team.Players = append(team.Players, row.toPlayerResponse())
+				team.Players = append(team.Players, row.toUserResponse())
 			} else {
 				resp := row.toTeamResponse()
 				teamMap[row.ID] = &resp
-				resp.Players = []models.PlayerResponse{row.toPlayerResponse()}
+				resp.Players = []models.UserResponse{row.toUserResponse()}
 			}
 		}
 
@@ -74,7 +74,8 @@ func (r *teamRepository) ListTeams(ctx context.Context, includes []string) ([]mo
 }
 
 func (r *teamRepository) GetTeam(ctx context.Context, teamID int64, includes []string) (models.TeamResponse, error) {
-	includesMap := createIncludesMap(includes)
+	//includesMap := createIncludesMap(includes)
+	// TODO: Update to return players if "players" is included in the includes slice
 
 	row, err := r.queries.GetTeamById(ctx, teamID)
 
@@ -83,18 +84,6 @@ func (r *teamRepository) GetTeam(ctx context.Context, teamID int64, includes []s
 	}
 
 	team := row.toTeamResponse()
-
-	if includesMap["players"] {
-		rows, err := r.queries.ListPlayersByTeamDetailed(ctx, toPgInt8(&teamID))
-		if err != nil {
-			return models.TeamResponse{}, r.logErr(err)
-		}
-
-		team.Players = make([]models.PlayerResponse, len(rows))
-		for i, row := range rows {
-			team.Players[i] = row.toPlayerResponse()
-		}
-	}
 
 	return team, nil
 }
@@ -137,14 +126,14 @@ func (r *teamRepository) GetTeamSchedule(ctx context.Context, teamID int64) ([]m
 	return games, nil
 }
 
-func (r *teamRepository) GetTeamRoster(ctx context.Context, teamID int64) ([]models.PlayerResponse, error) {
+func (r *teamRepository) GetTeamRoster(ctx context.Context, teamID int64) ([]models.UserResponse, error) {
 	rows, err := r.queries.GetTeamRoster(ctx, teamID)
 	if err != nil {
 		return nil, err
 	}
-	players := make([]models.PlayerResponse, len(rows))
+	players := make([]models.UserResponse, len(rows))
 	for i, row := range rows {
-		players[i] = row.toPlayerResponse()
+		players[i] = row.toUserResponse()
 	}
 	return players, nil
 }
@@ -181,22 +170,20 @@ func (r *ListTeamsWithPlayersRow) toTeamResponse() models.TeamResponse {
 	}
 }
 
-func (r *ListTeamsWithPlayersRow) toPlayerResponse() models.PlayerResponse {
-	return models.PlayerResponse{
+func (r *ListTeamsWithPlayersRow) toUserResponse() models.UserResponse {
+	return models.UserResponse{
 		ID:           *int8Ptr(r.UserID),
-		UserID:       *int8Ptr(r.UserID),
-		FirstName:    textPtr(r.FirstName),
-		LastName:     textPtr(r.LastName),
+		FirstName:    *textPtr(r.FirstName),
+		LastName:     *textPtr(r.LastName),
 		JerseyNumber: int4Ptr(r.JerseyNumber),
 	}
 }
 
-func (r *GetTeamRosterRow) toPlayerResponse() models.PlayerResponse {
-	return models.PlayerResponse{
+func (r *GetTeamRosterRow) toUserResponse() models.UserResponse {
+	return models.UserResponse{
 		ID:           *int8Ptr(r.UserID),
-		UserID:       *int8Ptr(r.UserID),
-		FirstName:    textPtr(r.FirstName),
-		LastName:     textPtr(r.LastName),
+		FirstName:    *textPtr(r.FirstName),
+		LastName:     *textPtr(r.LastName),
 		JerseyNumber: int4Ptr(r.JerseyNumber),
 	}
 }

@@ -6,14 +6,18 @@ import (
 )
 
 type UserResponse struct {
-	ID          int64      `json:"id" example:"1"`
-	Email       string     `json:"email" example:"john.doe@example.com"`
-	PhoneNumber *string    `json:"phoneNumber,omitempty" example:"+1234567890"`
-	FirstName   string     `json:"firstName" example:"John"`
-	LastName    string     `json:"lastName" example:"Doe"`
-	Role        *string    `json:"role,omitempty" example:"admin"`
-	CreatedAt   *time.Time `json:"createdAt,omitempty" example:"2024-01-15T10:30:00Z"`
-	UpdatedAt   *time.Time `json:"updatedAt,omitempty" example:"2024-01-15T10:30:00Z"`
+	ID           int64      `json:"id" example:"1"`
+	Email        string     `json:"email" example:"john.doe@example.com"`
+	PhoneNumber  *string    `json:"phoneNumber,omitempty" example:"+1234567890"`
+	FirstName    string     `json:"firstName" example:"John"`
+	LastName     string     `json:"lastName" example:"Doe"`
+	Role         *string    `json:"role,omitempty" example:"admin"`
+	TeamID       *int64     `json:"teamId,omitempty"`
+	TeamName     *string    `json:"teamName,omitempty"`
+	JerseyNumber *int32     `json:"jerseyNumber,omitempty"`
+	FeeRemainder *int32     `json:"feeRemainder,omitempty"`
+	CreatedAt    *time.Time `json:"createdAt,omitempty" example:"2024-01-15T10:30:00Z"`
+	UpdatedAt    *time.Time `json:"updatedAt,omitempty" example:"2024-01-15T10:30:00Z"`
 }
 
 // UserWithPasswordResponse is kept for internal usage where the password hash is required.
@@ -30,27 +34,11 @@ type UserWithPasswordResponse struct {
 }
 
 type TeamResponse struct {
-	ID        int64            `json:"id"`
-	Name      string           `json:"name"`
-	CreatedAt *time.Time       `json:"createdAt,omitempty"`
-	UpdatedAt *time.Time       `json:"updatedAt,omitempty"`
-	Players   []PlayerResponse `json:"players,omitempty"`
-}
-
-type PlayerResponse struct {
-	ID           int64      `json:"id"`
-	UserID       int64      `json:"userId"`
-	TeamID       *int64     `json:"teamId,omitempty"`
-	TeamName     *string    `json:"teamName,omitempty"`
-	JerseyNumber *int32     `json:"jerseyNumber,omitempty"`
-	FeeRemainder *int32     `json:"feeRemainder,omitempty"`
-	FirstName    *string    `json:"firstName,omitempty"`
-	LastName     *string    `json:"lastName,omitempty"`
-	Email        *string    `json:"email,omitempty"`
-	PhoneNumber  *string    `json:"phoneNumber,omitempty"`
-	Role         *string    `json:"role,omitempty"`
-	CreatedAt    *time.Time `json:"createdAt,omitempty"`
-	UpdatedAt    *time.Time `json:"updatedAt,omitempty"`
+	ID        int64          `json:"id"`
+	Name      string         `json:"name"`
+	CreatedAt *time.Time     `json:"createdAt,omitempty"`
+	UpdatedAt *time.Time     `json:"updatedAt,omitempty"`
+	Players   []UserResponse `json:"players,omitempty"`
 }
 
 type GameResponse struct {

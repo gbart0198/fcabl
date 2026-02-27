@@ -15,7 +15,7 @@ type TeamService interface {
 	PartialUpdateTeam(ctx context.Context, teamID int64, team models.PartialUpdateTeamRequest) error
 	DeleteTeam(ctx context.Context, teamID int64) error
 	GetTeamSchedule(ctx context.Context, teamID int64) ([]models.GameResponse, error)
-	GetTeamRoster(ctx context.Context, teamID int64) ([]models.PlayerResponse, error)
+	GetTeamRoster(ctx context.Context, teamID int64) ([]models.UserResponse, error)
 	GetTeamStats(ctx context.Context, teamID int64) ([]models.GameDetailResponse, error)
 }
 
@@ -56,7 +56,7 @@ func (s *teamService) GetTeamSchedule(ctx context.Context, teamID int64) ([]mode
 	return s.teamRepo.GetTeamSchedule(ctx, teamID)
 }
 
-func (s *teamService) GetTeamRoster(ctx context.Context, teamID int64) ([]models.PlayerResponse, error) {
+func (s *teamService) GetTeamRoster(ctx context.Context, teamID int64) ([]models.UserResponse, error) {
 	return s.teamRepo.GetTeamRoster(ctx, teamID)
 }
 

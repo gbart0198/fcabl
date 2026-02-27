@@ -12,6 +12,7 @@ import (
 
 type UserService interface {
 	ListUsers(ctx context.Context) ([]models.UserResponse, error)
+	ListUsersSimple(ctx context.Context) ([]models.UserResponse, error)
 	GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error)
 	GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error)
 	CreateUser(ctx context.Context, user models.CreateUserRequest) (models.UserResponse, error)
@@ -34,6 +35,10 @@ func NewUserService(repo repository.UserRepository, passwordService auth.Passwor
 
 func (s *userService) ListUsers(ctx context.Context) ([]models.UserResponse, error) {
 	return s.repo.ListUsers(ctx)
+}
+
+func (s *userService) ListUsersSimple(ctx context.Context) ([]models.UserResponse, error) {
+	return s.repo.ListUsersSimple(ctx)
 }
 
 func (s *userService) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {

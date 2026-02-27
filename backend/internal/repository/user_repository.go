@@ -11,6 +11,7 @@ import (
 
 type UserRepository interface {
 	ListUsers(ctx context.Context) ([]models.UserResponse, error)
+	ListUsersSimple(ctx context.Context) ([]models.UserResponse, error)
 	GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error)
 	GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error)
 	GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPasswordResponse, error)
@@ -42,6 +43,18 @@ func (r *userRepository) logErr(err error) error {
 
 func (r *userRepository) ListUsers(ctx context.Context) ([]models.UserResponse, error) {
 	userRows, err := r.queries.ListUsers(ctx)
+	if err != nil {
+		return nil, r.logErr(err)
+	}
+	users := make([]models.UserResponse, len(userRows))
+	for i, userRow := range userRows {
+		users[i] = userRow.toUserResponse()
+	}
+	return users, nil
+}
+
+func (r *userRepository) ListUsersSimple(ctx context.Context) ([]models.UserResponse, error) {
+	userRows, err := r.queries.ListUsersSimple(ctx)
 	if err != nil {
 		return nil, r.logErr(err)
 	}
@@ -166,13 +179,29 @@ func timePtrOrNow(t *time.Time) time.Time {
 	return time.Now()
 }
 
+func (u *ListUsersSimpleRow) toUserResponse() models.UserResponse {
+	return models.UserResponse{
+		ID:           u.ID,
+		FirstName:    u.FirstName,
+		LastName:     u.LastName,
+		JerseyNumber: int4Ptr(u.JerseyNumber),
+		TeamID:       int8Ptr(u.TeamID),
+	}
+}
+
 func (u *ListUsersRow) toUserResponse() models.UserResponse {
 	return models.UserResponse{
-		ID:        u.ID,
-		Email:     u.Email,
-		FirstName: u.FirstName,
-		LastName:  u.LastName,
-		Role:      stringPtr(u.Role),
+		ID:           u.ID,
+		Email:        u.Email,
+		FirstName:    u.FirstName,
+		LastName:     u.LastName,
+		PhoneNumber:  textPtr(u.PhoneNumber),
+		Role:         stringPtr(u.Role),
+		TeamID:       int8Ptr(u.TeamID),
+		FeeRemainder: &u.FeeRemainder,
+		JerseyNumber: int4Ptr(u.JerseyNumber),
+		CreatedAt:    pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:    pgTimestampToTimePtr(u.UpdatedAt),
 	}
 }
 
@@ -238,20 +267,6 @@ func (u *User) toUserDetailedResponse() models.UserResponse {
 		Role:        stringPtr(u.Role),
 		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
 		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
-	}
-}
-
-func (u *User) toUserWithPasswordResponse() models.UserWithPasswordResponse {
-	return models.UserWithPasswordResponse{
-		ID:           u.ID,
-		Email:        u.Email,
-		PhoneNumber:  textPtr(u.PhoneNumber),
-		FirstName:    u.FirstName,
-		LastName:     u.LastName,
-		Role:         stringPtr(u.Role),
-		CreatedAt:    pgTimestampToTimePtr(u.CreatedAt),
-		UpdatedAt:    pgTimestampToTimePtr(u.UpdatedAt),
-		PasswordHash: u.PasswordHash.String,
 	}
 }
 

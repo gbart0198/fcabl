@@ -13,7 +13,7 @@ import (
 
 const createOAuthUser = `-- name: CreateOAuthUser :one
 INSERT INTO users (email, first_name, last_name, role, google_id)
-VALUES ($1, $2, $3, 'normal', $4)
+VALUES ($1, $2, $3, 'player', $4)
 RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id
 `
 
@@ -39,7 +39,7 @@ type CreateOAuthUserRow struct {
 // CreateOAuthUser
 //
 //	INSERT INTO users (email, first_name, last_name, role, google_id)
-//	VALUES ($1, $2, $3, 'normal', $4)
+//	VALUES ($1, $2, $3, 'player', $4)
 //	RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id
 func (q *Queries) CreateOAuthUser(ctx context.Context, arg CreateOAuthUserParams) (CreateOAuthUserRow, error) {
 	row := q.db.QueryRow(ctx, createOAuthUser,
@@ -389,24 +389,22 @@ func (q *Queries) ListUsers(ctx context.Context) ([]ListUsersRow, error) {
 }
 
 const listUsersSimple = `-- name: ListUsersSimple :many
-SELECT id, email, first_name, last_name, role, jersey_number, team_id
+SELECT id, first_name, last_name, jersey_number, team_id
 FROM users
 order by id
 `
 
 type ListUsersSimpleRow struct {
 	ID           int64       `json:"id"`
-	Email        string      `json:"email"`
 	FirstName    string      `json:"firstName"`
 	LastName     string      `json:"lastName"`
-	Role         string      `json:"role"`
 	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
 	TeamID       pgtype.Int8 `json:"teamId"`
 }
 
 // ListUsersSimple
 //
-//	SELECT id, email, first_name, last_name, role, jersey_number, team_id
+//	SELECT id, first_name, last_name, jersey_number, team_id
 //	FROM users
 //	order by id
 func (q *Queries) ListUsersSimple(ctx context.Context) ([]ListUsersSimpleRow, error) {
@@ -420,10 +418,8 @@ func (q *Queries) ListUsersSimple(ctx context.Context) ([]ListUsersSimpleRow, er
 		var i ListUsersSimpleRow
 		if err := rows.Scan(
 			&i.ID,
-			&i.Email,
 			&i.FirstName,
 			&i.LastName,
-			&i.Role,
 			&i.JerseyNumber,
 			&i.TeamID,
 		); err != nil {
