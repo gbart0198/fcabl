@@ -11,7 +11,7 @@ export type GameStatus = 'completed' | 'scheduled' | 'in_progress';
 export interface PlayerStat {
   id: number;
   gameId: number;
-  playerId: number;
+  userId: number;
   score: number;
   teamId: number;
   firstName: string;
@@ -53,6 +53,7 @@ export interface TeamWithRecord extends Team {
 
 export interface Player {
   id: number;
+  userId: number;
   firstName: string;
   lastName: string;
   jerseyNumber?: number;
@@ -157,7 +158,7 @@ export interface TeamWithPlayers extends Team {
 /**
  * User record returned by GET /user (admin only).
  * NOTE: createdAt, updatedAt, and phoneNumber are NOT returned by GET /user list endpoint.
- * They may be available from GET /user/:id/player (returns user record).
+ * They are available from GET /user/:id.
  */
 export interface AdminUser {
   id: number;
@@ -178,7 +179,7 @@ export type PaymentStatus = 'completed' | 'pending' | 'failed';
  */
 export interface AdminPayment {
   id: number;
-  playerId: number;
+  userId: number;
   transactionId: string;
   amount: number;
   status: PaymentStatus;
@@ -231,7 +232,7 @@ export interface PatchGamePayload {
 export interface GameDetail {
   id: number;
   gameId: number;
-  playerId: number;
+  userId: number;
   score: number;
   teamId?: number;
   firstName?: string;
@@ -244,7 +245,7 @@ export interface GameDetail {
  */
 export interface CreateGameDetailPayload {
   gameId: number;
-  playerId: number;
+  userId: number;
   score: number;
 }
 
@@ -253,6 +254,6 @@ export interface CreateGameDetailPayload {
  */
 export interface UpdateGameDetailPayload {
   gameId: number;
-  playerId: number;
+  userId: number;
   score: number;
 }

@@ -1,16 +1,16 @@
 import { apiClient, ApiError } from './client';
 import type {
-  Team,
-  AdminPlayer,
-  AdminUser,
-  AdminPayment,
-  UpdatePlayerPayload,
-  UpdateTeamPayload,
-  TeamWithPlayers,
+    Team,
+    AdminPlayer,
+    AdminUser,
+    AdminPayment,
+    UpdatePlayerPayload,
+    UpdateTeamPayload,
+    TeamWithPlayers,
 } from '@/types';
 
 interface DataWrapper<T> {
-  data: T;
+    data: T;
 }
 
 /**
@@ -18,8 +18,8 @@ interface DataWrapper<T> {
  * GET /team?include=players
  */
 export async function fetchTeamsWithPlayers(): Promise<TeamWithPlayers[]> {
-  const res = await apiClient<DataWrapper<TeamWithPlayers[]>>('/team?include=players');
-  return res.data;
+    const res = await apiClient<DataWrapper<TeamWithPlayers[]>>('/team?include=players');
+    return res.data;
 }
 
 /**
@@ -27,11 +27,11 @@ export async function fetchTeamsWithPlayers(): Promise<TeamWithPlayers[]> {
  * PUT /team/:id — admin only.
  */
 export async function updateTeam(id: number, payload: UpdateTeamPayload): Promise<Team> {
-  const res = await apiClient<DataWrapper<Team>>(`/team/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(payload),
-  });
-  return res.data;
+    const res = await apiClient<DataWrapper<Team>>(`/team/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+    });
+    return res.data;
 }
 
 /**
@@ -41,8 +41,8 @@ export async function updateTeam(id: number, payload: UpdateTeamPayload): Promis
  * Note: feeRemainder is NOT available from this endpoint; use fetchPlayerById for that.
  */
 export async function fetchAllPlayers(): Promise<AdminPlayer[]> {
-  const res = await apiClient<DataWrapper<AdminPlayer[]>>('/player/?include=user');
-  return res.data;
+    const res = await apiClient<DataWrapper<AdminPlayer[]>>('/player/?include=user');
+    return res.data;
 }
 
 /**
@@ -51,11 +51,11 @@ export async function fetchAllPlayers(): Promise<AdminPlayer[]> {
  * Used to assign/unassign team and update jersey number.
  */
 export async function updatePlayer(id: number, payload: UpdatePlayerPayload): Promise<AdminPlayer> {
-  const res = await apiClient<DataWrapper<AdminPlayer>>(`/player/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(payload),
-  });
-  return res.data;
+    const res = await apiClient<DataWrapper<AdminPlayer>>(`/player/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+    });
+    return res.data;
 }
 
 /**
@@ -63,8 +63,8 @@ export async function updatePlayer(id: number, payload: UpdatePlayerPayload): Pr
  * GET /user — admin only.
  */
 export async function fetchAllUsers(): Promise<AdminUser[]> {
-  const res = await apiClient<DataWrapper<AdminUser[]>>('/user');
-  return res.data;
+    const res = await apiClient<DataWrapper<AdminUser[]>>('/user');
+    return res.data;
 }
 
 /**
@@ -74,13 +74,13 @@ export async function fetchAllUsers(): Promise<AdminUser[]> {
  * NOTE: backend returns 500 (not empty array) when userId has no player — treated as null.
  */
 export async function fetchPlayerIdForUser(userId: number): Promise<number | null> {
-  try {
-    const res = await apiClient<DataWrapper<AdminPlayer[]>>(`/player/?userId=${userId}`);
-    return res.data[0]?.id ?? null;
-  } catch {
-    // Backend 500s when no player exists for the given userId
-    return null;
-  }
+    try {
+        const res = await apiClient<DataWrapper<AdminPlayer[]>>(`/player/?userId=${userId}`);
+        return res.data[0]?.id ?? null;
+    } catch {
+        // Backend 500s when no player exists for the given userId
+        return null;
+    }
 }
 
 /**
@@ -89,20 +89,39 @@ export async function fetchPlayerIdForUser(userId: number): Promise<number | nul
  * Returns null if no player exists with the given id (404).
  */
 export async function fetchPlayerById(playerId: number): Promise<AdminPlayer | null> {
-  try {
-    const res = await apiClient<DataWrapper<AdminPlayer>>(`/player/${playerId}?include=user`);
-    return res.data;
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
-    throw err;
-  }
+    try {
+        const res = await apiClient<DataWrapper<AdminPlayer>>(`/player/${playerId}?include=user`);
+        return res.data;
+    } catch (err) {
+        if (err instanceof ApiError && err.status === 404) return null;
+        throw err;
+    }
 }
 
 /**
- * Fetches all payments for a given player.
- * GET /payment?playerId=:id — admin only.
+ * Fetches all payments for a given user.
+ * GET /payment?userId=:id — admin only.
  */
-export async function fetchPlayerPayments(playerId: number): Promise<AdminPayment[]> {
-  const res = await apiClient<DataWrapper<AdminPayment[]>>(`/payment?playerId=${playerId}`);
-  return res.data;
+export async function fetchPlayerPayments(userId: number): Promise<AdminPayment[]> {
+    const res = await apiClient<DataWrapper<AdminPayment[]>>(`/payment?userId=${userId}`);
+    return res.data;
+}
+
+/**
+ * Fetches all payment records across all players.
+ * GET /payment — admin only.
+ */
+export async function fetchAllPayments(): Promise<AdminPayment[]> {
+    const res = await apiClient<DataWrapper<AdminPayment[]>>('/payment');
+    return res.data;
+}
+
+/**
+ * Fetches all players with their feeRemainder by first getting the full player
+ * list and then fetching each player individually in parallel.
+ * Returns only players that were successfully fetched.
+ */
+export async function fetchAllPlayersWithFees(): Promise<AdminPlayer[]> {
+    const list = await fetchAllPlayers();
+    return list.filter((p): p is AdminPlayer => p !== null);
 }

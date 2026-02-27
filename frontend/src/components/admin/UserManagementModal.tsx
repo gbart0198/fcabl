@@ -1,192 +1,191 @@
 import {
-  createSignal,
-  createResource,
-  createMemo,
-  For,
-  Show,
-  type JSX,
+    createSignal,
+    createResource,
+    createMemo,
+    For,
+    Show,
+    type JSX,
 } from 'solid-js';
-import { ApiError } from '@/api/client';
 import {
-  fetchAllUsers,
-  fetchPlayerIdForUser,
-  fetchPlayerById,
-  fetchPlayerPayments,
+    fetchAllUsers,
+    fetchPlayerIdForUser,
+    fetchPlayerById,
+    fetchPlayerPayments,
 } from '@/api/admin';
 import { fetchTeams } from '@/api/teams';
-import type { AdminUser, AdminPlayer, AdminPayment, Team } from '@/types';
+import type { AdminUser, Team } from '@/types';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
 const IconX = (): JSX.Element => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
-    <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
 );
 
 const IconChevronLeft = (): JSX.Element => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <polyline points="15 18 9 12 15 6" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <polyline points="15 18 9 12 15 6" />
+    </svg>
 );
 
 const IconChevronRight = (): JSX.Element => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <polyline points="9 18 15 12 9 6" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <polyline points="9 18 15 12 9 6" />
+    </svg>
 );
 
 const IconSearch = (): JSX.Element => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
 );
 
 const IconUser = (): JSX.Element => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-    <circle cx="12" cy="7" r="4" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+    </svg>
 );
 
 const IconMail = (): JSX.Element => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-    <polyline points="22,6 12,13 2,6" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+        <polyline points="22,6 12,13 2,6" />
+    </svg>
 );
 
 const IconPhone = (): JSX.Element => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+    </svg>
 );
 
 const IconCalendar = (): JSX.Element => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-    <line x1="16" y1="2" x2="16" y2="6" />
-    <line x1="8" y1="2" x2="8" y2="6" />
-    <line x1="3" y1="10" x2="21" y2="10" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
 );
 
 const IconShield = (): JSX.Element => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    </svg>
 );
 
 const IconTrophy = (): JSX.Element => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-    <path d="M4 22h16" />
-    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-    <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+        <path d="M4 22h16" />
+        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+        <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" />
+    </svg>
 );
 
 const IconDollar = (): JSX.Element => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <line x1="12" y1="1" x2="12" y2="23" />
-    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <line x1="12" y1="1" x2="12" y2="23" />
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+    </svg>
 );
 
 const IconCreditCard = (): JSX.Element => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
-    <line x1="1" y1="10" x2="23" y2="10" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+        <line x1="1" y1="10" x2="23" y2="10" />
+    </svg>
 );
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function formatCents(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
+    return `$${(cents / 100).toFixed(2)}`;
 }
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+    return new Date(iso).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+    });
 }
 
 function userInitials(user: AdminUser): string {
-  return `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase();
+    return `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase();
 }
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
 interface Props {
-  onClose: () => void;
+    onClose: () => void;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function UserManagementModal(props: Props): JSX.Element {
-  // ── View: 'list' | 'detail' ──────────────────────────────────────────────
-  const [view, setView] = createSignal<'list' | 'detail'>('list');
-  const [selectedUser, setSelectedUser] = createSignal<AdminUser | null>(null);
-  const [search, setSearch] = createSignal('');
+    // ── View: 'list' | 'detail' ──────────────────────────────────────────────
+    const [view, setView] = createSignal<'list' | 'detail'>('list');
+    const [selectedUser, setSelectedUser] = createSignal<AdminUser | null>(null);
+    const [search, setSearch] = createSignal('');
 
-  // ── Remote data: user list + teams (fetched once) ─────────────────────────
-  const [users] = createResource(fetchAllUsers);
-  const [teamsRes] = createResource(fetchTeams);
-  const teamMap = createMemo<Map<number, Team>>(() => {
-    const map = new Map<number, Team>();
-    for (const t of teamsRes()?.data ?? []) map.set(t.id, t);
-    return map;
-  });
+    // ── Remote data: user list + teams (fetched once) ─────────────────────────
+    const [users] = createResource(fetchAllUsers);
+    const [teamsRes] = createResource(fetchTeams);
+    const teamMap = createMemo<Map<number, Team>>(() => {
+        const map = new Map<number, Team>();
+        for (const t of teamsRes()?.data ?? []) map.set(t.id, t);
+        return map;
+    });
 
-  // ── Remote data: player id for selected user ───────────────────────────────
-  const [playerId] = createResource(
-    () => (view() === 'detail' ? selectedUser()?.id : undefined),
-    (userId) => fetchPlayerIdForUser(userId),
-  );
-
-  // ── Remote data: full player details (keyed on playerId) ──────────────────
-  const [playerProfile] = createResource(
-    () => (view() === 'detail' && playerId() != null ? playerId()! : undefined),
-    (pid) => fetchPlayerById(pid),
-  );
-
-  const [payments] = createResource(
-    () => (view() === 'detail' && playerProfile() ? playerProfile()!.id : undefined),
-    (pid) => fetchPlayerPayments(pid),
-  );
-
-  // ── Filtered list ─────────────────────────────────────────────────────────
-  const filteredUsers = createMemo(() => {
-    const all = users() ?? [];
-    const q = search().trim().toLowerCase();
-    if (!q) return all;
-    return all.filter(
-      (u) =>
-        `${u.firstName} ${u.lastName}`.toLowerCase().includes(q) ||
-        u.email.toLowerCase().includes(q) ||
-        (u.phoneNumber ?? '').toLowerCase().includes(q),
+    // ── Remote data: player id for selected user ───────────────────────────────
+    const [playerId] = createResource(
+        () => (view() === 'detail' ? selectedUser()?.id : undefined),
+        (userId) => fetchPlayerIdForUser(userId),
     );
-  });
 
-  // ── Navigation ────────────────────────────────────────────────────────────
-  function openDetail(user: AdminUser) {
-    setSelectedUser(user);
-    setView('detail');
-  }
+    // ── Remote data: full player details (keyed on playerId) ──────────────────
+    const [playerProfile] = createResource(
+        () => (view() === 'detail' && playerId() != null ? playerId()! : undefined),
+        (pid) => fetchPlayerById(pid),
+    );
 
-  function backToList() {
-    setView('list');
-    setSelectedUser(null);
-  }
+    const [payments] = createResource(
+        () => (view() === 'detail' && playerProfile() ? selectedUser()?.id : undefined),
+        (uid) => fetchPlayerPayments(uid),
+    );
 
-  return (
-    <>
-      <style>{`
+    // ── Filtered list ─────────────────────────────────────────────────────────
+    const filteredUsers = createMemo(() => {
+        const all = users() ?? [];
+        const q = search().trim().toLowerCase();
+        if (!q) return all;
+        return all.filter(
+            (u) =>
+                `${u.firstName} ${u.lastName}`.toLowerCase().includes(q) ||
+                u.email.toLowerCase().includes(q) ||
+                (u.phoneNumber ?? '').toLowerCase().includes(q),
+        );
+    });
+
+    // ── Navigation ────────────────────────────────────────────────────────────
+    function openDetail(user: AdminUser) {
+        setSelectedUser(user);
+        setView('detail');
+    }
+
+    function backToList() {
+        setView('list');
+        setSelectedUser(null);
+    }
+
+    return (
+        <>
+            <style>{`
         /* ── Backdrop / Panel ────────────────────────────────────────── */
         .umm-backdrop {
           position: fixed;
@@ -715,257 +714,257 @@ export default function UserManagementModal(props: Props): JSX.Element {
         }
       `}</style>
 
-      <div
-        class="umm-backdrop"
-        onClick={(e) => { if (e.target === e.currentTarget) props.onClose(); }}
-      >
-        <div class="umm-panel">
+            <div
+                class="umm-backdrop"
+                onClick={(e) => { if (e.target === e.currentTarget) props.onClose(); }}
+            >
+                <div class="umm-panel">
 
-          {/* ── Header ───────────────────────────────────────────────── */}
-          <div class="umm-header">
-            <Show when={view() === 'detail'}>
-              <button class="umm-back-btn" onClick={backToList}>
-                <IconChevronLeft />
-                Users
-              </button>
-              <span style="color: rgba(255,255,255,0.2); font-size:0.8rem;">›</span>
-            </Show>
-            <span class="umm-header-title">
-              {view() === 'list'
-                ? 'User Management'
-                : `${selectedUser()?.firstName ?? ''} ${selectedUser()?.lastName ?? ''}`}
-            </span>
-            <button class="umm-close-btn" onClick={props.onClose} aria-label="Close">
-              <IconX />
-            </button>
-          </div>
-
-          {/* ── Body ─────────────────────────────────────────────────── */}
-          <div class="umm-body">
-
-            {/* ══════════════════ LIST VIEW ══════════════════════════ */}
-            <Show when={view() === 'list'}>
-              <Show
-                when={!users.loading}
-                fallback={
-                  <div class="umm-full-loading">
-                    <div class="umm-spinner" />
-                    Loading users…
-                  </div>
-                }
-              >
-                <Show
-                  when={!users.error}
-                  fallback={
-                    <div class="umm-banner umm-banner-error">
-                      Failed to load users. {String(users.error)}
-                    </div>
-                  }
-                >
-                  {/* Search */}
-                  <div class="umm-search-wrap">
-                    <span class="umm-search-icon"><IconSearch /></span>
-                    <input
-                      class="umm-search-input"
-                      type="text"
-                      placeholder="Search by name, email, or phone…"
-                      value={search()}
-                      onInput={(e) => setSearch(e.currentTarget.value)}
-                    />
-                  </div>
-
-                  <Show when={search().trim()}>
-                    <div class="umm-result-count">
-                      {filteredUsers().length} result{filteredUsers().length !== 1 ? 's' : ''}
-                    </div>
-                  </Show>
-
-                  <div class="umm-user-list">
-                    <Show
-                      when={filteredUsers().length > 0}
-                      fallback={<div class="umm-empty">No users match your search.</div>}
-                    >
-                      <For each={filteredUsers()}>
-                        {(user) => (
-                          <div class="umm-user-row" onClick={() => openDetail(user)}>
-                            <div class="umm-user-avatar">{userInitials(user)}</div>
-                            <div style="flex:1; min-width:0;">
-                              <div class="umm-user-name">{user.firstName} {user.lastName}</div>
-                              <div class="umm-user-meta">{user.email}</div>
-                            </div>
-                            <span class={`umm-role-badge ${user.role === 'admin' ? 'umm-role-admin' : 'umm-role-normal'}`}>
-                              {user.role}
-                            </span>
-                            <div class="umm-row-chevron"><IconChevronRight /></div>
-                          </div>
-                        )}
-                      </For>
-                    </Show>
-                  </div>
-                </Show>
-              </Show>
-            </Show>
-
-            {/* ══════════════════ DETAIL VIEW ════════════════════════ */}
-            <Show when={view() === 'detail' && selectedUser() !== null}>
-              {(_) => {
-                const user = selectedUser()!;
-                return (
-                  <>
-                    {/* ── User profile ─────────────────────────────── */}
-                    <div class="umm-detail-section">
-                      <div class="umm-section-heading">
-                        <IconUser />
-                        Account
-                      </div>
-                      <div class="umm-profile-card">
-                        <div class="umm-profile-top">
-                          <div class="umm-profile-avatar">{userInitials(user)}</div>
-                          <div>
-                            <div class="umm-profile-fullname">{user.firstName} {user.lastName}</div>
-                            <div class="umm-profile-id">ID #{user.id}</div>
-                          </div>
-                          <span
-                            class={`umm-role-badge ${user.role === 'admin' ? 'umm-role-admin' : 'umm-role-normal'}`}
-                            style="margin-left: auto; align-self: flex-start;"
-                          >
-                            {user.role}
-                          </span>
-                        </div>
-                        <div class="umm-field-grid">
-                          <div class="umm-field">
-                            <div class="umm-field-label"><IconMail />Email</div>
-                            <div class="umm-field-value">{user.email}</div>
-                          </div>
-                          <div class="umm-field">
-                            <div class="umm-field-label"><IconPhone />Phone</div>
-                            <div class={user.phoneNumber ? 'umm-field-value' : 'umm-field-value umm-field-value-muted'}>
-                              {user.phoneNumber ?? 'Not provided'}
-                            </div>
-                          </div>
-                          <div class="umm-field">
-                            <div class="umm-field-label"><IconCalendar />Joined</div>
-                            <div class={user.createdAt ? 'umm-field-value' : 'umm-field-value umm-field-value-muted'}>
-                              {user.createdAt ? formatDate(user.createdAt) : '—'}
-                            </div>
-                          </div>
-                          <div class="umm-field">
-                            <div class="umm-field-label"><IconCalendar />Last updated</div>
-                            <div class={user.updatedAt ? 'umm-field-value' : 'umm-field-value umm-field-value-muted'}>
-                              {user.updatedAt ? formatDate(user.updatedAt) : '—'}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* ── Player profile ───────────────────────────── */}
-                    <div class="umm-detail-section">
-                      <div class="umm-section-heading">
-                        <IconTrophy />
-                        Player profile
-                      </div>
-                      <Show
-                        when={!playerId.loading && !playerProfile.loading}
-                        fallback={
-                          <div class="umm-full-loading" style="min-height:80px;">
-                            <div class="umm-spinner" />
-                            Loading player profile…
-                          </div>
-                        }
-                      >
-                        <Show
-                          when={playerProfile() != null}
-                          fallback={<div class="umm-no-player">No player profile registered.</div>}
-                        >
-                          {(_) => {
-                            const p = playerProfile()!;
-                            return (
-                              <div class="umm-player-card">
-                                <div class="umm-player-row-grid">
-                                  <div class="umm-field">
-                                    <div class="umm-field-label"><IconTrophy />Team</div>
-                                    <div class={p.teamId ? 'umm-field-value' : 'umm-field-value umm-field-value-muted'}>
-                                      {p.teamId ? (teamMap().get(p.teamId)?.name ?? `Team #${p.teamId}`) : 'Unassigned'}
-                                    </div>
-                                  </div>
-                                  <div class="umm-field">
-                                    <div class="umm-field-label">Jersey #</div>
-                                    <div class={p.jerseyNumber != null ? 'umm-field-value' : 'umm-field-value umm-field-value-muted'}>
-                                      {p.jerseyNumber != null ? `#${p.jerseyNumber}` : '—'}
-                                    </div>
-                                  </div>
-                                  <div class="umm-field">
-                                    <div class="umm-field-label"><IconDollar />Fee remainder</div>
-                                    <div class="umm-field-value">
-                                      <Show
-                                        when={(p.feeRemainder ?? 0) > 0}
-                                        fallback={<span class="umm-fee-paid">Paid in full</span>}
-                                      >
-                                        <span class="umm-fee-owed">{formatCents(p.feeRemainder ?? 0)} owed</span>
-                                      </Show>
-                                    </div>
-                                  </div>
-                                  <div class="umm-field">
-                                    <div class="umm-field-label">Player ID</div>
-                                    <div class="umm-field-value" style="color: rgba(255,255,255,0.35); font-size:0.82rem;">#{p.id}</div>
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          }}
+                    {/* ── Header ───────────────────────────────────────────────── */}
+                    <div class="umm-header">
+                        <Show when={view() === 'detail'}>
+                            <button class="umm-back-btn" onClick={backToList}>
+                                <IconChevronLeft />
+                                Users
+                            </button>
+                            <span style="color: rgba(255,255,255,0.2); font-size:0.8rem;">›</span>
                         </Show>
-                      </Show>
+                        <span class="umm-header-title">
+                            {view() === 'list'
+                                ? 'User Management'
+                                : `${selectedUser()?.firstName ?? ''} ${selectedUser()?.lastName ?? ''}`}
+                        </span>
+                        <button class="umm-close-btn" onClick={props.onClose} aria-label="Close">
+                            <IconX />
+                        </button>
                     </div>
 
-                    {/* ── Payments ─────────────────────────────────── */}
-                    <Show when={playerProfile() != null}>
-                      <div class="umm-detail-section">
-                        <div class="umm-section-heading">
-                          <IconCreditCard />
-                          Payment history
-                        </div>
-                        <Show
-                          when={!payments.loading}
-                          fallback={
-                            <div class="umm-full-loading" style="min-height:80px;">
-                              <div class="umm-spinner" />
-                              Loading payments…
-                            </div>
-                          }
-                        >
-                          <Show
-                            when={(payments() ?? []).length > 0}
-                            fallback={<div class="umm-no-payments">No payments on record.</div>}
-                          >
-                            <div class="umm-payments-list">
-                              <For each={payments()}>
-                                {(pmt) => (
-                                  <div class="umm-payment-row">
-                                    <div class="umm-payment-amount">{formatCents(pmt.amount)}</div>
-                                    <div class="umm-payment-info">
-                                      <div class="umm-payment-date">{formatDate(pmt.paymentDate)}</div>
-                                      <div class="umm-payment-txn">{pmt.transactionId}</div>
-                                    </div>
-                                    <span class={`umm-status-pill umm-status-${pmt.status}`}>
-                                      {pmt.status}
-                                    </span>
-                                  </div>
-                                )}
-                              </For>
-                            </div>
-                          </Show>
-                        </Show>
-                      </div>
-                    </Show>
-                  </>
-                );
-              }}
-            </Show>
+                    {/* ── Body ─────────────────────────────────────────────────── */}
+                    <div class="umm-body">
 
-          </div>
-        </div>
-      </div>
-    </>
-  );
+                        {/* ══════════════════ LIST VIEW ══════════════════════════ */}
+                        <Show when={view() === 'list'}>
+                            <Show
+                                when={!users.loading}
+                                fallback={
+                                    <div class="umm-full-loading">
+                                        <div class="umm-spinner" />
+                                        Loading users…
+                                    </div>
+                                }
+                            >
+                                <Show
+                                    when={!users.error}
+                                    fallback={
+                                        <div class="umm-banner umm-banner-error">
+                                            Failed to load users. {String(users.error)}
+                                        </div>
+                                    }
+                                >
+                                    {/* Search */}
+                                    <div class="umm-search-wrap">
+                                        <span class="umm-search-icon"><IconSearch /></span>
+                                        <input
+                                            class="umm-search-input"
+                                            type="text"
+                                            placeholder="Search by name, email, or phone…"
+                                            value={search()}
+                                            onInput={(e) => setSearch(e.currentTarget.value)}
+                                        />
+                                    </div>
+
+                                    <Show when={search().trim()}>
+                                        <div class="umm-result-count">
+                                            {filteredUsers().length} result{filteredUsers().length !== 1 ? 's' : ''}
+                                        </div>
+                                    </Show>
+
+                                    <div class="umm-user-list">
+                                        <Show
+                                            when={filteredUsers().length > 0}
+                                            fallback={<div class="umm-empty">No users match your search.</div>}
+                                        >
+                                            <For each={filteredUsers()}>
+                                                {(user) => (
+                                                    <div class="umm-user-row" onClick={() => openDetail(user)}>
+                                                        <div class="umm-user-avatar">{userInitials(user)}</div>
+                                                        <div style="flex:1; min-width:0;">
+                                                            <div class="umm-user-name">{user.firstName} {user.lastName}</div>
+                                                            <div class="umm-user-meta">{user.email}</div>
+                                                        </div>
+                                                        <span class={`umm-role-badge ${user.role === 'admin' ? 'umm-role-admin' : 'umm-role-normal'}`}>
+                                                            {user.role}
+                                                        </span>
+                                                        <div class="umm-row-chevron"><IconChevronRight /></div>
+                                                    </div>
+                                                )}
+                                            </For>
+                                        </Show>
+                                    </div>
+                                </Show>
+                            </Show>
+                        </Show>
+
+                        {/* ══════════════════ DETAIL VIEW ════════════════════════ */}
+                        <Show when={view() === 'detail' && selectedUser() !== null}>
+                            {(_) => {
+                                const user = selectedUser()!;
+                                return (
+                                    <>
+                                        {/* ── User profile ─────────────────────────────── */}
+                                        <div class="umm-detail-section">
+                                            <div class="umm-section-heading">
+                                                <IconUser />
+                                                Account
+                                            </div>
+                                            <div class="umm-profile-card">
+                                                <div class="umm-profile-top">
+                                                    <div class="umm-profile-avatar">{userInitials(user)}</div>
+                                                    <div>
+                                                        <div class="umm-profile-fullname">{user.firstName} {user.lastName}</div>
+                                                        <div class="umm-profile-id">ID #{user.id}</div>
+                                                    </div>
+                                                    <span
+                                                        class={`umm-role-badge ${user.role === 'admin' ? 'umm-role-admin' : 'umm-role-normal'}`}
+                                                        style="margin-left: auto; align-self: flex-start;"
+                                                    >
+                                                        {user.role}
+                                                    </span>
+                                                </div>
+                                                <div class="umm-field-grid">
+                                                    <div class="umm-field">
+                                                        <div class="umm-field-label"><IconMail />Email</div>
+                                                        <div class="umm-field-value">{user.email}</div>
+                                                    </div>
+                                                    <div class="umm-field">
+                                                        <div class="umm-field-label"><IconPhone />Phone</div>
+                                                        <div class={user.phoneNumber ? 'umm-field-value' : 'umm-field-value umm-field-value-muted'}>
+                                                            {user.phoneNumber ?? 'Not provided'}
+                                                        </div>
+                                                    </div>
+                                                    <div class="umm-field">
+                                                        <div class="umm-field-label"><IconCalendar />Joined</div>
+                                                        <div class={user.createdAt ? 'umm-field-value' : 'umm-field-value umm-field-value-muted'}>
+                                                            {user.createdAt ? formatDate(user.createdAt) : '—'}
+                                                        </div>
+                                                    </div>
+                                                    <div class="umm-field">
+                                                        <div class="umm-field-label"><IconCalendar />Last updated</div>
+                                                        <div class={user.updatedAt ? 'umm-field-value' : 'umm-field-value umm-field-value-muted'}>
+                                                            {user.updatedAt ? formatDate(user.updatedAt) : '—'}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* ── Player profile ───────────────────────────── */}
+                                        <div class="umm-detail-section">
+                                            <div class="umm-section-heading">
+                                                <IconTrophy />
+                                                Player profile
+                                            </div>
+                                            <Show
+                                                when={!playerId.loading && !playerProfile.loading}
+                                                fallback={
+                                                    <div class="umm-full-loading" style="min-height:80px;">
+                                                        <div class="umm-spinner" />
+                                                        Loading player profile…
+                                                    </div>
+                                                }
+                                            >
+                                                <Show
+                                                    when={playerProfile() != null}
+                                                    fallback={<div class="umm-no-player">No player profile registered.</div>}
+                                                >
+                                                    {(_) => {
+                                                        const p = playerProfile()!;
+                                                        return (
+                                                            <div class="umm-player-card">
+                                                                <div class="umm-player-row-grid">
+                                                                    <div class="umm-field">
+                                                                        <div class="umm-field-label"><IconTrophy />Team</div>
+                                                                        <div class={p.teamId ? 'umm-field-value' : 'umm-field-value umm-field-value-muted'}>
+                                                                            {p.teamId ? (teamMap().get(p.teamId)?.name ?? `Team #${p.teamId}`) : 'Unassigned'}
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="umm-field">
+                                                                        <div class="umm-field-label">Jersey #</div>
+                                                                        <div class={p.jerseyNumber != null ? 'umm-field-value' : 'umm-field-value umm-field-value-muted'}>
+                                                                            {p.jerseyNumber != null ? `#${p.jerseyNumber}` : '—'}
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="umm-field">
+                                                                        <div class="umm-field-label"><IconDollar />Fee remainder</div>
+                                                                        <div class="umm-field-value">
+                                                                            <Show
+                                                                                when={(p.feeRemainder ?? 0) > 0}
+                                                                                fallback={<span class="umm-fee-paid">Paid in full</span>}
+                                                                            >
+                                                                                <span class="umm-fee-owed">{formatCents(p.feeRemainder ?? 0)} owed</span>
+                                                                            </Show>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="umm-field">
+                                                                        <div class="umm-field-label">Player ID</div>
+                                                                        <div class="umm-field-value" style="color: rgba(255,255,255,0.35); font-size:0.82rem;">#{p.id}</div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    }}
+                                                </Show>
+                                            </Show>
+                                        </div>
+
+                                        {/* ── Payments ─────────────────────────────────── */}
+                                        <Show when={playerProfile() != null}>
+                                            <div class="umm-detail-section">
+                                                <div class="umm-section-heading">
+                                                    <IconCreditCard />
+                                                    Payment history
+                                                </div>
+                                                <Show
+                                                    when={!payments.loading}
+                                                    fallback={
+                                                        <div class="umm-full-loading" style="min-height:80px;">
+                                                            <div class="umm-spinner" />
+                                                            Loading payments…
+                                                        </div>
+                                                    }
+                                                >
+                                                    <Show
+                                                        when={(payments() ?? []).length > 0}
+                                                        fallback={<div class="umm-no-payments">No payments on record.</div>}
+                                                    >
+                                                        <div class="umm-payments-list">
+                                                            <For each={payments()}>
+                                                                {(pmt) => (
+                                                                    <div class="umm-payment-row">
+                                                                        <div class="umm-payment-amount">{formatCents(pmt.amount)}</div>
+                                                                        <div class="umm-payment-info">
+                                                                            <div class="umm-payment-date">{formatDate(pmt.paymentDate)}</div>
+                                                                            <div class="umm-payment-txn">{pmt.transactionId}</div>
+                                                                        </div>
+                                                                        <span class={`umm-status-pill umm-status-${pmt.status}`}>
+                                                                            {pmt.status}
+                                                                        </span>
+                                                                    </div>
+                                                                )}
+                                                            </For>
+                                                        </div>
+                                                    </Show>
+                                                </Show>
+                                            </div>
+                                        </Show>
+                                    </>
+                                );
+                            }}
+                        </Show>
+
+                    </div>
+                </div>
+            </div>
+        </>
+    );
 }
