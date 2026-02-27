@@ -21,10 +21,10 @@ type Game struct {
 }
 
 type GameDetail struct {
-	ID       int64 `json:"id"`
-	GameID   int64 `json:"gameId"`
-	PlayerID int64 `json:"playerId"`
-	Score    int32 `json:"score"`
+	ID     int64 `json:"id"`
+	GameID int64 `json:"gameId"`
+	UserID int64 `json:"userId"`
+	Score  int32 `json:"score"`
 }
 
 type PasswordResetToken struct {
@@ -38,21 +38,11 @@ type PasswordResetToken struct {
 
 type Payment struct {
 	ID            int64            `json:"id"`
-	PlayerID      int64            `json:"playerId"`
+	UserID        int64            `json:"userId"`
 	TransactionID string           `json:"transactionId"`
 	Amount        int32            `json:"amount"`
 	Status        string           `json:"status"`
 	PaymentDate   pgtype.Timestamp `json:"paymentDate"`
-}
-
-type Player struct {
-	ID           int64            `json:"id"`
-	UserID       int64            `json:"userId"`
-	TeamID       pgtype.Int8      `json:"teamId"`
-	FeeRemainder int32            `json:"feeRemainder"`
-	JerseyNumber pgtype.Int4      `json:"jerseyNumber"`
-	CreatedAt    pgtype.Timestamp `json:"createdAt"`
-	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
 }
 
 type RefreshToken struct {
@@ -81,6 +71,9 @@ type User struct {
 	FirstName    string           `json:"firstName"`
 	LastName     string           `json:"lastName"`
 	Role         string           `json:"role"`
+	FeeRemainder int32            `json:"feeRemainder"`
+	TeamID       pgtype.Int8      `json:"teamId"`
+	JerseyNumber pgtype.Int4      `json:"jerseyNumber"`
 	CreatedAt    pgtype.Timestamp `json:"createdAt"`
 	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
 	GoogleID     pgtype.Text      `json:"googleId"`

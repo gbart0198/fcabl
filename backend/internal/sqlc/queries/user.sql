@@ -1,45 +1,31 @@
 -- name: CreateUser :one
-INSERT INTO users (email, phone_number, password_hash, first_name, last_name, role)
-VALUES ($1, $2, $3, $4, $5, $6)
+INSERT INTO users (email, phone_number, password_hash, first_name, last_name, role, jersey_number, team_id, fee_remainder)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+RETURNING *;
+
+-- name: CreateUserSimple :one
+INSERT INTO users (email, first_name, last_name, role)
+VALUES ($1, $2, $3, $4)
 RETURNING *;
 
 -- name: GetUserById :one
-SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
-FROM users WHERE id = $1;
-
--- name: GetUserPlayerProfile :one
-SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
+SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at
 FROM users WHERE id = $1;
 
 -- name: ListUsers :many
-SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
+SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at
+FROM users
+order by id;
+
+-- name: ListUsersSimple :many
+SELECT id, email, first_name, last_name, role, jersey_number, team_id
 FROM users
 order by id;
 
 -- name: UpdateUser :exec
 UPDATE users
-SET email = $1, phone_number = $2, first_name = $3, last_name = $4, role = $5, updated_at = NOW()
-WHERE id = $6;
-
--- name: UpdateUserEmail :exec
-UPDATE users
-set email = $1, updated_at = NOW()
-where id = $2;
-
--- name: UpdateUserPhoneNumber :exec
-UPDATE users
-set phone_number = $1, updated_at = NOW()
-WHERE id = $2;
-
--- name: UpdateUserName :exec
-UPDATE users
-set first_name = $1, last_name = $2, updated_at = NOW()
-WHERE id = $3;
-
--- name: UpdateUserRole :exec
-UPDATE users
-set role = $1, updated_at = NOW()
-WHERE id = $2;
+SET email = $1, phone_number = $2, first_name = $3, last_name = $4, role = $5, jersey_number = $6, team_id = $7, fee_remainder = $8, updated_at = NOW()
+WHERE id = $9;
 
 -- name: UpdateUserPassword :exec
 UPDATE users
@@ -66,6 +52,9 @@ SET
   last_name = COALESCE(sqlc.narg('last_name'), last_name),
   role = COALESCE(sqlc.narg('role'), role),
   phone_number = COALESCE(sqlc.narg('phone_number'), phone_number),
+  jersey_number = COALESCE(sqlc.narg('jersey_number'), jersey_number),
+  team_id = COALESCE(sqlc.narg('team_id'), team_id),
+  fee_remainder = COALESCE(sqlc.narg('fee_remainder'), fee_remainder),
   updated_at = NOW()
 WHERE id = sqlc.arg('id');
 
