@@ -12,7 +12,6 @@ import (
 type UserRepository interface {
 	ListUsers(ctx context.Context) ([]models.UserResponse, error)
 	GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error)
-	GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error)
 	GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error)
 	GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPasswordResponse, error)
 	CreateUser(ctx context.Context, user models.CreateUserRequest, hashedPassword string) (models.UserResponse, error)
@@ -60,15 +59,6 @@ func (r *userRepository) GetUserByID(ctx context.Context, userID int64) (models.
 	}
 
 	return userRow.toUserDetailedResponse(), nil
-}
-
-func (r *userRepository) GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error) {
-	userRow, err := r.queries.GetUserPlayerProfile(ctx, userID)
-	if err != nil {
-		return models.UserResponse{}, r.logErr(err)
-	}
-
-	return userRow.toUserResponse(), nil
 }
 
 func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
@@ -265,15 +255,16 @@ func (u *User) toUserWithPasswordResponse() models.UserWithPasswordResponse {
 	}
 }
 
-func (u *GetUserPlayerProfileRow) toUserResponse() models.UserResponse {
-	return models.UserResponse{
-		ID:          u.ID,
-		Email:       u.Email,
-		PhoneNumber: textPtr(u.PhoneNumber),
-		FirstName:   u.FirstName,
-		LastName:    u.LastName,
-		Role:        stringPtr(u.Role),
-		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
-		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
+func (u *GetUserByEmailWithPasswordRow) toUserWithPasswordResponse() models.UserWithPasswordResponse {
+	return models.UserWithPasswordResponse{
+		ID:           u.ID,
+		Email:        u.Email,
+		PhoneNumber:  textPtr(u.PhoneNumber),
+		FirstName:    u.FirstName,
+		LastName:     u.LastName,
+		Role:         stringPtr(u.Role),
+		CreatedAt:    pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:    pgTimestampToTimePtr(u.UpdatedAt),
+		PasswordHash: u.PasswordHash.String,
 	}
 }

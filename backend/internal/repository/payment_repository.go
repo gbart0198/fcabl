@@ -10,7 +10,7 @@ type PaymentRepository interface {
 	ListPayments(ctx context.Context) ([]models.PaymentResponse, error)
 	GetPaymentByID(ctx context.Context, id int64) (models.PaymentResponse, error)
 	GetPaymentByTransactionID(ctx context.Context, transactionID string) (models.PaymentResponse, error)
-	ListPaymentsByPlayer(ctx context.Context, playerID int64) ([]models.PaymentResponse, error)
+	ListPaymentsByUser(ctx context.Context, userID int64) ([]models.PaymentResponse, error)
 	ListPaymentsByStatus(ctx context.Context, status string) ([]models.PaymentResponse, error)
 	CreatePayment(ctx context.Context, req models.CreatePaymentRequest) (models.PaymentResponse, error)
 	UpdatePaymentStatus(ctx context.Context, id int64, status string) error
@@ -53,8 +53,8 @@ func (r *paymentRepository) GetPaymentByTransactionID(ctx context.Context, trans
 	return payment.toPaymentResponse(), nil
 }
 
-func (r *paymentRepository) ListPaymentsByPlayer(ctx context.Context, playerID int64) ([]models.PaymentResponse, error) {
-	payments, err := r.queries.ListPaymentsByPlayer(ctx, playerID)
+func (r *paymentRepository) ListPaymentsByUser(ctx context.Context, userID int64) ([]models.PaymentResponse, error) {
+	payments, err := r.queries.ListPaymentsByUser(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -79,7 +79,7 @@ func (r *paymentRepository) ListPaymentsByStatus(ctx context.Context, status str
 
 func (r *paymentRepository) CreatePayment(ctx context.Context, req models.CreatePaymentRequest) (models.PaymentResponse, error) {
 	params := CreatePaymentParams{
-		PlayerID:      req.PlayerID,
+		UserID:        req.UserID,
 		TransactionID: req.StripeID,
 		Amount:        req.Amount,
 		Status:        req.Status,
@@ -106,7 +106,7 @@ func (r *paymentRepository) DeletePayment(ctx context.Context, id int64) error {
 func (p Payment) toPaymentResponse() models.PaymentResponse {
 	return models.PaymentResponse{
 		ID:            p.ID,
-		PlayerID:      p.PlayerID,
+		UserID:        p.UserID,
 		TransactionID: p.TransactionID,
 		Amount:        p.Amount,
 		Status:        p.Status,

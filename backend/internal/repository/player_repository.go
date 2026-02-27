@@ -7,6 +7,16 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Player struct {
+	ID           int64            `json:"id"`
+	UserID       int64            `json:"userId"`
+	TeamID       pgtype.Int8      `json:"teamId"`
+	FeeRemainder int32            `json:"feeRemainder"`
+	JerseyNumber pgtype.Int4      `json:"jerseyNumber"`
+	CreatedAt    pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
+}
+
 type PlayerRepository interface {
 	ListPlayers(ctx context.Context) ([]models.PlayerResponse, error)
 	ListPlayersByUserID(ctx context.Context, userID int64) ([]models.PlayerResponse, error)

@@ -108,7 +108,7 @@ type UpdateGameScoreAndStatusRequest struct {
 // Payment request models
 
 type CreatePaymentRequest struct {
-	PlayerID int64  `json:"playerId" binding:"required"`
+	UserID   int64  `json:"userId" binding:"required"`
 	StripeID string `json:"stripeId" binding:"required"`
 	Amount   int32  `json:"amount" binding:"required"`
 	Status   string `json:"status" binding:"required"`
@@ -151,7 +151,7 @@ type PlayerSimpleDetails struct {
 }
 
 type PlayerGameStats struct {
-	PlayerID        int64       `json:"playerId"`
+	UserID          int64       `json:"userId"`
 	PlayerFirstName string      `json:"playerFirstName"`
 	PlayerLastName  string      `json:"playerLastName"`
 	Number          pgtype.Int4 `json:"number"`
@@ -165,15 +165,15 @@ type GameOptionsParams struct {
 // GameDetail request models
 
 type CreateGameDetailRequest struct {
-	GameID   int64  `json:"gameId" binding:"required,gt=0"`
-	PlayerID int64  `json:"playerId" binding:"required,gt=0"`
-	Score    *int32 `json:"score" binding:"required,gt=0"` // making a pointer because 0 is a valid value.
+	GameID int64  `json:"gameId" binding:"required,gt=0"`
+	UserID int64  `json:"userId" binding:"required,gt=0"`
+	Score  *int32 `json:"score" binding:"required,gt=0"` // making a pointer because 0 is a valid value.
 }
 
 type UpdateGameDetailScoreRequest struct {
-	GameID   int64  `json:"gameId" binding:"required,gt=0"`
-	PlayerID int64  `json:"playerId" binding:"required,gt=0"`
-	Score    *int32 `json:"score" binding:"required,gt-0"` // making a pointer because 0 is a valid value.
+	GameID int64  `json:"gameId" binding:"required,gt=0"`
+	UserID int64  `json:"userId" binding:"required,gt=0"`
+	Score  *int32 `json:"score" binding:"required,gt-0"` // making a pointer because 0 is a valid value.
 }
 
 // Auth request models

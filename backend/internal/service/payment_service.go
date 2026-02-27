@@ -13,7 +13,7 @@ type PaymentService interface {
 	ListPayments(ctx context.Context) ([]models.PaymentResponse, error)
 	GetPaymentByID(ctx context.Context, id int64) (models.PaymentResponse, error)
 	GetPaymentByTransactionID(ctx context.Context, transactionID string) (models.PaymentResponse, error)
-	ListPaymentsByPlayer(ctx context.Context, playerID int64) ([]models.PaymentResponse, error)
+	ListPaymentsByUser(ctx context.Context, userID int64) ([]models.PaymentResponse, error)
 	ListPaymentsByStatus(ctx context.Context, status string) ([]models.PaymentResponse, error)
 	CreatePayment(ctx context.Context, req models.CreatePaymentRequest) (models.PaymentResponse, error)
 	UpdatePaymentStatus(ctx context.Context, id int64, status string) error
@@ -40,8 +40,8 @@ func (s *paymentService) GetPaymentByTransactionID(ctx context.Context, transact
 	return s.repository.GetPaymentByTransactionID(ctx, transactionID)
 }
 
-func (s *paymentService) ListPaymentsByPlayer(ctx context.Context, playerID int64) ([]models.PaymentResponse, error) {
-	return s.repository.ListPaymentsByPlayer(ctx, playerID)
+func (s *paymentService) ListPaymentsByUser(ctx context.Context, userID int64) ([]models.PaymentResponse, error) {
+	return s.repository.ListPaymentsByUser(ctx, userID)
 }
 
 func (s *paymentService) ListPaymentsByStatus(ctx context.Context, status string) ([]models.PaymentResponse, error) {

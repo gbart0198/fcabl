@@ -822,9 +822,6 @@ func (m *mockUserRepoWithCallControl) ListUsers(ctx context.Context) ([]models.U
 func (m *mockUserRepoWithCallControl) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
 	return m.getUserByIDResult, m.getUserByIDErr
 }
-func (m *mockUserRepoWithCallControl) GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error) {
-	return models.UserResponse{}, nil
-}
 func (m *mockUserRepoWithCallControl) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
 	return m.getByEmailResult, m.getByEmailErr
 }

@@ -71,12 +71,11 @@ type GameResponse struct {
 
 type PaymentResponse struct {
 	ID            int64     `json:"id"`
-	PlayerID      int64     `json:"playerId"`
+	UserID        int64     `json:"userId"`
 	TransactionID string    `json:"transactionId"`
 	Amount        int32     `json:"amount"`
 	Status        string    `json:"status"`
 	PaymentDate   time.Time `json:"paymentDate"`
-	UserID        *int64    `json:"userId,omitempty"`
 	FirstName     *string   `json:"firstName,omitempty"`
 	LastName      *string   `json:"lastName,omitempty"`
 	Email         *string   `json:"email,omitempty"`
@@ -85,7 +84,7 @@ type PaymentResponse struct {
 type GameDetailResponse struct {
 	ID           int64   `json:"id"`
 	GameID       int64   `json:"gameId"`
-	PlayerID     int64   `json:"playerId"`
+	UserID       int64   `json:"userId"`
 	Score        int32   `json:"score"`
 	TeamID       *int64  `json:"teamId,omitempty"`
 	FirstName    *string `json:"firstName,omitempty"`

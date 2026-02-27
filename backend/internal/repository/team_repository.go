@@ -183,7 +183,7 @@ func (r *ListTeamsWithPlayersRow) toTeamResponse() models.TeamResponse {
 
 func (r *ListTeamsWithPlayersRow) toPlayerResponse() models.PlayerResponse {
 	return models.PlayerResponse{
-		ID:           *int8Ptr(r.PlayerID),
+		ID:           *int8Ptr(r.UserID),
 		UserID:       *int8Ptr(r.UserID),
 		FirstName:    textPtr(r.FirstName),
 		LastName:     textPtr(r.LastName),
@@ -193,7 +193,7 @@ func (r *ListTeamsWithPlayersRow) toPlayerResponse() models.PlayerResponse {
 
 func (r *GetTeamRosterRow) toPlayerResponse() models.PlayerResponse {
 	return models.PlayerResponse{
-		ID:           *int8Ptr(r.PlayerID),
+		ID:           *int8Ptr(r.UserID),
 		UserID:       *int8Ptr(r.UserID),
 		FirstName:    textPtr(r.FirstName),
 		LastName:     textPtr(r.LastName),
