@@ -22,14 +22,14 @@ func (h *GameDetailHandler) ListGameDetails(c *gin.Context) {
 	var err error
 	gameID, gameIdErr := getIntQueryParam("gameId", c)
 	teamID, teamIdErr := getIntQueryParam("teamId", c)
-	playerID, playerIdErr := getIntQueryParam("playerId", c)
+	userID, userIdErr := getIntQueryParam("userId", c)
 	includes := strings.Split(c.Query("include"), ",")
 	if gameIdErr == nil {
 		response, err = h.service.ListGameDetailsByGameID(c.Request.Context(), gameID, includes)
 	} else if teamIdErr == nil {
 		response, err = h.service.ListGameDetailsByTeamID(c.Request.Context(), teamID)
-	} else if playerIdErr == nil {
-		response, err = h.service.ListGameDetailsByPlayerID(c.Request.Context(), playerID, includes)
+	} else if userIdErr == nil {
+		response, err = h.service.ListGameDetailsByUserID(c.Request.Context(), userID, includes)
 	} else {
 		response, err = h.service.ListGameDetails(c.Request.Context(), includes)
 	}
@@ -112,8 +112,8 @@ func (h *GameDetailHandler) DeleteGameDetailByID(c *gin.Context) {
 
 func (h *GameDetailHandler) DeleteGameDetails(c *gin.Context) {
 	gameIDstr := c.Query("gameId")
-	playerIDstr := c.Query("playerId")
-	if gameIDstr != "" && playerIDstr != "" {
+	userIDstr := c.Query("userId")
+	if gameIDstr != "" && userIDstr != "" {
 		gameID, err := getIntQueryParam("gameId", c)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{
@@ -121,14 +121,14 @@ func (h *GameDetailHandler) DeleteGameDetails(c *gin.Context) {
 			})
 			return
 		}
-		playerID, err := getIntQueryParam("playerId", c)
+		userID, err := getIntQueryParam("userId", c)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{
-				"error": "Invalid player ID",
+				"error": "Invalid user ID",
 			})
 			return
 		}
-		err = h.service.DeleteGameDetailsByGameAndPlayer(c.Request.Context(), gameID, playerID)
+		err = h.service.DeleteGameDetailsByGameAndUser(c.Request.Context(), gameID, userID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": "Failed to delete game details",
@@ -136,15 +136,15 @@ func (h *GameDetailHandler) DeleteGameDetails(c *gin.Context) {
 			return
 		}
 		c.JSON(http.StatusOK, gin.H{})
-	} else if playerIDstr != "" {
-		playerID, err := getIntQueryParam("playerId", c)
+	} else if userIDstr != "" {
+		userID, err := getIntQueryParam("userId", c)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{
-				"error": "Invalid player ID",
+				"error": "Invalid user ID",
 			})
 			return
 		}
-		err = h.service.DeleteGameDetailsByPlayer(c.Request.Context(), playerID)
+		err = h.service.DeleteGameDetailsByUser(c.Request.Context(), userID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": "Failed to delete game details",
@@ -171,7 +171,7 @@ func (h *GameDetailHandler) DeleteGameDetails(c *gin.Context) {
 		return
 	} else {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Either gameId or playerId query parameter must be provided",
+			"error": "Either gameId or userId query parameter must be provided",
 		})
 		return
 	}

@@ -54,13 +54,6 @@ func (m *MockUserRepo) DeleteUser(ctx context.Context, userID int64) error {
 	return m.mockErr
 }
 
-func (m *MockUserRepo) GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error) {
-	if m.mockErr != nil {
-		return models.UserResponse{}, m.mockErr
-	}
-	return m.mockUserDetailedResponse, nil
-}
-
 func (m *MockUserRepo) GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPasswordResponse, error) {
 	if m.mockErr != nil {
 		return models.UserWithPasswordResponse{}, m.mockErr

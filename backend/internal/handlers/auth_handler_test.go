@@ -92,9 +92,6 @@ func (m *mockUserService) ListUsers(ctx context.Context) ([]models.UserResponse,
 func (m *mockUserService) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
 	return m.getUserByIDResult, m.getUserByIDErr
 }
-func (m *mockUserService) GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error) {
-	return models.UserResponse{}, nil
-}
 func (m *mockUserService) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
 	return models.UserResponse{}, nil
 }

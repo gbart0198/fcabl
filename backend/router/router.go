@@ -90,7 +90,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	protectedUserGroup := protected.Group("/user")
 	{
 		protectedUserGroup.GET("/:id", userH.GetUser)
-		protectedUserGroup.GET("/:id/player", userH.GetUserPlayerProfile)
 	}
 	authorizedUserGroup := protected.Group("/user")
 	authorizedUserGroup.Use(middleware.UserMiddleware())
