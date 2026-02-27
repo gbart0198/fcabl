@@ -1,21 +1,21 @@
--- Migration: Validate player's team participated in game
--- This ensures that a player can only have game_details entries for games 
+-- Migration: Validate user's team participated in game
+-- This ensures that a user can only have game_details entries for games 
 -- where their team (home or away) actually played.
 
--- Create a function to check if a player's team played in a specific game
-CREATE OR REPLACE FUNCTION validate_player_team_in_game(p_player_id BIGINT, p_game_id BIGINT)
+-- Create a function to check if a user's team played in a specific game
+CREATE OR REPLACE FUNCTION validate_user_team_in_game(u_user_id BIGINT, p_game_id BIGINT)
 RETURNS BOOLEAN AS $$
 DECLARE
-    player_team_id BIGINT;
+    user_team_id BIGINT;
     game_home_team_id BIGINT;
     game_away_team_id BIGINT;
 BEGIN
-    SELECT team_id INTO player_team_id
-    FROM players
-    WHERE id = p_player_id;
+    SELECT team_id INTO user_team_id
+    FROM users
+    WHERE id = u_user_id;
     
-    -- If player has no team, return false
-    IF player_team_id IS NULL THEN
+    -- If user has no team, return false
+    IF user_team_id IS NULL THEN
         RETURN FALSE;
     END IF;
     
@@ -23,11 +23,11 @@ BEGIN
     FROM games
     WHERE id = p_game_id;
     
-    -- Check if player's team matches either home or away team
-    RETURN (player_team_id = game_home_team_id OR player_team_id = game_away_team_id);
+    -- Check if user's team matches either home or away team
+    RETURN (user_team_id = game_home_team_id OR user_team_id = game_away_team_id);
 END;
 $$ LANGUAGE plpgsql STABLE;
 
 ALTER TABLE game_details 
-ADD CONSTRAINT player_team_must_play_in_game 
-CHECK (validate_player_team_in_game(player_id, game_id));
+ADD CONSTRAINT user_team_must_play_in_game 
+CHECK (validate_user_team_in_game(user_id, game_id));

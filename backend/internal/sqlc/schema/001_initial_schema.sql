@@ -8,6 +8,9 @@ CREATE TABLE users (
     first_name TEXT NOT NULL,
     last_name TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('normal', 'admin')),
+    fee_remainder INT NOT NULL DEFAULT 15000,
+    team_id BIGINT REFERENCES teams(id) ON DELETE SET NULL,
+    jersey_number INT,
     created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
 );
@@ -19,26 +22,16 @@ CREATE TABLE teams (
     updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE players (
-    id BIGSERIAL PRIMARY KEY,
-    user_id BIGINT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    team_id BIGINT REFERENCES teams(id) ON DELETE SET NULL,              
-    fee_remainder INT NOT NULL DEFAULT 0,
-    jersey_number INT, -- Nullable
-    created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
-);
-
 CREATE TABLE payments (
     id BIGSERIAL PRIMARY KEY,
-    player_id BIGINT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     transaction_id TEXT UNIQUE NOT NULL,
     amount INT NOT NULL,
     status TEXT NOT NULL CHECK (status IN ('completed', 'pending', 'failed')),
     payment_date TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX ON payments (player_id);
+CREATE INDEX ON payments (user_id);
 
 CREATE TABLE games (
     id BIGSERIAL PRIMARY KEY,
@@ -56,7 +49,7 @@ CREATE TABLE games (
 CREATE TABLE game_details (
   id BIGSERIAL PRIMARY KEY,
   game_id BIGINT NOT NULL REFERENCES games(id) ON DELETE CASCADE,
-  player_id BIGINT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   score INT NOT NULL DEFAULT 0,
-  CONSTRAINT unique_score UNIQUE NULLS NOT DISTINCT (game_id, player_id)
+  CONSTRAINT unique_score UNIQUE NULLS NOT DISTINCT (game_id, user_id)
 );

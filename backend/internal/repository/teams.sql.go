@@ -68,10 +68,9 @@ func (q *Queries) GetTeamById(ctx context.Context, id int64) (Team, error) {
 }
 
 const getTeamRoster = `-- name: GetTeamRoster :many
-SELECT t.id, t.name, p.user_id, u.first_name, u.last_name, p.id as player_id, p.jersey_number
+SELECT t.id, t.name, u.id as user_id, u.first_name, u.last_name, u.jersey_number
 FROM teams t
-LEFT JOIN players p on t.id = p.team_id
-LEFT JOIN users u on u.id = p.user_id
+LEFT JOIN users u on t.id = u.team_id
 WHERE t.id = $1
 ORDER BY t.id
 `
@@ -82,16 +81,14 @@ type GetTeamRosterRow struct {
 	UserID       pgtype.Int8 `json:"userId"`
 	FirstName    pgtype.Text `json:"firstName"`
 	LastName     pgtype.Text `json:"lastName"`
-	PlayerID     pgtype.Int8 `json:"playerId"`
 	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
 }
 
 // GetTeamRoster
 //
-//	SELECT t.id, t.name, p.user_id, u.first_name, u.last_name, p.id as player_id, p.jersey_number
+//	SELECT t.id, t.name, u.id as user_id, u.first_name, u.last_name, u.jersey_number
 //	FROM teams t
-//	LEFT JOIN players p on t.id = p.team_id
-//	LEFT JOIN users u on u.id = p.user_id
+//	LEFT JOIN users u on t.id = u.team_id
 //	WHERE t.id = $1
 //	ORDER BY t.id
 func (q *Queries) GetTeamRoster(ctx context.Context, id int64) ([]GetTeamRosterRow, error) {
@@ -109,7 +106,6 @@ func (q *Queries) GetTeamRoster(ctx context.Context, id int64) ([]GetTeamRosterR
 			&i.UserID,
 			&i.FirstName,
 			&i.LastName,
-			&i.PlayerID,
 			&i.JerseyNumber,
 		); err != nil {
 			return nil, err
@@ -192,12 +188,11 @@ func (q *Queries) GetTeamSchedule(ctx context.Context, homeTeamID int64) ([]GetT
 }
 
 const getTeamWithPlayers = `-- name: GetTeamWithPlayers :one
-SELECT t.id, t.name, p.user_id, u.first_name, u.last_name, p.id as player_id, p.jersey_number
-FROM players p
-INNER JOIN teams t on p.team_id = t.id
-INNER JOIN users u on u.id = p.user_id
-WHERE p.team_id = $1
-ORDER BY p.id
+SELECT t.id, t.name, u.id as user_id, u.first_name, u.last_name, u.jersey_number
+FROM users u
+INNER JOIN teams t on u.team_id = t.id
+WHERE u.team_id = $1
+ORDER BY u.id
 `
 
 type GetTeamWithPlayersRow struct {
@@ -206,18 +201,16 @@ type GetTeamWithPlayersRow struct {
 	UserID       int64       `json:"userId"`
 	FirstName    string      `json:"firstName"`
 	LastName     string      `json:"lastName"`
-	PlayerID     int64       `json:"playerId"`
 	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
 }
 
 // GetTeamWithPlayers
 //
-//	SELECT t.id, t.name, p.user_id, u.first_name, u.last_name, p.id as player_id, p.jersey_number
-//	FROM players p
-//	INNER JOIN teams t on p.team_id = t.id
-//	INNER JOIN users u on u.id = p.user_id
-//	WHERE p.team_id = $1
-//	ORDER BY p.id
+//	SELECT t.id, t.name, u.id as user_id, u.first_name, u.last_name, u.jersey_number
+//	FROM users u
+//	INNER JOIN teams t on u.team_id = t.id
+//	WHERE u.team_id = $1
+//	ORDER BY u.id
 func (q *Queries) GetTeamWithPlayers(ctx context.Context, teamID pgtype.Int8) (GetTeamWithPlayersRow, error) {
 	row := q.db.QueryRow(ctx, getTeamWithPlayers, teamID)
 	var i GetTeamWithPlayersRow
@@ -227,20 +220,18 @@ func (q *Queries) GetTeamWithPlayers(ctx context.Context, teamID pgtype.Int8) (G
 		&i.UserID,
 		&i.FirstName,
 		&i.LastName,
-		&i.PlayerID,
 		&i.JerseyNumber,
 	)
 	return i, err
 }
 
 const getTeamWithPlayersDetailed = `-- name: GetTeamWithPlayersDetailed :many
-SELECT t.id, t.name, t.created_at, t.updated_at, p.user_id, u.first_name, u.last_name, u.email, u.phone_number, 
-        p.id as player_id, p.fee_remainder, p.jersey_number
-FROM players p
-INNER JOIN teams t on p.team_id = t.id
-INNER JOIN users u on u.id = p.user_id
-WHERE p.team_id = $1
-ORDER BY p.id
+SELECT t.id, t.name, t.created_at, t.updated_at, u.id as user_id, u.first_name, u.last_name, u.email, u.phone_number, 
+        u.fee_remainder, u.jersey_number
+FROM users u
+INNER JOIN teams t on u.team_id = t.id
+WHERE u.team_id = $1
+ORDER BY u.id
 `
 
 type GetTeamWithPlayersDetailedRow struct {
@@ -253,20 +244,18 @@ type GetTeamWithPlayersDetailedRow struct {
 	LastName     string           `json:"lastName"`
 	Email        string           `json:"email"`
 	PhoneNumber  pgtype.Text      `json:"phoneNumber"`
-	PlayerID     int64            `json:"playerId"`
 	FeeRemainder int32            `json:"feeRemainder"`
 	JerseyNumber pgtype.Int4      `json:"jerseyNumber"`
 }
 
 // GetTeamWithPlayersDetailed
 //
-//	SELECT t.id, t.name, t.created_at, t.updated_at, p.user_id, u.first_name, u.last_name, u.email, u.phone_number,
-//	        p.id as player_id, p.fee_remainder, p.jersey_number
-//	FROM players p
-//	INNER JOIN teams t on p.team_id = t.id
-//	INNER JOIN users u on u.id = p.user_id
-//	WHERE p.team_id = $1
-//	ORDER BY p.id
+//	SELECT t.id, t.name, t.created_at, t.updated_at, u.id as user_id, u.first_name, u.last_name, u.email, u.phone_number,
+//	        u.fee_remainder, u.jersey_number
+//	FROM users u
+//	INNER JOIN teams t on u.team_id = t.id
+//	WHERE u.team_id = $1
+//	ORDER BY u.id
 func (q *Queries) GetTeamWithPlayersDetailed(ctx context.Context, teamID pgtype.Int8) ([]GetTeamWithPlayersDetailedRow, error) {
 	rows, err := q.db.Query(ctx, getTeamWithPlayersDetailed, teamID)
 	if err != nil {
@@ -286,7 +275,6 @@ func (q *Queries) GetTeamWithPlayersDetailed(ctx context.Context, teamID pgtype.
 			&i.LastName,
 			&i.Email,
 			&i.PhoneNumber,
-			&i.PlayerID,
 			&i.FeeRemainder,
 			&i.JerseyNumber,
 		); err != nil {
@@ -335,10 +323,9 @@ func (q *Queries) ListTeams(ctx context.Context) ([]Team, error) {
 }
 
 const listTeamsWithPlayers = `-- name: ListTeamsWithPlayers :many
-SELECT t.id, t.name, p.user_id, u.first_name, u.last_name, p.id as player_id, p.jersey_number
+SELECT t.id, t.name, u.id as user_id, u.first_name, u.last_name, u.jersey_number
 FROM teams t
-LEFT JOIN players p on t.id = p.team_id
-LEFT JOIN users u on u.id = p.user_id
+LEFT JOIN users u on t.id = u.team_id
 ORDER BY t.id
 `
 
@@ -348,16 +335,14 @@ type ListTeamsWithPlayersRow struct {
 	UserID       pgtype.Int8 `json:"userId"`
 	FirstName    pgtype.Text `json:"firstName"`
 	LastName     pgtype.Text `json:"lastName"`
-	PlayerID     pgtype.Int8 `json:"playerId"`
 	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
 }
 
 // ListTeamsWithPlayers
 //
-//	SELECT t.id, t.name, p.user_id, u.first_name, u.last_name, p.id as player_id, p.jersey_number
+//	SELECT t.id, t.name, u.id as user_id, u.first_name, u.last_name, u.jersey_number
 //	FROM teams t
-//	LEFT JOIN players p on t.id = p.team_id
-//	LEFT JOIN users u on u.id = p.user_id
+//	LEFT JOIN users u on t.id = u.team_id
 //	ORDER BY t.id
 func (q *Queries) ListTeamsWithPlayers(ctx context.Context) ([]ListTeamsWithPlayersRow, error) {
 	rows, err := q.db.Query(ctx, listTeamsWithPlayers)
@@ -374,7 +359,6 @@ func (q *Queries) ListTeamsWithPlayers(ctx context.Context) ([]ListTeamsWithPlay
 			&i.UserID,
 			&i.FirstName,
 			&i.LastName,
-			&i.PlayerID,
 			&i.JerseyNumber,
 		); err != nil {
 			return nil, err
@@ -388,11 +372,10 @@ func (q *Queries) ListTeamsWithPlayers(ctx context.Context) ([]ListTeamsWithPlay
 }
 
 const listTeamsWithPlayersDetailed = `-- name: ListTeamsWithPlayersDetailed :many
-SELECT t.id, t.name, t.created_at, t.updated_at, p.user_id, u.first_name, u.last_name, u.email, u.phone_number, 
-        p.id as player_id, p.fee_remainder, p.jersey_number
+SELECT t.id, t.name, t.created_at, t.updated_at, u.id as user_id, u.first_name, u.last_name, u.email, u.phone_number, 
+        u.fee_remainder, u.jersey_number
 FROM teams t
-LEFT JOIN players p on t.id = p.team_id
-LEFT JOIN users u on u.id = p.user_id
+LEFT JOIN users u on t.id = u.team_id
 ORDER BY t.id
 `
 
@@ -406,18 +389,16 @@ type ListTeamsWithPlayersDetailedRow struct {
 	LastName     pgtype.Text      `json:"lastName"`
 	Email        pgtype.Text      `json:"email"`
 	PhoneNumber  pgtype.Text      `json:"phoneNumber"`
-	PlayerID     pgtype.Int8      `json:"playerId"`
 	FeeRemainder pgtype.Int4      `json:"feeRemainder"`
 	JerseyNumber pgtype.Int4      `json:"jerseyNumber"`
 }
 
 // ListTeamsWithPlayersDetailed
 //
-//	SELECT t.id, t.name, t.created_at, t.updated_at, p.user_id, u.first_name, u.last_name, u.email, u.phone_number,
-//	        p.id as player_id, p.fee_remainder, p.jersey_number
+//	SELECT t.id, t.name, t.created_at, t.updated_at, u.id as user_id, u.first_name, u.last_name, u.email, u.phone_number,
+//	        u.fee_remainder, u.jersey_number
 //	FROM teams t
-//	LEFT JOIN players p on t.id = p.team_id
-//	LEFT JOIN users u on u.id = p.user_id
+//	LEFT JOIN users u on t.id = u.team_id
 //	ORDER BY t.id
 func (q *Queries) ListTeamsWithPlayersDetailed(ctx context.Context) ([]ListTeamsWithPlayersDetailedRow, error) {
 	rows, err := q.db.Query(ctx, listTeamsWithPlayersDetailed)
@@ -438,7 +419,6 @@ func (q *Queries) ListTeamsWithPlayersDetailed(ctx context.Context) ([]ListTeams
 			&i.LastName,
 			&i.Email,
 			&i.PhoneNumber,
-			&i.PlayerID,
 			&i.FeeRemainder,
 			&i.JerseyNumber,
 		); err != nil {
