@@ -64,12 +64,12 @@ function calculatePlayerStats(stats: PlayerStat[]): Map<number, PlayerStats> {
     const playerStatsMap = new Map<number, { games: Set<number>; totalPoints: number }>();
 
     for (const stat of stats) {
-        const existing = playerStatsMap.get(stat.playerId);
+        const existing = playerStatsMap.get(stat.userId);
         if (existing) {
             existing.games.add(stat.gameId);
             existing.totalPoints += stat.score;
         } else {
-            playerStatsMap.set(stat.playerId, {
+            playerStatsMap.set(stat.userId, {
                 games: new Set([stat.gameId]),
                 totalPoints: stat.score,
             });

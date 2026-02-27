@@ -148,7 +148,7 @@ interface Props {
 // ─── Local Player Score Type ──────────────────────────────────────────────────
 
 interface LocalPlayerScore {
-  playerId: number;
+  userId: number;
   firstName: string;
   lastName: string;
   jerseyNumber?: number;
@@ -281,14 +281,14 @@ export default function GameManagementModal(props: Props): JSX.Element {
       const existingAwayStats = game.awayStats ?? [];
 
       // Create maps for quick lookup
-      const homeStatsMap = new Map(existingHomeStats.map((s) => [s.playerId, s]));
-      const awayStatsMap = new Map(existingAwayStats.map((s) => [s.playerId, s]));
+      const homeStatsMap = new Map(existingHomeStats.map((s) => [s.userId, s]));
+      const awayStatsMap = new Map(existingAwayStats.map((s) => [s.userId, s]));
 
       // Build home player scores
       const homePScores: LocalPlayerScore[] = homeR.map((p) => {
-        const stat = homeStatsMap.get(p.id);
+        const stat = homeStatsMap.get(p.userId);
         return {
-          playerId: p.id,
+          userId: p.userId,
           firstName: p.firstName,
           lastName: p.lastName,
           jerseyNumber: p.jerseyNumber,
@@ -300,9 +300,9 @@ export default function GameManagementModal(props: Props): JSX.Element {
 
       // Build away player scores
       const awayPScores: LocalPlayerScore[] = awayR.map((p) => {
-        const stat = awayStatsMap.get(p.id);
+        const stat = awayStatsMap.get(p.userId);
         return {
-          playerId: p.id,
+          userId: p.userId,
           firstName: p.firstName,
           lastName: p.lastName,
           jerseyNumber: p.jerseyNumber,
@@ -334,11 +334,11 @@ export default function GameManagementModal(props: Props): JSX.Element {
   };
 
   // ── Update player score ──────────────────────────────────────────────────
-  const updatePlayerScore = (team: 'home' | 'away', playerId: number, score: number) => {
+  const updatePlayerScore = (team: 'home' | 'away', userId: number, score: number) => {
     const setter = team === 'home' ? setHomePlayerScores : setAwayPlayerScores;
     setter((prev) =>
       prev.map((p) =>
-        p.playerId === playerId ? { ...p, score, dirty: true } : p
+        p.userId === userId ? { ...p, score, dirty: true } : p
       )
     );
   };
@@ -371,20 +371,20 @@ export default function GameManagementModal(props: Props): JSX.Element {
             // Update existing
             await updateGameDetail(p.detailId, {
               gameId: game.id,
-              playerId: p.playerId,
+              userId: p.userId,
               score: p.score,
             });
           } else {
             // Create new
             const created = await createGameDetail({
               gameId: game.id,
-              playerId: p.playerId,
+              userId: p.userId,
               score: p.score,
             });
             // Update local state with new detailId
             setHomePlayerScores((prev) =>
               prev.map((ps) =>
-                ps.playerId === p.playerId ? { ...ps, detailId: created.id, dirty: false } : ps
+                ps.userId === p.userId ? { ...ps, detailId: created.id, dirty: false } : ps
               )
             );
           }
@@ -393,7 +393,7 @@ export default function GameManagementModal(props: Props): JSX.Element {
           await deleteGameDetail(p.detailId);
           setHomePlayerScores((prev) =>
             prev.map((ps) =>
-              ps.playerId === p.playerId ? { ...ps, detailId: undefined, dirty: false } : ps
+              ps.userId === p.userId ? { ...ps, detailId: undefined, dirty: false } : ps
             )
           );
         }
@@ -405,18 +405,18 @@ export default function GameManagementModal(props: Props): JSX.Element {
           if (p.detailId) {
             await updateGameDetail(p.detailId, {
               gameId: game.id,
-              playerId: p.playerId,
+              userId: p.userId,
               score: p.score,
             });
           } else {
             const created = await createGameDetail({
               gameId: game.id,
-              playerId: p.playerId,
+              userId: p.userId,
               score: p.score,
             });
             setAwayPlayerScores((prev) =>
               prev.map((ps) =>
-                ps.playerId === p.playerId ? { ...ps, detailId: created.id, dirty: false } : ps
+                ps.userId === p.userId ? { ...ps, detailId: created.id, dirty: false } : ps
               )
             );
           }
@@ -424,7 +424,7 @@ export default function GameManagementModal(props: Props): JSX.Element {
           await deleteGameDetail(p.detailId);
           setAwayPlayerScores((prev) =>
             prev.map((ps) =>
-              ps.playerId === p.playerId ? { ...ps, detailId: undefined, dirty: false } : ps
+              ps.userId === p.userId ? { ...ps, detailId: undefined, dirty: false } : ps
             )
           );
         }
@@ -1525,13 +1525,13 @@ export default function GameManagementModal(props: Props): JSX.Element {
                                     <span class="gmm-player-name">
                                       {player.firstName} {player.lastName}
                                     </span>
-                                    <input
+                                     <input
                                       type="number"
                                       class="gmm-player-score-input"
                                       min="0"
                                       value={player.score}
                                       onInput={(e) =>
-                                        updatePlayerScore('home', player.playerId, Math.max(0, parseInt(e.currentTarget.value) || 0))
+                                        updatePlayerScore('home', player.userId, Math.max(0, parseInt(e.currentTarget.value) || 0))
                                       }
                                     />
                                   </div>
@@ -1563,13 +1563,13 @@ export default function GameManagementModal(props: Props): JSX.Element {
                                     <span class="gmm-player-name">
                                       {player.firstName} {player.lastName}
                                     </span>
-                                    <input
+                                     <input
                                       type="number"
                                       class="gmm-player-score-input"
                                       min="0"
                                       value={player.score}
                                       onInput={(e) =>
-                                        updatePlayerScore('away', player.playerId, Math.max(0, parseInt(e.currentTarget.value) || 0))
+                                        updatePlayerScore('away', player.userId, Math.max(0, parseInt(e.currentTarget.value) || 0))
                                       }
                                     />
                                   </div>
