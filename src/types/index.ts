@@ -6,7 +6,7 @@ export interface Team {
   updatedAt: string;
 }
 
-export type GameStatus = 'completed' | 'scheduled';
+export type GameStatus = 'completed' | 'scheduled' | 'in_progress';
 
 export interface PlayerStat {
   id: number;
@@ -183,4 +183,76 @@ export interface AdminPayment {
   amount: number;
   status: PaymentStatus;
   paymentDate: string;
+}
+
+// ─── Game Admin Types ─────────────────────────────────────────────────────────
+
+/**
+ * Extended game record with team names for admin display.
+ * Returned by GET /game?include=teams,stats
+ */
+export interface AdminGame extends Game {
+  homeTeamName?: string;
+  awayTeamName?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+/**
+ * Payload for updating a game (PUT /game/:id).
+ * All fields required for full replacement.
+ */
+export interface UpdateGamePayload {
+  homeTeamId: number;
+  awayTeamId: number;
+  gameTime: string;
+  homeScore: number;
+  awayScore: number;
+  status: GameStatus;
+}
+
+/**
+ * Payload for partial game update (PATCH /game/:id).
+ * Only provided fields are updated.
+ */
+export interface PatchGamePayload {
+  homeTeamId?: number;
+  awayTeamId?: number;
+  gameTime?: string;
+  homeScore?: number;
+  awayScore?: number;
+  status?: GameStatus;
+}
+
+/**
+ * Game detail (player stat) record.
+ * Represents a single player's score contribution in a game.
+ */
+export interface GameDetail {
+  id: number;
+  gameId: number;
+  playerId: number;
+  score: number;
+  teamId?: number;
+  firstName?: string;
+  lastName?: string;
+  jerseyNumber?: number;
+}
+
+/**
+ * Payload for creating a game detail (POST /game-detail).
+ */
+export interface CreateGameDetailPayload {
+  gameId: number;
+  playerId: number;
+  score: number;
+}
+
+/**
+ * Payload for updating a game detail (PATCH /game-detail/:id).
+ */
+export interface UpdateGameDetailPayload {
+  gameId: number;
+  playerId: number;
+  score: number;
 }
