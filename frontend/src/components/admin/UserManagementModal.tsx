@@ -443,7 +443,7 @@ export default function UserManagementModal(props: Props): JSX.Element {
           color: #d4b93f;
         }
 
-        .umm-role-normal {
+        .umm-role-player {
           background: rgba(255, 255, 255, 0.05);
           border: 1px solid rgba(255, 255, 255, 0.1);
           color: rgba(255, 255, 255, 0.4);
@@ -792,7 +792,7 @@ export default function UserManagementModal(props: Props): JSX.Element {
                                                             <div class="umm-user-name">{user.firstName} {user.lastName}</div>
                                                             <div class="umm-user-meta">{user.email}</div>
                                                         </div>
-                                                        <span class={`umm-role-badge ${user.role === 'admin' ? 'umm-role-admin' : 'umm-role-normal'}`}>
+                                                        <span class={`umm-role-badge ${user.role === 'admin' ? 'umm-role-admin' : 'umm-role-player'}`}>
                                                             {user.role}
                                                         </span>
                                                         <div class="umm-row-chevron"><IconChevronRight /></div>
@@ -825,7 +825,7 @@ export default function UserManagementModal(props: Props): JSX.Element {
                                                         <div class="umm-profile-id">ID #{user.id}</div>
                                                     </div>
                                                     <span
-                                                        class={`umm-role-badge ${user.role === 'admin' ? 'umm-role-admin' : 'umm-role-normal'}`}
+                                                        class={`umm-role-badge ${user.role === 'admin' ? 'umm-role-admin' : 'umm-role-player'}`}
                                                         style="margin-left: auto; align-self: flex-start;"
                                                     >
                                                         {user.role}

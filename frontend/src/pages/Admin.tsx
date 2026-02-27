@@ -88,7 +88,6 @@ interface Section {
 const sections: Section[] = [
     { label: 'User Management', description: 'View, edit, and manage user accounts and roles', icon: IconUsers },
     { label: 'Team Management', description: 'Create and edit teams, assign rosters', icon: IconTrophy },
-    { label: 'League Settings', description: 'Configure season parameters and league-wide rules', icon: IconSettings },
 ];
 
 // ─── Component ────────────────────────────────────────────────────────────────
