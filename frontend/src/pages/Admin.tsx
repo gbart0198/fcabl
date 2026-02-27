@@ -3,6 +3,7 @@ import { useNavigate } from '@solidjs/router';
 import { useAuth } from '@/store/auth';
 import TeamManagementModal from '@/components/admin/TeamManagementModal';
 import UserManagementModal from '@/components/admin/UserManagementModal';
+import GameManagementModal from '@/components/admin/GameManagementModal';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -85,7 +86,6 @@ interface Section {
 
 const sections: Section[] = [
   { label: 'User Management',  description: 'View, edit, and manage user accounts and roles',      icon: IconUsers    },
-  { label: 'Game Management',  description: 'Schedule games, enter scores, and manage results',    icon: IconCalendar },
   { label: 'Team Management',  description: 'Create and edit teams, assign rosters',               icon: IconTrophy   },
   { label: 'League Settings',  description: 'Configure season parameters and league-wide rules',   icon: IconSettings },
 ];
@@ -99,6 +99,7 @@ const Admin: Component = () => {
   const navigate = useNavigate();
   const [showTeamModal, setShowTeamModal] = createSignal(false);
   const [showUserModal, setShowUserModal] = createSignal(false);
+  const [showGameModal, setShowGameModal] = createSignal(false);
 
   createEffect(() => {
     if (auth.isAuthLoading()) return;
@@ -314,6 +315,112 @@ const Admin: Component = () => {
           margin-right: 0.5rem;
           flex-shrink: 0;
         }
+
+        /* ── Featured Action Card (Game Management) ── */
+        .admin-featured-card {
+          background: linear-gradient(135deg, rgba(212, 185, 63, 0.08) 0%, rgba(212, 185, 63, 0.02) 100%);
+          border: 1px solid rgba(212, 185, 63, 0.2);
+          border-radius: 20px;
+          padding: 2rem 2.25rem;
+          margin-bottom: 2.5rem;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .admin-featured-card::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          right: 0;
+          width: 200px;
+          height: 200px;
+          background: radial-gradient(circle, rgba(212, 185, 63, 0.1) 0%, transparent 70%);
+          pointer-events: none;
+        }
+
+        .admin-featured-card:hover {
+          background: linear-gradient(135deg, rgba(212, 185, 63, 0.12) 0%, rgba(212, 185, 63, 0.04) 100%);
+          border-color: rgba(212, 185, 63, 0.35);
+          transform: translateY(-2px);
+          box-shadow: 0 8px 32px rgba(212, 185, 63, 0.15);
+        }
+
+        .admin-featured-header {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          margin-bottom: 1rem;
+        }
+
+        .admin-featured-icon {
+          width: 56px;
+          height: 56px;
+          border-radius: 14px;
+          background: rgba(212, 185, 63, 0.15);
+          border: 1px solid rgba(212, 185, 63, 0.25);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #d4b93f;
+        }
+
+        .admin-featured-icon svg {
+          width: 28px;
+          height: 28px;
+        }
+
+        .admin-featured-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          background: rgba(212, 185, 63, 0.15);
+          border: 1px solid rgba(212, 185, 63, 0.3);
+          color: #d4b93f;
+          border-radius: 6px;
+          padding: 0.3rem 0.65rem;
+          font-size: 0.68rem;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+        }
+
+        .admin-featured-title {
+          font-family: 'Barlow Condensed', sans-serif;
+          font-size: 1.65rem;
+          font-weight: 800;
+          letter-spacing: 0.03em;
+          text-transform: uppercase;
+          color: #ffffff;
+          margin-bottom: 0.4rem;
+        }
+
+        .admin-featured-desc {
+          font-size: 0.95rem;
+          color: rgba(255, 255, 255, 0.5);
+          line-height: 1.5;
+          max-width: 500px;
+        }
+
+        .admin-featured-cta {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          margin-top: 1.25rem;
+          padding: 0.65rem 1.25rem;
+          background: #d4b93f;
+          border-radius: 10px;
+          color: #000;
+          font-size: 0.85rem;
+          font-weight: 700;
+          letter-spacing: 0.02em;
+          transition: background 0.15s ease;
+        }
+
+        .admin-featured-card:hover .admin-featured-cta {
+          background: #e5ca50;
+        }
       `}</style>
 
       <div class="admin-page">
@@ -349,6 +456,27 @@ const Admin: Component = () => {
               </div>
             )}
           </For>
+        </div>
+
+        {/* ── Featured: Game Management ─────────────────────────────────── */}
+        <div class="admin-featured-card" onClick={() => setShowGameModal(true)}>
+          <div class="admin-featured-header">
+            <div class="admin-featured-icon">
+              <IconCalendar />
+            </div>
+            <div class="admin-featured-badge">
+              <IconActivity />
+              Primary Action
+            </div>
+          </div>
+          <div class="admin-featured-title">Game Management</div>
+          <div class="admin-featured-desc">
+            Enter game scores, update player statistics, reschedule games, and manage all league game results from one central location.
+          </div>
+          <div class="admin-featured-cta">
+            Manage Games
+            <IconChevronRight />
+          </div>
         </div>
 
         {/* ── Management Sections ──────────────────────────────────────── */}
@@ -387,6 +515,10 @@ const Admin: Component = () => {
 
         <Show when={showUserModal()}>
           <UserManagementModal onClose={() => setShowUserModal(false)} />
+        </Show>
+
+        <Show when={showGameModal()}>
+          <GameManagementModal onClose={() => setShowGameModal(false)} />
         </Show>
 
       </div>
