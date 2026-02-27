@@ -33,7 +33,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	gameH := handlers.NewGameHandler(services.Game)
 	teamH := handlers.NewTeamHandler(services.Team)
 	gameDetailsH := handlers.NewGameDetailHandler(services.GameDetail)
-	playerH := handlers.NewPlayerHandler(services.Player)
 	paymentH := handlers.NewPaymentHandler(services.Payment)
 	authH := handlers.NewAuthHandler(services.Auth, services.User, cfg)
 
@@ -47,10 +46,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		})
 	})
 
-	publicPlayer := public.Group("/player")
-	{
-		publicPlayer.GET("/", playerH.ListPlayers)
-	}
 	publicGame := public.Group("/game")
 	{
 		publicGame.GET("", gameH.ListGames)
@@ -99,13 +94,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		authorizedUserGroup.PATCH("/:id", userH.PartialUpdateUser)
 	}
 
-	protectedPlayer := protected.Group("/player")
-	{
-		protectedPlayer.POST("", playerH.CreatePlayer)    // need to verify that userId in request matches JWT or
-		protectedPlayer.PUT("/:id", playerH.UpdatePlayer) // user is an admin
-		protectedPlayer.DELETE("/:id", playerH.DeletePlayer)
-	}
-
 	protectedTeam := protected.Group("/team")
 	{
 		protectedTeam.POST("", teamH.CreateTeam)
@@ -122,13 +110,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	{
 		adminUserGroup.GET("", userH.ListUsers)
 		adminUserGroup.DELETE("/:id", userH.DeleteUser)
-	}
-
-	adminPlayer := admin.Group("/player")
-	{
-		adminPlayer.GET("/:id", playerH.GetPlayer)
-		adminPlayer.PATCH("/:id/team", playerH.UpdatePlayerTeam)
-		adminPlayer.PATCH("/:id/registration-fee", playerH.UpdatePlayerRegistrationStatus)
 	}
 
 	adminGameGroup := admin.Group("/game")

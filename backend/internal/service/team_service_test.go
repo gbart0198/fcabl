@@ -45,7 +45,7 @@ func (m *MockTeamRepo) GetTeam(ctx context.Context, teamID int64, includes []str
 		return models.TeamResponse{
 			ID:      teamID,
 			Name:    "Test Team",
-			Players: []models.PlayerResponse{},
+			Players: []models.UserResponse{},
 		}, nil
 	}
 	return m.mockTeamDetailedResponse, nil
@@ -59,7 +59,7 @@ func (m *MockTeamRepo) GetTeamWithPlayers(ctx context.Context, teamID int64) (mo
 	return models.TeamResponse{
 		ID:      teamID,
 		Name:    "Test Team",
-		Players: []models.PlayerResponse{},
+		Players: []models.UserResponse{},
 	}, nil
 }
 
@@ -93,12 +93,12 @@ func (m *MockTeamRepo) GetTeamSchedule(ctx context.Context, teamID int64) ([]mod
 	return []models.GameResponse{}, nil
 }
 
-func (m *MockTeamRepo) GetTeamRoster(ctx context.Context, teamID int64) ([]models.PlayerResponse, error) {
+func (m *MockTeamRepo) GetTeamRoster(ctx context.Context, teamID int64) ([]models.UserResponse, error) {
 	m.lastTeamID = teamID
 	if m.mockErr != nil {
 		return nil, m.mockErr
 	}
-	return []models.PlayerResponse{}, nil
+	return []models.UserResponse{}, nil
 }
 
 // Helper functions to create mock data
@@ -129,12 +129,11 @@ func createMockTeamWithPlayersResponse(id int64) models.TeamResponse {
 		Name:      "Test Team",
 		CreatedAt: &now,
 		UpdatedAt: &now,
-		Players: []models.PlayerResponse{
+		Players: []models.UserResponse{
 			{
 				ID:        int64(id + 100),
-				UserID:    int64(id + 200),
-				FirstName: &fn,
-				LastName:  &ln,
+				FirstName: fn,
+				LastName:  ln,
 			},
 		},
 	}

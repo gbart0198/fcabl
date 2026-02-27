@@ -21,21 +21,21 @@ INSERT INTO teams (name, created_at, updated_at) VALUES
 -- Password hash is bcrypt hash of "password123" for all test users
 INSERT INTO users (email, phone_number, password_hash, first_name, last_name, role, fee_remainder, team_id, jersey_number, created_at, updated_at) VALUES
 ('admin@fcabl.com',              '555-0100', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Admin',    'User',      'admin',  15000, NULL, NULL, '2024-01-01 10:00:00', '2024-01-01 10:00:00'),
-('john.smith@email.com',         '555-0101', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'John',     'Smith',     'normal', 2500,  1,    7,    '2024-01-05 09:30:00', '2024-01-15 10:00:00'),
-('sarah.jones@email.com',        '555-0102', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Sarah',    'Jones',     'normal', 2500,  1,    12,   '2024-01-05 10:15:00', '2024-01-15 10:00:00'),
-('mike.wilson@email.com',        '555-0103', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Mike',     'Wilson',    'normal', 2500,  1,    NULL, '2024-01-06 11:20:00', '2024-01-06 11:20:00'),
-('emily.brown@email.com',        '555-0104', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Emily',    'Brown',     'normal', 2500,  2,    23,   '2024-01-06 14:45:00', '2024-01-15 10:00:00'),
-('david.lee@email.com',          '555-0105', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'David',    'Lee',       'normal', 2500,  2,    5,    '2024-01-07 08:00:00', '2024-01-15 10:00:00'),
-('jessica.davis@email.com',      '555-0106', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Jessica',  'Davis',     'normal', 2500,  2,    NULL, '2024-01-07 09:30:00', '2024-01-07 09:30:00'),
-('chris.martin@email.com',       '555-0107', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Chris',    'Martin',    'normal', 2500,  3,    18,   '2024-01-08 10:00:00', '2024-01-15 10:00:00'),
-('amanda.taylor@email.com',      '555-0108', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Amanda',   'Taylor',    'normal', 2500,  3,    9,    '2024-01-08 11:15:00', '2024-01-15 10:00:00'),
-('james.anderson@email.com',     '555-0109', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'James',    'Anderson',  'normal', 2500,  4,    14,   '2024-01-09 13:00:00', '2024-01-15 10:00:00'),
-('lisa.thomas@email.com',        '555-0110', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Lisa',     'Thomas',    'normal', 2500,  4,    NULL, '2024-01-09 14:30:00', '2024-01-09 14:30:00'),
-('robert.garcia@email.com',      '555-0111', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Robert',   'Garcia',    'normal', 2500,  5,    3,    '2024-01-10 09:00:00', '2024-01-15 10:00:00'),
-('michelle.rodriguez@email.com', '555-0112', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Michelle', 'Rodriguez', 'normal', 2500,  5,    21,   '2024-01-10 10:45:00', '2024-01-15 10:00:00'),
-('kevin.martinez@email.com',     '555-0113', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Kevin',    'Martinez',  'normal', 2500,  6,    10,   '2024-01-11 08:30:00', '2024-01-15 10:00:00'),
-('nicole.hernandez@email.com',   '555-0114', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Nicole',   'Hernandez', 'normal', 2500,  6,    NULL, '2024-01-11 11:00:00', '2024-01-11 11:00:00'),
-('daniel.moore@email.com',       '555-0115', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Daniel',   'Moore',     'normal', 2500,  NULL, NULL, '2024-01-12 09:15:00', '2024-01-12 09:15:00');
+('john.smith@email.com',         '555-0101', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'John',     'Smith',     'player', 2500,  1,    7,    '2024-01-05 09:30:00', '2024-01-15 10:00:00'),
+('sarah.jones@email.com',        '555-0102', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Sarah',    'Jones',     'player', 2500,  1,    12,   '2024-01-05 10:15:00', '2024-01-15 10:00:00'),
+('mike.wilson@email.com',        '555-0103', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Mike',     'Wilson',    'player', 2500,  1,    NULL, '2024-01-06 11:20:00', '2024-01-06 11:20:00'),
+('emily.brown@email.com',        '555-0104', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Emily',    'Brown',     'player', 2500,  2,    23,   '2024-01-06 14:45:00', '2024-01-15 10:00:00'),
+('david.lee@email.com',          '555-0105', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'David',    'Lee',       'player', 2500,  2,    5,    '2024-01-07 08:00:00', '2024-01-15 10:00:00'),
+('jessica.davis@email.com',      '555-0106', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Jessica',  'Davis',     'player', 2500,  2,    NULL, '2024-01-07 09:30:00', '2024-01-07 09:30:00'),
+('chris.martin@email.com',       '555-0107', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Chris',    'Martin',    'player', 2500,  3,    18,   '2024-01-08 10:00:00', '2024-01-15 10:00:00'),
+('amanda.taylor@email.com',      '555-0108', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Amanda',   'Taylor',    'player', 2500,  3,    9,    '2024-01-08 11:15:00', '2024-01-15 10:00:00'),
+('james.anderson@email.com',     '555-0109', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'James',    'Anderson',  'player', 2500,  4,    14,   '2024-01-09 13:00:00', '2024-01-15 10:00:00'),
+('lisa.thomas@email.com',        '555-0110', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Lisa',     'Thomas',    'player', 2500,  4,    NULL, '2024-01-09 14:30:00', '2024-01-09 14:30:00'),
+('robert.garcia@email.com',      '555-0111', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Robert',   'Garcia',    'player', 2500,  5,    3,    '2024-01-10 09:00:00', '2024-01-15 10:00:00'),
+('michelle.rodriguez@email.com', '555-0112', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Michelle', 'Rodriguez', 'player', 2500,  5,    21,   '2024-01-10 10:45:00', '2024-01-15 10:00:00'),
+('kevin.martinez@email.com',     '555-0113', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Kevin',    'Martinez',  'player', 2500,  6,    10,   '2024-01-11 08:30:00', '2024-01-15 10:00:00'),
+('nicole.hernandez@email.com',   '555-0114', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Nicole',   'Hernandez', 'player', 2500,  6,    NULL, '2024-01-11 11:00:00', '2024-01-11 11:00:00'),
+('daniel.moore@email.com',       '555-0115', '$2a$10$rQ4hZKJ3YnZZHlDMKJ6j2eXqZ4vN7nwQHLdOZ3LxJxVfKJ3Y5Z6YO', 'Daniel',   'Moore',     'player', 2500,  NULL, NULL, '2024-01-12 09:15:00', '2024-01-12 09:15:00');
 
 ---------------------------------------------------
 -- 3. PAYMENTS (Transaction Records)

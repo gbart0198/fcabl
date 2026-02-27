@@ -36,30 +36,6 @@ type UpdateUserPasswordRequest struct {
 	Password string `json:"password" binding:"required,min=1" example:"newpassword123"`
 }
 
-type CreatePlayerRequest struct {
-	UserID       int64       `json:"userId" binding:"required"`
-	TeamID       pgtype.Int8 `json:"teamId" binding:"required"`
-	FeeRemainder int32       `json:"feeRemainder" binding:"required"`
-	JerseyNumber pgtype.Int4 `json:"jerseyNumber" binding:"required"`
-}
-
-type UpdatePlayerRequest struct {
-	ID           int64       `json:"id" binding:"required"`
-	TeamID       pgtype.Int8 `json:"teamId" binding:"required"`
-	FeeRemainder int32       `json:"registrationFeeDue" binding:"required"`
-	JerseyNumber pgtype.Int4 `json:"jerseyNumber" binding:"required"`
-}
-
-type UpdatePlayerTeamRequest struct {
-	ID     int64       `json:"id" binding:"required"`
-	TeamID pgtype.Int8 `json:"teamId" binding:"required"`
-}
-
-type UpdatePlayerRegistrationFeeRequest struct {
-	ID           int64 `json:"id" binding:"required"`
-	FeeRemainder int32 `json:"feeRemainder" binding:"required"`
-}
-
 // Game request models
 type CreateGameWithoutScoreRequest struct {
 	HomeTeamID int64            `json:"homeTeamId" binding:"required"`
@@ -132,30 +108,16 @@ type PartialUpdateTeamRequest struct {
 }
 
 type TeamWithPlayers struct {
-	ID            int64                 `json:"id"`
-	Name          string                `json:"name"`
-	Wins          int32                 `json:"wins"`
-	Losses        int32                 `json:"losses"`
-	Draws         int32                 `json:"draws"`
-	PointsFor     int32                 `json:"pointsFor"`
-	PointsAgainst int32                 `json:"pointsAgainst"`
-	CreatedAt     pgtype.Timestamp      `json:"createdAt"`
-	UpdatedAt     pgtype.Timestamp      `json:"updatedAt"`
-	Players       []PlayerSimpleDetails `json:"players"`
-}
-
-type PlayerSimpleDetails struct {
-	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
-	FirstName    string      `json:"firstName"`
-	LastName     string      `json:"lastName"`
-}
-
-type PlayerGameStats struct {
-	UserID          int64       `json:"userId"`
-	PlayerFirstName string      `json:"playerFirstName"`
-	PlayerLastName  string      `json:"playerLastName"`
-	Number          pgtype.Int4 `json:"number"`
-	Score           int32       `json:"score"`
+	ID            int64            `json:"id"`
+	Name          string           `json:"name"`
+	Wins          int32            `json:"wins"`
+	Losses        int32            `json:"losses"`
+	Draws         int32            `json:"draws"`
+	PointsFor     int32            `json:"pointsFor"`
+	PointsAgainst int32            `json:"pointsAgainst"`
+	CreatedAt     pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt     pgtype.Timestamp `json:"updatedAt"`
+	Players       []UserResponse   `json:"players"`
 }
 
 type GameOptionsParams struct {
