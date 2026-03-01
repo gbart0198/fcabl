@@ -1,0 +1,22 @@
+info:
+  name: Partial Update User
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{env-url}}{{path}}/:id"
+  body:
+    type: json
+    data: |-
+      {
+        "firstName": "Jane",
+        "role": "admin"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
