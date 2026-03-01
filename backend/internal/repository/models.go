@@ -27,6 +27,18 @@ type GameDetail struct {
 	Score  int32 `json:"score"`
 }
 
+type GamesHistory struct {
+	ID         int64            `json:"id"`
+	HomeTeamID pgtype.Int8      `json:"homeTeamId"`
+	AwayTeamID pgtype.Int8      `json:"awayTeamId"`
+	HomeScore  int32            `json:"homeScore"`
+	AwayScore  int32            `json:"awayScore"`
+	GameTime   pgtype.Timestamp `json:"gameTime"`
+	CreatedAt  pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt  pgtype.Timestamp `json:"updatedAt"`
+	Status     pgtype.Text      `json:"status"`
+}
+
 type PasswordResetToken struct {
 	ID        int64            `json:"id"`
 	UserID    int64            `json:"userId"`

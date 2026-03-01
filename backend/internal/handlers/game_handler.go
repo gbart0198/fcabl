@@ -150,3 +150,23 @@ func (h *GameHandler) DeleteGame(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"data": gameID})
 }
+
+func (h *GameHandler) BackupGames(c *gin.Context) {
+	err := h.service.BackupGames(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to backup games"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Games backed up successfully"})
+}
+
+func (h *GameHandler) DeleteAllGames(c *gin.Context) {
+	err := h.service.DeleteAllGames(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete all games"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "All games deleted successfully"})
+}
