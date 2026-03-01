@@ -16,6 +16,8 @@ type GameService interface {
 	UpdateGame(ctx context.Context, gameID int64, game models.UpdateGameRequest) error
 	PartialUpdateGame(ctx context.Context, gameID int64, game models.PartialUpdateGameRequest) error
 	DeleteGame(ctx context.Context, gameID int64) error
+	BackupGames(ctx context.Context) error
+	DeleteAllGames(ctx context.Context) error
 }
 
 type gameService struct {
@@ -56,4 +58,12 @@ func (s *gameService) PartialUpdateGame(ctx context.Context, gameID int64, game 
 
 func (s *gameService) DeleteGame(ctx context.Context, gameID int64) error {
 	return s.repo.DeleteGame(ctx, gameID)
+}
+
+func (s *gameService) BackupGames(ctx context.Context) error {
+	return s.repo.BackupGames(ctx)
+}
+
+func (s *gameService) DeleteAllGames(ctx context.Context) error {
+	return s.repo.DeleteAllGames(ctx)
 }
