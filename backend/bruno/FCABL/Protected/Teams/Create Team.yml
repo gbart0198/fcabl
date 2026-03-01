@@ -1,0 +1,21 @@
+info:
+  name: Create Team
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{env-url}}{{path}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Red Dragons"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

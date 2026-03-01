@@ -1,0 +1,10 @@
+info:
+  name: Payments
+  type: folder
+  seq: 4
+
+request:
+  auth: inherit
+  variables:
+    - name: path
+      value: /api/payment
