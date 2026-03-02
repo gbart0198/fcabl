@@ -1,8 +1,8 @@
 /* Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap");
 
 /* Third-party */
-@import 'intl-tel-input/build/css/intlTelInput.css';
+@import "intl-tel-input/build/css/intlTelInput.css";
 
 @tailwind base;
 @tailwind components;
@@ -10,34 +10,46 @@
 
 /* Custom styles */
 html {
-  scroll-behavior: smooth;
+    scroll-behavior: smooth;
 }
 
 body {
-  font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background-color: #0d1b2e;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+    font-family:
+        "DM Sans",
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    background-color: #0d1b2e;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 /* Focus styles for accessibility */
 :focus-visible {
-  outline: 2px solid #d4b93f;
-  outline-offset: 2px;
+    outline: 2px solid #d4b93f;
+    outline-offset: 2px;
 }
 
 .admin-page {
     min-height: calc(100vh - 130px);
     padding: 3rem 1rem 5rem;
-    font-family: 'DM Sans', system-ui, sans-serif;
+    font-family: "DM Sans", system-ui, sans-serif;
     max-width: 1100px;
     margin: 0 auto;
     animation: adminFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes adminFadeIn {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* ── Header ── */
@@ -67,7 +79,7 @@ body {
 }
 
 .admin-title {
-    font-family: 'Barlow Condensed', sans-serif;
+    font-family: "Barlow Condensed", sans-serif;
     font-size: clamp(2rem, 5vw, 3rem);
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -101,15 +113,21 @@ body {
     gap: 0.9rem;
     position: relative;
     overflow: hidden;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
 }
 
 .admin-stat-card::before {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     border-radius: 16px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.025) 0%, transparent 60%);
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.025) 0%,
+        transparent 60%
+    );
     pointer-events: none;
 }
 
@@ -128,7 +146,7 @@ body {
 }
 
 .admin-stat-value {
-    font-family: 'Barlow Condensed', sans-serif;
+    font-family: "Barlow Condensed", sans-serif;
     font-size: 2.4rem;
     font-weight: 700;
     color: #ffffff;
@@ -152,7 +170,7 @@ body {
 
 /* ── Section List ── */
 .admin-section-label {
-    font-family: 'Barlow Condensed', sans-serif;
+    font-family: "Barlow Condensed", sans-serif;
     font-size: 0.85rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -176,7 +194,9 @@ body {
     align-items: center;
     gap: 1rem;
     cursor: default;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
     position: relative;
     overflow: hidden;
 }
@@ -190,7 +210,7 @@ body {
     width: 36px;
     height: 36px;
     min-width: 36px;
-    background: rgba(212, 185, 63, 0.10);
+    background: rgba(212, 185, 63, 0.1);
     border: 1px solid rgba(212, 185, 63, 0.18);
     border-radius: 9px;
     display: flex;
@@ -235,7 +255,11 @@ body {
 
 /* ── Featured Action Card (Game Management) ── */
 .admin-featured-card {
-    background: linear-gradient(135deg, rgba(212, 185, 63, 0.08) 0%, rgba(212, 185, 63, 0.02) 100%);
+    background: linear-gradient(
+        135deg,
+        rgba(212, 185, 63, 0.08) 0%,
+        rgba(212, 185, 63, 0.02) 100%
+    );
     border: 1px solid rgba(212, 185, 63, 0.2);
     border-radius: 20px;
     padding: 2rem 2.25rem;
@@ -247,18 +271,26 @@ body {
 }
 
 .admin-featured-card::before {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     right: 0;
     width: 200px;
     height: 200px;
-    background: radial-gradient(circle, rgba(212, 185, 63, 0.1) 0%, transparent 70%);
+    background: radial-gradient(
+        circle,
+        rgba(212, 185, 63, 0.1) 0%,
+        transparent 70%
+    );
     pointer-events: none;
 }
 
 .admin-featured-card:hover {
-    background: linear-gradient(135deg, rgba(212, 185, 63, 0.12) 0%, rgba(212, 185, 63, 0.04) 100%);
+    background: linear-gradient(
+        135deg,
+        rgba(212, 185, 63, 0.12) 0%,
+        rgba(212, 185, 63, 0.04) 100%
+    );
     border-color: rgba(212, 185, 63, 0.35);
     transform: translateY(-2px);
     box-shadow: 0 8px 32px rgba(212, 185, 63, 0.15);
@@ -304,7 +336,7 @@ body {
 }
 
 .admin-featured-title {
-    font-family: 'Barlow Condensed', sans-serif;
+    font-family: "Barlow Condensed", sans-serif;
     font-size: 1.65rem;
     font-weight: 800;
     letter-spacing: 0.03em;
@@ -337,4 +369,560 @@ body {
 
 .admin-featured-card:hover .admin-featured-cta {
     background: #e5ca50;
+}
+
+.smm-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 12, 25, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 50;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-y: auto;
+    animation: smmBackdropIn 0.2s ease both;
+}
+
+@keyframes smmBackdropIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* ── Panel ── */
+.smm-panel {
+    width: 100%;
+    max-width: 620px;
+    background: linear-gradient(160deg, #0e1e35 0%, #0a1628 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    box-shadow:
+        0 0 0 1px rgba(212, 185, 63, 0.07),
+        0 32px 80px rgba(0, 0, 0, 0.65),
+        0 12px 32px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    animation: smmPanelIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    font-family: "DM Sans", system-ui, sans-serif;
+}
+
+@keyframes smmPanelIn {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ── Header ── */
+.smm-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.smm-header-icon {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(212, 185, 63, 0.12);
+    border: 1px solid rgba(212, 185, 63, 0.22);
+    border-radius: 9px;
+    color: #d4b93f;
+    flex-shrink: 0;
+}
+
+.smm-header-title {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    flex: 1;
+}
+
+.smm-close-btn {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.4);
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    transition:
+        color 0.15s,
+        background 0.15s,
+        border-color 0.15s;
+    flex-shrink: 0;
+}
+
+.smm-close-btn:hover {
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* ── Body ── */
+.smm-body {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+/* ── Section label ── */
+.smm-section-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.3);
+    margin-bottom: 0.5rem;
+}
+
+/* ── Teams info bar ── */
+.smm-teams-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    background: rgba(91, 155, 213, 0.08);
+    border: 1px solid rgba(91, 155, 213, 0.18);
+    border-radius: 12px;
+}
+
+.smm-teams-bar-icon {
+    color: #5b9bd5;
+    flex-shrink: 0;
+}
+
+.smm-teams-bar-text {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.smm-teams-bar-count {
+    font-weight: 700;
+    color: #5b9bd5;
+}
+
+/* ── Field grid ── */
+.smm-field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.smm-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.smm-field-group.smm-full {
+    grid-column: 1 / -1;
+}
+
+.smm-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.smm-hint {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.22);
+    margin-top: 0.2rem;
+}
+
+.smm-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 9px;
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-family: "DM Sans", system-ui, sans-serif;
+    padding: 0.6rem 0.875rem;
+    outline: none;
+    transition:
+        border-color 0.15s,
+        background 0.15s,
+        box-shadow 0.15s;
+    box-sizing: border-box;
+}
+
+.smm-input::placeholder {
+    color: rgba(255, 255, 255, 0.2);
+}
+
+.smm-input:focus {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(212, 185, 63, 0.45);
+    box-shadow: 0 0 0 3px rgba(212, 185, 63, 0.08);
+}
+
+/* ── Date/time inputs ── */
+.smm-input[type="date"],
+.smm-input[type="time"] {
+    color-scheme: dark;
+}
+
+/* ── Error banner ── */
+.smm-banner-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.22);
+    border-radius: 10px;
+    font-size: 0.82rem;
+    color: #fca5a5;
+    line-height: 1.4;
+}
+
+.smm-banner-error svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: #f87171;
+}
+
+/* ── Success banner ── */
+.smm-banner-success {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    background: rgba(111, 207, 151, 0.08);
+    border: 1px solid rgba(111, 207, 151, 0.22);
+    border-radius: 10px;
+    font-size: 0.875rem;
+    color: #6fcf97;
+    line-height: 1.4;
+}
+
+.smm-banner-success svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* ── Generate button ── */
+.smm-generate-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.8rem 1.5rem;
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0a1628;
+    background: linear-gradient(135deg, #d4b93f 0%, #c4a82e 100%);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+        opacity 0.15s,
+        transform 0.1s,
+        box-shadow 0.15s;
+    box-shadow: 0 4px 16px rgba(212, 185, 63, 0.25);
+}
+
+.smm-generate-btn:hover:not(:disabled) {
+    opacity: 0.92;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(212, 185, 63, 0.35);
+}
+
+.smm-generate-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.smm-generate-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* ── Divider ── */
+.smm-divider {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    margin: 0;
+}
+
+/* ── Preview table ── */
+.smm-preview-wrap {
+    max-height: 260px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+}
+
+.smm-preview-wrap::-webkit-scrollbar {
+    width: 4px;
+}
+.smm-preview-wrap::-webkit-scrollbar-track {
+    background: transparent;
+}
+.smm-preview-wrap::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.smm-preview-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+
+.smm-preview-table th {
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    top: 0;
+}
+
+.smm-preview-table td {
+    padding: 0.45rem 0.75rem;
+    color: rgba(255, 255, 255, 0.65);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.smm-preview-table tr:last-child td {
+    border-bottom: none;
+}
+
+.smm-preview-table tr:hover td {
+    background: rgba(255, 255, 255, 0.025);
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.smm-team-pill {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 5px;
+    font-weight: 600;
+    font-size: 0.78rem;
+}
+
+.smm-team-pill.home {
+    background: rgba(91, 155, 213, 0.12);
+    color: #7bb8e8;
+}
+
+.smm-team-pill.away {
+    background: rgba(212, 185, 63, 0.1);
+    color: #d4b93f;
+}
+
+.smm-vs {
+    color: rgba(255, 255, 255, 0.2);
+    font-size: 0.7rem;
+    margin: 0 0.3rem;
+}
+
+/* ── Dialog overlay (shared by confirm + complete) ── */
+.smm-dialog-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 12, 25, 0.7);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    border-radius: 20px;
+    animation: smmBackdropIn 0.15s ease both;
+}
+
+/* ── Card base ── */
+.smm-card {
+    width: 100%;
+    background: linear-gradient(160deg, #12243d 0%, #0d1e34 100%);
+    max-width: 420px;
+    border-radius: 16px;
+    padding: 1.75rem;
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.04),
+        0 24px 64px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    animation: smmPanelIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Card color variants ── */
+.smm-danger-card {
+    border: 1px solid rgba(239, 68, 68, 0.22);
+}
+.smm-success-card {
+    border: 1px solid rgba(0, 255, 145, 0.22);
+}
+
+/* ── Dialog icon badge base ── */
+.smm-dialog-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+
+/* ── Icon color variants ── */
+.smm-danger-icon {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.24);
+    color: #f87171;
+}
+.smm-success-icon {
+    background: rgba(0, 255, 145, 0.12);
+    border: 1px solid rgba(0, 255, 145, 0.5);
+    color: #4ade80;
+}
+
+/* ── Shared dialog text ── */
+.smm-dialog-title {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #ffffff;
+    margin-top: 0.25rem;
+}
+
+.smm-dialog-body {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.6);
+    line-height: 1.55;
+}
+
+.smm-danger-body strong {
+    color: #fca5a5;
+}
+
+/* ── Shared dialog actions row ── */
+.smm-dialog-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+/* ── Shared cancel button ── */
+.smm-dialog-cancel {
+    flex: 1;
+    padding: 0.65rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        color 0.15s;
+    font-family: "DM Sans", system-ui, sans-serif;
+}
+
+.smm-dialog-cancel:hover {
+    background: rgba(255, 255, 255, 0.09);
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* ── Proceed button base ── */
+.smm-dialog-proceed {
+    flex: 1;
+    padding: 0.65rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #ffffff;
+    border-radius: 9px;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        box-shadow 0.15s;
+    font-family: "DM Sans", system-ui, sans-serif;
+}
+
+/* ── Proceed color variants ── */
+.smm-danger-proceed {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}
+.smm-danger-proceed:hover {
+    background: rgba(239, 68, 68, 0.28);
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.2);
+}
+
+.smm-success-proceed {
+    background: rgba(0, 255, 145, 0.18);
+    border: 1px solid rgba(0, 255, 145, 0.35);
+}
+.smm-success-proceed:hover {
+    background: rgba(0, 255, 145, 0.28);
+    box-shadow: 0 0 16px rgba(0, 255, 145, 0.2);
+}
+
+/* ── Loading ── */
+.smm-full-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 3rem;
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 0.82rem;
+}
+
+.smm-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    border-top-color: #d4b93f;
+    border-radius: 50%;
+    animation: smm-spin 0.6s linear infinite;
+    display: inline-block;
+}
+
+@keyframes smm-spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
