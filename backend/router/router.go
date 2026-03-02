@@ -119,6 +119,8 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		adminGameGroup.PATCH("/:id", gameH.PartialUpdateGame)
 		adminGameGroup.DELETE("/:id", gameH.DeleteGame)
 		adminGameGroup.POST("/backup", gameH.BackupGames)
+		adminGameGroup.POST("/reset", gameH.BackupAndDeleteGames)
+		adminGameGroup.POST("/bulk", gameH.CreateBulkGames)
 		adminGameGroup.DELETE("/all", gameH.DeleteAllGames)
 	}
 

@@ -13,6 +13,7 @@ type GameService interface {
 	GetGame(ctx context.Context, gameID int64, includes []string) (models.GameResponse, error)
 	CreateGameWithScore(ctx context.Context, game models.CreateGameWithScoreRequest) (int64, error)
 	CreateGameWithoutScore(ctx context.Context, game models.CreateGameWithoutScoreRequest) (int64, error)
+	CreateBulkGames(ctx context.Context, games []models.CreateGameWithoutScoreRequest) error
 	UpdateGame(ctx context.Context, gameID int64, game models.UpdateGameRequest) error
 	PartialUpdateGame(ctx context.Context, gameID int64, game models.PartialUpdateGameRequest) error
 	DeleteGame(ctx context.Context, gameID int64) error
@@ -66,4 +67,13 @@ func (s *gameService) BackupGames(ctx context.Context) error {
 
 func (s *gameService) DeleteAllGames(ctx context.Context) error {
 	return s.repo.DeleteAllGames(ctx)
+}
+
+func (s *gameService) CreateBulkGames(ctx context.Context, games []models.CreateGameWithoutScoreRequest) error {
+	for _, game := range games {
+		if _, err := s.repo.CreateGameWithoutScore(ctx, game); err != nil {
+			return err
+		}
+	}
+	return nil
 }

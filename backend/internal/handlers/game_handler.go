@@ -161,6 +161,38 @@ func (h *GameHandler) BackupGames(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Games backed up successfully"})
 }
 
+func (h *GameHandler) BackupAndDeleteGames(c *gin.Context) {
+	// ideally, we would like to do this inside a transaction, but that would require
+	// some refactoring of the repository layer. We will do this later
+	err := h.service.BackupGames(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to backup games"})
+		return
+	}
+	if err := h.service.DeleteAllGames(c.Request.Context()); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete games after backup"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Games backed up successfully"})
+}
+
+func (h *GameHandler) CreateBulkGames(c *gin.Context) {
+	var games []models.CreateGameWithoutScoreRequest
+	if err := c.ShouldBindJSON(&games); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid game data"})
+		return
+	}
+
+	err := h.service.CreateBulkGames(c.Request.Context(), games)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create games"})
+		return
+	}
+
+	c.JSON(http.StatusCreated, gin.H{"message": "Games created successfully"})
+}
+
 func (h *GameHandler) DeleteAllGames(c *gin.Context) {
 	err := h.service.DeleteAllGames(c.Request.Context())
 	if err != nil {
