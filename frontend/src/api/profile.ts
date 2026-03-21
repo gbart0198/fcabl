@@ -4,6 +4,8 @@ export interface UpdateProfilePayload {
   firstName?: string;
   lastName?: string;
   phoneNumber?: string;
+  teamId?: number;
+  jerseyNumber?: number;
 }
 
 /**

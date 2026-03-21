@@ -97,6 +97,8 @@ export interface User {
   lastName: string;
   phoneNumber?: string;
   role?: Role;
+  teamId?: number | null;
+  jerseyNumber?: number | null;
 }
 
 export interface LoginPayload {

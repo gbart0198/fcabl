@@ -73,7 +73,7 @@ export function AuthProvider(props: ParentProps) {
   const isProfileComplete = () => {
     const u = user();
     if (!u) return true;
-    return Boolean(u.firstName?.trim() && u.lastName?.trim() && u.phoneNumber?.trim());
+    return Boolean(u.firstName?.trim() && u.lastName?.trim() && u.phoneNumber?.trim() && u.teamId != null);
   };
 
   return (
