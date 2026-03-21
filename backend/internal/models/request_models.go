@@ -17,19 +17,25 @@ type CreateUserRequest struct {
 }
 
 type PartialUpdateUserRequest struct {
-	Email       *string `json:"email,omitempty" binding:"omitempty,email" example:"john.doe@example.com"`
-	PhoneNumber *string `json:"phoneNumber,omitempty" binding:"omitempty,e164" example:"+1234567890"`
-	FirstName   *string `json:"firstName,omitempty" binding:"omitempty,min=1" example:"John"`
-	LastName    *string `json:"lastName,omitempty" binding:"omitempty,min=1" example:"Doe"`
-	Role        *string `json:"role,omitempty" binding:"omitempty,oneofci=admin user" example:"admin"`
+	Email        *string `json:"email,omitempty" binding:"omitempty,email" example:"john.doe@example.com"`
+	PhoneNumber  *string `json:"phoneNumber,omitempty" binding:"omitempty,e164" example:"+1234567890"`
+	FirstName    *string `json:"firstName,omitempty" binding:"omitempty,min=1" example:"John"`
+	LastName     *string `json:"lastName,omitempty" binding:"omitempty,min=1" example:"Doe"`
+	Role         *string `json:"role,omitempty" binding:"omitempty,oneofci=admin user" example:"admin"`
+	TeamID       *int64  `json:"teamId,omitempty" binding:"omitempty,gt=0" example:"1"`
+	JerseyNumber *int32  `json:"jerseyNumber,omitempty" binding:"omitempty,gt=0" example:"10"`
+	FeeRemainder *int32  `json:"feeRemainder,omitempty" binding:"omitempty,gte=0" example:"50"`
 }
 
 type UpdateUserRequest struct {
-	Email       string `json:"email" binding:"required,email" example:"john.doe@example.com"`
-	PhoneNumber string `json:"phoneNumber" binding:"required,e164" example:"+1234567890"`
-	FirstName   string `json:"firstName" binding:"required,min=1" example:"John"`
-	LastName    string `json:"lastName" binding:"required,min=1" example:"Doe"`
-	Role        string `json:"role" binding:"required,oneofci=admin user" example:"user"`
+	Email        string `json:"email" binding:"required,email" example:"john.doe@example.com"`
+	PhoneNumber  string `json:"phoneNumber" binding:"required,e164" example:"+1234567890"`
+	FirstName    string `json:"firstName" binding:"required,min=1" example:"John"`
+	LastName     string `json:"lastName" binding:"required,min=1" example:"Doe"`
+	Role         string `json:"role" binding:"required,oneofci=admin user" example:"user"`
+	TeamID       *int64 `json:"teamId,omitempty" binding:"omitempty,gt=0" example:"1"`
+	JerseyNumber *int32 `json:"jerseyNumber,omitempty" binding:"omitempty,gt=0" example:"10"`
+	FeeRemainder *int32 `json:"feeRemainder,omitempty" binding:"omitempty,gte=0" example:"50"`
 }
 
 type UpdateUserPasswordRequest struct {

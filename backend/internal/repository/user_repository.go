@@ -120,12 +120,15 @@ func (r *userRepository) UpdateUser(ctx context.Context, userID int64, user mode
 
 func (r *userRepository) PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error {
 	return r.queries.UpdateUserDynamic(ctx, UpdateUserDynamicParams{
-		ID:          userID,
-		Email:       toText(user.Email),
-		FirstName:   toText(user.FirstName),
-		LastName:    toText(user.LastName),
-		PhoneNumber: toText(user.PhoneNumber),
-		Role:        toText(user.Role),
+		ID:           userID,
+		Email:        toText(user.Email),
+		FirstName:    toText(user.FirstName),
+		LastName:     toText(user.LastName),
+		PhoneNumber:  toText(user.PhoneNumber),
+		Role:         toText(user.Role),
+		TeamID:       toPgInt8(user.TeamID),
+		JerseyNumber: toPgInt4(user.JerseyNumber),
+		FeeRemainder: toPgInt4(user.FeeRemainder),
 	})
 }
 
@@ -207,14 +210,16 @@ func (u *ListUsersRow) toUserResponse() models.UserResponse {
 
 func (u *GetUserByIdRow) toUserDetailedResponse() models.UserResponse {
 	return models.UserResponse{
-		ID:          u.ID,
-		Email:       u.Email,
-		PhoneNumber: textPtr(u.PhoneNumber),
-		FirstName:   u.FirstName,
-		LastName:    u.LastName,
-		Role:        stringPtr(u.Role),
-		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
-		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
+		ID:           u.ID,
+		Email:        u.Email,
+		PhoneNumber:  textPtr(u.PhoneNumber),
+		FirstName:    u.FirstName,
+		LastName:     u.LastName,
+		Role:         stringPtr(u.Role),
+		CreatedAt:    pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:    pgTimestampToTimePtr(u.UpdatedAt),
+		TeamID:       int8Ptr(u.TeamID),
+		JerseyNumber: int4Ptr(u.JerseyNumber),
 	}
 }
 
