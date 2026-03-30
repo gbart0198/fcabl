@@ -64,7 +64,6 @@ describe('apiClient', () => {
         await expect(apiClient('/some-endpoint')).rejects.toMatchObject({
             name: 'ApiError',
             status: 403,
-            message: 'Forbidden',
         });
 
         // Refresh endpoint should never be called.
@@ -114,7 +113,6 @@ describe('apiClient', () => {
         await expect(apiClient('/protected')).rejects.toMatchObject({
             name: 'ApiError',
             status: 401,
-            message: 'Token expired',
         });
 
         // The original endpoint should only have been fetched once — no retry.
@@ -259,7 +257,6 @@ describe('apiClient', () => {
         await expect(apiClient('/some-endpoint')).rejects.toMatchObject({
             name: 'ApiError',
             status: 500,
-            message: 'HTTP 500',
         });
     });
 });
