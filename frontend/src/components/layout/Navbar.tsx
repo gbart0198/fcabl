@@ -1,8 +1,9 @@
 import { createSignal, For, Show } from 'solid-js';
 import { A, useLocation, useNavigate } from '@solidjs/router';
-import { navItems } from '../../utils/constants';
 import { useAuth } from '@/store/auth';
+import { routes } from '@/routes';
 import AuthModal from '../ui/AuthModal';
+
 
 export default function Navbar() {
     const [isMenuOpen, setIsMenuOpen] = createSignal(false);
@@ -35,7 +36,7 @@ export default function Navbar() {
 
                     {/* Desktop Navigation */}
                     <div class="hidden md:flex items-center space-x-1">
-                        <For each={navItems}>
+                        <For each={routes}>
                             {(item) => (
                                 <A
                                     href={item.href}
@@ -120,7 +121,7 @@ export default function Navbar() {
                         class="md:hidden pb-4 space-y-1"
                         style="border-top: 1px solid rgba(255,255,255,0.07); padding-top: 0.75rem; margin-top: 0;"
                     >
-                        <For each={navItems}>
+                        <For each={routes}>
                             {(item) => (
                                 <A
                                     href={item.href}

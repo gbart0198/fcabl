@@ -1,24 +1,31 @@
-import { defineConfig } from 'vitest/config';
-import solid from 'vite-plugin-solid';
-import path from 'path';
+import { defineConfig } from "vitest/config";
+import solid from "vite-plugin-solid";
+import path from "path";
+import devtools from "solid-devtools/vite";
 
 export default defineConfig({
-  plugins: [solid()],
-  test: {
-    environment: 'node',
-  },
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
+    plugins: [
+        devtools({
+            /* features options - all disabled by default */
+            autoname: true, // e.g. enable autoname
+        }),
+        solid(),
+    ],
+    test: {
+        environment: "node",
     },
-  },
-  server: {
-    port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-      },
+    resolve: {
+        alias: {
+            "@": path.resolve(__dirname, "./src"),
+        },
     },
-  },
+    server: {
+        port: 5173,
+        proxy: {
+            "/api": {
+                target: "http://localhost:8080",
+                changeOrigin: true,
+            },
+        },
+    },
 });

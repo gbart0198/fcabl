@@ -1,128 +1,118 @@
-// API Types - matching backend models
 export interface Team {
-  id: number;
-  name: string;
-  createdAt: string;
-  updatedAt: string;
+    id: number;
+    name: string;
+    createdAt: string;
+    updatedAt: string;
 }
 
-export type GameStatus = "completed" | "scheduled" | "in_progress";
+export type GameStatus = "completed" | "scheduled";
 
 export interface PlayerStat {
-  id: number;
-  gameId: number;
-  userId: number;
-  score: number;
-  teamId: number;
-  firstName: string;
-  lastName: string;
-  jerseyNumber?: number;
+    id: number;
+    gameId: number;
+    userId: number;
+    score: number;
+    teamId: number;
+    firstName: string;
+    lastName: string;
+    jerseyNumber?: number;
 }
 
 export interface Game {
-  id: number;
-  homeTeamId: number;
-  awayTeamId: number;
-  homeScore: number;
-  awayScore: number;
-  gameTime: string;
-  status: GameStatus;
-  homeStats?: PlayerStat[];
-  awayStats?: PlayerStat[];
+    id: number;
+    homeTeamId: number;
+    awayTeamId: number;
+    homeScore: number;
+    awayScore: number;
+    gameTime: string;
+    status: GameStatus;
+    homeStats?: PlayerStat[];
+    awayStats?: PlayerStat[];
 }
 
 export interface CreateGamePayload {
-  homeTeamId: number;
-  awayTeamId: number;
-  gameTime: string;
+    homeTeamId: number;
+    awayTeamId: number;
+    gameTime: string;
 }
 
 export interface GamesResponse {
-  data: Game[];
+    data: Game[];
 }
 
 export interface TeamsResponse {
-  data: Team[];
+    data: Team[];
 }
 
 export type TeamMap = Map<number, Team>;
 
-// Team Detail Types
 export interface TeamRecord {
-  wins: number;
-  losses: number;
+    wins: number;
+    losses: number;
 }
 
 export interface TeamWithRecord extends Team {
-  record: TeamRecord;
+    record: TeamRecord;
 }
 
 export interface Player {
-  id: number;
-  userId: number;
-  firstName: string;
-  lastName: string;
-  jerseyNumber?: number;
-  teamId: number;
+    id: number;
+    userId: number;
+    firstName: string;
+    lastName: string;
+    jerseyNumber?: number;
+    teamId: number;
 }
 
 export interface TeamDetailResponse {
-  data: TeamWithRecord;
+    data: TeamWithRecord;
 }
 
 export interface RosterResponse {
-  data: Player[];
+    data: Player[];
 }
 
 export interface TeamStatsResponse {
-  data: PlayerStat[];
+    data: PlayerStat[];
 }
 
 export interface TeamScheduleResponse {
-  data: Game[];
+    data: Game[];
 }
 
-export interface NavItem {
-  label: string;
-  href: string;
+export interface Route {
+    label: string;
+    href: string;
 }
 
 // Auth Types
 export type Role = "admin" | "user";
 
 export interface User {
-  id: number;
-  email: string;
-  firstName: string;
-  lastName: string;
-  phoneNumber?: string;
-  role?: Role;
-  teamId?: number | null;
-  jerseyNumber?: number | null;
+    id: number;
+    email: string;
+    firstName: string;
+    lastName: string;
+    phoneNumber?: string;
+    role?: Role;
+    teamId?: number | null;
+    jerseyNumber?: number | null;
 }
 
 export interface LoginPayload {
-  email: string;
-  password: string;
+    email: string;
+    password: string;
 }
 
 export interface RegisterPayload {
-  email: string;
-  password: string;
-  firstName: string;
-  lastName: string;
-  phoneNumber: string;
+    email: string;
+    password: string;
+    firstName: string;
+    lastName: string;
+    phoneNumber: string;
 }
 
-export interface CarouselImage {
-  id: number;
-  alt: string;
-}
 
-export interface Sponsor {
-  id: number;
-  name: string;
-}
 
 // Admin Types
 
@@ -133,34 +123,34 @@ export interface Sponsor {
  * - teamName is only present on GET /team/:id/roster; resolve via team list when needed.
  */
 export interface AdminPlayer {
-  id: number;
-  userId: number;
-  teamId?: number | null;
-  jerseyNumber?: number | null;
-  feeRemainder?: number;
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  phoneNumber?: string;
-  role?: string;
-  createdAt?: string;
-  updatedAt?: string;
+    id: number;
+    userId: number;
+    teamId?: number | null;
+    jerseyNumber?: number | null;
+    feeRemainder?: number;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    phoneNumber?: string;
+    role?: string;
+    createdAt?: string;
+    updatedAt?: string;
 }
 
 export interface UpdatePlayerPayload {
-  id: number;
-  teamId: number | null;
-  registrationFeeDue: number;
-  jerseyNumber: number | null;
+    id: number;
+    teamId: number | null;
+    registrationFeeDue: number;
+    jerseyNumber: number | null;
 }
 
 export interface UpdateTeamPayload {
-  name: string;
+    name: string;
 }
 
 /** Team returned by GET /team with optional embedded players */
 export interface TeamWithPlayers extends Team {
-  players?: AdminPlayer[];
+    players?: AdminPlayer[];
 }
 
 /**
@@ -169,17 +159,17 @@ export interface TeamWithPlayers extends Team {
  * They are available from GET /user/:id.
  */
 export interface AdminUser {
-  id: number;
-  email: string;
-  firstName: string;
-  lastName: string;
-  phoneNumber?: string;
-  role: string;
-  createdAt?: string;
-  updatedAt?: string;
-  jerseyNumber?: number;
-  feeRemainder?: number;
-  teamId?: number | null;
+    id: number;
+    email: string;
+    firstName: string;
+    lastName: string;
+    phoneNumber?: string;
+    role: string;
+    createdAt?: string;
+    updatedAt?: string;
+    jerseyNumber?: number;
+    feeRemainder?: number;
+    teamId?: number | null;
 }
 
 export type PaymentStatus = "completed" | "pending" | "failed";
@@ -189,12 +179,12 @@ export type PaymentStatus = "completed" | "pending" | "failed";
  * amount is in cents (e.g. 5000 = $50.00).
  */
 export interface AdminPayment {
-  id: number;
-  userId: number;
-  transactionId: string;
-  amount: number;
-  status: PaymentStatus;
-  paymentDate: string;
+    id: number;
+    userId: number;
+    transactionId: string;
+    amount: number;
+    status: PaymentStatus;
+    paymentDate: string;
 }
 
 // ─── Game Admin Types ─────────────────────────────────────────────────────────
@@ -204,10 +194,10 @@ export interface AdminPayment {
  * Returned by GET /game?include=teams,stats
  */
 export interface AdminGame extends Game {
-  homeTeamName?: string;
-  awayTeamName?: string;
-  createdAt?: string;
-  updatedAt?: string;
+    homeTeamName?: string;
+    awayTeamName?: string;
+    createdAt?: string;
+    updatedAt?: string;
 }
 
 /**
@@ -215,12 +205,12 @@ export interface AdminGame extends Game {
  * All fields required for full replacement.
  */
 export interface UpdateGamePayload {
-  homeTeamId: number;
-  awayTeamId: number;
-  gameTime: string;
-  homeScore: number;
-  awayScore: number;
-  status: GameStatus;
+    homeTeamId: number;
+    awayTeamId: number;
+    gameTime: string;
+    homeScore: number;
+    awayScore: number;
+    status: GameStatus;
 }
 
 /**
@@ -228,12 +218,12 @@ export interface UpdateGamePayload {
  * Only provided fields are updated.
  */
 export interface PatchGamePayload {
-  homeTeamId?: number;
-  awayTeamId?: number;
-  gameTime?: string;
-  homeScore?: number;
-  awayScore?: number;
-  status?: GameStatus;
+    homeTeamId?: number;
+    awayTeamId?: number;
+    gameTime?: string;
+    homeScore?: number;
+    awayScore?: number;
+    status?: GameStatus;
 }
 
 /**
@@ -241,30 +231,30 @@ export interface PatchGamePayload {
  * Represents a single player's score contribution in a game.
  */
 export interface GameDetail {
-  id: number;
-  gameId: number;
-  userId: number;
-  score: number;
-  teamId?: number;
-  firstName?: string;
-  lastName?: string;
-  jerseyNumber?: number;
+    id: number;
+    gameId: number;
+    userId: number;
+    score: number;
+    teamId?: number;
+    firstName?: string;
+    lastName?: string;
+    jerseyNumber?: number;
 }
 
 /**
  * Payload for creating a game detail (POST /game-detail).
  */
 export interface CreateGameDetailPayload {
-  gameId: number;
-  userId: number;
-  score: number;
+    gameId: number;
+    userId: number;
+    score: number;
 }
 
 /**
  * Payload for updating a game detail (PATCH /game-detail/:id).
  */
 export interface UpdateGameDetailPayload {
-  gameId: number;
-  userId: number;
-  score: number;
+    gameId: number;
+    userId: number;
+    score: number;
 }
