@@ -70,7 +70,7 @@ func (q *Queries) GetTeamById(ctx context.Context, id int64) (Team, error) {
 const getTeamRoster = `-- name: GetTeamRoster :many
 SELECT t.id, t.name, u.id as user_id, u.first_name, u.last_name, u.jersey_number
 FROM teams t
-LEFT JOIN users u on t.id = u.team_id
+INNER JOIN users u on t.id = u.team_id
 WHERE t.id = $1
 ORDER BY t.id
 `
@@ -78,9 +78,9 @@ ORDER BY t.id
 type GetTeamRosterRow struct {
 	ID           int64       `json:"id"`
 	Name         string      `json:"name"`
-	UserID       pgtype.Int8 `json:"userId"`
-	FirstName    pgtype.Text `json:"firstName"`
-	LastName     pgtype.Text `json:"lastName"`
+	UserID       int64       `json:"userId"`
+	FirstName    string      `json:"firstName"`
+	LastName     string      `json:"lastName"`
 	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
 }
 
@@ -88,7 +88,7 @@ type GetTeamRosterRow struct {
 //
 //	SELECT t.id, t.name, u.id as user_id, u.first_name, u.last_name, u.jersey_number
 //	FROM teams t
-//	LEFT JOIN users u on t.id = u.team_id
+//	INNER JOIN users u on t.id = u.team_id
 //	WHERE t.id = $1
 //	ORDER BY t.id
 func (q *Queries) GetTeamRoster(ctx context.Context, id int64) ([]GetTeamRosterRow, error) {

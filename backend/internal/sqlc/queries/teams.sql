@@ -50,7 +50,7 @@ ORDER BY t.id;
 -- name: GetTeamRoster :many
 SELECT t.id, t.name, u.id as user_id, u.first_name, u.last_name, u.jersey_number
 FROM teams t
-LEFT JOIN users u on t.id = u.team_id
+INNER JOIN users u on t.id = u.team_id
 WHERE t.id = $1
 ORDER BY t.id;
 
