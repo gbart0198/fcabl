@@ -10,7 +10,7 @@ import (
 type TeamRepository interface {
 	ListTeams(ctx context.Context, includes []string) ([]models.TeamResponse, error)
 	GetTeam(ctx context.Context, teamID int64, includes []string) (models.TeamResponse, error)
-	CreateTeam(ctx context.Context, team models.CreateTeamRequest) (int64, error)
+	CreateTeam(ctx context.Context, team models.CreateTeamRequest) (models.TeamResponse, error)
 	UpdateTeam(ctx context.Context, teamID int64, team models.UpdateTeamRequest) error
 	PartialUpdateTeam(ctx context.Context, teamID int64, team models.PartialUpdateTeamRequest) error
 	DeleteTeam(ctx context.Context, teamID int64) error
@@ -88,12 +88,12 @@ func (r *teamRepository) GetTeam(ctx context.Context, teamID int64, includes []s
 	return team, nil
 }
 
-func (r *teamRepository) CreateTeam(ctx context.Context, team models.CreateTeamRequest) (int64, error) {
+func (r *teamRepository) CreateTeam(ctx context.Context, team models.CreateTeamRequest) (models.TeamResponse, error) {
 	createdTeam, err := r.queries.CreateTeam(ctx, team.Name)
 	if err != nil {
-		return 0, err
+		return models.TeamResponse{}, err
 	}
-	return createdTeam.ID, nil
+	return createdTeam.toTeamResponse(), nil
 }
 
 func (r *teamRepository) UpdateTeam(ctx context.Context, teamID int64, team models.UpdateTeamRequest) error {
@@ -131,6 +131,7 @@ func (r *teamRepository) GetTeamRoster(ctx context.Context, teamID int64) ([]mod
 	if err != nil {
 		return nil, err
 	}
+	slog.Info("Fetched team roster", "teamID", teamID, "numPlayers", len(rows))
 	players := make([]models.UserResponse, len(rows))
 	for i, row := range rows {
 		players[i] = row.toUserResponse()
@@ -181,9 +182,9 @@ func (r *ListTeamsWithPlayersRow) toUserResponse() models.UserResponse {
 
 func (r *GetTeamRosterRow) toUserResponse() models.UserResponse {
 	return models.UserResponse{
-		ID:           *int8Ptr(r.UserID),
-		FirstName:    *textPtr(r.FirstName),
-		LastName:     *textPtr(r.LastName),
+		ID:           r.UserID,
+		FirstName:    r.FirstName,
+		LastName:     r.LastName,
 		JerseyNumber: int4Ptr(r.JerseyNumber),
 	}
 }
