@@ -22,7 +22,7 @@ const Layout: Component<ParentProps> = (props) => {
                 {props.children}
             </main>
             <Footer />
-            <Show when={auth.isAuthenticated() && !auth.isProfileComplete()}>
+            <Show when={auth.isAuthenticated() && !auth.isUserProfileComplete(auth.user())}>
                 <CompleteProfileModal />
             </Show>
             <Show when={auth.isAuthLoading()}>
