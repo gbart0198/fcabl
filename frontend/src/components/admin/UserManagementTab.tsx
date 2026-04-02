@@ -1,0 +1,560 @@
+import {
+    createSignal,
+    createResource,
+    createMemo,
+    For,
+    Show,
+    type JSX,
+} from 'solid-js';
+import {
+    fetchAllUsers,
+    fetchPlayerIdForUser,
+    fetchPlayerById,
+    fetchPlayerPayments,
+} from '@/api/admin';
+import { fetchTeams } from '@/api/teams';
+import type { AdminUser, Team } from '@/types';
+
+// ─── Icons ────────────────────────────────────────────────────────────────────
+
+const IconX = (): JSX.Element => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+);
+
+const IconChevronLeft = (): JSX.Element => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <polyline points="15 18 9 12 15 6" />
+    </svg>
+);
+
+const IconChevronRight = (): JSX.Element => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <polyline points="9 18 15 12 9 6" />
+    </svg>
+);
+
+const IconSearch = (): JSX.Element => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+);
+
+const IconUser = (): JSX.Element => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+    </svg>
+);
+
+const IconMail = (): JSX.Element => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+        <polyline points="22,6 12,13 2,6" />
+    </svg>
+);
+
+const IconPhone = (): JSX.Element => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+    </svg>
+);
+
+const IconCalendar = (): JSX.Element => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
+);
+
+const IconTrophy = (): JSX.Element => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+        <path d="M4 22h16" />
+        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+        <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" />
+    </svg>
+);
+
+const IconDollar = (): JSX.Element => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <line x1="12" y1="1" x2="12" y2="23" />
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+    </svg>
+);
+
+const IconCreditCard = (): JSX.Element => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+        <line x1="1" y1="10" x2="23" y2="10" />
+    </svg>
+);
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function formatCents(cents: number): string {
+    return `$${(cents / 100).toFixed(2)}`;
+}
+
+function formatDate(iso: string): string {
+    return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function userInitials(user: AdminUser): string {
+    return `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase();
+}
+
+// ─── User Detail Modal ────────────────────────────────────────────────────────
+
+interface UserDetailModalProps {
+    user: AdminUser;
+    onClose: () => void;
+}
+
+function UserDetailModal(props: UserDetailModalProps): JSX.Element {
+    const [teamsRes] = createResource(fetchTeams);
+    const teamMap = createMemo<Map<number, Team>>(() => {
+        const map = new Map<number, Team>();
+        for (const t of teamsRes()?.data ?? []) map.set(t.id, t);
+        return map;
+    });
+
+    const [playerId] = createResource(
+        () => props.user.id,
+        (userId) => fetchPlayerIdForUser(userId),
+    );
+
+    const [playerProfile] = createResource(
+        () => (playerId() != null ? playerId()! : undefined),
+        (pid) => fetchPlayerById(pid),
+    );
+
+    const [payments] = createResource(
+        () => (playerProfile() ? props.user.id : undefined),
+        (uid) => fetchPlayerPayments(uid),
+    );
+
+    const user = props.user;
+
+    return (
+        <>
+            <style>{`
+        .udm-overlay {
+          position: fixed; inset: 0;
+          background: rgba(5,10,20,0.78); backdrop-filter: blur(6px);
+          display: flex; align-items: center; justify-content: center;
+          z-index: 1000; padding: 1rem;
+          animation: udmFadeIn 0.2s ease both;
+        }
+        @keyframes udmFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .udm-panel {
+          background: #0d1b2e; border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 20px; width: 100%; max-width: 700px; max-height: 88vh;
+          display: flex; flex-direction: column;
+          box-shadow: 0 32px 80px rgba(0,0,0,0.7);
+          animation: udmSlideUp 0.25s cubic-bezier(0.16,1,0.3,1) both; overflow: hidden;
+        }
+        @keyframes udmSlideUp {
+          from { opacity: 0; transform: translateY(24px) scale(0.98); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .udm-header {
+          display: flex; align-items: center; gap: 0.6rem;
+          padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.06);
+          flex-shrink: 0;
+        }
+        .udm-header-title {
+          font-family: 'Barlow Condensed', sans-serif; font-size: 1.15rem;
+          font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+          color: #fff; flex: 1;
+        }
+        .udm-close-btn {
+          display: flex; align-items: center; justify-content: center;
+          width: 32px; height: 32px;
+          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 8px; color: rgba(255,255,255,0.5); cursor: pointer;
+          transition: background 0.15s, color 0.15s; flex-shrink: 0;
+        }
+        .udm-close-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .udm-body {
+          flex: 1; overflow-y: auto; padding: 1.25rem 1.5rem 1.5rem;
+          font-family: 'DM Sans', system-ui, sans-serif;
+        }
+        .udm-body::-webkit-scrollbar { width: 4px; }
+        .udm-body::-webkit-scrollbar-track { background: transparent; }
+        .udm-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+        .udm-full-loading {
+          display: flex; align-items: center; justify-content: center;
+          gap: 0.75rem; min-height: 80px;
+          color: rgba(255,255,255,0.3); font-size: 0.88rem;
+        }
+        .udm-spinner {
+          width: 20px; height: 20px;
+          border: 2px solid rgba(212,185,63,0.2); border-top-color: #d4b93f;
+          border-radius: 50%; animation: udmSpin 0.7s linear infinite; flex-shrink: 0;
+        }
+        @keyframes udmSpin { to { transform: rotate(360deg); } }
+
+        .udm-detail-section { margin-bottom: 1.5rem; }
+        .udm-section-heading {
+          display: flex; align-items: center; gap: 0.5rem;
+          font-family: 'Barlow Condensed', sans-serif; font-size: 0.78rem;
+          font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+          color: rgba(255,255,255,0.3); margin-bottom: 0.75rem;
+        }
+        .udm-profile-card {
+          background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+          border-radius: 14px; padding: 1.25rem 1.25rem 1rem;
+        }
+        .udm-profile-top {
+          display: flex; align-items: center; gap: 1rem;
+          margin-bottom: 1.1rem; padding-bottom: 1rem;
+          border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .udm-profile-avatar {
+          width: 52px; height: 52px; min-width: 52px; border-radius: 50%;
+          background: rgba(212,185,63,0.12); border: 1px solid rgba(212,185,63,0.25);
+          color: #d4b93f; display: flex; align-items: center; justify-content: center;
+          font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 700;
+          letter-spacing: 0.04em;
+        }
+        .udm-profile-fullname {
+          font-family: 'Barlow Condensed', sans-serif; font-size: 1.35rem; font-weight: 700;
+          text-transform: uppercase; letter-spacing: 0.05em; color: #fff; line-height: 1.1;
+        }
+        .udm-profile-id { font-size: 0.72rem; color: rgba(255,255,255,0.28); margin-top: 0.2rem; }
+        .udm-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1.5rem; }
+        @media (max-width: 520px) { .udm-field-grid { grid-template-columns: 1fr; } }
+        .udm-field { display: flex; flex-direction: column; gap: 0.2rem; }
+        .udm-field-label {
+          display: flex; align-items: center; gap: 0.35rem;
+          font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+          letter-spacing: 0.08em; color: rgba(255,255,255,0.28);
+        }
+        .udm-field-value { font-size: 0.9rem; color: rgba(255,255,255,0.85); font-weight: 500; }
+        .udm-field-value-muted { color: rgba(255,255,255,0.3); font-style: italic; }
+        .udm-role-badge {
+          font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+          text-transform: uppercase; border-radius: 4px; padding: 0.15rem 0.45rem; flex-shrink: 0;
+        }
+        .udm-role-admin { background: rgba(212,185,63,0.12); border: 1px solid rgba(212,185,63,0.3); color: #d4b93f; }
+        .udm-role-player { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); }
+        .udm-player-card {
+          background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+          border-radius: 14px; padding: 1.1rem 1.25rem;
+          display: flex; flex-direction: column; gap: 0.85rem;
+        }
+        .udm-player-row-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem 1.5rem; }
+        .udm-no-player {
+          background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.08);
+          border-radius: 14px; padding: 1.5rem; text-align: center;
+          color: rgba(255,255,255,0.25); font-size: 0.84rem;
+        }
+        .udm-fee-owed {
+          display: inline-flex; align-items: center; gap: 0.3rem;
+          background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25);
+          color: #f87171; border-radius: 6px; padding: 0.2rem 0.55rem;
+          font-size: 0.78rem; font-weight: 700;
+        }
+        .udm-fee-paid {
+          display: inline-flex; align-items: center; gap: 0.3rem;
+          background: rgba(111,207,151,0.1); border: 1px solid rgba(111,207,151,0.25);
+          color: #6fcf97; border-radius: 6px; padding: 0.2rem 0.55rem;
+          font-size: 0.78rem; font-weight: 700;
+        }
+        .udm-payments-list { display: flex; flex-direction: column; gap: 0.4rem; }
+        .udm-payment-row {
+          display: flex; align-items: center; gap: 0.85rem;
+          background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+          border-radius: 10px; padding: 0.75rem 1rem;
+        }
+        .udm-payment-amount {
+          font-family: 'Barlow Condensed', sans-serif; font-size: 1.15rem; font-weight: 700;
+          color: #fff; letter-spacing: 0.02em; min-width: 64px;
+        }
+        .udm-payment-info { flex: 1; min-width: 0; }
+        .udm-payment-date { font-size: 0.82rem; color: rgba(255,255,255,0.55); }
+        .udm-payment-txn {
+          font-size: 0.7rem; color: rgba(255,255,255,0.22); margin-top: 0.1rem;
+          overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+          max-width: 240px; font-family: monospace;
+        }
+        .udm-status-pill {
+          font-size: 0.67rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+          border-radius: 5px; padding: 0.2rem 0.5rem; flex-shrink: 0;
+        }
+        .udm-status-completed { background: rgba(111,207,151,0.12); border: 1px solid rgba(111,207,151,0.28); color: #6fcf97; }
+        .udm-status-pending { background: rgba(212,185,63,0.1); border: 1px solid rgba(212,185,63,0.25); color: #d4b93f; }
+        .udm-status-failed { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #f87171; }
+        .udm-no-payments {
+          background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.08);
+          border-radius: 10px; padding: 1.25rem; text-align: center;
+          color: rgba(255,255,255,0.25); font-size: 0.84rem;
+        }
+      `}</style>
+
+            <div class="udm-overlay" onClick={(e) => { if (e.target === e.currentTarget) props.onClose(); }}>
+                <div class="udm-panel">
+                    <div class="udm-header">
+                        <span class="udm-header-title">{user.firstName} {user.lastName}</span>
+                        <button class="udm-close-btn" onClick={props.onClose} aria-label="Close"><IconX /></button>
+                    </div>
+                    <div class="udm-body">
+                        {/* ── Account ── */}
+                        <div class="udm-detail-section">
+                            <div class="udm-section-heading"><IconUser />Account</div>
+                            <div class="udm-profile-card">
+                                <div class="udm-profile-top">
+                                    <div class="udm-profile-avatar">{userInitials(user)}</div>
+                                    <div>
+                                        <div class="udm-profile-fullname">{user.firstName} {user.lastName}</div>
+                                        <div class="udm-profile-id">ID #{user.id}</div>
+                                    </div>
+                                    <span class={`udm-role-badge ${user.role === 'admin' ? 'udm-role-admin' : 'udm-role-player'}`} style="margin-left:auto;align-self:flex-start;">{user.role}</span>
+                                </div>
+                                <div class="udm-field-grid">
+                                    <div class="udm-field">
+                                        <div class="udm-field-label"><IconMail />Email</div>
+                                        <div class="udm-field-value">{user.email}</div>
+                                    </div>
+                                    <div class="udm-field">
+                                        <div class="udm-field-label"><IconPhone />Phone</div>
+                                        <div class={user.phoneNumber ? 'udm-field-value' : 'udm-field-value udm-field-value-muted'}>{user.phoneNumber ?? 'Not provided'}</div>
+                                    </div>
+                                    <div class="udm-field">
+                                        <div class="udm-field-label"><IconCalendar />Joined</div>
+                                        <div class={user.createdAt ? 'udm-field-value' : 'udm-field-value udm-field-value-muted'}>{user.createdAt ? formatDate(user.createdAt) : '—'}</div>
+                                    </div>
+                                    <div class="udm-field">
+                                        <div class="udm-field-label"><IconCalendar />Last updated</div>
+                                        <div class={user.updatedAt ? 'udm-field-value' : 'udm-field-value udm-field-value-muted'}>{user.updatedAt ? formatDate(user.updatedAt) : '—'}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* ── Player Profile ── */}
+                        <div class="udm-detail-section">
+                            <div class="udm-section-heading"><IconTrophy />Player profile</div>
+                            <Show
+                                when={!playerId.loading && !playerProfile.loading}
+                                fallback={<div class="udm-full-loading"><div class="udm-spinner" />Loading player profile…</div>}
+                            >
+                                <Show
+                                    when={playerProfile() != null}
+                                    fallback={<div class="udm-no-player">No player profile registered.</div>}
+                                >
+                                    {(_) => {
+                                        const p = playerProfile()!;
+                                        return (
+                                            <div class="udm-player-card">
+                                                <div class="udm-player-row-grid">
+                                                    <div class="udm-field">
+                                                        <div class="udm-field-label"><IconTrophy />Team</div>
+                                                        <div class={p.teamId ? 'udm-field-value' : 'udm-field-value udm-field-value-muted'}>
+                                                            {p.teamId ? (teamMap().get(p.teamId)?.name ?? `Team #${p.teamId}`) : 'Unassigned'}
+                                                        </div>
+                                                    </div>
+                                                    <div class="udm-field">
+                                                        <div class="udm-field-label">Jersey #</div>
+                                                        <div class={p.jerseyNumber != null ? 'udm-field-value' : 'udm-field-value udm-field-value-muted'}>{p.jerseyNumber != null ? `#${p.jerseyNumber}` : '—'}</div>
+                                                    </div>
+                                                    <div class="udm-field">
+                                                        <div class="udm-field-label"><IconDollar />Fee remainder</div>
+                                                        <div class="udm-field-value">
+                                                            <Show when={(p.feeRemainder ?? 0) > 0} fallback={<span class="udm-fee-paid">Paid in full</span>}>
+                                                                <span class="udm-fee-owed">{formatCents(p.feeRemainder ?? 0)} owed</span>
+                                                            </Show>
+                                                        </div>
+                                                    </div>
+                                                    <div class="udm-field">
+                                                        <div class="udm-field-label">Player ID</div>
+                                                        <div class="udm-field-value" style="color:rgba(255,255,255,0.35);font-size:0.82rem;">#{p.id}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    }}
+                                </Show>
+                            </Show>
+                        </div>
+
+                        {/* ── Payment History ── */}
+                        <Show when={playerProfile() != null}>
+                            <div class="udm-detail-section">
+                                <div class="udm-section-heading"><IconCreditCard />Payment history</div>
+                                <Show
+                                    when={!payments.loading}
+                                    fallback={<div class="udm-full-loading"><div class="udm-spinner" />Loading payments…</div>}
+                                >
+                                    <Show
+                                        when={(payments() ?? []).length > 0}
+                                        fallback={<div class="udm-no-payments">No payments on record.</div>}
+                                    >
+                                        <div class="udm-payments-list">
+                                            <For each={payments()}>
+                                                {(pmt) => (
+                                                    <div class="udm-payment-row">
+                                                        <div class="udm-payment-amount">{formatCents(pmt.amount)}</div>
+                                                        <div class="udm-payment-info">
+                                                            <div class="udm-payment-date">{formatDate(pmt.paymentDate)}</div>
+                                                            <div class="udm-payment-txn">{pmt.transactionId}</div>
+                                                        </div>
+                                                        <span class={`udm-status-pill udm-status-${pmt.status}`}>{pmt.status}</span>
+                                                    </div>
+                                                )}
+                                            </For>
+                                        </div>
+                                    </Show>
+                                </Show>
+                            </div>
+                        </Show>
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+}
+
+// ─── User Management Tab ──────────────────────────────────────────────────────
+
+export default function UserManagementTab(): JSX.Element {
+    const [selectedUser, setSelectedUser] = createSignal<AdminUser | null>(null);
+    const [search, setSearch] = createSignal('');
+
+    const [users] = createResource(fetchAllUsers);
+
+    const filteredUsers = createMemo(() => {
+        const all = users() ?? [];
+        const q = search().trim().toLowerCase();
+        if (!q) return all;
+        return all.filter(
+            (u) =>
+                `${u.firstName} ${u.lastName}`.toLowerCase().includes(q) ||
+                u.email.toLowerCase().includes(q) ||
+                (u.phoneNumber ?? '').toLowerCase().includes(q),
+        );
+    });
+
+    return (
+        <>
+            <style>{`
+        .umt-search-wrap { position: relative; margin-bottom: 1rem; }
+        .umt-search-icon {
+          position: absolute; left: 0.85rem; top: 50%;
+          transform: translateY(-50%); color: rgba(255,255,255,0.3);
+          pointer-events: none; display: flex;
+        }
+        .umt-search-input {
+          width: 100%; background: rgba(255,255,255,0.04);
+          border: 1px solid rgba(255,255,255,0.09); border-radius: 10px;
+          padding: 0.65rem 1rem 0.65rem 2.4rem; color: #fff; font-size: 0.88rem;
+          font-family: 'DM Sans', system-ui, sans-serif; outline: none;
+          transition: border-color 0.15s, background 0.15s; box-sizing: border-box;
+        }
+        .umt-search-input::placeholder { color: rgba(255,255,255,0.25); }
+        .umt-search-input:focus { border-color: rgba(212,185,63,0.45); background: rgba(255,255,255,0.06); }
+        .umt-result-count { font-size: 0.73rem; color: rgba(255,255,255,0.25); margin-bottom: 0.6rem; padding-left: 0.1rem; }
+
+        .umt-full-loading {
+          display: flex; align-items: center; justify-content: center;
+          gap: 0.75rem; min-height: 180px;
+          color: rgba(255,255,255,0.3); font-size: 0.88rem;
+        }
+        .umt-spinner {
+          width: 20px; height: 20px;
+          border: 2px solid rgba(212,185,63,0.2); border-top-color: #d4b93f;
+          border-radius: 50%; animation: umtSpin 0.7s linear infinite; flex-shrink: 0;
+        }
+        @keyframes umtSpin { to { transform: rotate(360deg); } }
+
+        .umt-user-list { display: flex; flex-direction: column; gap: 0.4rem; }
+        .umt-user-row {
+          display: flex; align-items: center; gap: 0.9rem;
+          background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+          border-radius: 12px; padding: 0.85rem 1rem;
+          cursor: pointer; transition: background 0.15s, border-color 0.15s;
+        }
+        .umt-user-row:hover { background: rgba(255,255,255,0.06); border-color: rgba(212,185,63,0.2); }
+        .umt-user-avatar {
+          width: 38px; height: 38px; min-width: 38px; border-radius: 50%;
+          background: rgba(212,185,63,0.12); border: 1px solid rgba(212,185,63,0.22);
+          color: #d4b93f; display: flex; align-items: center; justify-content: center;
+          font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem;
+          font-weight: 700; letter-spacing: 0.04em;
+        }
+        .umt-user-name { font-size: 0.9rem; font-weight: 600; color: rgba(255,255,255,0.9); }
+        .umt-user-meta { font-size: 0.76rem; color: rgba(255,255,255,0.35); margin-top: 0.1rem; }
+        .umt-role-badge {
+          font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+          text-transform: uppercase; border-radius: 4px; padding: 0.15rem 0.45rem; flex-shrink: 0;
+        }
+        .umt-role-admin { background: rgba(212,185,63,0.12); border: 1px solid rgba(212,185,63,0.3); color: #d4b93f; }
+        .umt-role-player { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); }
+        .umt-row-chevron { color: rgba(255,255,255,0.18); margin-left: auto; flex-shrink: 0; }
+        .umt-empty { text-align: center; color: rgba(255,255,255,0.25); font-size: 0.84rem; padding: 2.5rem 0; }
+        .umt-banner-error {
+          padding: 0.85rem 1rem; border-radius: 10px; font-size: 0.84rem; margin-bottom: 1rem;
+          background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #f87171;
+        }
+      `}</style>
+
+            <Show
+                when={!users.loading}
+                fallback={<div class="umt-full-loading"><div class="umt-spinner" />Loading users…</div>}
+            >
+                <Show
+                    when={!users.error}
+                    fallback={<div class="umt-banner-error">Failed to load users. {String(users.error)}</div>}
+                >
+                    <div class="umt-search-wrap">
+                        <span class="umt-search-icon"><IconSearch /></span>
+                        <input
+                            class="umt-search-input"
+                            type="text"
+                            placeholder="Search by name, email, or phone…"
+                            value={search()}
+                            onInput={(e) => setSearch(e.currentTarget.value)}
+                        />
+                    </div>
+                    <Show when={search().trim()}>
+                        <div class="umt-result-count">{filteredUsers().length} result{filteredUsers().length !== 1 ? 's' : ''}</div>
+                    </Show>
+                    <div class="umt-user-list">
+                        <Show
+                            when={filteredUsers().length > 0}
+                            fallback={<div class="umt-empty">No users match your search.</div>}
+                        >
+                            <For each={filteredUsers()}>
+                                {(user) => (
+                                    <div class="umt-user-row" onClick={() => setSelectedUser(user)}>
+                                        <div class="umt-user-avatar">{userInitials(user)}</div>
+                                        <div style="flex:1;min-width:0;">
+                                            <div class="umt-user-name">{user.firstName} {user.lastName}</div>
+                                            <div class="umt-user-meta">{user.email}</div>
+                                        </div>
+                                        <span class={`umt-role-badge ${user.role === 'admin' ? 'umt-role-admin' : 'umt-role-player'}`}>{user.role}</span>
+                                        <div class="umt-row-chevron"><IconChevronRight /></div>
+                                    </div>
+                                )}
+                            </For>
+                        </Show>
+                    </div>
+                </Show>
+            </Show>
+
+            <Show when={selectedUser() !== null}>
+                <UserDetailModal
+                    user={selectedUser()!}
+                    onClose={() => setSelectedUser(null)}
+                />
+            </Show>
+        </>
+    );
+}

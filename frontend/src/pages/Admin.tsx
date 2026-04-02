@@ -1,11 +1,12 @@
-import { Component, createEffect, createMemo, createResource, createSignal, For, Show } from 'solid-js';
+import { Component, createEffect, createMemo, createResource, createSignal, For, Show, Switch, Match } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { useAuth } from '@/store/auth';
-import TeamManagementModal from '@/components/admin/TeamManagementModal';
-import UserManagementModal from '@/components/admin/UserManagementModal';
-import GameManagementModal from '@/components/admin/GameManagementModal';
-import ScheduleManagementModal from '@/components/admin/ScheduleManagementModal';
+import GameManagementTab from '@/components/admin/GameManagementTab';
+import UserManagementTab from '@/components/admin/UserManagementTab';
+import TeamManagementTab from '@/components/admin/TeamManagementTab';
+import ScheduleManagementTab from '@/components/admin/ScheduleManagementTab';
 import { fetchAllUsers, fetchTeamsWithPlayers, fetchAllPlayersWithFees } from '@/api/admin';
+import type { JSX } from 'solid-js';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -51,13 +52,34 @@ const IconTrophy = () => (
     </svg>
 );
 
-const IconChevronRight = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-        <polyline points="9 18 15 12 9 6" />
+const IconGamepad = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+        <line x1="6" y1="12" x2="10" y2="12" />
+        <line x1="8" y1="10" x2="8" y2="14" />
+        <circle cx="15" cy="12" r="1" />
+        <circle cx="17" cy="10" r="1" />
+        <path d="M17 20H7a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5z" />
     </svg>
 );
 
-// ─── Data ─────────────────────────────────────────────────────────────────────
+// ─── Tab types ────────────────────────────────────────────────────────────────
+
+type TabId = 'games' | 'users' | 'teams' | 'schedule';
+
+interface Tab {
+    id: TabId;
+    label: string;
+    icon: () => JSX.Element;
+}
+
+const TABS: Tab[] = [
+    { id: 'games', label: 'Games', icon: IconGamepad },
+    { id: 'users', label: 'Users', icon: IconUsers },
+    { id: 'teams', label: 'Teams', icon: IconTrophy },
+    { id: 'schedule', label: 'Schedule', icon: IconCalendar },
+];
+
+// ─── Component ────────────────────────────────────────────────────────────────
 
 interface StatCard {
     label: string;
@@ -67,29 +89,10 @@ interface StatCard {
     accent: string;
 }
 
-interface Section {
-    label: string;
-    description: string;
-    icon: () => JSX.Element;
-}
-
-const sections: Section[] = [
-    { label: 'User Management', description: 'View, edit, and manage user accounts and roles', icon: IconUsers },
-    { label: 'Team Management', description: 'Create and edit teams, assign rosters', icon: IconTrophy },
-    { label: 'Schedule Management', description: 'Generate round-robin season schedules from current teams', icon: IconCalendar },
-];
-
-// ─── Component ────────────────────────────────────────────────────────────────
-
-import type { JSX } from 'solid-js';
-
 const Admin: Component = () => {
     const auth = useAuth();
     const navigate = useNavigate();
-    const [showTeamModal, setShowTeamModal] = createSignal(false);
-    const [showUserModal, setShowUserModal] = createSignal(false);
-    const [showGameModal, setShowGameModal] = createSignal(false);
-    const [showScheduleModal, setShowScheduleModal] = createSignal(false);
+    const [activeTab, setActiveTab] = createSignal<TabId>('games');
 
     const [users] = createResource(fetchAllUsers);
     const [teams] = createResource(fetchTeamsWithPlayers);
@@ -133,108 +136,69 @@ const Admin: Component = () => {
     });
 
     return (
-        <>
-            <div class="admin-page">
+        <div class="admin-page">
 
-                {/* ── Header ───────────────────────────────────────────────────── */}
-                <div class="admin-header">
-                    <div>
-                        <div class="admin-badge">
-                            <IconShield />
-                            Admin
-                        </div>
-                        <div class="admin-title">Control Panel</div>
-                        <div class="admin-subtitle">League administration and management</div>
+            {/* ── Header ─────────────────────────────────────────────────── */}
+            <div class="admin-header">
+                <div>
+                    <div class="admin-badge">
+                        <IconShield />
+                        Admin
                     </div>
+                    <div class="admin-title">Control Panel</div>
+                    <div class="admin-subtitle">League administration and management</div>
                 </div>
 
-                {/* ── Stat Cards ───────────────────────────────────────────────── */}
-                <div class="admin-stats-grid">
+                <div class="admin-header-stats">
                     <For each={statCards()}>
                         {(card) => (
-                            <div class="admin-stat-card">
-                                <div
-                                    class="admin-stat-icon"
-                                    style={`background: ${card.accent}18; border: 1px solid ${card.accent}30; color: ${card.accent};`}
-                                >
-                                    {card.icon()}
-                                </div>
-                                <div>
-                                    <div class="admin-stat-value">{card.value}</div>
-                                    <div class="admin-stat-label">{card.label}</div>
-                                    <div class="admin-stat-sub">{card.sub}</div>
-                                </div>
+                            <div
+                                class="admin-header-stat-badge"
+                                style={`background: ${card.accent}12; border-color: ${card.accent}30; color: ${card.accent};`}
+                            >
+                                <span class="admin-header-stat-badge-icon">{card.icon()}</span>
+                                <span class="admin-header-stat-badge-value">{card.value}</span>
+                                <span class="admin-header-stat-badge-label">{card.label}</span>
                             </div>
                         )}
                     </For>
                 </div>
+            </div>
 
-                {/* ── Featured: Game Management ─────────────────────────────────── */}
-                <div class="admin-featured-card" >
-                    <div class="admin-featured-header">
-                        <div class="admin-featured-icon">
-                            <IconCalendar />
-                        </div>
-                    </div>
-                    <div class="admin-featured-title">Game Management</div>
-                    <div class="admin-featured-desc">
-                        Enter game scores, update player statistics, reschedule games, and manage all league game results from one central location.
-                    </div>
-                    <div class="admin-featured-cta" onClick={() => setShowGameModal(true)}>
-                        Manage Games
-                        <IconChevronRight />
-                    </div>
-                </div>
+            {/* ── Tab Bar ────────────────────────────────────────────────── */}
+            <div class="admin-tabs">
+                <For each={TABS}>
+                    {(tab) => (
+                        <button
+                            class={`admin-tab-btn${activeTab() === tab.id ? ' active' : ''}`}
+                            onClick={() => setActiveTab(tab.id)}
+                        >
+                            <span class="admin-tab-btn-icon">{tab.icon()}</span>
+                            {tab.label}
+                        </button>
+                    )}
+                </For>
+            </div>
 
-                {/* ── Management Sections ──────────────────────────────────────── */}
-                <div class="admin-section-label">Management</div>
-                <div class="admin-sections-list">
-                    <For each={sections}>
-                        {(section) => {
-                            const isActive = section.label === 'Team Management' || section.label === 'User Management' || section.label === 'Schedule Management';
-                            return (
-                                <div
-                                    class="admin-section-row"
-                                    style={isActive ? 'cursor: pointer;' : ''}
-                                    onClick={() => {
-                                        if (section.label === 'Team Management') setShowTeamModal(true);
-                                        if (section.label === 'User Management') setShowUserModal(true);
-                                        if (section.label === 'Schedule Management') setShowScheduleModal(true);
-                                    }}
-                                >
-                                    <div class="admin-section-row-icon">{section.icon()}</div>
-                                    <div>
-                                        <div class="admin-section-row-label">{section.label}</div>
-                                        <div class="admin-section-row-desc">{section.description}</div>
-                                    </div>
-                                    <Show when={!isActive}>
-                                        <span class="admin-coming-soon">Coming Soon</span>
-                                    </Show>
-                                    <div class="admin-section-row-chevron"><IconChevronRight /></div>
-                                </div>
-                            );
-                        }}
-                    </For>
-                </div>
+            {/* ── Tab Content ────────────────────────────────────────────── */}
+            <div class="admin-tab-content">
+                <Switch>
+                    <Match when={activeTab() === 'games'}>
+                        <GameManagementTab />
+                    </Match>
+                    <Match when={activeTab() === 'users'}>
+                        <UserManagementTab />
+                    </Match>
+                    <Match when={activeTab() === 'teams'}>
+                        <TeamManagementTab />
+                    </Match>
+                    <Match when={activeTab() === 'schedule'}>
+                        <ScheduleManagementTab />
+                    </Match>
+                </Switch>
+            </div>
 
-                <Show when={showTeamModal()}>
-                    <TeamManagementModal onClose={() => setShowTeamModal(false)} />
-                </Show>
-
-                <Show when={showUserModal()}>
-                    <UserManagementModal onClose={() => setShowUserModal(false)} />
-                </Show>
-
-                <Show when={showGameModal()}>
-                    <GameManagementModal onClose={() => setShowGameModal(false)} />
-                </Show>
-
-                <Show when={showScheduleModal()}>
-                    <ScheduleManagementModal onClose={() => setShowScheduleModal(false)} />
-                </Show>
-
-            </div >
-        </>
+        </div>
     );
 };
 
