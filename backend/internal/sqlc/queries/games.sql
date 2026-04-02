@@ -71,3 +71,11 @@ SET
     status = COALESCE(sqlc.narg('status'), status),
     updated_at = NOW()
 WHERE id = sqlc.arg('id');
+
+-- name: BackupGamesToHistory :exec
+INSERT INTO games_history (home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status)
+SELECT home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status
+FROM games;
+
+-- name: DeleteAllGames :exec
+DELETE FROM games;

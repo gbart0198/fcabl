@@ -17,47 +17,29 @@ type CreateUserRequest struct {
 }
 
 type PartialUpdateUserRequest struct {
-	Email       *string `json:"email,omitempty" binding:"omitempty,email" example:"john.doe@example.com"`
-	PhoneNumber *string `json:"phoneNumber,omitempty" binding:"omitempty,e164" example:"+1234567890"`
-	FirstName   *string `json:"firstName,omitempty" binding:"omitempty,min=1" example:"John"`
-	LastName    *string `json:"lastName,omitempty" binding:"omitempty,min=1" example:"Doe"`
-	Role        *string `json:"role,omitempty" binding:"omitempty,oneofci=admin user" example:"admin"`
+	Email        *string `json:"email,omitempty" binding:"omitempty,email" example:"john.doe@example.com"`
+	PhoneNumber  *string `json:"phoneNumber,omitempty" binding:"omitempty,e164" example:"+1234567890"`
+	FirstName    *string `json:"firstName,omitempty" binding:"omitempty,min=1" example:"John"`
+	LastName     *string `json:"lastName,omitempty" binding:"omitempty,min=1" example:"Doe"`
+	Role         *string `json:"role,omitempty" binding:"omitempty,oneofci=admin user" example:"admin"`
+	TeamID       *int64  `json:"teamId,omitempty" binding:"omitempty,gt=0" example:"1"`
+	JerseyNumber *int32  `json:"jerseyNumber,omitempty" binding:"omitempty,gt=0" example:"10"`
+	FeeRemainder *int32  `json:"feeRemainder,omitempty" binding:"omitempty,gte=0" example:"50"`
 }
 
 type UpdateUserRequest struct {
-	Email       string `json:"email" binding:"required,email" example:"john.doe@example.com"`
-	PhoneNumber string `json:"phoneNumber" binding:"required,e164" example:"+1234567890"`
-	FirstName   string `json:"firstName" binding:"required,min=1" example:"John"`
-	LastName    string `json:"lastName" binding:"required,min=1" example:"Doe"`
-	Role        string `json:"role" binding:"required,oneofci=admin user" example:"user"`
+	Email        string `json:"email" binding:"required,email" example:"john.doe@example.com"`
+	PhoneNumber  string `json:"phoneNumber" binding:"required,e164" example:"+1234567890"`
+	FirstName    string `json:"firstName" binding:"required,min=1" example:"John"`
+	LastName     string `json:"lastName" binding:"required,min=1" example:"Doe"`
+	Role         string `json:"role" binding:"required,oneofci=admin user" example:"user"`
+	TeamID       *int64 `json:"teamId,omitempty" binding:"omitempty,gt=0" example:"1"`
+	JerseyNumber *int32 `json:"jerseyNumber,omitempty" binding:"omitempty,gt=0" example:"10"`
+	FeeRemainder *int32 `json:"feeRemainder,omitempty" binding:"omitempty,gte=0" example:"50"`
 }
 
 type UpdateUserPasswordRequest struct {
 	Password string `json:"password" binding:"required,min=1" example:"newpassword123"`
-}
-
-type CreatePlayerRequest struct {
-	UserID       int64       `json:"userId" binding:"required"`
-	TeamID       pgtype.Int8 `json:"teamId" binding:"required"`
-	FeeRemainder int32       `json:"feeRemainder" binding:"required"`
-	JerseyNumber pgtype.Int4 `json:"jerseyNumber" binding:"required"`
-}
-
-type UpdatePlayerRequest struct {
-	ID           int64       `json:"id" binding:"required"`
-	TeamID       pgtype.Int8 `json:"teamId" binding:"required"`
-	FeeRemainder int32       `json:"registrationFeeDue" binding:"required"`
-	JerseyNumber pgtype.Int4 `json:"jerseyNumber" binding:"required"`
-}
-
-type UpdatePlayerTeamRequest struct {
-	ID     int64       `json:"id" binding:"required"`
-	TeamID pgtype.Int8 `json:"teamId" binding:"required"`
-}
-
-type UpdatePlayerRegistrationFeeRequest struct {
-	ID           int64 `json:"id" binding:"required"`
-	FeeRemainder int32 `json:"feeRemainder" binding:"required"`
 }
 
 // Game request models
@@ -108,7 +90,7 @@ type UpdateGameScoreAndStatusRequest struct {
 // Payment request models
 
 type CreatePaymentRequest struct {
-	PlayerID int64  `json:"playerId" binding:"required"`
+	UserID   int64  `json:"userId" binding:"required"`
 	StripeID string `json:"stripeId" binding:"required"`
 	Amount   int32  `json:"amount" binding:"required"`
 	Status   string `json:"status" binding:"required"`
@@ -132,30 +114,16 @@ type PartialUpdateTeamRequest struct {
 }
 
 type TeamWithPlayers struct {
-	ID            int64                 `json:"id"`
-	Name          string                `json:"name"`
-	Wins          int32                 `json:"wins"`
-	Losses        int32                 `json:"losses"`
-	Draws         int32                 `json:"draws"`
-	PointsFor     int32                 `json:"pointsFor"`
-	PointsAgainst int32                 `json:"pointsAgainst"`
-	CreatedAt     pgtype.Timestamp      `json:"createdAt"`
-	UpdatedAt     pgtype.Timestamp      `json:"updatedAt"`
-	Players       []PlayerSimpleDetails `json:"players"`
-}
-
-type PlayerSimpleDetails struct {
-	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
-	FirstName    string      `json:"firstName"`
-	LastName     string      `json:"lastName"`
-}
-
-type PlayerGameStats struct {
-	PlayerID        int64       `json:"playerId"`
-	PlayerFirstName string      `json:"playerFirstName"`
-	PlayerLastName  string      `json:"playerLastName"`
-	Number          pgtype.Int4 `json:"number"`
-	Score           int32       `json:"score"`
+	ID            int64            `json:"id"`
+	Name          string           `json:"name"`
+	Wins          int32            `json:"wins"`
+	Losses        int32            `json:"losses"`
+	Draws         int32            `json:"draws"`
+	PointsFor     int32            `json:"pointsFor"`
+	PointsAgainst int32            `json:"pointsAgainst"`
+	CreatedAt     pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt     pgtype.Timestamp `json:"updatedAt"`
+	Players       []UserResponse   `json:"players"`
 }
 
 type GameOptionsParams struct {
@@ -165,15 +133,15 @@ type GameOptionsParams struct {
 // GameDetail request models
 
 type CreateGameDetailRequest struct {
-	GameID   int64  `json:"gameId" binding:"required,gt=0"`
-	PlayerID int64  `json:"playerId" binding:"required,gt=0"`
-	Score    *int32 `json:"score" binding:"required,gt=0"` // making a pointer because 0 is a valid value.
+	GameID int64  `json:"gameId" binding:"required,gt=0"`
+	UserID int64  `json:"userId" binding:"required,gt=0"`
+	Score  *int32 `json:"score" binding:"required,gt=0"` // making a pointer because 0 is a valid value.
 }
 
 type UpdateGameDetailScoreRequest struct {
-	GameID   int64  `json:"gameId" binding:"required,gt=0"`
-	PlayerID int64  `json:"playerId" binding:"required,gt=0"`
-	Score    *int32 `json:"score" binding:"required,gt-0"` // making a pointer because 0 is a valid value.
+	GameID int64  `json:"gameId" binding:"required,gt=0"`
+	UserID int64  `json:"userId" binding:"required,gt=0"`
+	Score  *int32 `json:"score" binding:"required,gt-0"` // making a pointer because 0 is a valid value.
 }
 
 // Auth request models

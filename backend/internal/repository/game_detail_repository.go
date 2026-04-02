@@ -11,13 +11,13 @@ type GameDetailRepository interface {
 	ListGameDetails(ctx context.Context, includes []string) ([]models.GameDetailResponse, error)
 	ListGameDetailsByGameID(ctx context.Context, gameID int64, includes []string) ([]models.GameDetailResponse, error)
 	ListGameDetailsByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailResponse, error)
-	ListGameDetailsByPlayerID(ctx context.Context, playerID int64, includes []string) ([]models.GameDetailResponse, error)
+	ListGameDetailsByUserID(ctx context.Context, userID int64, includes []string) ([]models.GameDetailResponse, error)
 	CreateGameDetail(ctx context.Context, arg CreateGameDetailsParams) (int64, error)
-	UpdateGameDetailsScore(ctx context.Context, gameID int64, playerID int64, score int32) error
+	UpdateGameDetailsScore(ctx context.Context, gameID int64, userID int64, score int32) error
 	DeleteGameDetail(ctx context.Context, id int64) error
 	DeleteGameDetailsByGame(ctx context.Context, gameID int64) error
-	DeleteGameDetailsByPlayer(ctx context.Context, playerID int64) error
-	DeleteGameDetailsByGameAndPlayer(ctx context.Context, gameID int64, playerID int64) error
+	DeleteGameDetailsByUser(ctx context.Context, userID int64) error
+	DeleteGameDetailsByGameAndUser(ctx context.Context, gameID int64, userID int64) error
 }
 
 type gameDetailRepository struct {
@@ -120,7 +120,7 @@ func (r *gameDetailRepository) ListGameDetailsByTeamID(ctx context.Context, team
 	return gameDetails, nil
 }
 
-func (r *gameDetailRepository) ListGameDetailsByPlayerID(ctx context.Context, playerID int64, includes []string) ([]models.GameDetailResponse, error) {
+func (r *gameDetailRepository) ListGameDetailsByUserID(ctx context.Context, userID int64, includes []string) ([]models.GameDetailResponse, error) {
 	includesMap := make(map[string]bool)
 	var gameDetails []models.GameDetailResponse
 	for _, include := range includes {
@@ -128,7 +128,7 @@ func (r *gameDetailRepository) ListGameDetailsByPlayerID(ctx context.Context, pl
 	}
 
 	if includesMap["player"] {
-		rows, err := r.queries.ListGameDetailsByPlayerIdVerbose(ctx, playerID)
+		rows, err := r.queries.ListGameDetailsByUserIdVerbose(ctx, userID)
 		if err != nil {
 			return nil, r.logErr(err)
 		}
@@ -138,7 +138,7 @@ func (r *gameDetailRepository) ListGameDetailsByPlayerID(ctx context.Context, pl
 			gameDetails[i] = row.toGameDetailVerboseResponse()
 		}
 	} else {
-		rows, err := r.queries.ListGameDetailsByPlayerId(ctx, playerID)
+		rows, err := r.queries.ListGameDetailsByUserId(ctx, userID)
 		if err != nil {
 			return nil, r.logErr(err)
 		}
@@ -158,11 +158,11 @@ func (r *gameDetailRepository) CreateGameDetail(ctx context.Context, arg CreateG
 	return gameDetailID, nil
 }
 
-func (r *gameDetailRepository) UpdateGameDetailsScore(ctx context.Context, gameID int64, playerID int64, score int32) error {
+func (r *gameDetailRepository) UpdateGameDetailsScore(ctx context.Context, gameID int64, userID int64, score int32) error {
 	return r.queries.UpdateGameDetailsScore(ctx, UpdateGameDetailsScoreParams{
-		GameID:   gameID,
-		PlayerID: playerID,
-		Score:    score,
+		GameID: gameID,
+		UserID: userID,
+		Score:  score,
 	})
 }
 
@@ -174,30 +174,30 @@ func (r *gameDetailRepository) DeleteGameDetailsByGame(ctx context.Context, game
 	return r.queries.DeleteGameDetailsByGame(ctx, gameID)
 }
 
-func (r *gameDetailRepository) DeleteGameDetailsByPlayer(ctx context.Context, playerID int64) error {
-	return r.queries.DeleteGameDetailsByPlayer(ctx, playerID)
+func (r *gameDetailRepository) DeleteGameDetailsByUser(ctx context.Context, userID int64) error {
+	return r.queries.DeleteGameDetailsByUser(ctx, userID)
 }
 
-func (r *gameDetailRepository) DeleteGameDetailsByGameAndPlayer(ctx context.Context, gameID int64, playerID int64) error {
-	return r.queries.DeleteGameDetailsByGameAndPlayer(ctx, DeleteGameDetailsByGameAndPlayerParams{
-		GameID:   gameID,
-		PlayerID: playerID,
+func (r *gameDetailRepository) DeleteGameDetailsByGameAndUser(ctx context.Context, gameID int64, userID int64) error {
+	return r.queries.DeleteGameDetailsByGameAndUser(ctx, DeleteGameDetailsByGameAndUserParams{
+		GameID: gameID,
+		UserID: userID,
 	})
 }
 
 func (d *GameDetail) toGameDetailResponse() models.GameDetailResponse {
 	return models.GameDetailResponse{
-		ID:       d.ID,
-		GameID:   d.GameID,
-		PlayerID: d.PlayerID,
-		Score:    d.Score,
+		ID:     d.ID,
+		GameID: d.GameID,
+		UserID: d.UserID,
+		Score:  d.Score,
 	}
 }
 
 func (d *ListGameDetailsVerboseRow) toGameDetailVerboseResponse() models.GameDetailResponse {
 	return models.GameDetailResponse{
 		ID:           d.ID,
-		PlayerID:     d.PlayerID,
+		UserID:       d.UserID,
 		GameID:       d.GameID,
 		TeamID:       int8Ptr(d.TeamID),
 		FirstName:    textPtr(d.FirstName),
@@ -210,7 +210,7 @@ func (d *ListGameDetailsVerboseRow) toGameDetailVerboseResponse() models.GameDet
 func (d *ListGameDetailsByGameIdVerboseRow) toGameDetailVerboseResponse() models.GameDetailResponse {
 	return models.GameDetailResponse{
 		ID:           d.ID,
-		PlayerID:     d.PlayerID,
+		UserID:       d.UserID,
 		GameID:       d.GameID,
 		TeamID:       int8Ptr(d.TeamID),
 		FirstName:    textPtr(d.FirstName),
@@ -223,7 +223,7 @@ func (d *ListGameDetailsByGameIdVerboseRow) toGameDetailVerboseResponse() models
 func (d *ListGameDetailsByTeamIdVerboseRow) toGameDetailVerboseResponse() models.GameDetailResponse {
 	return models.GameDetailResponse{
 		ID:           d.ID,
-		PlayerID:     d.PlayerID,
+		UserID:       d.UserID,
 		GameID:       d.GameID,
 		TeamID:       int8Ptr(d.TeamID),
 		FirstName:    textPtr(d.FirstName),
@@ -233,10 +233,10 @@ func (d *ListGameDetailsByTeamIdVerboseRow) toGameDetailVerboseResponse() models
 	}
 }
 
-func (d *ListGameDetailsByPlayerIdVerboseRow) toGameDetailVerboseResponse() models.GameDetailResponse {
+func (d *ListGameDetailsByUserIdVerboseRow) toGameDetailVerboseResponse() models.GameDetailResponse {
 	return models.GameDetailResponse{
 		ID:           d.ID,
-		PlayerID:     d.PlayerID,
+		UserID:       d.UserID,
 		GameID:       d.GameID,
 		TeamID:       int8Ptr(d.TeamID),
 		FirstName:    textPtr(d.FirstName),

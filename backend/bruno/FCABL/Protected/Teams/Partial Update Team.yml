@@ -1,0 +1,21 @@
+info:
+  name: Partial Update Team
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: "{{env-url}}{{path}}/:id"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Green Eagles"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

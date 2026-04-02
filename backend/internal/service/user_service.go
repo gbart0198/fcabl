@@ -12,8 +12,8 @@ import (
 
 type UserService interface {
 	ListUsers(ctx context.Context) ([]models.UserResponse, error)
+	ListUsersSimple(ctx context.Context) ([]models.UserResponse, error)
 	GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error)
-	GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error)
 	GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error)
 	CreateUser(ctx context.Context, user models.CreateUserRequest) (models.UserResponse, error)
 	UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error
@@ -37,15 +37,15 @@ func (s *userService) ListUsers(ctx context.Context) ([]models.UserResponse, err
 	return s.repo.ListUsers(ctx)
 }
 
+func (s *userService) ListUsersSimple(ctx context.Context) ([]models.UserResponse, error) {
+	return s.repo.ListUsersSimple(ctx)
+}
+
 func (s *userService) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
 	return s.repo.GetUserByID(ctx, userID)
 }
 func (s *userService) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
 	return s.repo.GetUserByEmail(ctx, email)
-}
-
-func (s *userService) GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error) {
-	return s.repo.GetUserPlayerProfile(ctx, userID)
 }
 
 func (s *userService) CreateUser(ctx context.Context, user models.CreateUserRequest) (models.UserResponse, error) {

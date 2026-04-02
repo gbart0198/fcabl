@@ -20,42 +20,37 @@ DELETE FROM teams
 WHERE id = $1;
 
 -- name: GetTeamWithPlayersDetailed :many
-SELECT t.id, t.name, t.created_at, t.updated_at, p.user_id, u.first_name, u.last_name, u.email, u.phone_number, 
-        p.id as player_id, p.fee_remainder, p.jersey_number
-FROM players p
-INNER JOIN teams t on p.team_id = t.id
-INNER JOIN users u on u.id = p.user_id
-WHERE p.team_id = $1
-ORDER BY p.id;
+SELECT t.id, t.name, t.created_at, t.updated_at, u.id as user_id, u.first_name, u.last_name, u.email, u.phone_number, 
+        u.fee_remainder, u.jersey_number
+FROM users u
+INNER JOIN teams t on u.team_id = t.id
+WHERE u.team_id = $1
+ORDER BY u.id;
 
 -- name: GetTeamWithPlayers :one
-SELECT t.id, t.name, p.user_id, u.first_name, u.last_name, p.id as player_id, p.jersey_number
-FROM players p
-INNER JOIN teams t on p.team_id = t.id
-INNER JOIN users u on u.id = p.user_id
-WHERE p.team_id = $1
-ORDER BY p.id;
+SELECT t.id, t.name, u.id as user_id, u.first_name, u.last_name, u.jersey_number
+FROM users u
+INNER JOIN teams t on u.team_id = t.id
+WHERE u.team_id = $1
+ORDER BY u.id;
 
 -- name: ListTeamsWithPlayersDetailed :many
-SELECT t.id, t.name, t.created_at, t.updated_at, p.user_id, u.first_name, u.last_name, u.email, u.phone_number, 
-        p.id as player_id, p.fee_remainder, p.jersey_number
+SELECT t.id, t.name, t.created_at, t.updated_at, u.id as user_id, u.first_name, u.last_name, u.email, u.phone_number, 
+        u.fee_remainder, u.jersey_number
 FROM teams t
-LEFT JOIN players p on t.id = p.team_id
-LEFT JOIN users u on u.id = p.user_id
+LEFT JOIN users u on t.id = u.team_id
 ORDER BY t.id;
 
 -- name: ListTeamsWithPlayers :many
-SELECT t.id, t.name, p.user_id, u.first_name, u.last_name, p.id as player_id, p.jersey_number
+SELECT t.id, t.name, u.id as user_id, u.first_name, u.last_name, u.jersey_number
 FROM teams t
-LEFT JOIN players p on t.id = p.team_id
-LEFT JOIN users u on u.id = p.user_id
+LEFT JOIN users u on t.id = u.team_id
 ORDER BY t.id;
 
 -- name: GetTeamRoster :many
-SELECT t.id, t.name, p.user_id, u.first_name, u.last_name, p.id as player_id, p.jersey_number
+SELECT t.id, t.name, u.id as user_id, u.first_name, u.last_name, u.jersey_number
 FROM teams t
-LEFT JOIN players p on t.id = p.team_id
-LEFT JOIN users u on u.id = p.user_id
+INNER JOIN users u on t.id = u.team_id
 WHERE t.id = $1
 ORDER BY t.id;
 

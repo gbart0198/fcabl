@@ -1,0 +1,4 @@
+name: localhost
+variables:
+  - name: env-url
+    value: http://localhost:8080

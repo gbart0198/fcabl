@@ -53,27 +53,6 @@ func (h *UserHandler) GetUser(c *gin.Context) {
 	})
 }
 
-func (h *UserHandler) GetUserPlayerProfile(c *gin.Context) {
-	userID, err := getIntPathParam("id", c)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Invalid user ID",
-		})
-		return
-	}
-	user, err := h.service.GetUserPlayerProfile(c.Request.Context(), userID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to fetch user",
-		})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"data": user,
-	})
-}
-
 func (h *UserHandler) CreateUser(c *gin.Context) {
 	var user models.CreateUserRequest
 	if err := c.ShouldBindJSON(&user); err != nil {

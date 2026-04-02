@@ -90,7 +90,7 @@ func TestAuthMiddleware_InvalidToken_Returns401(t *testing.T) {
 }
 
 func TestAuthMiddleware_ValidToken_SetsContextAndContinues(t *testing.T) {
-	claims := &auth.Claims{UserID: 7, Email: "alice@example.com", Role: "normal"}
+	claims := &auth.Claims{UserID: 7, Email: "alice@example.com", Role: "player"}
 	svc := &mockJWTService{validateResult: claims}
 
 	// Use a custom downstream that reads context values.
@@ -119,7 +119,7 @@ func TestAuthMiddleware_ValidToken_SetsContextAndContinues(t *testing.T) {
 	if !contains(body, "alice@example.com") {
 		t.Errorf("expected email in context, body: %s", body)
 	}
-	if !contains(body, "normal") {
+	if !contains(body, "player") {
 		t.Errorf("expected role in context, body: %s", body)
 	}
 }
@@ -161,8 +161,8 @@ func TestAdminMiddleware_NoRoleInContext_Returns403(t *testing.T) {
 	}
 }
 
-func TestAdminMiddleware_NormalRole_Returns403(t *testing.T) {
-	claims := &auth.Claims{UserID: 1, Email: "user@example.com", Role: "normal"}
+func TestAdminMiddleware_playerRole_Returns403(t *testing.T) {
+	claims := &auth.Claims{UserID: 1, Email: "user@example.com", Role: "player"}
 	jwtSvc := &mockJWTService{validateResult: claims}
 
 	r := newRouter(AuthMiddleware(jwtSvc), AdminMiddleware())
@@ -223,7 +223,7 @@ func TestUserMiddleware_AdminBypassesOwnershipCheck(t *testing.T) {
 }
 
 func TestUserMiddleware_UserAccessesOwnResource_Passes(t *testing.T) {
-	claims := &auth.Claims{UserID: 5, Email: "me@example.com", Role: "normal"}
+	claims := &auth.Claims{UserID: 5, Email: "me@example.com", Role: "player"}
 	jwtSvc := &mockJWTService{validateResult: claims}
 
 	r := gin.New()
@@ -239,7 +239,7 @@ func TestUserMiddleware_UserAccessesOwnResource_Passes(t *testing.T) {
 }
 
 func TestUserMiddleware_UserAccessesOtherResource_Returns403(t *testing.T) {
-	claims := &auth.Claims{UserID: 5, Email: "me@example.com", Role: "normal"}
+	claims := &auth.Claims{UserID: 5, Email: "me@example.com", Role: "player"}
 	jwtSvc := &mockJWTService{validateResult: claims}
 
 	r := gin.New()
@@ -256,7 +256,7 @@ func TestUserMiddleware_UserAccessesOtherResource_Returns403(t *testing.T) {
 
 func TestUserMiddleware_NoIDParam_Passes(t *testing.T) {
 	// When there is no :id param, UserMiddleware should allow through.
-	claims := &auth.Claims{UserID: 3, Email: "me@example.com", Role: "normal"}
+	claims := &auth.Claims{UserID: 3, Email: "me@example.com", Role: "player"}
 	jwtSvc := &mockJWTService{validateResult: claims}
 
 	r := gin.New()
@@ -275,7 +275,7 @@ func TestUserMiddleware_NoIDParam_Passes(t *testing.T) {
 }
 
 func TestUserMiddleware_InvalidIDParam_Returns400(t *testing.T) {
-	claims := &auth.Claims{UserID: 5, Email: "me@example.com", Role: "normal"}
+	claims := &auth.Claims{UserID: 5, Email: "me@example.com", Role: "player"}
 	jwtSvc := &mockJWTService{validateResult: claims}
 
 	r := gin.New()
