@@ -16,6 +16,8 @@ type GameRepository interface {
 	UpdateGame(ctx context.Context, gameID int64, game models.UpdateGameRequest) error
 	PartialUpdateGame(ctx context.Context, gameID int64, game models.PartialUpdateGameRequest) error
 	DeleteGame(ctx context.Context, gameID int64) error
+	BackupGames(ctx context.Context) error
+	DeleteAllGames(ctx context.Context) error
 }
 
 type gameRepository struct {
@@ -212,6 +214,14 @@ func (r *gameRepository) PartialUpdateGame(ctx context.Context, gameID int64, ga
 }
 func (r *gameRepository) DeleteGame(ctx context.Context, gameID int64) error {
 	return r.queries.DeleteGame(ctx, gameID)
+}
+
+func (r *gameRepository) BackupGames(ctx context.Context) error {
+	return r.queries.BackupGamesToHistory(ctx)
+}
+
+func (r *gameRepository) DeleteAllGames(ctx context.Context) error {
+	return r.queries.DeleteAllGames(ctx)
 }
 
 // ----------------------------------------------------------------------------

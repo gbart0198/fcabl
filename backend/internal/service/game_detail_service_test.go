@@ -15,13 +15,13 @@ type MockGameDetailRepo struct {
 	createdGameDetailID     int64
 	mockErr                 error
 
-	lastGameID         int64
-	lastPlayerID       int64
-	lastGameDetailID   int64
-	lastCreateParams   *repository.CreateGameDetailsParams
-	lastUpdateGameID   int64
-	lastUpdatePlayerID int64
-	lastUpdateScore    int32
+	lastGameID       int64
+	lastUserID       int64
+	lastGameDetailID int64
+	lastCreateParams *repository.CreateGameDetailsParams
+	lastUpdateGameID int64
+	lastUpdateUserID int64
+	lastUpdateScore  int32
 }
 
 func (m *MockGameDetailRepo) ListGameDetails(ctx context.Context, includes []string) ([]models.GameDetailResponse, error) {
@@ -33,8 +33,8 @@ func (m *MockGameDetailRepo) ListGameDetailsByGameID(ctx context.Context, gameID
 	return m.mockGameDetailResources, m.mockErr
 }
 
-func (m *MockGameDetailRepo) ListGameDetailsByPlayerID(ctx context.Context, playerID int64, includes []string) ([]models.GameDetailResponse, error) {
-	m.lastPlayerID = playerID
+func (m *MockGameDetailRepo) ListGameDetailsByUserID(ctx context.Context, userID int64, includes []string) ([]models.GameDetailResponse, error) {
+	m.lastUserID = userID
 	return m.mockGameDetailResources, m.mockErr
 }
 
@@ -47,9 +47,9 @@ func (m *MockGameDetailRepo) CreateGameDetail(ctx context.Context, arg repositor
 	return m.createdGameDetailID, m.mockErr
 }
 
-func (m *MockGameDetailRepo) UpdateGameDetailsScore(ctx context.Context, gameID int64, playerID int64, score int32) error {
+func (m *MockGameDetailRepo) UpdateGameDetailsScore(ctx context.Context, gameID int64, userID int64, score int32) error {
 	m.lastUpdateGameID = gameID
-	m.lastUpdatePlayerID = playerID
+	m.lastUpdateUserID = userID
 	m.lastUpdateScore = score
 	return m.mockErr
 }
@@ -64,14 +64,14 @@ func (m *MockGameDetailRepo) DeleteGameDetailsByGame(ctx context.Context, gameID
 	return m.mockErr
 }
 
-func (m *MockGameDetailRepo) DeleteGameDetailsByPlayer(ctx context.Context, playerID int64) error {
-	m.lastPlayerID = playerID
+func (m *MockGameDetailRepo) DeleteGameDetailsByUser(ctx context.Context, userID int64) error {
+	m.lastUserID = userID
 	return m.mockErr
 }
 
-func (m *MockGameDetailRepo) DeleteGameDetailsByGameAndPlayer(ctx context.Context, gameID int64, playerID int64) error {
+func (m *MockGameDetailRepo) DeleteGameDetailsByGameAndUser(ctx context.Context, gameID int64, userID int64) error {
 	m.lastGameID = gameID
-	m.lastPlayerID = playerID
+	m.lastUserID = userID
 	return m.mockErr
 }
 
@@ -79,10 +79,10 @@ func (m *MockGameDetailRepo) DeleteGameDetailsByGameAndPlayer(ctx context.Contex
 
 func createMockGameDetailResource(id int64) models.GameDetailResponse {
 	return models.GameDetailResponse{
-		ID:       id,
-		GameID:   1,
-		PlayerID: int64(id + 100),
-		Score:    int32(id * 10),
+		ID:     id,
+		GameID: 1,
+		UserID: int64(id + 100),
+		Score:  int32(id * 10),
 	}
 }
 
@@ -94,7 +94,7 @@ func createMockGameDetailResourceVerbose(id int64) models.GameDetailResponse {
 	return models.GameDetailResponse{
 		ID:           id,
 		GameID:       1,
-		PlayerID:     int64(id + 100),
+		UserID:       int64(id + 100),
 		TeamID:       &teamID,
 		FirstName:    &firstName,
 		LastName:     &lastName,
@@ -298,9 +298,9 @@ func TestCreateGameDetail_Success(t *testing.T) {
 	ctx := context.Background()
 
 	req := models.CreateGameDetailRequest{
-		GameID:   1,
-		PlayerID: 101,
-		Score:    int32Ptr(10),
+		GameID: 1,
+		UserID: 101,
+		Score:  int32Ptr(10),
 	}
 
 	id, err := svc.CreateGameDetail(ctx, req)
@@ -317,8 +317,8 @@ func TestCreateGameDetail_Success(t *testing.T) {
 	if mockRepo.lastCreateParams.GameID != 1 {
 		t.Errorf("expected GameID 1, got %d", mockRepo.lastCreateParams.GameID)
 	}
-	if mockRepo.lastCreateParams.PlayerID != 101 {
-		t.Errorf("expected PlayerID 101, got %d", mockRepo.lastCreateParams.PlayerID)
+	if mockRepo.lastCreateParams.UserID != 101 {
+		t.Errorf("expected UserID 101, got %d", mockRepo.lastCreateParams.UserID)
 	}
 	if mockRepo.lastCreateParams.Score != 10 {
 		t.Errorf("expected Score 10, got %d", mockRepo.lastCreateParams.Score)
@@ -332,9 +332,9 @@ func TestCreateGameDetail_Error(t *testing.T) {
 	ctx := context.Background()
 
 	req := models.CreateGameDetailRequest{
-		GameID:   1,
-		PlayerID: 101,
-		Score:    int32Ptr(10),
+		GameID: 1,
+		UserID: 101,
+		Score:  int32Ptr(10),
 	}
 
 	id, err := svc.CreateGameDetail(ctx, req)
@@ -355,9 +355,9 @@ func TestUpdateGameDetailsScore_Success(t *testing.T) {
 	ctx := context.Background()
 
 	req := models.UpdateGameDetailScoreRequest{
-		GameID:   1,
-		PlayerID: 101,
-		Score:    int32Ptr(25),
+		GameID: 1,
+		UserID: 101,
+		Score:  int32Ptr(25),
 	}
 
 	err := svc.UpdateGameDetailsScore(ctx, req)
@@ -368,8 +368,8 @@ func TestUpdateGameDetailsScore_Success(t *testing.T) {
 	if mockRepo.lastUpdateGameID != 1 {
 		t.Errorf("expected gameID 1, got %d", mockRepo.lastUpdateGameID)
 	}
-	if mockRepo.lastUpdatePlayerID != 101 {
-		t.Errorf("expected playerID 101, got %d", mockRepo.lastUpdatePlayerID)
+	if mockRepo.lastUpdateUserID != 101 {
+		t.Errorf("expected userID 101, got %d", mockRepo.lastUpdateUserID)
 	}
 	if mockRepo.lastUpdateScore != 25 {
 		t.Errorf("expected score 25, got %d", mockRepo.lastUpdateScore)
@@ -383,9 +383,9 @@ func TestUpdateGameDetailsScore_Error(t *testing.T) {
 	ctx := context.Background()
 
 	req := models.UpdateGameDetailScoreRequest{
-		GameID:   1,
-		PlayerID: 101,
-		Score:    int32Ptr(25),
+		GameID: 1,
+		UserID: 101,
+		Score:  int32Ptr(25),
 	}
 
 	err := svc.UpdateGameDetailsScore(ctx, req)
@@ -465,21 +465,21 @@ func TestDeleteGameDetailsByGame_Error(t *testing.T) {
 	}
 }
 
-// DeleteGameDetailsByPlayer Tests
+// DeleteGameDetailsByUser Tests
 
 func TestDeleteGameDetailsByPlayer_Success(t *testing.T) {
 	mockRepo := &MockGameDetailRepo{}
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
-	playerID := int64(101)
+	userID := int64(101)
 
-	err := svc.DeleteGameDetailsByPlayer(ctx, playerID)
+	err := svc.DeleteGameDetailsByUser(ctx, userID)
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
 	}
-	if mockRepo.lastPlayerID != playerID {
-		t.Errorf("expected playerID %d, got %d", playerID, mockRepo.lastPlayerID)
+	if mockRepo.lastUserID != userID {
+		t.Errorf("expected userID %d, got %d", userID, mockRepo.lastUserID)
 	}
 }
 
@@ -488,28 +488,28 @@ func TestDeleteGameDetailsByPlayer_Error(t *testing.T) {
 	mockRepo := &MockGameDetailRepo{mockErr: expectedErr}
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
-	playerID := int64(101)
+	userID := int64(101)
 
-	err := svc.DeleteGameDetailsByPlayer(ctx, playerID)
+	err := svc.DeleteGameDetailsByUser(ctx, userID)
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
 	}
-	if mockRepo.lastPlayerID != playerID {
-		t.Errorf("expected playerID %d, got %d", playerID, mockRepo.lastPlayerID)
+	if mockRepo.lastUserID != userID {
+		t.Errorf("expected userID %d, got %d", userID, mockRepo.lastUserID)
 	}
 }
 
-// DeleteGameDetailsByGameAndPlayer Tests
+// DeleteGameDetailsByGameAndUser Tests
 
 func TestDeleteGameDetailsByGameAndPlayer_Success(t *testing.T) {
 	mockRepo := &MockGameDetailRepo{}
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
 	gameID := int64(5)
-	playerID := int64(101)
+	userID := int64(101)
 
-	err := svc.DeleteGameDetailsByGameAndPlayer(ctx, gameID, playerID)
+	err := svc.DeleteGameDetailsByGameAndUser(ctx, gameID, userID)
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -517,8 +517,8 @@ func TestDeleteGameDetailsByGameAndPlayer_Success(t *testing.T) {
 	if mockRepo.lastGameID != gameID {
 		t.Errorf("expected gameID %d, got %d", gameID, mockRepo.lastGameID)
 	}
-	if mockRepo.lastPlayerID != playerID {
-		t.Errorf("expected playerID %d, got %d", playerID, mockRepo.lastPlayerID)
+	if mockRepo.lastUserID != userID {
+		t.Errorf("expected userID %d, got %d", userID, mockRepo.lastUserID)
 	}
 }
 
@@ -528,9 +528,9 @@ func TestDeleteGameDetailsByGameAndPlayer_Error(t *testing.T) {
 	svc := NewGameDetailService(mockRepo)
 	ctx := context.Background()
 	gameID := int64(5)
-	playerID := int64(101)
+	userID := int64(101)
 
-	err := svc.DeleteGameDetailsByGameAndPlayer(ctx, gameID, playerID)
+	err := svc.DeleteGameDetailsByGameAndUser(ctx, gameID, userID)
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
@@ -538,7 +538,7 @@ func TestDeleteGameDetailsByGameAndPlayer_Error(t *testing.T) {
 	if mockRepo.lastGameID != gameID {
 		t.Errorf("expected gameID %d, got %d", gameID, mockRepo.lastGameID)
 	}
-	if mockRepo.lastPlayerID != playerID {
-		t.Errorf("expected playerID %d, got %d", playerID, mockRepo.lastPlayerID)
+	if mockRepo.lastUserID != userID {
+		t.Errorf("expected userID %d, got %d", userID, mockRepo.lastUserID)
 	}
 }

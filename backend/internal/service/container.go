@@ -10,7 +10,6 @@ type Container struct {
 	User       UserService
 	Game       GameService
 	Team       TeamService
-	Player     PlayerService
 	GameDetail GameDetailService
 	Payment    PaymentService
 	Auth       AuthService
@@ -25,7 +24,6 @@ func NewContainer(repo *repository.Queries, cfg *config.Config, jwtService auth.
 		User:       NewUserService(userRepo, passwordService),
 		Game:       NewGameService(repository.NewGameRepository(repo)),
 		Team:       NewTeamService(repository.NewTeamRepository(repo), gameDetailsRepo),
-		Player:     NewPlayerService(repository.NewPlayerRepository(repo)),
 		GameDetail: NewGameDetailService(gameDetailsRepo),
 		Payment:    NewPaymentService(repository.NewPaymentRepository(repo)),
 		Auth:       NewAuthService(userRepo, refreshTokenRepo, passwordService, jwtService),

@@ -1,0 +1,26 @@
+info:
+  name: Update Game
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{env-url}}{{path}}/:id"
+  body:
+    type: json
+    data: |-
+      {
+        "homeTeamId": 1,
+        "awayTeamId": 2,
+        "gameTime": "2026-06-15T19:00:00Z",
+        "homeScore": 3,
+        "awayScore": 1,
+        "status": "completed"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

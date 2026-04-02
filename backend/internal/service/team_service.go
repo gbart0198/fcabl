@@ -10,12 +10,12 @@ import (
 type TeamService interface {
 	ListTeams(ctx context.Context, includes []string) ([]models.TeamResponse, error)
 	GetTeam(ctx context.Context, teamID int64, includes []string) (models.TeamResponse, error)
-	CreateTeam(ctx context.Context, team models.CreateTeamRequest) (int64, error)
+	CreateTeam(ctx context.Context, team models.CreateTeamRequest) (models.TeamResponse, error)
 	UpdateTeam(ctx context.Context, teamID int64, team models.UpdateTeamRequest) error
 	PartialUpdateTeam(ctx context.Context, teamID int64, team models.PartialUpdateTeamRequest) error
 	DeleteTeam(ctx context.Context, teamID int64) error
 	GetTeamSchedule(ctx context.Context, teamID int64) ([]models.GameResponse, error)
-	GetTeamRoster(ctx context.Context, teamID int64) ([]models.PlayerResponse, error)
+	GetTeamRoster(ctx context.Context, teamID int64) ([]models.UserResponse, error)
 	GetTeamStats(ctx context.Context, teamID int64) ([]models.GameDetailResponse, error)
 }
 
@@ -36,7 +36,7 @@ func (s *teamService) GetTeam(ctx context.Context, teamID int64, includes []stri
 	return s.teamRepo.GetTeam(ctx, teamID, includes)
 }
 
-func (s *teamService) CreateTeam(ctx context.Context, team models.CreateTeamRequest) (int64, error) {
+func (s *teamService) CreateTeam(ctx context.Context, team models.CreateTeamRequest) (models.TeamResponse, error) {
 	return s.teamRepo.CreateTeam(ctx, team)
 }
 
@@ -56,7 +56,7 @@ func (s *teamService) GetTeamSchedule(ctx context.Context, teamID int64) ([]mode
 	return s.teamRepo.GetTeamSchedule(ctx, teamID)
 }
 
-func (s *teamService) GetTeamRoster(ctx context.Context, teamID int64) ([]models.PlayerResponse, error) {
+func (s *teamService) GetTeamRoster(ctx context.Context, teamID int64) ([]models.UserResponse, error) {
 	return s.teamRepo.GetTeamRoster(ctx, teamID)
 }
 

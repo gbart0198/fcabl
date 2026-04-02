@@ -1,0 +1,23 @@
+info:
+  name: Update Game Detail Score
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: "{{env-url}}{{path}}/:id"
+  body:
+    type: json
+    data: |-
+      {
+        "gameId": 1,
+        "userId": 1,
+        "score": 5
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

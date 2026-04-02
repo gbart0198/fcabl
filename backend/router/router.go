@@ -33,7 +33,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	gameH := handlers.NewGameHandler(services.Game)
 	teamH := handlers.NewTeamHandler(services.Team)
 	gameDetailsH := handlers.NewGameDetailHandler(services.GameDetail)
-	playerH := handlers.NewPlayerHandler(services.Player)
 	paymentH := handlers.NewPaymentHandler(services.Payment)
 	authH := handlers.NewAuthHandler(services.Auth, services.User, cfg)
 
@@ -47,10 +46,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		})
 	})
 
-	publicPlayer := public.Group("/player")
-	{
-		publicPlayer.GET("/", playerH.ListPlayers)
-	}
 	publicGame := public.Group("/game")
 	{
 		publicGame.GET("", gameH.ListGames)
@@ -90,7 +85,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	protectedUserGroup := protected.Group("/user")
 	{
 		protectedUserGroup.GET("/:id", userH.GetUser)
-		protectedUserGroup.GET("/:id/player", userH.GetUserPlayerProfile)
 	}
 	authorizedUserGroup := protected.Group("/user")
 	authorizedUserGroup.Use(middleware.UserMiddleware())
@@ -98,13 +92,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		authorizedUserGroup.POST("", userH.CreateUser)
 		authorizedUserGroup.PUT("/:id", userH.UpdateUser)
 		authorizedUserGroup.PATCH("/:id", userH.PartialUpdateUser)
-	}
-
-	protectedPlayer := protected.Group("/player")
-	{
-		protectedPlayer.POST("", playerH.CreatePlayer)    // need to verify that userId in request matches JWT or
-		protectedPlayer.PUT("/:id", playerH.UpdatePlayer) // user is an admin
-		protectedPlayer.DELETE("/:id", playerH.DeletePlayer)
 	}
 
 	protectedTeam := protected.Group("/team")
@@ -125,19 +112,16 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		adminUserGroup.DELETE("/:id", userH.DeleteUser)
 	}
 
-	adminPlayer := admin.Group("/player")
-	{
-		adminPlayer.GET("/:id", playerH.GetPlayer)
-		adminPlayer.PATCH("/:id/team", playerH.UpdatePlayerTeam)
-		adminPlayer.PATCH("/:id/registration-fee", playerH.UpdatePlayerRegistrationStatus)
-	}
-
 	adminGameGroup := admin.Group("/game")
 	{
 		adminGameGroup.POST("", gameH.CreateGame)
 		adminGameGroup.PUT("/:id", gameH.UpdateGame)
 		adminGameGroup.PATCH("/:id", gameH.PartialUpdateGame)
 		adminGameGroup.DELETE("/:id", gameH.DeleteGame)
+		adminGameGroup.POST("/backup", gameH.BackupGames)
+		adminGameGroup.POST("/reset", gameH.BackupAndDeleteGames)
+		adminGameGroup.POST("/bulk", gameH.CreateBulkGames)
+		adminGameGroup.DELETE("/all", gameH.DeleteAllGames)
 	}
 
 	adminTeam := admin.Group("/team")

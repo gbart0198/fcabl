@@ -11,6 +11,22 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const backupGamesToHistory = `-- name: BackupGamesToHistory :exec
+INSERT INTO games_history (home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status)
+SELECT home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status
+FROM games
+`
+
+// BackupGamesToHistory
+//
+//	INSERT INTO games_history (home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status)
+//	SELECT home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status
+//	FROM games
+func (q *Queries) BackupGamesToHistory(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, backupGamesToHistory)
+	return err
+}
+
 const createGameWithScore = `-- name: CreateGameWithScore :one
 INSERT INTO games (home_team_id, away_team_id, game_time, home_score, away_score, created_at, updated_at)
 VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
@@ -65,6 +81,18 @@ func (q *Queries) CreateGameWithoutScore(ctx context.Context, arg CreateGameWith
 	var id int64
 	err := row.Scan(&id)
 	return id, err
+}
+
+const deleteAllGames = `-- name: DeleteAllGames :exec
+DELETE FROM games
+`
+
+// DeleteAllGames
+//
+//	DELETE FROM games
+func (q *Queries) DeleteAllGames(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, deleteAllGames)
+	return err
 }
 
 const deleteGame = `-- name: DeleteGame :exec

@@ -92,9 +92,6 @@ func (m *mockUserService) ListUsers(ctx context.Context) ([]models.UserResponse,
 func (m *mockUserService) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
 	return m.getUserByIDResult, m.getUserByIDErr
 }
-func (m *mockUserService) GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error) {
-	return models.UserResponse{}, nil
-}
 func (m *mockUserService) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
 	return models.UserResponse{}, nil
 }
@@ -186,7 +183,7 @@ func cookieValue(w *httptest.ResponseRecorder, name string) string {
 // ---------------------------------------------------------------------------
 
 func TestRegisterHandler_Success_Returns200WithUserAndCookies(t *testing.T) {
-	role := "normal"
+	role := "player"
 	authSvc := &mockAuthService{
 		registerResult:           models.AuthResponse{Token: "jwt.tok", User: models.UserResponse{ID: 1, Email: "alice@example.com", Role: &role}},
 		createRefreshTokenResult: models.RefreshTokenResponse{ID: 10, UserID: 1},
@@ -258,7 +255,7 @@ func TestRegisterHandler_ServiceError_Returns500(t *testing.T) {
 }
 
 func TestRegisterHandler_RefreshTokenCreationError_Returns500(t *testing.T) {
-	role := "normal"
+	role := "player"
 	authSvc := &mockAuthService{
 		registerResult:        models.AuthResponse{Token: "tok", User: models.UserResponse{ID: 1, Email: "x@x.com", Role: &role}},
 		createRefreshTokenErr: errors.New("db insert failed"),
@@ -303,7 +300,7 @@ func TestRegisterHandler_DuplicateEmail_CurrentlyReturns500(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestLoginHandler_Success_Returns200WithCookies(t *testing.T) {
-	role := "normal"
+	role := "player"
 	authSvc := &mockAuthService{
 		loginResult:              models.AuthResponse{Token: "login.jwt", User: models.UserResponse{ID: 2, Email: "bob@example.com", Role: &role}},
 		createRefreshTokenResult: models.RefreshTokenResponse{ID: 20, UserID: 2},
@@ -365,7 +362,7 @@ func TestLoginHandler_DBError_Returns500(t *testing.T) {
 }
 
 func TestLoginHandler_ResponseDoesNotContainPasswordHash(t *testing.T) {
-	role := "normal"
+	role := "player"
 	authSvc := &mockAuthService{
 		loginResult:              models.AuthResponse{Token: "tok", User: models.UserResponse{ID: 3, Email: "carol@example.com", Role: &role}},
 		createRefreshTokenResult: models.RefreshTokenResponse{},
@@ -493,7 +490,7 @@ func TestVerifyTokenHandler_InvalidToken_Returns401(t *testing.T) {
 }
 
 func TestVerifyTokenHandler_ValidToken_Returns200WithUser(t *testing.T) {
-	role := "normal"
+	role := "player"
 	authSvc := &mockAuthService{
 		verifyTokenResult: models.UserResponse{ID: 7, Email: "frank@example.com", Role: &role},
 	}
@@ -571,7 +568,7 @@ func TestRefreshHandler_ValidToken_Returns204WithNewCookies(t *testing.T) {
 		ID: 5, UserID: 2, Valid: true,
 		ExpiresAt: time.Now().Add(6 * 24 * time.Hour),
 	}
-	role := "normal"
+	role := "player"
 	authSvc := &mockAuthService{
 		getRefreshTokenResult:        validToken,
 		createNextRefreshTokenResult: models.RefreshTokenResponse{ID: 6, UserID: 2},
@@ -620,7 +617,7 @@ func TestRefreshHandler_CreateNextTokenError_Returns500(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestAuthCookie_IsHttpOnly(t *testing.T) {
-	role := "normal"
+	role := "player"
 	authSvc := &mockAuthService{
 		registerResult:           models.AuthResponse{Token: "tok", User: models.UserResponse{ID: 1, Email: "x@x.com", Role: &role}},
 		createRefreshTokenResult: models.RefreshTokenResponse{},
@@ -643,7 +640,7 @@ func TestAuthCookie_IsHttpOnly(t *testing.T) {
 }
 
 func TestAuthCookie_IsSecure(t *testing.T) {
-	role := "normal"
+	role := "player"
 	authSvc := &mockAuthService{
 		registerResult:           models.AuthResponse{Token: "tok", User: models.UserResponse{ID: 1, Email: "x@x.com", Role: &role}},
 		createRefreshTokenResult: models.RefreshTokenResponse{},
@@ -663,7 +660,7 @@ func TestAuthCookie_IsSecure(t *testing.T) {
 }
 
 func TestRefreshTokenCookie_ScopedToRefreshPath(t *testing.T) {
-	role := "normal"
+	role := "player"
 	authSvc := &mockAuthService{
 		loginResult:              models.AuthResponse{Token: "tok", User: models.UserResponse{ID: 1, Email: "x@x.com", Role: &role}},
 		createRefreshTokenResult: models.RefreshTokenResponse{},

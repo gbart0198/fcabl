@@ -54,13 +54,13 @@ func (h *PaymentHandler) ListPayments(c *gin.Context) {
 		return
 	}
 
-	if playerIDStr := c.Query("playerId"); playerIDStr != "" {
-		playerID, err := getIntQueryParam("playerId", c)
+	if userIDStr := c.Query("userId"); userIDStr != "" {
+		userID, err := getIntQueryParam("userId", c)
 		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid playerId parameter"})
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid userId parameter"})
 			return
 		}
-		payments, err := h.service.ListPaymentsByPlayer(ctx, playerID)
+		payments, err := h.service.ListPaymentsByUser(ctx, userID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch payments"})
 			return

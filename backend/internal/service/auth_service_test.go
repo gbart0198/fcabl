@@ -153,7 +153,7 @@ func newAuthSvc(userRepo *MockUserRepo, rtRepo *MockRefreshTokenRepo,
 // ---------------------------------------------------------------------------
 
 func TestRegister_Success(t *testing.T) {
-	user := makeUserResponse(1, "alice@example.com", "normal")
+	user := makeUserResponse(1, "alice@example.com", "player")
 	userRepo := &MockUserRepo{
 		mockErr:     pgx.ErrNoRows, // email not found — ok to register
 		createdUser: user,
@@ -197,15 +197,15 @@ func TestRegister_Success(t *testing.T) {
 	if !jwt.generateTokenCalled {
 		t.Error("expected GenerateToken to be called")
 	}
-	// Role must be "normal" (hardcoded in Register)
-	if jwt.lastRole != "normal" {
-		t.Errorf("expected role 'normal' in JWT claims, got %q", jwt.lastRole)
+	// Role must be "player" (hardcoded in Register)
+	if jwt.lastRole != "player" {
+		t.Errorf("expected role 'player' in JWT claims, got %q", jwt.lastRole)
 	}
 	_ = callCount
 }
 
 func TestRegister_DuplicateEmail(t *testing.T) {
-	existingUser := makeUserResponse(5, "taken@example.com", "normal")
+	existingUser := makeUserResponse(5, "taken@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{
 		getByEmailResult: existingUser,
 		getByEmailErr:    nil, // user found → duplicate
@@ -321,7 +321,7 @@ func TestRegister_CreateUserDBError(t *testing.T) {
 }
 
 func TestRegister_JWTGenerationError(t *testing.T) {
-	user := makeUserResponse(1, "x@example.com", "normal")
+	user := makeUserResponse(1, "x@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{
 		getByEmailErr: pgx.ErrNoRows,
 		createdUser:   user,
@@ -341,8 +341,8 @@ func TestRegister_JWTGenerationError(t *testing.T) {
 	}
 }
 
-func TestRegister_RoleIsNormal(t *testing.T) {
-	user := makeUserResponse(1, "x@example.com", "normal")
+func TestRegister_RoleIsplayer(t *testing.T) {
+	user := makeUserResponse(1, "x@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{
 		getByEmailErr: pgx.ErrNoRows,
 		createdUser:   user,
@@ -357,8 +357,8 @@ func TestRegister_RoleIsNormal(t *testing.T) {
 	}
 	_, _ = svc.Register(context.Background(), req)
 
-	if jwt.lastRole != "normal" {
-		t.Errorf("JWT must carry role 'normal' on registration, got %q", jwt.lastRole)
+	if jwt.lastRole != "player" {
+		t.Errorf("JWT must carry role 'player' on registration, got %q", jwt.lastRole)
 	}
 }
 
@@ -367,7 +367,7 @@ func TestRegister_RoleIsNormal(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestLogin_Success(t *testing.T) {
-	uwp := makeUserWithPassword(2, "bob@example.com", "normal", "$2a$12$realHash")
+	uwp := makeUserWithPassword(2, "bob@example.com", "player", "$2a$12$realHash")
 	customRepo := &mockUserRepoWithCallControl{getUserWithPasswordResult: uwp}
 	pw := &MockAuthPasswordService{verifyPasswordErr: nil}
 	jwt := &MockJWTService{generateTokenResult: "login.jwt"}
@@ -407,7 +407,7 @@ func TestLogin_UserNotFound_ReturnsInvalidCredentials(t *testing.T) {
 }
 
 func TestLogin_WrongPassword_ReturnsInvalidCredentials(t *testing.T) {
-	uwp := makeUserWithPassword(3, "carol@example.com", "normal", "$2a$12$realHash")
+	uwp := makeUserWithPassword(3, "carol@example.com", "player", "$2a$12$realHash")
 	customRepo := &mockUserRepoWithCallControl{getUserWithPasswordResult: uwp}
 	pw := &MockAuthPasswordService{verifyPasswordErr: errors.New("crypto/bcrypt: hashedPassword is not the hash of the given password")}
 	jwt := &MockJWTService{}
@@ -427,7 +427,7 @@ func TestLogin_WrongPassword_ReturnsInvalidCredentials(t *testing.T) {
 func TestLogin_UserEnumerationPrevention(t *testing.T) {
 	notFoundRepo := &mockUserRepoWithCallControl{getUserWithPasswordErr: pgx.ErrNoRows}
 	wrongPwRepo := &mockUserRepoWithCallControl{
-		getUserWithPasswordResult: makeUserWithPassword(1, "x@example.com", "normal", "hash"),
+		getUserWithPasswordResult: makeUserWithPassword(1, "x@example.com", "player", "hash"),
 	}
 	pw := &MockAuthPasswordService{verifyPasswordErr: errors.New("wrong")}
 	jwt := &MockJWTService{}
@@ -462,7 +462,7 @@ func TestLogin_DBError_ReturnsLoginFailed(t *testing.T) {
 }
 
 func TestLogin_JWTError(t *testing.T) {
-	uwp := makeUserWithPassword(4, "dave@example.com", "normal", "$2a$12$x")
+	uwp := makeUserWithPassword(4, "dave@example.com", "player", "$2a$12$x")
 	customRepo := &mockUserRepoWithCallControl{getUserWithPasswordResult: uwp}
 	pw := &MockAuthPasswordService{}
 	jwt := &MockJWTService{generateTokenErr: errors.New("signing error")}
@@ -478,7 +478,7 @@ func TestLogin_JWTError(t *testing.T) {
 }
 
 func TestLogin_PasswordHashNotInResponse(t *testing.T) {
-	uwp := makeUserWithPassword(5, "eve@example.com", "normal", "$2a$12$supersecret")
+	uwp := makeUserWithPassword(5, "eve@example.com", "player", "$2a$12$supersecret")
 	customRepo := &mockUserRepoWithCallControl{getUserWithPasswordResult: uwp}
 	pw := &MockAuthPasswordService{}
 	jwt := &MockJWTService{generateTokenResult: "tok"}
@@ -631,10 +631,10 @@ func TestInvalidateRefreshTokenFamily_RepoError(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestVerifyToken_ValidJWT(t *testing.T) {
-	user := makeUserResponse(9, "frank@example.com", "normal")
+	user := makeUserResponse(9, "frank@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{getUserByIDResult: user}
 	jwt := &MockJWTService{
-		validateTokenResult: &auth.Claims{UserID: 9, Email: "frank@example.com", Role: "normal"},
+		validateTokenResult: &auth.Claims{UserID: 9, Email: "frank@example.com", Role: "player"},
 	}
 
 	svc := NewAuthService(customRepo, &MockRefreshTokenRepo{}, &MockAuthPasswordService{}, jwt)
@@ -660,7 +660,7 @@ func TestVerifyToken_InvalidJWT(t *testing.T) {
 
 func TestVerifyToken_UserNotFoundInDB(t *testing.T) {
 	jwt := &MockJWTService{
-		validateTokenResult: &auth.Claims{UserID: 99, Email: "ghost@example.com", Role: "normal"},
+		validateTokenResult: &auth.Claims{UserID: 99, Email: "ghost@example.com", Role: "player"},
 	}
 	customRepo := &mockUserRepoWithCallControl{getUserByIDErr: pgx.ErrNoRows}
 	svc := NewAuthService(customRepo, &MockRefreshTokenRepo{}, &MockAuthPasswordService{}, jwt)
@@ -713,7 +713,7 @@ func TestGenerateAccessToken_JWTError(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestGoogleLogin_ExistingGoogleIDUser(t *testing.T) {
-	user := makeUserResponse(20, "google@example.com", "normal")
+	user := makeUserResponse(20, "google@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{getUserByGoogleIDResult: user}
 	jwt := &MockJWTService{generateTokenResult: "google.jwt"}
 
@@ -729,7 +729,7 @@ func TestGoogleLogin_ExistingGoogleIDUser(t *testing.T) {
 }
 
 func TestGoogleLogin_LinkExistingEmailAccount(t *testing.T) {
-	existingUser := makeUserResponse(21, "linked@example.com", "normal")
+	existingUser := makeUserResponse(21, "linked@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{
 		getUserByGoogleIDErr: pgx.ErrNoRows, // no Google ID match
 		getByEmailResult:     existingUser,  // email match found
@@ -749,7 +749,7 @@ func TestGoogleLogin_LinkExistingEmailAccount(t *testing.T) {
 }
 
 func TestGoogleLogin_CreateNewOAuthUser(t *testing.T) {
-	newUser := makeUserResponse(22, "new-oauth@example.com", "normal")
+	newUser := makeUserResponse(22, "new-oauth@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{
 		getUserByGoogleIDErr:  pgx.ErrNoRows,
 		getByEmailErr:         pgx.ErrNoRows,
@@ -821,9 +821,6 @@ func (m *mockUserRepoWithCallControl) ListUsers(ctx context.Context) ([]models.U
 }
 func (m *mockUserRepoWithCallControl) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
 	return m.getUserByIDResult, m.getUserByIDErr
-}
-func (m *mockUserRepoWithCallControl) GetUserPlayerProfile(ctx context.Context, userID int64) (models.UserResponse, error) {
-	return models.UserResponse{}, nil
 }
 func (m *mockUserRepoWithCallControl) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
 	return m.getByEmailResult, m.getByEmailErr

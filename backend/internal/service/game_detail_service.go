@@ -13,13 +13,13 @@ type GameDetailService interface {
 	ListGameDetails(ctx context.Context, includes []string) ([]models.GameDetailResponse, error)
 	ListGameDetailsByGameID(ctx context.Context, gameID int64, includes []string) ([]models.GameDetailResponse, error)
 	ListGameDetailsByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailResponse, error)
-	ListGameDetailsByPlayerID(ctx context.Context, playerID int64, includes []string) ([]models.GameDetailResponse, error)
+	ListGameDetailsByUserID(ctx context.Context, userID int64, includes []string) ([]models.GameDetailResponse, error)
 	CreateGameDetail(ctx context.Context, req models.CreateGameDetailRequest) (int64, error)
 	UpdateGameDetailsScore(ctx context.Context, req models.UpdateGameDetailScoreRequest) error
 	DeleteGameDetail(ctx context.Context, id int64) error
 	DeleteGameDetailsByGame(ctx context.Context, gameID int64) error
-	DeleteGameDetailsByPlayer(ctx context.Context, playerID int64) error
-	DeleteGameDetailsByGameAndPlayer(ctx context.Context, gameID int64, playerID int64) error
+	DeleteGameDetailsByUser(ctx context.Context, userID int64) error
+	DeleteGameDetailsByGameAndUser(ctx context.Context, gameID int64, userID int64) error
 }
 
 type gameDetailService struct {
@@ -55,8 +55,8 @@ func (s *gameDetailService) ListGameDetailsByTeamID(ctx context.Context, teamID 
 	return games, nil
 }
 
-func (s *gameDetailService) ListGameDetailsByPlayerID(ctx context.Context, playerID int64, includes []string) ([]models.GameDetailResponse, error) {
-	games, err := s.repo.ListGameDetailsByPlayerID(ctx, playerID, includes)
+func (s *gameDetailService) ListGameDetailsByUserID(ctx context.Context, userID int64, includes []string) ([]models.GameDetailResponse, error) {
+	games, err := s.repo.ListGameDetailsByUserID(ctx, userID, includes)
 	if err != nil {
 		return nil, err
 	}
@@ -65,14 +65,14 @@ func (s *gameDetailService) ListGameDetailsByPlayerID(ctx context.Context, playe
 
 func (s *gameDetailService) CreateGameDetail(ctx context.Context, req models.CreateGameDetailRequest) (int64, error) {
 	return s.repo.CreateGameDetail(ctx, repository.CreateGameDetailsParams{
-		GameID:   req.GameID,
-		PlayerID: req.PlayerID,
-		Score:    *req.Score,
+		GameID: req.GameID,
+		UserID: req.UserID,
+		Score:  *req.Score,
 	})
 }
 
 func (s *gameDetailService) UpdateGameDetailsScore(ctx context.Context, req models.UpdateGameDetailScoreRequest) error {
-	return s.repo.UpdateGameDetailsScore(ctx, req.GameID, req.PlayerID, *req.Score)
+	return s.repo.UpdateGameDetailsScore(ctx, req.GameID, req.UserID, *req.Score)
 }
 
 func (s *gameDetailService) DeleteGameDetail(ctx context.Context, id int64) error {
@@ -83,10 +83,10 @@ func (s *gameDetailService) DeleteGameDetailsByGame(ctx context.Context, gameID 
 	return s.repo.DeleteGameDetailsByGame(ctx, gameID)
 }
 
-func (s *gameDetailService) DeleteGameDetailsByPlayer(ctx context.Context, playerID int64) error {
-	return s.repo.DeleteGameDetailsByPlayer(ctx, playerID)
+func (s *gameDetailService) DeleteGameDetailsByUser(ctx context.Context, userID int64) error {
+	return s.repo.DeleteGameDetailsByUser(ctx, userID)
 }
 
-func (s *gameDetailService) DeleteGameDetailsByGameAndPlayer(ctx context.Context, gameID int64, playerID int64) error {
-	return s.repo.DeleteGameDetailsByGameAndPlayer(ctx, gameID, playerID)
+func (s *gameDetailService) DeleteGameDetailsByGameAndUser(ctx context.Context, gameID int64, userID int64) error {
+	return s.repo.DeleteGameDetailsByGameAndUser(ctx, gameID, userID)
 }
