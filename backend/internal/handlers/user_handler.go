@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log/slog"
 	"net/http"
 
 	"github.com/gbart/fcabl-api/internal/models"
@@ -77,6 +78,7 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 
 func (h *UserHandler) UpdateUser(c *gin.Context) {
 	userID, err := getIntPathParam("id", c)
+	slog.Info("Updating user", "userID", userID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Invalid user ID",
@@ -91,9 +93,11 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 		})
 		return
 	}
+	slog.Info("Received user update request", "userID", userID, "userData", user)
 
 	err = h.service.UpdateUser(c.Request.Context(), userID, user)
 	if err != nil {
+		slog.Error("Failed to update user", "error", err)
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to update user",
 		})
@@ -122,6 +126,7 @@ func (h *UserHandler) PartialUpdateUser(c *gin.Context) {
 
 	err = h.service.PartialUpdateUser(c.Request.Context(), userID, user)
 	if err != nil {
+		slog.Error("Failed to partially update user", "error", err)
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to update user",
 		})
