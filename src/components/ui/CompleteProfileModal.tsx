@@ -362,7 +362,7 @@ export default function CompleteProfileModal() {
                             {(() => {
                                 const team = () => teams()?.find((t) => t.id === selectedTeamId());
                                 return (
-                                    <Show when={team()}>
+                                    <Show when={team() && !isCreatingTeam()}>
                                         <div style="margin-top: 0.6rem; display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: rgba(212,185,63,0.8);">
                                             <svg style="width: 0.8rem; height: 0.8rem;" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24">
                                                 <polyline points="20 6 9 17 4 12" />

@@ -44,6 +44,13 @@ export default function PhoneInput(props: PhoneInputProps) {
     });
 
     const formattedNumberForDisplay = (phoneNumber: string) => {
+        // remove county code for display
+        if (!iti) return phoneNumber;
+        const countryData = iti.getSelectedCountryData();
+        const dialCode = countryData.dialCode;
+        if (phoneNumber.startsWith('+' + dialCode)) {
+            return phoneNumber.slice(dialCode.length + 1);
+        }
         return phoneNumber;
     }
 

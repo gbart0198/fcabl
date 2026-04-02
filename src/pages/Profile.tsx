@@ -148,36 +148,28 @@ const Profile: Component = () => {
           display: flex;
           align-items: flex-start;
           justify-content: center;
-          padding: 3rem 1rem 4rem;
+          padding: 3rem 1.5rem 4rem;
           font-family: 'DM Sans', system-ui, sans-serif;
         }
 
-        .profile-card {
+        .profile-content {
           width: 100%;
-          max-width: 480px;
-          background: rgba(255, 255, 255, 0.04);
-          border: 1px solid rgba(255, 255, 255, 0.10);
-          border-radius: 20px;
-          backdrop-filter: blur(12px);
-          box-shadow:
-            0 0 0 1px rgba(212, 185, 63, 0.06),
-            0 24px 60px rgba(0, 0, 0, 0.45),
-            0 8px 20px rgba(0, 0, 0, 0.30);
-          overflow: hidden;
-          animation: cardEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+          max-width: 560px;
+          animation: profileEntrance 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
-        @keyframes cardEntrance {
-          from { opacity: 0; transform: translateY(20px); }
+        @keyframes profileEntrance {
+          from { opacity: 0; transform: translateY(16px); }
           to   { opacity: 1; transform: translateY(0); }
         }
 
         .profile-header {
-          padding: 2rem 2rem 1.5rem;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+          padding-bottom: 1.75rem;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
           display: flex;
           align-items: center;
           gap: 1.25rem;
+          margin-bottom: 0.25rem;
         }
 
         .profile-avatar {
@@ -242,7 +234,7 @@ const Profile: Component = () => {
         }
 
         .profile-body {
-          padding: 1.75rem 2rem;
+          padding-top: 0.5rem;
         }
 
         .profile-field-row {
@@ -259,7 +251,7 @@ const Profile: Component = () => {
         }
 
         .profile-field-row:first-child {
-          padding-top: 0;
+          padding-top: 0.75rem;
         }
 
         .profile-field-icon {
@@ -298,7 +290,7 @@ const Profile: Component = () => {
 
         /* Edit mode */
         .profile-form-section {
-          padding: 1.75rem 2rem;
+          padding-top: 1.5rem;
         }
 
         .profile-form-title {
@@ -398,7 +390,6 @@ const Profile: Component = () => {
         }
 
         .profile-banner {
-          margin: 0 2rem 0;
           border-radius: 10px;
           padding: 0.75rem 1rem;
           font-size: 0.82rem;
@@ -488,7 +479,7 @@ const Profile: Component = () => {
       `}</style>
 
       <div class="profile-page">
-        <div class="profile-card">
+        <div class="profile-content">
 
           {/* ── Header ─────────────────────────────────────────────────── */}
           <div class="profile-header">
@@ -507,7 +498,7 @@ const Profile: Component = () => {
 
           {/* ── Success banner ──────────────────────────────────────────── */}
           <Show when={success()}>
-            <div style="padding: 0.75rem 2rem 0;">
+            <div style="padding: 0.75rem 0 0;">
               <div class="profile-banner profile-banner-success">
                 <IconCheck />
                 Profile saved successfully.
