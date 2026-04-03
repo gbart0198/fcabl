@@ -4,9 +4,10 @@ import {
     createMemo,
     For,
     Show,
-    batch,
     type JSX,
 } from 'solid-js';
+import { createStore, produce } from 'solid-js/store';
+import { Portal } from 'solid-js/web';
 import { ApiError } from '@/api/client';
 import {
     fetchAllGames,
@@ -23,7 +24,6 @@ import type {
     AdminGame,
     GameStatus,
     Player,
-    Team,
 } from '@/types';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
@@ -31,12 +31,6 @@ import type {
 const IconX = (): JSX.Element => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
         <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-    </svg>
-);
-
-const IconChevronLeft = (): JSX.Element => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-        <polyline points="15 18 9 12 15 6" />
     </svg>
 );
 
@@ -131,16 +125,14 @@ interface GameDetailModalProps {
 
 function GameDetailModal(props: GameDetailModalProps): JSX.Element {
     const [selectedGame, setSelectedGame] = createSignal<AdminGame | null>(null);
-    const [homeRoster, setHomeRoster] = createSignal<Player[]>([]);
-    const [awayRoster, setAwayRoster] = createSignal<Player[]>([]);
 
     const [homeScore, setHomeScore] = createSignal(0);
     const [awayScore, setAwayScore] = createSignal(0);
     const [gameStatus, setGameStatus] = createSignal<GameStatus>('scheduled');
     const [gameTime, setGameTime] = createSignal('');
 
-    const [homePlayerScores, setHomePlayerScores] = createSignal<LocalPlayerScore[]>([]);
-    const [awayPlayerScores, setAwayPlayerScores] = createSignal<LocalPlayerScore[]>([]);
+    const [homePlayerScores, setHomePlayerScores] = createStore<LocalPlayerScore[]>([]);
+    const [awayPlayerScores, setAwayPlayerScores] = createStore<LocalPlayerScore[]>([]);
 
     const [detailLoading, setDetailLoading] = createSignal(true);
     const [saving, setSaving] = createSignal(false);
@@ -149,8 +141,8 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
     const [deleting, setDeleting] = createSignal(false);
     const [deleteConfirm, setDeleteConfirm] = createSignal(false);
 
-    const homeStatsTotal = createMemo(() => homePlayerScores().reduce((sum, p) => sum + p.score, 0));
-    const awayStatsTotal = createMemo(() => awayPlayerScores().reduce((sum, p) => sum + p.score, 0));
+    const homeStatsTotal = createMemo(() => homePlayerScores.reduce((sum, p) => sum + p.score, 0));
+    const awayStatsTotal = createMemo(() => awayPlayerScores.reduce((sum, p) => sum + p.score, 0));
     const homeValid = createMemo(() => homeStatsTotal() === homeScore());
     const awayValid = createMemo(() => awayStatsTotal() === awayScore());
     const canSave = createMemo(() => homeValid() && awayValid());
@@ -173,8 +165,6 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
                 fetchTeamRoster(game.homeTeamId),
                 fetchTeamRoster(game.awayTeamId),
             ]);
-            setHomeRoster(homeR);
-            setAwayRoster(awayR);
 
             const existingHomeStats = game.homeStats ?? [];
             const existingAwayStats = game.awayStats ?? [];
@@ -210,7 +200,10 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
 
     const updatePlayerScore = (team: 'home' | 'away', userId: number, score: number) => {
         const setter = team === 'home' ? setHomePlayerScores : setAwayPlayerScores;
-        setter((prev) => prev.map((p) => p.userId === userId ? { ...p, score, dirty: true } : p));
+        setter(produce((players) => {
+            const p = players.find(p => p.userId === userId);
+            if (p) { p.score = score; p.dirty = true; }
+        }));
     };
 
     const handleSave = async () => {
@@ -228,34 +221,38 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
                 status: gameStatus(),
                 gameTime: new Date(gameTime()).toISOString(),
             });
-            for (const p of homePlayerScores()) {
+            for (const p of homePlayerScores) {
                 if (p.score > 0) {
                     if (p.detailId) {
                         await updateGameDetail(p.detailId, { gameId: game.id, userId: p.userId, score: p.score });
                     } else {
                         const created = await createGameDetail({ gameId: game.id, userId: p.userId, score: p.score });
-                        setHomePlayerScores((prev) => prev.map((ps) => ps.userId === p.userId ? { ...ps, detailId: created.id, dirty: false } : ps));
+                        setHomePlayerScores(ps => ps.userId === p.userId, 'detailId', created.id);
+                        setHomePlayerScores(ps => ps.userId === p.userId, 'dirty', false);
                     }
                 } else if (p.detailId && p.score === 0) {
                     await deleteGameDetail(p.detailId);
-                    setHomePlayerScores((prev) => prev.map((ps) => ps.userId === p.userId ? { ...ps, detailId: undefined, dirty: false } : ps));
+                    setHomePlayerScores(ps => ps.userId === p.userId, 'detailId', undefined);
+                    setHomePlayerScores(ps => ps.userId === p.userId, 'dirty', false);
                 }
             }
-            for (const p of awayPlayerScores()) {
+            for (const p of awayPlayerScores) {
                 if (p.score > 0) {
                     if (p.detailId) {
                         await updateGameDetail(p.detailId, { gameId: game.id, userId: p.userId, score: p.score });
                     } else {
                         const created = await createGameDetail({ gameId: game.id, userId: p.userId, score: p.score });
-                        setAwayPlayerScores((prev) => prev.map((ps) => ps.userId === p.userId ? { ...ps, detailId: created.id, dirty: false } : ps));
+                        setAwayPlayerScores(ps => ps.userId === p.userId, 'detailId', created.id);
+                        setAwayPlayerScores(ps => ps.userId === p.userId, 'dirty', false);
                     }
                 } else if (p.detailId && p.score === 0) {
                     await deleteGameDetail(p.detailId);
-                    setAwayPlayerScores((prev) => prev.map((ps) => ps.userId === p.userId ? { ...ps, detailId: undefined, dirty: false } : ps));
+                    setAwayPlayerScores(ps => ps.userId === p.userId, 'detailId', undefined);
+                    setAwayPlayerScores(ps => ps.userId === p.userId, 'dirty', false);
                 }
             }
-            setHomePlayerScores((prev) => prev.map((p) => ({ ...p, dirty: false })));
-            setAwayPlayerScores((prev) => prev.map((p) => ({ ...p, dirty: false })));
+            setHomePlayerScores(produce((ps) => { ps.forEach(p => { p.dirty = false; }); }));
+            setAwayPlayerScores(produce((ps) => { ps.forEach(p => { p.dirty = false; }); }));
             setSaveSuccess(true);
             setTimeout(() => setSaveSuccess(false), 3000);
         } catch (err) {
@@ -282,7 +279,7 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
     };
 
     return (
-        <>
+        <Portal>
             <style>{`
         .gdm-overlay {
           position: fixed;
@@ -560,18 +557,14 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
                                             <div class="gdm-score-team">
                                                 <div class="gdm-score-team-name">{game().homeTeamName ?? 'Home'}</div>
                                                 <div class="gdm-score-input-wrapper">
-                                                    <button class="gdm-score-btn" onClick={() => setHomeScore((s) => Math.max(0, s - 1))}>-</button>
                                                     <input type="number" class="gdm-score-input" min="0" value={homeScore()} onInput={(e) => setHomeScore(Math.max(0, parseInt(e.currentTarget.value) || 0))} />
-                                                    <button class="gdm-score-btn" onClick={() => setHomeScore((s) => s + 1)}>+</button>
                                                 </div>
                                             </div>
                                             <div class="gdm-score-divider">:</div>
                                             <div class="gdm-score-team">
                                                 <div class="gdm-score-team-name">{game().awayTeamName ?? 'Away'}</div>
                                                 <div class="gdm-score-input-wrapper">
-                                                    <button class="gdm-score-btn" onClick={() => setAwayScore((s) => Math.max(0, s - 1))}>-</button>
                                                     <input type="number" class="gdm-score-input" min="0" value={awayScore()} onInput={(e) => setAwayScore(Math.max(0, parseInt(e.currentTarget.value) || 0))} />
-                                                    <button class="gdm-score-btn" onClick={() => setAwayScore((s) => s + 1)}>+</button>
                                                 </div>
                                             </div>
                                         </div>
@@ -585,16 +578,16 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
                                                         <span class={`gdm-stats-column-total ${homeValid() ? 'valid' : 'invalid'}`}>{homeStatsTotal()} / {homeScore()}</span>
                                                     </div>
                                                     <div class="gdm-stats-list">
-                                                        <For each={homePlayerScores()}>
+                                                        <For each={homePlayerScores}>
                                                             {(player) => (
                                                                 <div class="gdm-player-row">
                                                                     <div class={`gdm-player-jersey ${player.jerseyNumber === undefined ? 'no-number' : ''}`}>{player.jerseyNumber ?? '—'}</div>
                                                                     <span class="gdm-player-name">{player.firstName} {player.lastName}</span>
-                                                                    <input type="number" class="gdm-player-score-input" min="0" value={player.score} onInput={(e) => updatePlayerScore('home', player.userId, Math.max(0, parseInt(e.currentTarget.value) || 0))} />
+                                                                    <input type="number" class="gdm-player-score-input" min="0" ref={(el) => { el.value = String(player.score); }} onInput={(e) => updatePlayerScore('home', player.userId, Math.max(0, parseInt(e.currentTarget.value) || 0))} />
                                                                 </div>
                                                             )}
                                                         </For>
-                                                        <Show when={homePlayerScores().length === 0}>
+                                                        <Show when={homePlayerScores.length === 0}>
                                                             <div class="gdm-player-row" style="justify-content:center;color:rgba(255,255,255,0.4);">No players on roster</div>
                                                         </Show>
                                                     </div>
@@ -605,16 +598,16 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
                                                         <span class={`gdm-stats-column-total ${awayValid() ? 'valid' : 'invalid'}`}>{awayStatsTotal()} / {awayScore()}</span>
                                                     </div>
                                                     <div class="gdm-stats-list">
-                                                        <For each={awayPlayerScores()}>
+                                                        <For each={awayPlayerScores}>
                                                             {(player) => (
                                                                 <div class="gdm-player-row">
                                                                     <div class={`gdm-player-jersey ${player.jerseyNumber === undefined ? 'no-number' : ''}`}>{player.jerseyNumber ?? '—'}</div>
                                                                     <span class="gdm-player-name">{player.firstName} {player.lastName}</span>
-                                                                    <input type="number" class="gdm-player-score-input" min="0" value={player.score} onInput={(e) => updatePlayerScore('away', player.userId, Math.max(0, parseInt(e.currentTarget.value) || 0))} />
+                                                                    <input type="number" class="gdm-player-score-input" min="0" ref={(el) => { el.value = String(player.score); }} onInput={(e) => updatePlayerScore('away', player.userId, Math.max(0, parseInt(e.currentTarget.value) || 0))} />
                                                                 </div>
                                                             )}
                                                         </For>
-                                                        <Show when={awayPlayerScores().length === 0}>
+                                                        <Show when={awayPlayerScores.length === 0}>
                                                             <div class="gdm-player-row" style="justify-content:center;color:rgba(255,255,255,0.4);">No players on roster</div>
                                                         </Show>
                                                     </div>
@@ -661,7 +654,7 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
                     </Show>
                 </div>
             </div>
-        </>
+        </Portal>
     );
 }
 
@@ -729,7 +722,7 @@ export default function GameManagementTab(): JSX.Element {
 
         .gmt-games-list { display: flex; flex-direction: column; gap: 0.5rem; }
         .gmt-game-card {
-          background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
           border-radius: 12px; padding: 1rem 1.25rem;
           display: flex; align-items: center; gap: 1rem;
           cursor: pointer; transition: all 0.15s ease;
@@ -760,6 +753,13 @@ export default function GameManagementTab(): JSX.Element {
           border-radius: 50%; animation: gmtSpin 0.8s linear infinite;
         }
         @keyframes gmtSpin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 640px) {
+          .gmt-game-card { flex-wrap: wrap; gap: 0.5rem; }
+          .gmt-game-date { min-width: 70px; }
+          .gmt-game-matchup { min-width: 0; }
+          .gmt-game-status { width: 100%; text-align: center; }
+        }
       `}</style>
 
             <div class="gmt-filters">
