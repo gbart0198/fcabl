@@ -40,12 +40,6 @@ func AdminMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		role, exists := c.Get("userRole")
 
-		// Debug logging
-		println("AdminMiddleware - role exists:", exists)
-		if exists {
-			println("AdminMiddleware - role value:", role)
-		}
-
 		if !exists || role != "admin" {
 			c.JSON(http.StatusForbidden, gin.H{"error": "Admin access required"})
 			c.Abort()
