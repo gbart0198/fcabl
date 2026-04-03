@@ -76,7 +76,7 @@ const TABS: Tab[] = [
     { id: 'games', label: 'Games', icon: IconGamepad },
     { id: 'users', label: 'Users', icon: IconUsers },
     { id: 'teams', label: 'Teams', icon: IconTrophy },
-    { id: 'schedule', label: 'Schedule', icon: IconCalendar },
+    { id: 'schedule', label: 'Schedule Generation', icon: IconCalendar },
 ];
 
 // ─── Component ────────────────────────────────────────────────────────────────

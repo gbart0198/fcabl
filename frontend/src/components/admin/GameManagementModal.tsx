@@ -1453,12 +1453,6 @@ export default function GameManagementModal(props: Props): JSX.Element {
                                                             value={homeScore()}
                                                             onInput={(e) => setHomeScore(Math.max(0, parseInt(e.currentTarget.value) || 0))}
                                                         />
-                                                        <button
-                                                            class="gmm-score-btn"
-                                                            onClick={() => setHomeScore((s) => s + 1)}
-                                                        >
-                                                            +
-                                                        </button>
                                                     </div>
                                                 </div>
 
