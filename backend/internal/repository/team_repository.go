@@ -27,10 +27,6 @@ func (r *teamRepository) logErr(err error) error {
 	return err
 }
 
-type teamRow interface {
-	toTeamResponse() models.TeamResponse
-}
-
 func NewTeamRepository(queries *Queries) TeamRepository {
 	return &teamRepository{queries: queries}
 }
@@ -45,11 +41,17 @@ func (r *teamRepository) ListTeams(ctx context.Context, includes []string) ([]mo
 		teamMap := make(map[int64]*models.TeamResponse)
 		for _, row := range rows {
 			if team, ok := teamMap[row.ID]; ok {
-				team.Players = append(team.Players, row.toUserResponse())
+				if row.UserID.Valid {
+					// technically this shouldn't ever be false because this means there are multiple rows for the same team without a user.
+					team.Players = append(team.Players, row.toUserResponse())
+				}
 			} else {
-				resp := row.toTeamResponse()
-				teamMap[row.ID] = &resp
-				resp.Players = []models.UserResponse{row.toUserResponse()}
+				newTeam := row.toTeamResponse()
+				teamMap[row.ID] = &newTeam
+				newTeam.Players = []models.UserResponse{}
+				if row.UserID.Valid {
+					newTeam.Players = []models.UserResponse{row.toUserResponse()}
+				}
 			}
 		}
 
