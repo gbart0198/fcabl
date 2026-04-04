@@ -3,27 +3,12 @@ import { A } from "@solidjs/router";
 import type { Game, TeamMap } from "../../types";
 import { formatGameTime, getWinner, getTeamName } from "../../utils/schedule";
 import GameStats from "./GameStats";
+import { ChevronDown } from "@/icons/Chevron";
 
 interface GameCardProps {
   game: Game;
   teamMap: TeamMap;
 }
-
-const ChevronIcon: Component<{ expanded: boolean }> = (props) => (
-  <svg
-    style={`width: 1.1rem; height: 1.1rem; transition: transform 0.2s ease; color: rgba(255,255,255,0.35); transform: rotate(${props.expanded ? '180deg' : '0deg'});`}
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      stroke-width="2"
-      d="M19 9l-7 7-7-7"
-    />
-  </svg>
-);
 
 interface TeamRowProps {
   teamId: number;
@@ -157,7 +142,10 @@ const GameCard: Component<GameCardProps> = (props) => {
 
         <Show when={canExpand()}>
           <div style="display: flex; justify-content: center; padding-top: 0.6rem;">
-            <ChevronIcon expanded={expanded()} />
+            <ChevronDown
+                expanded={expanded()}
+                style={{ width: "1.1rem", height: "1.1rem", color: "rgba(255,255,255,0.35)" }}
+              />
           </div>
         </Show>
       </div>

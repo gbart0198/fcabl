@@ -2,6 +2,7 @@ import {
     createSignal,
     createResource,
     createMemo,
+    createEffect,
     For,
     Show,
     type JSX,
@@ -660,11 +661,14 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
 
 // ─── Game Management Tab ──────────────────────────────────────────────────────
 
+const PAGE_SIZE = 10;
+
 export default function GameManagementTab(): JSX.Element {
     const [statusFilter, setStatusFilter] = createSignal<GameStatus | 'all'>('all');
     const [teamFilter, setTeamFilter] = createSignal<number | 'all'>('all');
     const [searchQuery, setSearchQuery] = createSignal('');
     const [selectedGameId, setSelectedGameId] = createSignal<number | null>(null);
+    const [currentPage, setCurrentPage] = createSignal(1);
 
     const [games, { refetch: refetchGames }] = createResource(fetchAllGames);
     const [teams] = createResource(fetchTeamsWithPlayers);
@@ -686,6 +690,42 @@ export default function GameManagementTab(): JSX.Element {
         result.sort((a, b) => new Date(b.gameTime).getTime() - new Date(a.gameTime).getTime());
         return result;
     });
+
+    const totalPages = createMemo(() => Math.max(1, Math.ceil(filteredGames().length / PAGE_SIZE)));
+    const paginatedGames = createMemo(() => {
+        const start = (currentPage() - 1) * PAGE_SIZE;
+        return filteredGames().slice(start, start + PAGE_SIZE);
+    });
+
+    // Reset to page 1 whenever filters change
+    createEffect(() => {
+        statusFilter(); teamFilter(); searchQuery();
+        setCurrentPage(1);
+    });
+
+    const PaginationBar = (): JSX.Element => (
+        <Show when={totalPages() > 1}>
+            <div class="gmt-pagination">
+                <button
+                    class="gmt-page-btn"
+                    disabled={currentPage() === 1}
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    aria-label="Previous page"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <span class="gmt-page-info">Page {currentPage()} of {totalPages()}</span>
+                <button
+                    class="gmt-page-btn"
+                    disabled={currentPage() === totalPages()}
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages(), p + 1))}
+                    aria-label="Next page"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            </div>
+        </Show>
+    );
 
     return (
         <>
@@ -760,6 +800,24 @@ export default function GameManagementTab(): JSX.Element {
           .gmt-game-matchup { min-width: 0; }
           .gmt-game-status { width: 100%; text-align: center; }
         }
+
+        .gmt-pagination {
+          display: flex; align-items: center; justify-content: center;
+          gap: 0.75rem; padding: 0.5rem 0;
+        }
+        .gmt-page-btn {
+          display: flex; align-items: center; justify-content: center;
+          width: 32px; height: 32px; border-radius: 8px;
+          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+          color: rgba(255,255,255,0.7); cursor: pointer; transition: all 0.15s ease;
+          flex-shrink: 0;
+        }
+        .gmt-page-btn:hover:not(:disabled) { background: rgba(212,185,63,0.12); border-color: rgba(212,185,63,0.35); color: #d4b93f; }
+        .gmt-page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .gmt-page-info {
+          font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.45);
+          letter-spacing: 0.03em; min-width: 100px; text-align: center;
+        }
       `}</style>
 
             <div class="gmt-filters">
@@ -798,8 +856,9 @@ export default function GameManagementTab(): JSX.Element {
                     when={filteredGames().length > 0}
                     fallback={<div class="gmt-empty"><IconCalendar /><div style="margin-top:0.75rem;">No games found</div></div>}
                 >
+                    <PaginationBar />
                     <div class="gmt-games-list">
-                        <For each={filteredGames()}>
+                        <For each={paginatedGames()}>
                             {(game) => {
                                 const date = new Date(game.gameTime);
                                 const homeWins = game.status === 'completed' && game.homeScore > game.awayScore;
@@ -830,6 +889,7 @@ export default function GameManagementTab(): JSX.Element {
                             }}
                         </For>
                     </div>
+                    <PaginationBar />
                 </Show>
             </Show>
 

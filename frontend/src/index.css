@@ -442,16 +442,11 @@ body {
 .admin-tabs {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 0.25rem;
     margin-bottom: 1.75rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     padding-bottom: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.admin-tabs::-webkit-scrollbar {
-    display: none;
 }
 
 .admin-tab-btn {
@@ -473,6 +468,14 @@ body {
     white-space: nowrap;
     margin-bottom: -1px;
     transition: color 0.15s, border-color 0.15s;
+}
+
+@media (max-width: 640px) {
+    .admin-tab-btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+        white-space: normal;
+    }
 }
 
 .admin-tab-btn:hover {

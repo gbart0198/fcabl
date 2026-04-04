@@ -14,18 +14,11 @@ import {
     fetchAllUsers,
 } from '@/api/admin';
 import type { TeamWithPlayers, AdminPlayer } from '@/types';
-
-// ─── Icons ────────────────────────────────────────────────────────────────────
+import { ChevronLeft } from '@/icons/Chevron';
 
 const IconX = (): JSX.Element => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
         <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-    </svg>
-);
-
-const IconChevronLeft = (): JSX.Element => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-        <polyline points="15 18 9 12 15 6" />
     </svg>
 );
 
@@ -663,7 +656,7 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
                 <div class="tem-panel">
                     <div class="tem-header">
                         <button class="tem-close-btn" onClick={props.onClose} title="Back to teams" style="margin-right:0.25rem;">
-                            <IconChevronLeft />
+                            <ChevronLeft />
                         </button>
                         <span class="tem-header-title">Edit — {currentName()}</span>
                         <button class="tem-close-btn" onClick={props.onClose} aria-label="Close">
