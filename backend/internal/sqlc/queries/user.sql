@@ -50,11 +50,9 @@ SET
   email = COALESCE(sqlc.narg('email'), email),
   first_name = COALESCE(sqlc.narg('first_name'), first_name),
   last_name = COALESCE(sqlc.narg('last_name'), last_name),
-  role = COALESCE(sqlc.narg('role'), role),
   phone_number = COALESCE(sqlc.narg('phone_number'), phone_number),
   jersey_number = COALESCE(sqlc.narg('jersey_number'), jersey_number),
   team_id = COALESCE(sqlc.narg('team_id'), team_id),
-  fee_remainder = COALESCE(sqlc.narg('fee_remainder'), fee_remainder),
   updated_at = NOW()
 WHERE id = sqlc.arg('id');
 

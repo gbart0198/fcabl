@@ -494,24 +494,20 @@ SET
   email = COALESCE($1, email),
   first_name = COALESCE($2, first_name),
   last_name = COALESCE($3, last_name),
-  role = COALESCE($4, role),
-  phone_number = COALESCE($5, phone_number),
-  jersey_number = COALESCE($6, jersey_number),
-  team_id = COALESCE($7, team_id),
-  fee_remainder = COALESCE($8, fee_remainder),
+  phone_number = COALESCE($4, phone_number),
+  jersey_number = COALESCE($5, jersey_number),
+  team_id = COALESCE($6, team_id),
   updated_at = NOW()
-WHERE id = $9
+WHERE id = $7
 `
 
 type UpdateUserDynamicParams struct {
 	Email        pgtype.Text `json:"email"`
 	FirstName    pgtype.Text `json:"firstName"`
 	LastName     pgtype.Text `json:"lastName"`
-	Role         pgtype.Text `json:"role"`
 	PhoneNumber  pgtype.Text `json:"phoneNumber"`
 	JerseyNumber pgtype.Int4 `json:"jerseyNumber"`
 	TeamID       pgtype.Int8 `json:"teamId"`
-	FeeRemainder pgtype.Int4 `json:"feeRemainder"`
 	ID           int64       `json:"id"`
 }
 
@@ -522,23 +518,19 @@ type UpdateUserDynamicParams struct {
 //	  email = COALESCE($1, email),
 //	  first_name = COALESCE($2, first_name),
 //	  last_name = COALESCE($3, last_name),
-//	  role = COALESCE($4, role),
-//	  phone_number = COALESCE($5, phone_number),
-//	  jersey_number = COALESCE($6, jersey_number),
-//	  team_id = COALESCE($7, team_id),
-//	  fee_remainder = COALESCE($8, fee_remainder),
+//	  phone_number = COALESCE($4, phone_number),
+//	  jersey_number = COALESCE($5, jersey_number),
+//	  team_id = COALESCE($6, team_id),
 //	  updated_at = NOW()
-//	WHERE id = $9
+//	WHERE id = $7
 func (q *Queries) UpdateUserDynamic(ctx context.Context, arg UpdateUserDynamicParams) error {
 	_, err := q.db.Exec(ctx, updateUserDynamic,
 		arg.Email,
 		arg.FirstName,
 		arg.LastName,
-		arg.Role,
 		arg.PhoneNumber,
 		arg.JerseyNumber,
 		arg.TeamID,
-		arg.FeeRemainder,
 		arg.ID,
 	)
 	return err
