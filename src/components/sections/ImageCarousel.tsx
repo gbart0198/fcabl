@@ -1,4 +1,5 @@
 import { createSignal, onMount, onCleanup, For } from 'solid-js';
+import { ChevronLeft, ChevronRight } from '@/icons/Chevron';
 
 export interface CarouselImage {
     id: number;
@@ -95,9 +96,7 @@ export default function ImageCarousel() {
                         onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(212,185,63,0.15)')}
                         onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.08)')}
                     >
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                        </svg>
+                        <ChevronLeft class="w-6 h-6" />
                     </button>
 
                     <button
@@ -107,9 +106,7 @@ export default function ImageCarousel() {
                         onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(212,185,63,0.15)')}
                         onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.08)')}
                     >
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                        </svg>
+                        <ChevronRight class="w-6 h-6" />
                     </button>
                 </div>
 
