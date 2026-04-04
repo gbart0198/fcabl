@@ -150,7 +150,8 @@ export default function ScheduleManagementTab(): JSX.Element {
     const handleConfirmSave = () => {
         setShowConfirm(false);
         backupAndDeleteSchedule()
-            .then((_) => {
+            .then((res) => {
+                console.log(res);
                 bulkCreateGames(games)
                     .then((_) => { setShowComplete(true); })
                     .catch((error) => { setFormError(error); });
