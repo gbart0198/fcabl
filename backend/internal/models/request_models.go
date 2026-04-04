@@ -21,10 +21,8 @@ type PartialUpdateUserRequest struct {
 	PhoneNumber  *string `json:"phoneNumber,omitempty" binding:"omitempty,e164" example:"+1234567890"`
 	FirstName    *string `json:"firstName,omitempty" binding:"omitempty,min=1" example:"John"`
 	LastName     *string `json:"lastName,omitempty" binding:"omitempty,min=1" example:"Doe"`
-	Role         *string `json:"role,omitempty" binding:"omitempty,oneofci=admin user" example:"admin"`
 	TeamID       *int64  `json:"teamId,omitempty" binding:"omitempty,gt=0" example:"1"`
 	JerseyNumber *int32  `json:"jerseyNumber,omitempty" binding:"omitempty,gt=0" example:"10"`
-	FeeRemainder *int32  `json:"feeRemainder,omitempty" binding:"omitempty,gte=0" example:"50"`
 }
 
 type UpdateUserRequest struct {

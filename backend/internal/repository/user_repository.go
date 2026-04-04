@@ -125,10 +125,8 @@ func (r *userRepository) PartialUpdateUser(ctx context.Context, userID int64, us
 		FirstName:    toText(user.FirstName),
 		LastName:     toText(user.LastName),
 		PhoneNumber:  toText(user.PhoneNumber),
-		Role:         toText(user.Role),
 		TeamID:       toPgInt8(user.TeamID),
 		JerseyNumber: toPgInt4(user.JerseyNumber),
-		FeeRemainder: toPgInt4(user.FeeRemainder),
 	})
 }
 
