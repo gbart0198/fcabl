@@ -1,209 +1,213 @@
 import {
-  createSignal,
-  createResource,
-  createMemo,
-  For,
-  Show,
-  type JSX,
+    createSignal,
+    createResource,
+    createMemo,
+    For,
+    Show,
+    type JSX,
 } from "solid-js";
 import { ApiError } from "@/api/client";
 import {
-  fetchTeamsWithPlayers,
-  updateTeam,
-  updatePlayer,
-  fetchAllUsers,
+    fetchTeamsWithPlayers,
+    updateTeam,
+    fetchAllUsers,
 } from "@/api/admin";
+import {
+    partialUpdateProfile
+} from "@/api/profile"
 import type { TeamWithPlayers, AdminPlayer } from "@/types";
 import {
-  IconX,
-  IconPencil,
-  IconUserPlus,
-  IconSearch,
-  IconCheck,
-  ChevronLeft,
+    IconX,
+    IconPencil,
+    IconUserPlus,
+    IconSearch,
+    IconCheck,
+    ChevronLeft,
 } from "@/icons";
 
 interface TeamEditModalProps {
-  team: TeamWithPlayers;
-  onClose: () => void;
-  onTeamUpdated: () => void;
+    team: TeamWithPlayers;
+    onClose: () => void;
+    onTeamUpdated: () => void;
 }
 
 function TeamEditModal(props: TeamEditModalProps): JSX.Element {
-  const [allPlayers, { refetch: refetchPlayers }] =
-    createResource(fetchAllUsers);
+    const [allPlayers, { refetch: refetchPlayers }] =
+        createResource(fetchAllUsers);
 
-  const [teamName, setTeamName] = createSignal(props.team.name);
-  const [nameLoading, setNameLoading] = createSignal(false);
-  const [nameError, setNameError] = createSignal("");
-  const [nameSuccess, setNameSuccess] = createSignal(false);
+    const [teamName, setTeamName] = createSignal(props.team.name);
+    const [nameLoading, setNameLoading] = createSignal(false);
+    const [nameError, setNameError] = createSignal("");
+    const [nameSuccess, setNameSuccess] = createSignal(false);
 
-  const [rosterOps, setRosterOps] = createSignal<
-    Record<number, "removing" | "saving">
-  >({});
-  const [rosterErrors, setRosterErrors] = createSignal<Record<number, string>>(
-    {},
-  );
+    const [rosterOps, setRosterOps] = createSignal<
+        Record<number, "removing" | "saving">
+    >({});
+    const [rosterErrors, setRosterErrors] = createSignal<Record<number, string>>(
+        {},
+    );
 
-  const [jerseyEdits, setJerseyEdits] = createSignal<Record<number, string>>(
-    {},
-  );
+    const [jerseyEdits, setJerseyEdits] = createSignal<Record<number, string>>(
+        {},
+    );
 
-  const [playerSearch, setPlayerSearch] = createSignal("");
-  const [addingPlayer, setAddingPlayer] = createSignal<number | null>(null);
-  const [addError, setAddError] = createSignal("");
+    const [playerSearch, setPlayerSearch] = createSignal("");
+    const [addingPlayer, setAddingPlayer] = createSignal<number | null>(null);
+    const [addError, setAddError] = createSignal("");
 
-  const [localRoster, setLocalRoster] = createSignal<AdminPlayer[]>(
-    props.team.players ?? [],
-  );
-  const [currentName, setCurrentName] = createSignal(props.team.name);
+    const [localRoster, setLocalRoster] = createSignal<AdminPlayer[]>(
+        props.team.players ?? [],
+    );
+    const [currentName, setCurrentName] = createSignal(props.team.name);
 
-  const unassignedPlayers = createMemo(() => {
-    const players = allPlayers();
-    if (!players) return [];
-    const roster = localRoster();
-    const rosterIds = new Set(roster.map((p) => p.id));
-    const q = playerSearch().toLowerCase().trim();
-    return players
-      .filter((p) => p.teamId === null && !rosterIds.has(p.id))
-      .filter((p) => {
-        if (!q) return true;
-        return (
-          p.firstName?.toLowerCase().includes(q) ||
-          p.lastName?.toLowerCase().includes(q)
-        );
-      });
-  });
-
-  const handleSaveName = async () => {
-    const name = teamName().trim();
-    if (!name || name === currentName()) return;
-    setNameLoading(true);
-    setNameError("");
-    setNameSuccess(false);
-    try {
-      const updated = await updateTeam(props.team.id, { name });
-      setCurrentName(updated.name);
-      setNameSuccess(true);
-      setTimeout(() => setNameSuccess(false), 2500);
-      props.onTeamUpdated();
-    } catch (err) {
-      setNameError(
-        err instanceof ApiError ? err.message : "Failed to rename team.",
-      );
-    } finally {
-      setNameLoading(false);
-    }
-  };
-
-  const handleRemovePlayer = async (player: AdminPlayer) => {
-    setRosterOps((prev) => ({ ...prev, [player.id]: "removing" }));
-    setRosterErrors((prev) => {
-      const n = { ...prev };
-      delete n[player.id];
-      return n;
+    const unassignedPlayers = createMemo(() => {
+        const players = allPlayers();
+        if (!players) return [];
+        const roster = localRoster();
+        const rosterIds = new Set(roster.map((p) => p.id));
+        const q = playerSearch().toLowerCase().trim();
+        return players
+            .filter((p) => p.teamId === null && !rosterIds.has(p.id))
+            .filter((p) => {
+                if (!q) return true;
+                return (
+                    p.firstName?.toLowerCase().includes(q) ||
+                    p.lastName?.toLowerCase().includes(q)
+                );
+            });
     });
-    try {
-      await updatePlayer(player.id, {
-        id: player.id,
-        teamId: null,
-        registrationFeeDue: player.feeRemainder ?? 0,
-        jerseyNumber: player.jerseyNumber ?? null,
-      });
-      setLocalRoster((prev) => prev.filter((p) => p.id !== player.id));
-      refetchPlayers();
-    } catch (err) {
-      setRosterErrors((prev) => ({
-        ...prev,
-        [player.id]:
-          err instanceof ApiError ? err.message : "Failed to remove player.",
-      }));
-    } finally {
-      setRosterOps((prev) => {
-        const n = { ...prev };
-        delete n[player.id];
-        return n;
-      });
-    }
-  };
 
-  const handleSaveJersey = async (player: AdminPlayer) => {
-    const raw = jerseyEdits()[player.id];
-    if (raw === undefined) return;
-    const parsed = raw === "" ? null : parseInt(raw, 10);
-    if (parsed !== null && isNaN(parsed)) return;
-    if (parsed === player.jerseyNumber) {
-      setJerseyEdits((prev) => {
-        const n = { ...prev };
-        delete n[player.id];
-        return n;
-      });
-      return;
-    }
-    setRosterOps((prev) => ({ ...prev, [player.id]: "saving" }));
-    setRosterErrors((prev) => {
-      const n = { ...prev };
-      delete n[player.id];
-      return n;
-    });
-    try {
-      await updatePlayer(player.id, {
-        id: player.id,
-        teamId: player.teamId ?? null,
-        registrationFeeDue: player.feeRemainder ?? 0,
-        jerseyNumber: parsed,
-      });
-      setLocalRoster((prev) =>
-        prev.map((p) =>
-          p.id === player.id ? { ...p, jerseyNumber: parsed } : p,
-        ),
-      );
-      setJerseyEdits((prev) => {
-        const n = { ...prev };
-        delete n[player.id];
-        return n;
-      });
-    } catch (err) {
-      setRosterErrors((prev) => ({
-        ...prev,
-        [player.id]:
-          err instanceof ApiError ? err.message : "Failed to update jersey.",
-      }));
-    } finally {
-      setRosterOps((prev) => {
-        const n = { ...prev };
-        delete n[player.id];
-        return n;
-      });
-    }
-  };
+    const handleSaveName = async () => {
+        const name = teamName().trim();
+        if (!name || name === currentName()) return;
+        setNameLoading(true);
+        setNameError("");
+        setNameSuccess(false);
+        updateTeam(props.team.id, { name })
+            .then((_) => {
+                setCurrentName(name);
+                setNameSuccess(true);
+                setTimeout(() => setNameSuccess(false), 2500);
+                props.onTeamUpdated();
+            })
+            .catch((err) => {
+                setNameError(
+                    err instanceof ApiError ? err.message : "Failed to rename team.",
+                );
+            })
+            .finally(() => {
+                setNameLoading(false);
+            });
+    };
 
-  const handleAddPlayer = async (player: AdminPlayer) => {
-    setAddingPlayer(player.id);
-    setAddError("");
-    try {
-      await updatePlayer(player.id, {
-        id: player.id,
-        teamId: props.team.id,
-        registrationFeeDue: player.feeRemainder ?? 0,
-        jerseyNumber: player.jerseyNumber ?? null,
-      });
-      const added: AdminPlayer = { ...player, teamId: props.team.id };
-      setLocalRoster((prev) => [...prev, added]);
-      setPlayerSearch("");
-      refetchPlayers();
-    } catch (err) {
-      setAddError(
-        err instanceof ApiError ? err.message : "Failed to add player.",
-      );
-    } finally {
-      setAddingPlayer(null);
-    }
-  };
+    const handleRemovePlayer = async (player: AdminPlayer) => {
+        setRosterOps((prev) => ({ ...prev, [player.id]: "removing" }));
+        setRosterErrors((prev) => {
+            const n = { ...prev };
+            delete n[player.id];
+            return n;
+        });
+        try {
+            await updatePlayer(player.id, {
+                id: player.id,
+                teamId: null,
+                registrationFeeDue: player.feeRemainder ?? 0,
+                jerseyNumber: player.jerseyNumber ?? null,
+            });
+            setLocalRoster((prev) => prev.filter((p) => p.id !== player.id));
+            refetchPlayers();
+        } catch (err) {
+            setRosterErrors((prev) => ({
+                ...prev,
+                [player.id]:
+                    err instanceof ApiError ? err.message : "Failed to remove player.",
+            }));
+        } finally {
+            setRosterOps((prev) => {
+                const n = { ...prev };
+                delete n[player.id];
+                return n;
+            });
+        }
+    };
 
-  return (
-    <>
-      <style>{`
+    const handleSaveJersey = async (player: AdminPlayer) => {
+        const raw = jerseyEdits()[player.id];
+        if (raw === undefined) return;
+        const parsed = raw === "" ? null : parseInt(raw, 10);
+        if (parsed !== null && isNaN(parsed)) return;
+        if (parsed === player.jerseyNumber) {
+            setJerseyEdits((prev) => {
+                const n = { ...prev };
+                delete n[player.id];
+                return n;
+            });
+            return;
+        }
+        setRosterOps((prev) => ({ ...prev, [player.id]: "saving" }));
+        setRosterErrors((prev) => {
+            const n = { ...prev };
+            delete n[player.id];
+            return n;
+        });
+        try {
+            await updatePlayer(player.id, {
+                id: player.id,
+                teamId: player.teamId ?? null,
+                registrationFeeDue: player.feeRemainder ?? 0,
+                jerseyNumber: parsed,
+            });
+            setLocalRoster((prev) =>
+                prev.map((p) =>
+                    p.id === player.id ? { ...p, jerseyNumber: parsed } : p,
+                ),
+            );
+            setJerseyEdits((prev) => {
+                const n = { ...prev };
+                delete n[player.id];
+                return n;
+            });
+        } catch (err) {
+            setRosterErrors((prev) => ({
+                ...prev,
+                [player.id]:
+                    err instanceof ApiError ? err.message : "Failed to update jersey.",
+            }));
+        } finally {
+            setRosterOps((prev) => {
+                const n = { ...prev };
+                delete n[player.id];
+                return n;
+            });
+        }
+    };
+
+    const handleAddPlayer = async (player: AdminPlayer) => {
+        setAddingPlayer(player.id);
+        setAddError("");
+        try {
+            await updatePlayer(player.id, {
+                id: player.id,
+                teamId: props.team.id,
+                registrationFeeDue: player.feeRemainder ?? 0,
+                jerseyNumber: player.jerseyNumber ?? null,
+            });
+            const added: AdminPlayer = { ...player, teamId: props.team.id };
+            setLocalRoster((prev) => [...prev, added]);
+            setPlayerSearch("");
+            refetchPlayers();
+        } catch (err) {
+            setAddError(
+                err instanceof ApiError ? err.message : "Failed to add player.",
+            );
+        } finally {
+            setAddingPlayer(null);
+        }
+    };
+
+    return (
+        <>
+            <style>{`
         .tem-backdrop {
           position: fixed;
           inset: 0;
@@ -355,14 +359,23 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
 
         .tem-banner {
           display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          padding: 0.6rem 0.875rem;
-          border-radius: 8px;
-          font-size: 0.8rem;
+          align-items: flex-start;
+          gap: 0.6rem;
+          padding: 0.75rem 1rem;
+          border-radius: 10px;
+          font-size: 0.82rem;
           font-weight: 500;
+          line-height: 1.4;
           margin-top: 0.6rem;
           animation: tem-banner-in 0.2s ease both;
+        }
+
+        .tem-banner svg {
+          width: 16px;
+          height: 16px;
+          min-width: 16px;
+          flex-shrink: 0;
+          margin-top: 1px;
         }
 
         @keyframes tem-banner-in {
@@ -371,9 +384,9 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
         }
 
         .tem-banner-success {
-          background: rgba(34, 197, 94, 0.10);
-          border: 1px solid rgba(34, 197, 94, 0.25);
-          color: #86efac;
+          background: rgba(111, 207, 151, 0.08);
+          border: 1px solid rgba(111, 207, 151, 0.22);
+          color: #6fcf97;
         }
 
         .tem-banner-error {
@@ -661,334 +674,335 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
         }
       `}</style>
 
-      <div
-        class="tem-backdrop"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) props.onClose();
-        }}
-      >
-        <div class="tem-panel">
-          <div class="tem-header">
-            <button
-              class="tem-close-btn"
-              onClick={props.onClose}
-              title="Back to teams"
-              style="margin-right:0.25rem;"
-            >
-              <ChevronLeft />
-            </button>
-            <span class="tem-header-title">Edit — {currentName()}</span>
-            <button
-              class="tem-close-btn"
-              onClick={props.onClose}
-              aria-label="Close"
-            >
-              <IconX />
-            </button>
-          </div>
-
-          <div class="tem-body">
-            {/* Team Name */}
-            <div class="tem-section-label">Team Name</div>
-            <div class="tem-name-row">
-              <input
-                class="tem-input"
-                type="text"
-                value={teamName()}
-                onInput={(e) => {
-                  setTeamName(e.currentTarget.value);
-                  setNameSuccess(false);
-                  setNameError("");
-                }}
-                placeholder="Team name"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleSaveName();
-                }}
-              />
-              <button
-                class="tem-save-btn"
-                onClick={handleSaveName}
-                disabled={
-                  nameLoading() ||
-                  !teamName().trim() ||
-                  teamName().trim() === currentName()
-                }
-              >
-                <Show
-                  when={nameLoading()}
-                  fallback={
-                    <>
-                      <IconCheck /> Save
-                    </>
-                  }
-                >
-                  <span class="tem-op-spinner" />
-                  Saving…
-                </Show>
-              </button>
-            </div>
-            <Show when={nameSuccess()}>
-              <div class="tem-banner tem-banner-success">
-                <IconCheck /> Team renamed successfully.
-              </div>
-            </Show>
-            <Show when={nameError()}>
-              <div class="tem-banner tem-banner-error">{nameError()}</div>
-            </Show>
-
-            <hr class="tem-divider" />
-
-            {/* Roster */}
             <div
-              class="tem-section-label"
-              style="display:flex; align-items:center; gap:0.35rem;"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                style="width:14px;height:14px;flex-shrink:0;"
-              >
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-              Roster — {localRoster().length} player
-              {localRoster().length !== 1 ? "s" : ""}
-            </div>
-
-            <div class="tem-roster">
-              <Show
-                when={localRoster().length > 0}
-                fallback={
-                  <div class="tem-roster-empty">
-                    No players on this team yet.
-                  </div>
-                }
-              >
-                <For each={localRoster()}>
-                  {(player) => {
-                    const initials =
-                      `${player.firstName?.[0] ?? ""}${player.lastName?.[0] ?? ""}`.toUpperCase();
-                    const op = () => rosterOps()[player.id];
-                    const pErr = () => rosterErrors()[player.id];
-                    const jerseyVal = () =>
-                      jerseyEdits()[player.id] !== undefined
-                        ? jerseyEdits()[player.id]
-                        : player.jerseyNumber !== null
-                          ? String(player.jerseyNumber)
-                          : "";
-                    const jerseyDirty = () =>
-                      jerseyEdits()[player.id] !== undefined &&
-                      jerseyEdits()[player.id] !==
-                        (player.jerseyNumber !== null
-                          ? String(player.jerseyNumber)
-                          : "");
-
-                    return (
-                      <div style="display:flex; flex-direction:column; gap:0.2rem;">
-                        <div class="tem-player-row">
-                          <div class="tem-player-initials">{initials}</div>
-                          <div class="tem-player-name">
-                            {player.firstName} {player.lastName}
-                          </div>
-                          <div class="tem-jersey-wrap">
-                            <span class="tem-jersey-label">#</span>
-                            <input
-                              class="tem-jersey-input"
-                              type="number"
-                              min="0"
-                              max="99"
-                              placeholder="—"
-                              value={jerseyVal()}
-                              onInput={(e) =>
-                                setJerseyEdits((prev) => ({
-                                  ...prev,
-                                  [player.id]: e.currentTarget.value,
-                                }))
-                              }
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") handleSaveJersey(player);
-                              }}
-                              disabled={!!op()}
-                            />
-                            <Show when={jerseyDirty()}>
-                              <button
-                                class="tem-jersey-save-btn"
-                                onClick={() => handleSaveJersey(player)}
-                                disabled={op() === "saving"}
-                                title="Save jersey number"
-                              >
-                                <Show
-                                  when={op() === "saving"}
-                                  fallback={<IconCheck />}
-                                >
-                                  <span class="tem-op-spinner" />
-                                </Show>
-                              </button>
-                            </Show>
-                          </div>
-                          <button
-                            class="tem-remove-btn"
-                            onClick={() => handleRemovePlayer(player)}
-                            disabled={!!op()}
-                            title="Remove from team"
-                          >
-                            <Show
-                              when={op() === "removing"}
-                              fallback={<IconX />}
-                            >
-                              <span class="tem-op-spinner" />
-                            </Show>
-                          </button>
-                        </div>
-                        <Show when={pErr()}>
-                          <div class="tem-player-error">{pErr()}</div>
-                        </Show>
-                      </div>
-                    );
-                  }}
-                </For>
-              </Show>
-            </div>
-
-            <hr class="tem-divider" />
-
-            {/* Add Player */}
-            <div
-              class="tem-section-label"
-              style="display:flex; align-items:center; gap:0.35rem;"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                style="width:14px;height:14px;flex-shrink:0;"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                <circle cx="8.5" cy="7" r="4" />
-                <line x1="20" y1="8" x2="20" y2="14" />
-                <line x1="23" y1="11" x2="17" y2="11" />
-              </svg>
-              Add Player
-            </div>
-
-            <div class="tem-search-wrap">
-              <span class="tem-search-icon">
-                <IconSearch />
-              </span>
-              <input
-                class="tem-search-input"
-                type="text"
-                placeholder="Search unassigned players…"
-                value={playerSearch()}
-                onInput={(e) => {
-                  setPlayerSearch(e.currentTarget.value);
-                  setAddError("");
+                class="tem-backdrop"
+                onClick={(e) => {
+                    if (e.target === e.currentTarget) props.onClose();
                 }}
-              />
-            </div>
-
-            <Show when={addError()}>
-              <div
-                class="tem-banner tem-banner-error"
-                style="margin-top:0.5rem;"
-              >
-                {addError()}
-              </div>
-            </Show>
-
-            <Show
-              when={!allPlayers.loading}
-              fallback={
-                <div class="tem-available-none">
-                  <span
-                    class="tem-op-spinner"
-                    style="display:inline-block; margin-right:0.5rem;"
-                  />
-                  Loading players…
-                </div>
-              }
             >
-              <div class="tem-available-list">
-                <Show
-                  when={unassignedPlayers().length > 0}
-                  fallback={
-                    <div class="tem-available-none">
-                      {playerSearch()
-                        ? "No players match your search."
-                        : "No unassigned players available."}
-                    </div>
-                  }
-                >
-                  <For each={unassignedPlayers()}>
-                    {(player) => (
-                      <div class="tem-available-row">
-                        <div class="tem-available-name">
-                          {player.firstName} {player.lastName}
-                        </div>
-                        <Show when={player.jerseyNumber !== null}>
-                          <span class="tem-jersey-label">
-                            #{player.jerseyNumber}
-                          </span>
-                        </Show>
+                <div class="tem-panel">
+                    <div class="tem-header">
                         <button
-                          class="tem-add-btn"
-                          onClick={() =>
-                            handleAddPlayer(player as unknown as AdminPlayer)
-                          }
-                          disabled={addingPlayer() === player.id}
+                            class="tem-close-btn"
+                            onClick={props.onClose}
+                            title="Back to teams"
+                            style="margin-right:0.25rem;"
                         >
-                          <Show
-                            when={addingPlayer() === player.id}
-                            fallback={
-                              <>
-                                <IconUserPlus /> Add
-                              </>
-                            }
-                          >
-                            <span
-                              class="tem-op-spinner"
-                              style="border-top-color:#6fcf97;"
-                            />
-                            Adding…
-                          </Show>
+                            <ChevronLeft />
                         </button>
-                      </div>
-                    )}
-                  </For>
-                </Show>
-              </div>
-            </Show>
-          </div>
-        </div>
-      </div>
-    </>
-  );
+                        <span class="tem-header-title">Edit — {currentName()}</span>
+                        <button
+                            class="tem-close-btn"
+                            onClick={props.onClose}
+                            aria-label="Close"
+                        >
+                            <IconX />
+                        </button>
+                    </div>
+
+                    <div class="tem-body">
+                        {/* Team Name */}
+                        <div class="tem-section-label">Team Name</div>
+                        <div class="tem-name-row">
+                            <input
+                                class="tem-input"
+                                type="text"
+                                value={teamName()}
+                                onInput={(e) => {
+                                    setTeamName(e.currentTarget.value);
+                                    setNameSuccess(false);
+                                    setNameError("");
+                                }}
+                                placeholder="Team name"
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter") handleSaveName();
+                                }}
+                            />
+                            <button
+                                class="tem-save-btn"
+                                onClick={handleSaveName}
+                                disabled={
+                                    nameLoading() ||
+                                    !teamName().trim() ||
+                                    teamName().trim() === currentName()
+                                }
+                            >
+                                <Show
+                                    when={nameLoading()}
+                                    fallback={
+                                        <>
+                                            <IconCheck /> Save
+                                        </>
+                                    }
+                                >
+                                    <span class="tem-op-spinner" />
+                                    Saving…
+                                </Show>
+                            </button>
+                        </div>
+                        <Show when={nameSuccess()}>
+                            <div class="tem-banner tem-banner-success">
+                                <IconCheck />
+                                <span>Team renamed successfully.</span>
+                            </div>
+                        </Show>
+                        <Show when={nameError()}>
+                            <div class="tem-banner tem-banner-error">{nameError()}</div>
+                        </Show>
+
+                        <hr class="tem-divider" />
+
+                        {/* Roster */}
+                        <div
+                            class="tem-section-label"
+                            style="display:flex; align-items:center; gap:0.35rem;"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.75"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                style="width:14px;height:14px;flex-shrink:0;"
+                            >
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                            Roster — {localRoster().length} player
+                            {localRoster().length !== 1 ? "s" : ""}
+                        </div>
+
+                        <div class="tem-roster">
+                            <Show
+                                when={localRoster().length > 0}
+                                fallback={
+                                    <div class="tem-roster-empty">
+                                        No players on this team yet.
+                                    </div>
+                                }
+                            >
+                                <For each={localRoster()}>
+                                    {(player) => {
+                                        const initials =
+                                            `${player.firstName?.[0] ?? ""}${player.lastName?.[0] ?? ""}`.toUpperCase();
+                                        const op = () => rosterOps()[player.id];
+                                        const pErr = () => rosterErrors()[player.id];
+                                        const jerseyVal = () =>
+                                            jerseyEdits()[player.id] !== undefined
+                                                ? jerseyEdits()[player.id]
+                                                : player.jerseyNumber !== null
+                                                    ? String(player.jerseyNumber)
+                                                    : "";
+                                        const jerseyDirty = () =>
+                                            jerseyEdits()[player.id] !== undefined &&
+                                            jerseyEdits()[player.id] !==
+                                            (player.jerseyNumber !== null
+                                                ? String(player.jerseyNumber)
+                                                : "");
+
+                                        return (
+                                            <div style="display:flex; flex-direction:column; gap:0.2rem;">
+                                                <div class="tem-player-row">
+                                                    <div class="tem-player-initials">{initials}</div>
+                                                    <div class="tem-player-name">
+                                                        {player.firstName} {player.lastName}
+                                                    </div>
+                                                    <div class="tem-jersey-wrap">
+                                                        <span class="tem-jersey-label">#</span>
+                                                        <input
+                                                            class="tem-jersey-input"
+                                                            type="number"
+                                                            min="0"
+                                                            max="99"
+                                                            placeholder="—"
+                                                            value={jerseyVal()}
+                                                            onInput={(e) =>
+                                                                setJerseyEdits((prev) => ({
+                                                                    ...prev,
+                                                                    [player.id]: e.currentTarget.value,
+                                                                }))
+                                                            }
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === "Enter") handleSaveJersey(player);
+                                                            }}
+                                                            disabled={!!op()}
+                                                        />
+                                                        <Show when={jerseyDirty()}>
+                                                            <button
+                                                                class="tem-jersey-save-btn"
+                                                                onClick={() => handleSaveJersey(player)}
+                                                                disabled={op() === "saving"}
+                                                                title="Save jersey number"
+                                                            >
+                                                                <Show
+                                                                    when={op() === "saving"}
+                                                                    fallback={<IconCheck />}
+                                                                >
+                                                                    <span class="tem-op-spinner" />
+                                                                </Show>
+                                                            </button>
+                                                        </Show>
+                                                    </div>
+                                                    <button
+                                                        class="tem-remove-btn"
+                                                        onClick={() => handleRemovePlayer(player)}
+                                                        disabled={!!op()}
+                                                        title="Remove from team"
+                                                    >
+                                                        <Show
+                                                            when={op() === "removing"}
+                                                            fallback={<IconX />}
+                                                        >
+                                                            <span class="tem-op-spinner" />
+                                                        </Show>
+                                                    </button>
+                                                </div>
+                                                <Show when={pErr()}>
+                                                    <div class="tem-player-error">{pErr()}</div>
+                                                </Show>
+                                            </div>
+                                        );
+                                    }}
+                                </For>
+                            </Show>
+                        </div>
+
+                        <hr class="tem-divider" />
+
+                        {/* Add Player */}
+                        <div
+                            class="tem-section-label"
+                            style="display:flex; align-items:center; gap:0.35rem;"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.75"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                style="width:14px;height:14px;flex-shrink:0;"
+                            >
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="8.5" cy="7" r="4" />
+                                <line x1="20" y1="8" x2="20" y2="14" />
+                                <line x1="23" y1="11" x2="17" y2="11" />
+                            </svg>
+                            Add Player
+                        </div>
+
+                        <div class="tem-search-wrap">
+                            <span class="tem-search-icon">
+                                <IconSearch />
+                            </span>
+                            <input
+                                class="tem-search-input"
+                                type="text"
+                                placeholder="Search unassigned players…"
+                                value={playerSearch()}
+                                onInput={(e) => {
+                                    setPlayerSearch(e.currentTarget.value);
+                                    setAddError("");
+                                }}
+                            />
+                        </div>
+
+                        <Show when={addError()}>
+                            <div
+                                class="tem-banner tem-banner-error"
+                                style="margin-top:0.5rem;"
+                            >
+                                {addError()}
+                            </div>
+                        </Show>
+
+                        <Show
+                            when={!allPlayers.loading}
+                            fallback={
+                                <div class="tem-available-none">
+                                    <span
+                                        class="tem-op-spinner"
+                                        style="display:inline-block; margin-right:0.5rem;"
+                                    />
+                                    Loading players…
+                                </div>
+                            }
+                        >
+                            <div class="tem-available-list">
+                                <Show
+                                    when={unassignedPlayers().length > 0}
+                                    fallback={
+                                        <div class="tem-available-none">
+                                            {playerSearch()
+                                                ? "No players match your search."
+                                                : "No unassigned players available."}
+                                        </div>
+                                    }
+                                >
+                                    <For each={unassignedPlayers()}>
+                                        {(player) => (
+                                            <div class="tem-available-row">
+                                                <div class="tem-available-name">
+                                                    {player.firstName} {player.lastName}
+                                                </div>
+                                                <Show when={player.jerseyNumber !== null}>
+                                                    <span class="tem-jersey-label">
+                                                        #{player.jerseyNumber}
+                                                    </span>
+                                                </Show>
+                                                <button
+                                                    class="tem-add-btn"
+                                                    onClick={() =>
+                                                        handleAddPlayer(player as unknown as AdminPlayer)
+                                                    }
+                                                    disabled={addingPlayer() === player.id}
+                                                >
+                                                    <Show
+                                                        when={addingPlayer() === player.id}
+                                                        fallback={
+                                                            <>
+                                                                <IconUserPlus /> Add
+                                                            </>
+                                                        }
+                                                    >
+                                                        <span
+                                                            class="tem-op-spinner"
+                                                            style="border-top-color:#6fcf97;"
+                                                        />
+                                                        Adding…
+                                                    </Show>
+                                                </button>
+                                            </div>
+                                        )}
+                                    </For>
+                                </Show>
+                            </div>
+                        </Show>
+                    </div>
+                </div>
+            </div>
+        </>
+    );
 }
 
 // ─── TeamManagementTab ─────────────────────────────────────────────────────────
 
 export default function TeamManagementTab(): JSX.Element {
-  const [teams, { refetch: refetchTeams }] = createResource(
-    fetchTeamsWithPlayers,
-  );
-  const [editingTeam, setEditingTeam] = createSignal<TeamWithPlayers | null>(
-    null,
-  );
+    const [teams, { refetch: refetchTeams }] = createResource(
+        fetchTeamsWithPlayers,
+    );
+    const [editingTeam, setEditingTeam] = createSignal<TeamWithPlayers | null>(
+        null,
+    );
 
-  return (
-    <>
-      <style>{`
+    return (
+        <>
+            <style>{`
         .tmt-container {
           display: flex;
           flex-direction: column;
@@ -1101,64 +1115,64 @@ export default function TeamManagementTab(): JSX.Element {
         }
       `}</style>
 
-      <div class="tmt-container">
-        <Show
-          when={!teams.loading}
-          fallback={
-            <div class="tmt-full-loading">
-              <div class="tmt-spinner" />
-              Loading teams…
-            </div>
-          }
-        >
-          <Show
-            when={!teams.error}
-            fallback={
-              <div class="tmt-error-banner">
-                Failed to load teams. {String(teams.error)}
-              </div>
-            }
-          >
-            <For each={teams()}>
-              {(team) => {
-                const initials = team.name
-                  .split(" ")
-                  .map((w) => w[0])
-                  .join("")
-                  .slice(0, 2)
-                  .toUpperCase();
-                const count = team.players?.length ?? 0;
-                return (
-                  <div class="tmt-team-row">
-                    <div class="tmt-team-avatar">{initials}</div>
-                    <div style="flex:1; min-width:0;">
-                      <div class="tmt-team-name">{team.name}</div>
-                      <div class="tmt-team-meta">
-                        {count} player{count !== 1 ? "s" : ""}
-                      </div>
-                    </div>
-                    <button
-                      class="tmt-edit-btn"
-                      onClick={() => setEditingTeam(team)}
+            <div class="tmt-container">
+                <Show
+                    when={!teams.loading}
+                    fallback={
+                        <div class="tmt-full-loading">
+                            <div class="tmt-spinner" />
+                            Loading teams…
+                        </div>
+                    }
+                >
+                    <Show
+                        when={!teams.error}
+                        fallback={
+                            <div class="tmt-error-banner">
+                                Failed to load teams. {String(teams.error)}
+                            </div>
+                        }
                     >
-                      <IconPencil />
-                      Edit
-                    </button>
-                  </div>
-                );
-              }}
-            </For>
-          </Show>
-        </Show>
-      </div>
+                        <For each={teams()}>
+                            {(team) => {
+                                const initials = team.name
+                                    .split(" ")
+                                    .map((w) => w[0])
+                                    .join("")
+                                    .slice(0, 2)
+                                    .toUpperCase();
+                                const count = team.players?.length ?? 0;
+                                return (
+                                    <div class="tmt-team-row">
+                                        <div class="tmt-team-avatar">{initials}</div>
+                                        <div style="flex:1; min-width:0;">
+                                            <div class="tmt-team-name">{team.name}</div>
+                                            <div class="tmt-team-meta">
+                                                {count} player{count !== 1 ? "s" : ""}
+                                            </div>
+                                        </div>
+                                        <button
+                                            class="tmt-edit-btn"
+                                            onClick={() => setEditingTeam(team)}
+                                        >
+                                            <IconPencil />
+                                            Edit
+                                        </button>
+                                    </div>
+                                );
+                            }}
+                        </For>
+                    </Show>
+                </Show>
+            </div>
 
-      <Show when={editingTeam() !== null}>
-        <TeamEditModal
-          team={editingTeam()!}
-          onClose={() => setEditingTeam(null)}
-          onTeamUpdated={() => refetchTeams()}
-        />
-      </Show>
-    </>
-  );
+            <Show when={editingTeam() !== null}>
+                <TeamEditModal
+                    team={editingTeam()!}
+                    onClose={() => setEditingTeam(null)}
+                    onTeamUpdated={() => refetchTeams()}
+                />
+            </Show>
+        </>
+    );
 }

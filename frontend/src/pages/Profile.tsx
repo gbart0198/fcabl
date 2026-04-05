@@ -1,7 +1,7 @@
 import { Component, createEffect, createSignal, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { useAuth } from '@/store/auth';
-import { updateProfile } from '@/api/profile';
+import { partialUpdateProfile } from '@/api/profile';
 import { ApiError } from '@/api/client';
 import PhoneInput from '@/components/ui/PhoneInput';
 import Button from '@/components/ui/Button';
@@ -9,140 +9,140 @@ import Button from '@/components/ui/Button';
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
 
 const IconUser = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+    </svg>
 );
 
 const IconMail = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <rect x="2" y="4" width="20" height="16" rx="2" />
-    <path d="m2 7 10 7 10-7" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="m2 7 10 7 10-7" />
+    </svg>
 );
 
 const IconPhone = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.07 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16.92z" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.07 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16.92z" />
+    </svg>
 );
 
 const IconPencil = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+    </svg>
 );
 
 const IconCheck = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <polyline points="20 6 9 17 4 12" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <polyline points="20 6 9 17 4 12" />
+    </svg>
 );
 
 const IconX = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-    <line x1="18" y1="6" x2="6" y2="18" />
-    <line x1="6" y1="6" x2="18" y2="18" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
 );
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 const Profile: Component = () => {
-  const auth = useAuth();
-  const navigate = useNavigate();
+    const auth = useAuth();
+    const navigate = useNavigate();
 
-  createEffect(() => {
-    if (!auth.isAuthenticated()) navigate('/');
-  });
+    createEffect(() => {
+        if (!auth.isAuthenticated()) navigate('/');
+    });
 
-  const u = () => auth.user()!;
+    const u = () => auth.user()!;
 
-  const [editing, setEditing] = createSignal(false);
-  const [firstName, setFirstName] = createSignal('');
-  const [lastName, setLastName] = createSignal('');
-  const [phoneNumber, setPhoneNumber] = createSignal('');
-  const [phoneValid, setPhoneValid] = createSignal(false);
-  const [loading, setLoading] = createSignal(false);
-  const [error, setError] = createSignal('');
-  const [success, setSuccess] = createSignal(false);
+    const [editing, setEditing] = createSignal(false);
+    const [firstName, setFirstName] = createSignal('');
+    const [lastName, setLastName] = createSignal('');
+    const [phoneNumber, setPhoneNumber] = createSignal('');
+    const [phoneValid, setPhoneValid] = createSignal(false);
+    const [loading, setLoading] = createSignal(false);
+    const [error, setError] = createSignal('');
+    const [success, setSuccess] = createSignal(false);
 
-  const enterEdit = () => {
-    setFirstName(u()?.firstName ?? '');
-    setLastName(u()?.lastName ?? '');
-    setPhoneNumber(u()?.phoneNumber ?? '');
-    setPhoneValid(false);
-    setError('');
-    setSuccess(false);
-    setEditing(true);
-  };
+    const enterEdit = () => {
+        setFirstName(u()?.firstName ?? '');
+        setLastName(u()?.lastName ?? '');
+        setPhoneNumber(u()?.phoneNumber ?? '');
+        setPhoneValid(false);
+        setError('');
+        setSuccess(false);
+        setEditing(true);
+    };
 
-  const cancelEdit = () => {
-    setError('');
-    setEditing(false);
-  };
+    const cancelEdit = () => {
+        setError('');
+        setEditing(false);
+    };
 
-  const canSubmit = () => {
-    if (loading()) return false;
-    if (!firstName().trim()) return false;
-    if (!lastName().trim()) return false;
-    if (!phoneValid()) return false;
-    return true;
-  };
+    const canSubmit = () => {
+        if (loading()) return false;
+        if (!firstName().trim()) return false;
+        if (!lastName().trim()) return false;
+        if (!phoneValid()) return false;
+        return true;
+    };
 
-  const handleSubmit = async (e: Event) => {
-    e.preventDefault();
-    setError('');
+    const handleSubmit = async (e: Event) => {
+        e.preventDefault();
+        setError('');
 
-    if (!phoneValid()) {
-      setError('Please enter a valid phone number.');
-      return;
-    }
+        if (!phoneValid()) {
+            setError('Please enter a valid phone number.');
+            return;
+        }
 
-    setLoading(true);
-    try {
-      const payload = {
-        firstName: firstName().trim(),
-        lastName: lastName().trim(),
-        phoneNumber: phoneNumber(),
-      };
+        setLoading(true);
+        try {
+            const payload = {
+                firstName: firstName().trim(),
+                lastName: lastName().trim(),
+                phoneNumber: phoneNumber(),
+            };
 
-      await updateProfile(u().id, payload);
-      auth.updateUser({ ...u(), ...payload });
-      setSuccess(true);
-      setEditing(false);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to save profile. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+            await partialUpdateProfile(u().id, payload);
+            auth.updateUser({ ...u(), ...payload });
+            setSuccess(true);
+            setEditing(false);
+        } catch (err) {
+            setError(err instanceof ApiError ? err.message : 'Failed to save profile. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
 
-  // Derive initials from the user object
-  const initials = () => {
-    const user = u();
-    if (!user) return '?';
-    const f = user.firstName?.charAt(0)?.toUpperCase() ?? '';
-    const l = user.lastName?.charAt(0)?.toUpperCase() ?? '';
-    return (f + l) || (user.email?.charAt(0)?.toUpperCase() ?? '?');
-  };
+    // Derive initials from the user object
+    const initials = () => {
+        const user = u();
+        if (!user) return '?';
+        const f = user.firstName?.charAt(0)?.toUpperCase() ?? '';
+        const l = user.lastName?.charAt(0)?.toUpperCase() ?? '';
+        return (f + l) || (user.email?.charAt(0)?.toUpperCase() ?? '?');
+    };
 
-  const fullName = () => {
-    const user = u();
-    if (!user) return '';
-    const parts = [user.firstName, user.lastName].filter(Boolean);
-    return parts.length > 0 ? parts.join(' ') : user.email;
-  };
+    const fullName = () => {
+        const user = u();
+        if (!user) return '';
+        const parts = [user.firstName, user.lastName].filter(Boolean);
+        return parts.length > 0 ? parts.join(' ') : user.email;
+    };
 
-  const inputClass =
-    'profile-input w-full px-3 py-2.5 rounded-lg text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all duration-150';
-  const labelClass = 'block text-xs font-semibold uppercase tracking-widest mb-1.5 profile-label';
+    const inputClass =
+        'profile-input w-full px-3 py-2.5 rounded-lg text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all duration-150';
+    const labelClass = 'block text-xs font-semibold uppercase tracking-widest mb-1.5 profile-label';
 
-  return (
-    <>
-      <style>{`
+    return (
+        <>
+            <style>{`
         .profile-page {
           min-height: calc(100vh - 130px);
           display: flex;
@@ -478,160 +478,160 @@ const Profile: Component = () => {
         }
       `}</style>
 
-      <div class="profile-page">
-        <div class="profile-content">
+            <div class="profile-page">
+                <div class="profile-content">
 
-          {/* ── Header ─────────────────────────────────────────────────── */}
-          <div class="profile-header">
-            <div class="profile-avatar">{initials()}</div>
-            <div style="flex: 1; min-width: 0;">
-              <div class="profile-name">{fullName()}</div>
-              <div class="profile-email-sub">{u()?.email}</div>
-            </div>
-            <Show when={!editing()}>
-              <button class="profile-edit-btn" onClick={enterEdit}>
-                <IconPencil />
-                Edit
-              </button>
-            </Show>
-          </div>
-
-          {/* ── Success banner ──────────────────────────────────────────── */}
-          <Show when={success()}>
-            <div style="padding: 0.75rem 0 0;">
-              <div class="profile-banner profile-banner-success">
-                <IconCheck />
-                Profile saved successfully.
-              </div>
-            </div>
-          </Show>
-
-          {/* ── View mode ──────────────────────────────────────────────── */}
-          <Show
-            when={editing()}
-            fallback={
-              <div class="profile-body">
-
-                <div class="profile-field-row">
-                  <div class="profile-field-icon"><IconUser /></div>
-                  <div>
-                    <div class="profile-field-label">First Name</div>
-                    <div class="profile-field-value">
-                      {u()?.firstName || <span class="profile-field-empty">Not set</span>}
+                    {/* ── Header ─────────────────────────────────────────────────── */}
+                    <div class="profile-header">
+                        <div class="profile-avatar">{initials()}</div>
+                        <div style="flex: 1; min-width: 0;">
+                            <div class="profile-name">{fullName()}</div>
+                            <div class="profile-email-sub">{u()?.email}</div>
+                        </div>
+                        <Show when={!editing()}>
+                            <button class="profile-edit-btn" onClick={enterEdit}>
+                                <IconPencil />
+                                Edit
+                            </button>
+                        </Show>
                     </div>
-                  </div>
-                </div>
 
-                <div class="profile-field-row">
-                  <div class="profile-field-icon"><IconUser /></div>
-                  <div>
-                    <div class="profile-field-label">Last Name</div>
-                    <div class="profile-field-value">
-                      {u()?.lastName || <span class="profile-field-empty">Not set</span>}
-                    </div>
-                  </div>
-                </div>
-
-                <div class="profile-field-row">
-                  <div class="profile-field-icon"><IconPhone /></div>
-                  <div>
-                    <div class="profile-field-label">Phone Number</div>
-                    <div class="profile-field-value">
-                      {u()?.phoneNumber || <span class="profile-field-empty">Not set</span>}
-                    </div>
-                  </div>
-                </div>
-
-                <div class="profile-field-row">
-                  <div class="profile-field-icon"><IconMail /></div>
-                  <div>
-                    <div class="profile-field-label">Email</div>
-                    <div class="profile-field-value">{u()?.email}</div>
-                  </div>
-                </div>
-
-              </div>
-            }
-          >
-            {/* ── Edit mode ──────────────────────────────────────────────── */}
-            <div class="profile-form-section">
-              <div class="profile-form-title">Edit Profile</div>
-
-              <form onSubmit={handleSubmit}>
-                <div class="grid grid-cols-2 gap-3 mb-4">
-                  <div>
-                    <label class={labelClass}>First Name</label>
-                    <input
-                      type="text"
-                      class={inputClass}
-                      value={firstName()}
-                      onInput={(e) => setFirstName(e.currentTarget.value)}
-                      placeholder="John"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label class={labelClass}>Last Name</label>
-                    <input
-                      type="text"
-                      class={inputClass}
-                      value={lastName()}
-                      onInput={(e) => setLastName(e.currentTarget.value)}
-                      placeholder="Doe"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div class="mb-1">
-                  <label class={labelClass}>Phone Number</label>
-                  <PhoneInput
-                    value={u()?.phoneNumber}
-                    onValue={(e164, valid) => {
-                      setPhoneNumber(e164);
-                      setPhoneValid(valid);
-                    }}
-                    required
-                  />
-                </div>
-
-                <Show when={error()}>
-                  <div style="margin-top: 0.75rem;">
-                    <div class="profile-banner profile-banner-error">
-                      <IconX />
-                      {error()}
-                    </div>
-                  </div>
-                </Show>
-
-                <div class="profile-actions">
-                  <button
-                    type="submit"
-                    class="profile-btn-save"
-                    disabled={!canSubmit()}
-                  >
-                    <Show when={!loading()} fallback={<span>Saving…</span>}>
-                      <IconCheck />
-                      Save Changes
+                    {/* ── Success banner ──────────────────────────────────────────── */}
+                    <Show when={success()}>
+                        <div style="padding: 0.75rem 0 0;">
+                            <div class="profile-banner profile-banner-success">
+                                <IconCheck />
+                                Profile saved successfully.
+                            </div>
+                        </div>
                     </Show>
-                  </button>
-                  <button
-                    type="button"
-                    class="profile-btn-cancel"
-                    onClick={cancelEdit}
-                  >
-                    <IconX />
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </div>
-          </Show>
 
-        </div>
-      </div>
-    </>
-  );
+                    {/* ── View mode ──────────────────────────────────────────────── */}
+                    <Show
+                        when={editing()}
+                        fallback={
+                            <div class="profile-body">
+
+                                <div class="profile-field-row">
+                                    <div class="profile-field-icon"><IconUser /></div>
+                                    <div>
+                                        <div class="profile-field-label">First Name</div>
+                                        <div class="profile-field-value">
+                                            {u()?.firstName || <span class="profile-field-empty">Not set</span>}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="profile-field-row">
+                                    <div class="profile-field-icon"><IconUser /></div>
+                                    <div>
+                                        <div class="profile-field-label">Last Name</div>
+                                        <div class="profile-field-value">
+                                            {u()?.lastName || <span class="profile-field-empty">Not set</span>}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="profile-field-row">
+                                    <div class="profile-field-icon"><IconPhone /></div>
+                                    <div>
+                                        <div class="profile-field-label">Phone Number</div>
+                                        <div class="profile-field-value">
+                                            {u()?.phoneNumber || <span class="profile-field-empty">Not set</span>}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="profile-field-row">
+                                    <div class="profile-field-icon"><IconMail /></div>
+                                    <div>
+                                        <div class="profile-field-label">Email</div>
+                                        <div class="profile-field-value">{u()?.email}</div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        }
+                    >
+                        {/* ── Edit mode ──────────────────────────────────────────────── */}
+                        <div class="profile-form-section">
+                            <div class="profile-form-title">Edit Profile</div>
+
+                            <form onSubmit={handleSubmit}>
+                                <div class="grid grid-cols-2 gap-3 mb-4">
+                                    <div>
+                                        <label class={labelClass}>First Name</label>
+                                        <input
+                                            type="text"
+                                            class={inputClass}
+                                            value={firstName()}
+                                            onInput={(e) => setFirstName(e.currentTarget.value)}
+                                            placeholder="John"
+                                            required
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class={labelClass}>Last Name</label>
+                                        <input
+                                            type="text"
+                                            class={inputClass}
+                                            value={lastName()}
+                                            onInput={(e) => setLastName(e.currentTarget.value)}
+                                            placeholder="Doe"
+                                            required
+                                        />
+                                    </div>
+                                </div>
+
+                                <div class="mb-1">
+                                    <label class={labelClass}>Phone Number</label>
+                                    <PhoneInput
+                                        value={u()?.phoneNumber}
+                                        onValue={(e164, valid) => {
+                                            setPhoneNumber(e164);
+                                            setPhoneValid(valid);
+                                        }}
+                                        required
+                                    />
+                                </div>
+
+                                <Show when={error()}>
+                                    <div style="margin-top: 0.75rem;">
+                                        <div class="profile-banner profile-banner-error">
+                                            <IconX />
+                                            {error()}
+                                        </div>
+                                    </div>
+                                </Show>
+
+                                <div class="profile-actions">
+                                    <button
+                                        type="submit"
+                                        class="profile-btn-save"
+                                        disabled={!canSubmit()}
+                                    >
+                                        <Show when={!loading()} fallback={<span>Saving…</span>}>
+                                            <IconCheck />
+                                            Save Changes
+                                        </Show>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="profile-btn-cancel"
+                                        onClick={cancelEdit}
+                                    >
+                                        <IconX />
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </Show>
+
+                </div>
+            </div>
+        </>
+    );
 };
 
 export default Profile;
