@@ -32,11 +32,10 @@ export async function updateTeam(
   id: number,
   payload: UpdateTeamPayload,
 ): Promise<Team> {
-  const res = await apiClient<DataWrapper<Team>>(`/team/${id}`, {
+  return await apiClient<Team>(`/team/${id}`, {
     method: "PUT",
     body: JSON.stringify(payload),
   });
-  return res.data;
 }
 
 /**

@@ -4,7 +4,7 @@ import Modal from './Modal';
 import Button from './Button';
 import PhoneInput from './PhoneInput';
 import { useAuth } from '@/store/auth';
-import { updateProfile } from '@/api/profile';
+import { partialUpdateProfile } from '@/api/profile';
 import { fetchTeams, createTeam, fetchTeamRoster } from '@/api/teams';
 import { ApiError } from '@/api/client';
 import type { Team, User } from '@/types';
@@ -154,7 +154,7 @@ export default function CompleteProfileModal() {
                 payload.jerseyNumber = Number(jerseyNumber().trim());
             }
 
-            await updateProfile(u().id, payload);
+            await partialUpdateProfile(u().id, payload);
             auth.updateUser({ ...u(), ...payload } as User);
         } catch (err) {
             setError(err instanceof ApiError ? err.message : 'Failed to save profile. Please try again.');
