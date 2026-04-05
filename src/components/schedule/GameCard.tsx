@@ -3,7 +3,7 @@ import { A } from "@solidjs/router";
 import type { Game, TeamMap } from "../../types";
 import { formatGameTime, getWinner, getTeamName } from "../../utils/schedule";
 import GameStats from "./GameStats";
-import { ChevronDown } from "@/icons/Chevron";
+import { ChevronDown } from "@/icons";
 
 interface GameCardProps {
   game: Game;
@@ -21,20 +21,21 @@ interface TeamRowProps {
 
 const TeamRow: Component<TeamRowProps> = (props) => {
   const bgStyle = () => {
-    if (!props.isCompleted) return '';
-    if (props.isWinner) return 'background: rgba(16,185,129,0.12); border-radius: 6px;';
-    return '';
+    if (!props.isCompleted) return "";
+    if (props.isWinner)
+      return "background: rgba(16,185,129,0.12); border-radius: 6px;";
+    return "";
   };
 
   const nameStyle = () => {
-    if (!props.isCompleted) return 'color: rgba(255,255,255,0.8);';
-    if (props.isWinner) return 'color: #6ee7b7; font-weight: 700;';
-    return 'color: rgba(255,255,255,0.35);';
+    if (!props.isCompleted) return "color: rgba(255,255,255,0.8);";
+    if (props.isWinner) return "color: #6ee7b7; font-weight: 700;";
+    return "color: rgba(255,255,255,0.35);";
   };
 
   const scoreStyle = () => {
-    if (props.isWinner) return 'color: #6ee7b7; font-weight: 700;';
-    return 'color: rgba(255,255,255,0.35);';
+    if (props.isWinner) return "color: #6ee7b7; font-weight: 700;";
+    return "color: rgba(255,255,255,0.35);";
   };
 
   return (
@@ -54,7 +55,9 @@ const TeamRow: Component<TeamRowProps> = (props) => {
         </A>
       </div>
       <Show when={props.isCompleted}>
-        <span style={`${scoreStyle()} font-size: 1.1rem; font-variant-numeric: tabular-nums; font-family: monospace;`}>
+        <span
+          style={`${scoreStyle()} font-size: 1.1rem; font-variant-numeric: tabular-nums; font-family: monospace;`}
+        >
           {props.score}
         </span>
       </Show>
@@ -86,12 +89,12 @@ const GameCard: Component<GameCardProps> = (props) => {
     <div
       style="position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; overflow: hidden; transition: border-color 0.2s ease, background 0.2s ease;"
       onMouseEnter={(e) => {
-        e.currentTarget.style.background = 'rgba(255,255,255,0.06)';
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.14)';
+        e.currentTarget.style.background = "rgba(255,255,255,0.06)";
+        e.currentTarget.style.borderColor = "rgba(255,255,255,0.14)";
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.background = 'rgba(255,255,255,0.04)';
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.09)';
+        e.currentTarget.style.background = "rgba(255,255,255,0.04)";
+        e.currentTarget.style.borderColor = "rgba(255,255,255,0.09)";
       }}
     >
       {/* Gold accent bar */}
@@ -99,7 +102,7 @@ const GameCard: Component<GameCardProps> = (props) => {
 
       {/* Game Header */}
       <div
-        style={`padding: 1rem; ${canExpand() ? 'cursor: pointer;' : ''}`}
+        style={`padding: 1rem; ${canExpand() ? "cursor: pointer;" : ""}`}
         onClick={handleToggle}
       >
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem;">
@@ -143,9 +146,13 @@ const GameCard: Component<GameCardProps> = (props) => {
         <Show when={canExpand()}>
           <div style="display: flex; justify-content: center; padding-top: 0.6rem;">
             <ChevronDown
-                expanded={expanded()}
-                style={{ width: "1.1rem", height: "1.1rem", color: "rgba(255,255,255,0.35)" }}
-              />
+              expanded={expanded()}
+              style={{
+                width: "1.1rem",
+                height: "1.1rem",
+                color: "rgba(255,255,255,0.35)",
+              }}
+            />
           </div>
         </Show>
       </div>

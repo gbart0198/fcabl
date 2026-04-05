@@ -1,287 +1,331 @@
 import {
-    createSignal,
-    createResource,
-    createMemo,
-    createEffect,
-    For,
-    Show,
-    type JSX,
-} from 'solid-js';
-import { createStore, produce } from 'solid-js/store';
-import { Portal } from 'solid-js/web';
-import { ApiError } from '@/api/client';
+  createSignal,
+  createResource,
+  createMemo,
+  createEffect,
+  For,
+  Show,
+  type JSX,
+} from "solid-js";
+import { createStore, produce } from "solid-js/store";
+import { Portal } from "solid-js/web";
+import { ApiError } from "@/api/client";
 import {
-    fetchAllGames,
-    fetchGameById,
-    updateGame,
-    deleteGame,
-    createGameDetail,
-    updateGameDetail,
-    deleteGameDetail,
-    fetchTeamRoster,
-} from '@/api/gameAdmin';
-import { fetchTeamsWithPlayers } from '@/api/admin';
-import type {
-    AdminGame,
-    GameStatus,
-    Player,
-} from '@/types';
-
-// ─── Icons ────────────────────────────────────────────────────────────────────
-
-const IconX = (): JSX.Element => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
-        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-    </svg>
-);
-
-const IconSearch = (): JSX.Element => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-        <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-    </svg>
-);
-
-const IconCalendar = (): JSX.Element => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-        <line x1="16" y1="2" x2="16" y2="6" />
-        <line x1="8" y1="2" x2="8" y2="6" />
-        <line x1="3" y1="10" x2="21" y2="10" />
-    </svg>
-);
-
-const IconTrash = (): JSX.Element => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-        <polyline points="3 6 5 6 21 6" />
-        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-        <line x1="10" y1="11" x2="10" y2="17" />
-        <line x1="14" y1="11" x2="14" y2="17" />
-    </svg>
-);
-
-const IconCheck = (): JSX.Element => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-        <polyline points="20 6 9 17 4 12" />
-    </svg>
-);
-
-const IconAlertTriangle = (): JSX.Element => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-        <line x1="12" y1="9" x2="12" y2="13" />
-        <line x1="12" y1="17" x2="12.01" y2="17" />
-    </svg>
-);
-
-const IconRefresh = (): JSX.Element => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-        <polyline points="23 4 23 10 17 10" />
-        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-    </svg>
-);
+  fetchAllGames,
+  fetchGameById,
+  updateGame,
+  deleteGame,
+  createGameDetail,
+  updateGameDetail,
+  deleteGameDetail,
+  fetchTeamRoster,
+} from "@/api/gameAdmin";
+import { fetchTeamsWithPlayers } from "@/api/admin";
+import type { AdminGame, GameStatus } from "@/types";
+import {
+  IconX,
+  IconSearch,
+  IconCalendar,
+  IconTrash,
+  IconCheck,
+  IconAlertTriangle,
+  IconRefresh,
+} from "@/icons";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const toLocalDateTimeInput = (iso: string): string => {
-    const d = new Date(iso);
-    const pad = (n: number) => n.toString().padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const d = new Date(iso);
+  const pad = (n: number) => n.toString().padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
 const statusLabel = (status: GameStatus): string => {
-    switch (status) {
-        case 'scheduled': return 'Scheduled';
-        case 'completed': return 'Completed';
-        default: return status;
-    }
+  switch (status) {
+    case "scheduled":
+      return "Scheduled";
+    case "completed":
+      return "Completed";
+    default:
+      return status;
+  }
 };
 
 const statusColor = (status: GameStatus): string => {
-    switch (status) {
-        case 'scheduled': return '#5b9bd5';
-        case 'completed': return '#6fcf97';
-        default: return '#888';
-    }
+  switch (status) {
+    case "scheduled":
+      return "#5b9bd5";
+    case "completed":
+      return "#6fcf97";
+    default:
+      return "#888";
+  }
 };
 
 // ─── Local Player Score Type ──────────────────────────────────────────────────
 
 interface LocalPlayerScore {
-    userId: number;
-    firstName: string;
-    lastName: string;
-    jerseyNumber?: number;
-    score: number;
-    detailId?: number;
-    dirty: boolean;
+  userId: number;
+  firstName: string;
+  lastName: string;
+  jerseyNumber?: number;
+  score: number;
+  detailId?: number;
+  dirty: boolean;
 }
 
 // ─── Game Detail Modal ────────────────────────────────────────────────────────
 
 interface GameDetailModalProps {
-    gameId: number;
-    onClose: () => void;
-    onDeleted: () => void;
+  gameId: number;
+  onClose: () => void;
+  onDeleted: () => void;
 }
 
 function GameDetailModal(props: GameDetailModalProps): JSX.Element {
-    const [selectedGame, setSelectedGame] = createSignal<AdminGame | null>(null);
+  const [selectedGame, setSelectedGame] = createSignal<AdminGame | null>(null);
 
-    const [homeScore, setHomeScore] = createSignal(0);
-    const [awayScore, setAwayScore] = createSignal(0);
-    const [gameStatus, setGameStatus] = createSignal<GameStatus>('scheduled');
-    const [gameTime, setGameTime] = createSignal('');
+  const [homeScore, setHomeScore] = createSignal(0);
+  const [awayScore, setAwayScore] = createSignal(0);
+  const [gameStatus, setGameStatus] = createSignal<GameStatus>("scheduled");
+  const [gameTime, setGameTime] = createSignal("");
 
-    const [homePlayerScores, setHomePlayerScores] = createStore<LocalPlayerScore[]>([]);
-    const [awayPlayerScores, setAwayPlayerScores] = createStore<LocalPlayerScore[]>([]);
+  const [homePlayerScores, setHomePlayerScores] = createStore<
+    LocalPlayerScore[]
+  >([]);
+  const [awayPlayerScores, setAwayPlayerScores] = createStore<
+    LocalPlayerScore[]
+  >([]);
 
-    const [detailLoading, setDetailLoading] = createSignal(true);
-    const [saving, setSaving] = createSignal(false);
-    const [saveError, setSaveError] = createSignal('');
-    const [saveSuccess, setSaveSuccess] = createSignal(false);
-    const [deleting, setDeleting] = createSignal(false);
-    const [deleteConfirm, setDeleteConfirm] = createSignal(false);
+  const [detailLoading, setDetailLoading] = createSignal(true);
+  const [saving, setSaving] = createSignal(false);
+  const [saveError, setSaveError] = createSignal("");
+  const [saveSuccess, setSaveSuccess] = createSignal(false);
+  const [deleting, setDeleting] = createSignal(false);
+  const [deleteConfirm, setDeleteConfirm] = createSignal(false);
 
-    const homeStatsTotal = createMemo(() => homePlayerScores.reduce((sum, p) => sum + p.score, 0));
-    const awayStatsTotal = createMemo(() => awayPlayerScores.reduce((sum, p) => sum + p.score, 0));
-    const homeValid = createMemo(() => homeStatsTotal() === homeScore());
-    const awayValid = createMemo(() => awayStatsTotal() === awayScore());
-    const canSave = createMemo(() => homeValid() && awayValid());
+  const homeStatsTotal = createMemo(() =>
+    homePlayerScores.reduce((sum, p) => sum + p.score, 0),
+  );
+  const awayStatsTotal = createMemo(() =>
+    awayPlayerScores.reduce((sum, p) => sum + p.score, 0),
+  );
+  const homeValid = createMemo(() => homeStatsTotal() === homeScore());
+  const awayValid = createMemo(() => awayStatsTotal() === awayScore());
+  const canSave = createMemo(() => homeValid() && awayValid());
 
-    // Load game on mount
-    const loadGame = async () => {
-        setDetailLoading(true);
-        setSaveError('');
-        setSaveSuccess(false);
-        setDeleteConfirm(false);
-        try {
-            const game = await fetchGameById(props.gameId);
-            setSelectedGame(game);
-            setHomeScore(game.homeScore);
-            setAwayScore(game.awayScore);
-            setGameStatus(game.status);
-            setGameTime(toLocalDateTimeInput(game.gameTime));
+  // Load game on mount
+  const loadGame = async () => {
+    setDetailLoading(true);
+    setSaveError("");
+    setSaveSuccess(false);
+    setDeleteConfirm(false);
+    try {
+      const game = await fetchGameById(props.gameId);
+      setSelectedGame(game);
+      setHomeScore(game.homeScore);
+      setAwayScore(game.awayScore);
+      setGameStatus(game.status);
+      setGameTime(toLocalDateTimeInput(game.gameTime));
 
-            const [homeR, awayR] = await Promise.all([
-                fetchTeamRoster(game.homeTeamId),
-                fetchTeamRoster(game.awayTeamId),
-            ]);
+      const [homeR, awayR] = await Promise.all([
+        fetchTeamRoster(game.homeTeamId),
+        fetchTeamRoster(game.awayTeamId),
+      ]);
 
-            const existingHomeStats = game.homeStats ?? [];
-            const existingAwayStats = game.awayStats ?? [];
-            const homeStatsMap = new Map(existingHomeStats.map((s) => [s.userId, s]));
-            const awayStatsMap = new Map(existingAwayStats.map((s) => [s.userId, s]));
+      const existingHomeStats = game.homeStats ?? [];
+      const existingAwayStats = game.awayStats ?? [];
+      const homeStatsMap = new Map(existingHomeStats.map((s) => [s.userId, s]));
+      const awayStatsMap = new Map(existingAwayStats.map((s) => [s.userId, s]));
 
-            const sortPlayers = (a: LocalPlayerScore, b: LocalPlayerScore) => {
-                if (a.jerseyNumber !== undefined && b.jerseyNumber !== undefined) return a.jerseyNumber - b.jerseyNumber;
-                if (a.jerseyNumber !== undefined) return -1;
-                if (b.jerseyNumber !== undefined) return 1;
-                return `${a.lastName}${a.firstName}`.localeCompare(`${b.lastName}${b.firstName}`);
-            };
+      const sortPlayers = (a: LocalPlayerScore, b: LocalPlayerScore) => {
+        if (a.jerseyNumber !== undefined && b.jerseyNumber !== undefined)
+          return a.jerseyNumber - b.jerseyNumber;
+        if (a.jerseyNumber !== undefined) return -1;
+        if (b.jerseyNumber !== undefined) return 1;
+        return `${a.lastName}${a.firstName}`.localeCompare(
+          `${b.lastName}${b.firstName}`,
+        );
+      };
 
-            const homePScores: LocalPlayerScore[] = homeR.map((p) => {
-                const stat = homeStatsMap.get(p.userId);
-                return { userId: p.userId, firstName: p.firstName, lastName: p.lastName, jerseyNumber: p.jerseyNumber, score: stat?.score ?? 0, detailId: stat?.id, dirty: false };
-            });
-            const awayPScores: LocalPlayerScore[] = awayR.map((p) => {
-                const stat = awayStatsMap.get(p.userId);
-                return { userId: p.userId, firstName: p.firstName, lastName: p.lastName, jerseyNumber: p.jerseyNumber, score: stat?.score ?? 0, detailId: stat?.id, dirty: false };
-            });
-            setHomePlayerScores(homePScores.sort(sortPlayers));
-            setAwayPlayerScores(awayPScores.sort(sortPlayers));
-        } catch (err) {
-            setSaveError(err instanceof ApiError ? err.message : 'Failed to load game details');
-        } finally {
-            setDetailLoading(false);
+      const homePScores: LocalPlayerScore[] = homeR.map((p) => {
+        const stat = homeStatsMap.get(p.userId);
+        return {
+          userId: p.userId,
+          firstName: p.firstName,
+          lastName: p.lastName,
+          jerseyNumber: p.jerseyNumber,
+          score: stat?.score ?? 0,
+          detailId: stat?.id,
+          dirty: false,
+        };
+      });
+      const awayPScores: LocalPlayerScore[] = awayR.map((p) => {
+        const stat = awayStatsMap.get(p.userId);
+        return {
+          userId: p.userId,
+          firstName: p.firstName,
+          lastName: p.lastName,
+          jerseyNumber: p.jerseyNumber,
+          score: stat?.score ?? 0,
+          detailId: stat?.id,
+          dirty: false,
+        };
+      });
+      setHomePlayerScores(homePScores.sort(sortPlayers));
+      setAwayPlayerScores(awayPScores.sort(sortPlayers));
+    } catch (err) {
+      setSaveError(
+        err instanceof ApiError ? err.message : "Failed to load game details",
+      );
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  // Run on mount
+  loadGame();
+
+  const updatePlayerScore = (
+    team: "home" | "away",
+    userId: number,
+    score: number,
+  ) => {
+    const setter = team === "home" ? setHomePlayerScores : setAwayPlayerScores;
+    setter(
+      produce((players) => {
+        const p = players.find((p) => p.userId === userId);
+        if (p) {
+          p.score = score;
+          p.dirty = true;
         }
-    };
+      }),
+    );
+  };
 
-    // Run on mount
-    loadGame();
-
-    const updatePlayerScore = (team: 'home' | 'away', userId: number, score: number) => {
-        const setter = team === 'home' ? setHomePlayerScores : setAwayPlayerScores;
-        setter(produce((players) => {
-            const p = players.find(p => p.userId === userId);
-            if (p) { p.score = score; p.dirty = true; }
-        }));
-    };
-
-    const handleSave = async () => {
-        const game = selectedGame();
-        if (!game || !canSave()) return;
-        setSaving(true);
-        setSaveError('');
-        setSaveSuccess(false);
-        try {
-            await updateGame(game.id, {
-                homeTeamId: game.homeTeamId,
-                awayTeamId: game.awayTeamId,
-                homeScore: homeScore(),
-                awayScore: awayScore(),
-                status: gameStatus(),
-                gameTime: new Date(gameTime()).toISOString(),
+  const handleSave = async () => {
+    const game = selectedGame();
+    if (!game || !canSave()) return;
+    setSaving(true);
+    setSaveError("");
+    setSaveSuccess(false);
+    try {
+      await updateGame(game.id, {
+        homeTeamId: game.homeTeamId,
+        awayTeamId: game.awayTeamId,
+        homeScore: homeScore(),
+        awayScore: awayScore(),
+        status: gameStatus(),
+        gameTime: new Date(gameTime()).toISOString(),
+      });
+      for (const p of homePlayerScores) {
+        if (p.score > 0) {
+          if (p.detailId) {
+            await updateGameDetail(p.detailId, {
+              gameId: game.id,
+              userId: p.userId,
+              score: p.score,
             });
-            for (const p of homePlayerScores) {
-                if (p.score > 0) {
-                    if (p.detailId) {
-                        await updateGameDetail(p.detailId, { gameId: game.id, userId: p.userId, score: p.score });
-                    } else {
-                        const created = await createGameDetail({ gameId: game.id, userId: p.userId, score: p.score });
-                        setHomePlayerScores(ps => ps.userId === p.userId, 'detailId', created.id);
-                        setHomePlayerScores(ps => ps.userId === p.userId, 'dirty', false);
-                    }
-                } else if (p.detailId && p.score === 0) {
-                    await deleteGameDetail(p.detailId);
-                    setHomePlayerScores(ps => ps.userId === p.userId, 'detailId', undefined);
-                    setHomePlayerScores(ps => ps.userId === p.userId, 'dirty', false);
-                }
-            }
-            for (const p of awayPlayerScores) {
-                if (p.score > 0) {
-                    if (p.detailId) {
-                        await updateGameDetail(p.detailId, { gameId: game.id, userId: p.userId, score: p.score });
-                    } else {
-                        const created = await createGameDetail({ gameId: game.id, userId: p.userId, score: p.score });
-                        setAwayPlayerScores(ps => ps.userId === p.userId, 'detailId', created.id);
-                        setAwayPlayerScores(ps => ps.userId === p.userId, 'dirty', false);
-                    }
-                } else if (p.detailId && p.score === 0) {
-                    await deleteGameDetail(p.detailId);
-                    setAwayPlayerScores(ps => ps.userId === p.userId, 'detailId', undefined);
-                    setAwayPlayerScores(ps => ps.userId === p.userId, 'dirty', false);
-                }
-            }
-            setHomePlayerScores(produce((ps) => { ps.forEach(p => { p.dirty = false; }); }));
-            setAwayPlayerScores(produce((ps) => { ps.forEach(p => { p.dirty = false; }); }));
-            setSaveSuccess(true);
-            setTimeout(() => setSaveSuccess(false), 3000);
-        } catch (err) {
-            setSaveError(err instanceof ApiError ? err.message : 'Failed to save game');
-        } finally {
-            setSaving(false);
+          } else {
+            const created = await createGameDetail({
+              gameId: game.id,
+              userId: p.userId,
+              score: p.score,
+            });
+            setHomePlayerScores(
+              (ps) => ps.userId === p.userId,
+              "detailId",
+              created.id,
+            );
+            setHomePlayerScores((ps) => ps.userId === p.userId, "dirty", false);
+          }
+        } else if (p.detailId && p.score === 0) {
+          await deleteGameDetail(p.detailId);
+          setHomePlayerScores(
+            (ps) => ps.userId === p.userId,
+            "detailId",
+            undefined,
+          );
+          setHomePlayerScores((ps) => ps.userId === p.userId, "dirty", false);
         }
-    };
-
-    const handleDelete = async () => {
-        const game = selectedGame();
-        if (!game) return;
-        setDeleting(true);
-        setSaveError('');
-        try {
-            await deleteGame(game.id);
-            props.onDeleted();
-        } catch (err) {
-            setSaveError(err instanceof ApiError ? err.message : 'Failed to delete game');
-        } finally {
-            setDeleting(false);
-            setDeleteConfirm(false);
+      }
+      for (const p of awayPlayerScores) {
+        if (p.score > 0) {
+          if (p.detailId) {
+            await updateGameDetail(p.detailId, {
+              gameId: game.id,
+              userId: p.userId,
+              score: p.score,
+            });
+          } else {
+            const created = await createGameDetail({
+              gameId: game.id,
+              userId: p.userId,
+              score: p.score,
+            });
+            setAwayPlayerScores(
+              (ps) => ps.userId === p.userId,
+              "detailId",
+              created.id,
+            );
+            setAwayPlayerScores((ps) => ps.userId === p.userId, "dirty", false);
+          }
+        } else if (p.detailId && p.score === 0) {
+          await deleteGameDetail(p.detailId);
+          setAwayPlayerScores(
+            (ps) => ps.userId === p.userId,
+            "detailId",
+            undefined,
+          );
+          setAwayPlayerScores((ps) => ps.userId === p.userId, "dirty", false);
         }
-    };
+      }
+      setHomePlayerScores(
+        produce((ps) => {
+          ps.forEach((p) => {
+            p.dirty = false;
+          });
+        }),
+      );
+      setAwayPlayerScores(
+        produce((ps) => {
+          ps.forEach((p) => {
+            p.dirty = false;
+          });
+        }),
+      );
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch (err) {
+      setSaveError(
+        err instanceof ApiError ? err.message : "Failed to save game",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
 
-    return (
-        <Portal>
-            <style>{`
+  const handleDelete = async () => {
+    const game = selectedGame();
+    if (!game) return;
+    setDeleting(true);
+    setSaveError("");
+    try {
+      await deleteGame(game.id);
+      props.onDeleted();
+    } catch (err) {
+      setSaveError(
+        err instanceof ApiError ? err.message : "Failed to delete game",
+      );
+    } finally {
+      setDeleting(false);
+      setDeleteConfirm(false);
+    }
+  };
+
+  return (
+    <Portal>
+      <style>{`
         .gdm-overlay {
           position: fixed;
           inset: 0;
@@ -514,149 +558,301 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
         .gdm-save-btn.success { background: #6fcf97; }
       `}</style>
 
-            <div class="gdm-overlay" onClick={(e) => e.target === e.currentTarget && props.onClose()}>
-                <div class="gdm-modal">
-                    <div class="gdm-header">
-                        <span class="gdm-title">Edit Game</span>
-                        <button class="gdm-close-btn" onClick={props.onClose}><IconX /></button>
-                    </div>
+      <div
+        class="gdm-overlay"
+        onClick={(e) => e.target === e.currentTarget && props.onClose()}
+      >
+        <div class="gdm-modal">
+          <div class="gdm-header">
+            <span class="gdm-title">Edit Game</span>
+            <button class="gdm-close-btn" onClick={props.onClose}>
+              <IconX />
+            </button>
+          </div>
 
-                    <div class="gdm-body">
-                        <Show when={!detailLoading()} fallback={<div class="gdm-loading"><div class="gdm-spinner" />Loading game details...</div>}>
-                            <Show when={selectedGame()}>
-                                {(game) => (
-                                    <>
-                                        <Show when={saveError()}>
-                                            <div class="gdm-error-banner"><IconAlertTriangle />{saveError()}</div>
-                                        </Show>
-
-                                        <div class="gdm-detail-header">
-                                            <div class="gdm-datetime-display">
-                                                <IconCalendar />
-                                                <input
-                                                    type="datetime-local"
-                                                    class="gdm-datetime-input"
-                                                    value={gameTime()}
-                                                    onInput={(e) => setGameTime(e.currentTarget.value)}
-                                                />
-                                            </div>
-                                            <div class="gdm-status-selector">
-                                                <button
-                                                    class={`gdm-status-btn ${gameStatus() === 'scheduled' ? 'active' : ''}`}
-                                                    style={gameStatus() === 'scheduled' ? `color: ${statusColor('scheduled')};` : ''}
-                                                    onClick={() => setGameStatus('scheduled')}
-                                                >Scheduled</button>
-                                                <button
-                                                    class={`gdm-status-btn ${gameStatus() === 'completed' ? 'active' : ''}`}
-                                                    style={gameStatus() === 'completed' ? `color: ${statusColor('completed')};` : ''}
-                                                    onClick={() => setGameStatus('completed')}
-                                                >Completed</button>
-                                            </div>
-                                        </div>
-
-                                        <div class="gdm-score-panel">
-                                            <div class="gdm-score-team">
-                                                <div class="gdm-score-team-name">{game().homeTeamName ?? 'Home'}</div>
-                                                <div class="gdm-score-input-wrapper">
-                                                    <input type="number" class="gdm-score-input" min="0" value={homeScore()} onInput={(e) => setHomeScore(Math.max(0, parseInt(e.currentTarget.value) || 0))} />
-                                                </div>
-                                            </div>
-                                            <div class="gdm-score-divider">:</div>
-                                            <div class="gdm-score-team">
-                                                <div class="gdm-score-team-name">{game().awayTeamName ?? 'Away'}</div>
-                                                <div class="gdm-score-input-wrapper">
-                                                    <input type="number" class="gdm-score-input" min="0" value={awayScore()} onInput={(e) => setAwayScore(Math.max(0, parseInt(e.currentTarget.value) || 0))} />
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="gdm-stats-section">
-                                            <div class="gdm-stats-title">Player Stats</div>
-                                            <div class="gdm-stats-grid">
-                                                <div class="gdm-stats-column">
-                                                    <div class="gdm-stats-column-header">
-                                                        <span class="gdm-stats-column-team">{game().homeTeamName ?? 'Home'}</span>
-                                                        <span class={`gdm-stats-column-total ${homeValid() ? 'valid' : 'invalid'}`}>{homeStatsTotal()} / {homeScore()}</span>
-                                                    </div>
-                                                    <div class="gdm-stats-list">
-                                                        <For each={homePlayerScores}>
-                                                            {(player) => (
-                                                                <div class="gdm-player-row">
-                                                                    <div class={`gdm-player-jersey ${player.jerseyNumber === undefined ? 'no-number' : ''}`}>{player.jerseyNumber ?? '—'}</div>
-                                                                    <span class="gdm-player-name">{player.firstName} {player.lastName}</span>
-                                                                    <input type="number" class="gdm-player-score-input" min="0" ref={(el) => { el.value = String(player.score); }} onInput={(e) => updatePlayerScore('home', player.userId, Math.max(0, parseInt(e.currentTarget.value) || 0))} />
-                                                                </div>
-                                                            )}
-                                                        </For>
-                                                        <Show when={homePlayerScores.length === 0}>
-                                                            <div class="gdm-player-row" style="justify-content:center;color:rgba(255,255,255,0.4);">No players on roster</div>
-                                                        </Show>
-                                                    </div>
-                                                </div>
-                                                <div class="gdm-stats-column">
-                                                    <div class="gdm-stats-column-header">
-                                                        <span class="gdm-stats-column-team">{game().awayTeamName ?? 'Away'}</span>
-                                                        <span class={`gdm-stats-column-total ${awayValid() ? 'valid' : 'invalid'}`}>{awayStatsTotal()} / {awayScore()}</span>
-                                                    </div>
-                                                    <div class="gdm-stats-list">
-                                                        <For each={awayPlayerScores}>
-                                                            {(player) => (
-                                                                <div class="gdm-player-row">
-                                                                    <div class={`gdm-player-jersey ${player.jerseyNumber === undefined ? 'no-number' : ''}`}>{player.jerseyNumber ?? '—'}</div>
-                                                                    <span class="gdm-player-name">{player.firstName} {player.lastName}</span>
-                                                                    <input type="number" class="gdm-player-score-input" min="0" ref={(el) => { el.value = String(player.score); }} onInput={(e) => updatePlayerScore('away', player.userId, Math.max(0, parseInt(e.currentTarget.value) || 0))} />
-                                                                </div>
-                                                            )}
-                                                        </For>
-                                                        <Show when={awayPlayerScores.length === 0}>
-                                                            <div class="gdm-player-row" style="justify-content:center;color:rgba(255,255,255,0.4);">No players on roster</div>
-                                                        </Show>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </>
-                                )}
-                            </Show>
-                        </Show>
-                    </div>
-
-                    <Show when={!detailLoading() && selectedGame()}>
-                        <div class="gdm-footer">
-                            <div class="gdm-footer-left">
-                                <Show
-                                    when={!deleteConfirm()}
-                                    fallback={
-                                        <div class="gdm-delete-confirm">
-                                            <span class="gdm-delete-confirm-text">Delete this game?</span>
-                                            <button class="gdm-delete-confirm-btn yes" onClick={handleDelete} disabled={deleting()}>{deleting() ? 'Deleting...' : 'Yes, Delete'}</button>
-                                            <button class="gdm-delete-confirm-btn no" onClick={() => setDeleteConfirm(false)}>Cancel</button>
-                                        </div>
-                                    }
-                                >
-                                    <button class="gdm-delete-btn" onClick={() => setDeleteConfirm(true)}><IconTrash />Delete Game</button>
-                                </Show>
-                            </div>
-                            <div class="gdm-footer-right">
-                                <Show when={!canSave()}>
-                                    <div class="gdm-validation-msg"><IconAlertTriangle />Player stats must match team scores</div>
-                                </Show>
-                                <button
-                                    class={`gdm-save-btn ${saveSuccess() ? 'success' : ''}`}
-                                    onClick={handleSave}
-                                    disabled={!canSave() || saving()}
-                                >
-                                    <Show when={saveSuccess()} fallback={saving() ? 'Saving...' : 'Save Changes'}>
-                                        <IconCheck />Saved!
-                                    </Show>
-                                </button>
-                            </div>
-                        </div>
-                    </Show>
+          <div class="gdm-body">
+            <Show
+              when={!detailLoading()}
+              fallback={
+                <div class="gdm-loading">
+                  <div class="gdm-spinner" />
+                  Loading game details...
                 </div>
+              }
+            >
+              <Show when={selectedGame()}>
+                {(game) => (
+                  <>
+                    <Show when={saveError()}>
+                      <div class="gdm-error-banner">
+                        <IconAlertTriangle />
+                        {saveError()}
+                      </div>
+                    </Show>
+
+                    <div class="gdm-detail-header">
+                      <div class="gdm-datetime-display">
+                        <IconCalendar />
+                        <input
+                          type="datetime-local"
+                          class="gdm-datetime-input"
+                          value={gameTime()}
+                          onInput={(e) => setGameTime(e.currentTarget.value)}
+                        />
+                      </div>
+                      <div class="gdm-status-selector">
+                        <button
+                          class={`gdm-status-btn ${gameStatus() === "scheduled" ? "active" : ""}`}
+                          style={
+                            gameStatus() === "scheduled"
+                              ? `color: ${statusColor("scheduled")};`
+                              : ""
+                          }
+                          onClick={() => setGameStatus("scheduled")}
+                        >
+                          Scheduled
+                        </button>
+                        <button
+                          class={`gdm-status-btn ${gameStatus() === "completed" ? "active" : ""}`}
+                          style={
+                            gameStatus() === "completed"
+                              ? `color: ${statusColor("completed")};`
+                              : ""
+                          }
+                          onClick={() => setGameStatus("completed")}
+                        >
+                          Completed
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="gdm-score-panel">
+                      <div class="gdm-score-team">
+                        <div class="gdm-score-team-name">
+                          {game().homeTeamName ?? "Home"}
+                        </div>
+                        <div class="gdm-score-input-wrapper">
+                          <input
+                            type="number"
+                            class="gdm-score-input"
+                            min="0"
+                            value={homeScore()}
+                            onInput={(e) =>
+                              setHomeScore(
+                                Math.max(
+                                  0,
+                                  parseInt(e.currentTarget.value) || 0,
+                                ),
+                              )
+                            }
+                          />
+                        </div>
+                      </div>
+                      <div class="gdm-score-divider">:</div>
+                      <div class="gdm-score-team">
+                        <div class="gdm-score-team-name">
+                          {game().awayTeamName ?? "Away"}
+                        </div>
+                        <div class="gdm-score-input-wrapper">
+                          <input
+                            type="number"
+                            class="gdm-score-input"
+                            min="0"
+                            value={awayScore()}
+                            onInput={(e) =>
+                              setAwayScore(
+                                Math.max(
+                                  0,
+                                  parseInt(e.currentTarget.value) || 0,
+                                ),
+                              )
+                            }
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="gdm-stats-section">
+                      <div class="gdm-stats-title">Player Stats</div>
+                      <div class="gdm-stats-grid">
+                        <div class="gdm-stats-column">
+                          <div class="gdm-stats-column-header">
+                            <span class="gdm-stats-column-team">
+                              {game().homeTeamName ?? "Home"}
+                            </span>
+                            <span
+                              class={`gdm-stats-column-total ${homeValid() ? "valid" : "invalid"}`}
+                            >
+                              {homeStatsTotal()} / {homeScore()}
+                            </span>
+                          </div>
+                          <div class="gdm-stats-list">
+                            <For each={homePlayerScores}>
+                              {(player) => (
+                                <div class="gdm-player-row">
+                                  <div
+                                    class={`gdm-player-jersey ${player.jerseyNumber === undefined ? "no-number" : ""}`}
+                                  >
+                                    {player.jerseyNumber ?? "—"}
+                                  </div>
+                                  <span class="gdm-player-name">
+                                    {player.firstName} {player.lastName}
+                                  </span>
+                                  <input
+                                    type="number"
+                                    class="gdm-player-score-input"
+                                    min="0"
+                                    ref={(el) => {
+                                      el.value = String(player.score);
+                                    }}
+                                    onInput={(e) =>
+                                      updatePlayerScore(
+                                        "home",
+                                        player.userId,
+                                        Math.max(
+                                          0,
+                                          parseInt(e.currentTarget.value) || 0,
+                                        ),
+                                      )
+                                    }
+                                  />
+                                </div>
+                              )}
+                            </For>
+                            <Show when={homePlayerScores.length === 0}>
+                              <div
+                                class="gdm-player-row"
+                                style="justify-content:center;color:rgba(255,255,255,0.4);"
+                              >
+                                No players on roster
+                              </div>
+                            </Show>
+                          </div>
+                        </div>
+                        <div class="gdm-stats-column">
+                          <div class="gdm-stats-column-header">
+                            <span class="gdm-stats-column-team">
+                              {game().awayTeamName ?? "Away"}
+                            </span>
+                            <span
+                              class={`gdm-stats-column-total ${awayValid() ? "valid" : "invalid"}`}
+                            >
+                              {awayStatsTotal()} / {awayScore()}
+                            </span>
+                          </div>
+                          <div class="gdm-stats-list">
+                            <For each={awayPlayerScores}>
+                              {(player) => (
+                                <div class="gdm-player-row">
+                                  <div
+                                    class={`gdm-player-jersey ${player.jerseyNumber === undefined ? "no-number" : ""}`}
+                                  >
+                                    {player.jerseyNumber ?? "—"}
+                                  </div>
+                                  <span class="gdm-player-name">
+                                    {player.firstName} {player.lastName}
+                                  </span>
+                                  <input
+                                    type="number"
+                                    class="gdm-player-score-input"
+                                    min="0"
+                                    ref={(el) => {
+                                      el.value = String(player.score);
+                                    }}
+                                    onInput={(e) =>
+                                      updatePlayerScore(
+                                        "away",
+                                        player.userId,
+                                        Math.max(
+                                          0,
+                                          parseInt(e.currentTarget.value) || 0,
+                                        ),
+                                      )
+                                    }
+                                  />
+                                </div>
+                              )}
+                            </For>
+                            <Show when={awayPlayerScores.length === 0}>
+                              <div
+                                class="gdm-player-row"
+                                style="justify-content:center;color:rgba(255,255,255,0.4);"
+                              >
+                                No players on roster
+                              </div>
+                            </Show>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </Show>
+            </Show>
+          </div>
+
+          <Show when={!detailLoading() && selectedGame()}>
+            <div class="gdm-footer">
+              <div class="gdm-footer-left">
+                <Show
+                  when={!deleteConfirm()}
+                  fallback={
+                    <div class="gdm-delete-confirm">
+                      <span class="gdm-delete-confirm-text">
+                        Delete this game?
+                      </span>
+                      <button
+                        class="gdm-delete-confirm-btn yes"
+                        onClick={handleDelete}
+                        disabled={deleting()}
+                      >
+                        {deleting() ? "Deleting..." : "Yes, Delete"}
+                      </button>
+                      <button
+                        class="gdm-delete-confirm-btn no"
+                        onClick={() => setDeleteConfirm(false)}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  }
+                >
+                  <button
+                    class="gdm-delete-btn"
+                    onClick={() => setDeleteConfirm(true)}
+                  >
+                    <IconTrash />
+                    Delete Game
+                  </button>
+                </Show>
+              </div>
+              <div class="gdm-footer-right">
+                <Show when={!canSave()}>
+                  <div class="gdm-validation-msg">
+                    <IconAlertTriangle />
+                    Player stats must match team scores
+                  </div>
+                </Show>
+                <button
+                  class={`gdm-save-btn ${saveSuccess() ? "success" : ""}`}
+                  onClick={handleSave}
+                  disabled={!canSave() || saving()}
+                >
+                  <Show
+                    when={saveSuccess()}
+                    fallback={saving() ? "Saving..." : "Save Changes"}
+                  >
+                    <IconCheck />
+                    Saved!
+                  </Show>
+                </button>
+              </div>
             </div>
-        </Portal>
-    );
+          </Show>
+        </div>
+      </div>
+    </Portal>
+  );
 }
 
 // ─── Game Management Tab ──────────────────────────────────────────────────────
@@ -664,72 +860,108 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
 const PAGE_SIZE = 10;
 
 export default function GameManagementTab(): JSX.Element {
-    const [statusFilter, setStatusFilter] = createSignal<GameStatus | 'all'>('all');
-    const [teamFilter, setTeamFilter] = createSignal<number | 'all'>('all');
-    const [searchQuery, setSearchQuery] = createSignal('');
-    const [selectedGameId, setSelectedGameId] = createSignal<number | null>(null);
-    const [currentPage, setCurrentPage] = createSignal(1);
+  const [statusFilter, setStatusFilter] = createSignal<GameStatus | "all">(
+    "all",
+  );
+  const [teamFilter, setTeamFilter] = createSignal<number | "all">("all");
+  const [searchQuery, setSearchQuery] = createSignal("");
+  const [selectedGameId, setSelectedGameId] = createSignal<number | null>(null);
+  const [currentPage, setCurrentPage] = createSignal(1);
 
-    const [games, { refetch: refetchGames }] = createResource(fetchAllGames);
-    const [teams] = createResource(fetchTeamsWithPlayers);
+  const [games, { refetch: refetchGames }] = createResource(fetchAllGames);
+  const [teams] = createResource(fetchTeamsWithPlayers);
 
-    const filteredGames = createMemo(() => {
-        const all = games();
-        if (!all) return [];
-        let result = [...all];
-        const sf = statusFilter();
-        if (sf !== 'all') result = result.filter((g) => g.status === sf);
-        const tf = teamFilter();
-        if (tf !== 'all') result = result.filter((g) => g.homeTeamId === tf || g.awayTeamId === tf);
-        const q = searchQuery().toLowerCase().trim();
-        if (q) result = result.filter((g) => {
-            const home = g.homeTeamName?.toLowerCase() ?? '';
-            const away = g.awayTeamName?.toLowerCase() ?? '';
-            return home.includes(q) || away.includes(q);
-        });
-        result.sort((a, b) => new Date(b.gameTime).getTime() - new Date(a.gameTime).getTime());
-        return result;
-    });
-
-    const totalPages = createMemo(() => Math.max(1, Math.ceil(filteredGames().length / PAGE_SIZE)));
-    const paginatedGames = createMemo(() => {
-        const start = (currentPage() - 1) * PAGE_SIZE;
-        return filteredGames().slice(start, start + PAGE_SIZE);
-    });
-
-    // Reset to page 1 whenever filters change
-    createEffect(() => {
-        statusFilter(); teamFilter(); searchQuery();
-        setCurrentPage(1);
-    });
-
-    const PaginationBar = (): JSX.Element => (
-        <Show when={totalPages() > 1}>
-            <div class="gmt-pagination">
-                <button
-                    class="gmt-page-btn"
-                    disabled={currentPage() === 1}
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    aria-label="Previous page"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="15 18 9 12 15 6"/></svg>
-                </button>
-                <span class="gmt-page-info">Page {currentPage()} of {totalPages()}</span>
-                <button
-                    class="gmt-page-btn"
-                    disabled={currentPage() === totalPages()}
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages(), p + 1))}
-                    aria-label="Next page"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="9 18 15 12 9 6"/></svg>
-                </button>
-            </div>
-        </Show>
+  const filteredGames = createMemo(() => {
+    const all = games();
+    if (!all) return [];
+    let result = [...all];
+    const sf = statusFilter();
+    if (sf !== "all") result = result.filter((g) => g.status === sf);
+    const tf = teamFilter();
+    if (tf !== "all")
+      result = result.filter((g) => g.homeTeamId === tf || g.awayTeamId === tf);
+    const q = searchQuery().toLowerCase().trim();
+    if (q)
+      result = result.filter((g) => {
+        const home = g.homeTeamName?.toLowerCase() ?? "";
+        const away = g.awayTeamName?.toLowerCase() ?? "";
+        return home.includes(q) || away.includes(q);
+      });
+    result.sort(
+      (a, b) => new Date(b.gameTime).getTime() - new Date(a.gameTime).getTime(),
     );
+    return result;
+  });
 
-    return (
-        <>
-            <style>{`
+  const totalPages = createMemo(() =>
+    Math.max(1, Math.ceil(filteredGames().length / PAGE_SIZE)),
+  );
+  const paginatedGames = createMemo(() => {
+    const start = (currentPage() - 1) * PAGE_SIZE;
+    return filteredGames().slice(start, start + PAGE_SIZE);
+  });
+
+  // Reset to page 1 whenever filters change
+  createEffect(() => {
+    statusFilter();
+    teamFilter();
+    searchQuery();
+    setCurrentPage(1);
+  });
+
+  const PaginationBar = (): JSX.Element => (
+    <Show when={totalPages() > 1}>
+      <div class="gmt-pagination">
+        <button
+          class="gmt-page-btn"
+          disabled={currentPage() === 1}
+          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+          aria-label="Previous page"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            width="16"
+            height="16"
+          >
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="gmt-page-info">
+          Page {currentPage()} of {totalPages()}
+        </span>
+        <button
+          class="gmt-page-btn"
+          disabled={currentPage() === totalPages()}
+          onClick={() => setCurrentPage((p) => Math.min(totalPages(), p + 1))}
+          aria-label="Next page"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            width="16"
+            height="16"
+          >
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+    </Show>
+  );
+
+  return (
+    <>
+      <style>{`
         .gmt-filters {
           display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;
         }
@@ -820,89 +1052,158 @@ export default function GameManagementTab(): JSX.Element {
         }
       `}</style>
 
-            <div class="gmt-filters">
-                <div class="gmt-filter-group">
-                    <span class="gmt-filter-label">Status</span>
-                    <select class="gmt-select" value={statusFilter()} onChange={(e) => setStatusFilter(e.currentTarget.value as GameStatus | 'all')}>
-                        <option value="all">All Games</option>
-                        <option value="scheduled">Scheduled</option>
-                        <option value="completed">Completed</option>
-                    </select>
-                </div>
-                <div class="gmt-filter-group">
-                    <span class="gmt-filter-label">Team</span>
-                    <select class="gmt-select" value={teamFilter()} onChange={(e) => { const val = e.currentTarget.value; setTeamFilter(val === 'all' ? 'all' : parseInt(val, 10)); }}>
-                        <option value="all">All Teams</option>
-                        <For each={teams()}>
-                            {(team) => <option value={team.id}>{team.name}</option>}
-                        </For>
-                    </select>
-                </div>
-                <div class="gmt-filter-group">
-                    <span class="gmt-filter-label">Search</span>
-                    <div class="gmt-search-wrapper">
-                        <input type="text" class="gmt-search" placeholder="Search teams..." value={searchQuery()} onInput={(e) => setSearchQuery(e.currentTarget.value)} />
-                        <span class="gmt-search-icon"><IconSearch /></span>
-                    </div>
-                </div>
-                <div class="gmt-filter-group" style="margin-left: auto; justify-content: flex-end;">
-                    <span class="gmt-filter-label">&nbsp;</span>
-                    <button class="gmt-refresh-btn" onClick={() => refetchGames()}><IconRefresh />Refresh</button>
-                </div>
+      <div class="gmt-filters">
+        <div class="gmt-filter-group">
+          <span class="gmt-filter-label">Status</span>
+          <select
+            class="gmt-select"
+            value={statusFilter()}
+            onChange={(e) =>
+              setStatusFilter(e.currentTarget.value as GameStatus | "all")
+            }
+          >
+            <option value="all">All Games</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <div class="gmt-filter-group">
+          <span class="gmt-filter-label">Team</span>
+          <select
+            class="gmt-select"
+            value={teamFilter()}
+            onChange={(e) => {
+              const val = e.currentTarget.value;
+              setTeamFilter(val === "all" ? "all" : parseInt(val, 10));
+            }}
+          >
+            <option value="all">All Teams</option>
+            <For each={teams()}>
+              {(team) => <option value={team.id}>{team.name}</option>}
+            </For>
+          </select>
+        </div>
+        <div class="gmt-filter-group">
+          <span class="gmt-filter-label">Search</span>
+          <div class="gmt-search-wrapper">
+            <input
+              type="text"
+              class="gmt-search"
+              placeholder="Search teams..."
+              value={searchQuery()}
+              onInput={(e) => setSearchQuery(e.currentTarget.value)}
+            />
+            <span class="gmt-search-icon">
+              <IconSearch />
+            </span>
+          </div>
+        </div>
+        <div
+          class="gmt-filter-group"
+          style="margin-left: auto; justify-content: flex-end;"
+        >
+          <span class="gmt-filter-label">&nbsp;</span>
+          <button class="gmt-refresh-btn" onClick={() => refetchGames()}>
+            <IconRefresh />
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <Show
+        when={!games.loading}
+        fallback={
+          <div class="gmt-loading">
+            <div class="gmt-spinner" />
+            Loading games...
+          </div>
+        }
+      >
+        <Show
+          when={filteredGames().length > 0}
+          fallback={
+            <div class="gmt-empty">
+              <IconCalendar />
+              <div style="margin-top:0.75rem;">No games found</div>
             </div>
-
-            <Show when={!games.loading} fallback={<div class="gmt-loading"><div class="gmt-spinner" />Loading games...</div>}>
-                <Show
-                    when={filteredGames().length > 0}
-                    fallback={<div class="gmt-empty"><IconCalendar /><div style="margin-top:0.75rem;">No games found</div></div>}
-                >
-                    <PaginationBar />
-                    <div class="gmt-games-list">
-                        <For each={paginatedGames()}>
-                            {(game) => {
-                                const date = new Date(game.gameTime);
-                                const homeWins = game.status === 'completed' && game.homeScore > game.awayScore;
-                                const awayWins = game.status === 'completed' && game.awayScore > game.homeScore;
-                                return (
-                                    <div class="gmt-game-card" onClick={() => setSelectedGameId(game.id)}>
-                                        <div class="gmt-game-date">
-                                            <div class="gmt-game-date-day">{date.toLocaleDateString('en-US', { weekday: 'short' })}</div>
-                                            <div class="gmt-game-date-num">{date.getDate()}</div>
-                                            <div class="gmt-game-date-month">{date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</div>
-                                        </div>
-                                        <div class="gmt-game-matchup">
-                                            <div class="gmt-team">
-                                                <div class="gmt-team-name">{game.homeTeamName ?? `Team ${game.homeTeamId}`}</div>
-                                                <div class={`gmt-team-score ${homeWins ? 'winner' : ''}`}>{game.status !== 'scheduled' ? game.homeScore : '-'}</div>
-                                            </div>
-                                            <div class="gmt-vs">vs</div>
-                                            <div class="gmt-team">
-                                                <div class="gmt-team-name">{game.awayTeamName ?? `Team ${game.awayTeamId}`}</div>
-                                                <div class={`gmt-team-score ${awayWins ? 'winner' : ''}`}>{game.status !== 'scheduled' ? game.awayScore : '-'}</div>
-                                            </div>
-                                        </div>
-                                        <div class="gmt-game-status" style={`background: ${statusColor(game.status)}18; color: ${statusColor(game.status)}; border: 1px solid ${statusColor(game.status)}30;`}>
-                                            {statusLabel(game.status)}
-                                        </div>
-                                    </div>
-                                );
-                            }}
-                        </For>
+          }
+        >
+          <PaginationBar />
+          <div class="gmt-games-list">
+            <For each={paginatedGames()}>
+              {(game) => {
+                const date = new Date(game.gameTime);
+                const homeWins =
+                  game.status === "completed" &&
+                  game.homeScore > game.awayScore;
+                const awayWins =
+                  game.status === "completed" &&
+                  game.awayScore > game.homeScore;
+                return (
+                  <div
+                    class="gmt-game-card"
+                    onClick={() => setSelectedGameId(game.id)}
+                  >
+                    <div class="gmt-game-date">
+                      <div class="gmt-game-date-day">
+                        {date.toLocaleDateString("en-US", { weekday: "short" })}
+                      </div>
+                      <div class="gmt-game-date-num">{date.getDate()}</div>
+                      <div class="gmt-game-date-month">
+                        {date.toLocaleDateString("en-US", {
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </div>
                     </div>
-                    <PaginationBar />
-                </Show>
-            </Show>
+                    <div class="gmt-game-matchup">
+                      <div class="gmt-team">
+                        <div class="gmt-team-name">
+                          {game.homeTeamName ?? `Team ${game.homeTeamId}`}
+                        </div>
+                        <div
+                          class={`gmt-team-score ${homeWins ? "winner" : ""}`}
+                        >
+                          {game.status !== "scheduled" ? game.homeScore : "-"}
+                        </div>
+                      </div>
+                      <div class="gmt-vs">vs</div>
+                      <div class="gmt-team">
+                        <div class="gmt-team-name">
+                          {game.awayTeamName ?? `Team ${game.awayTeamId}`}
+                        </div>
+                        <div
+                          class={`gmt-team-score ${awayWins ? "winner" : ""}`}
+                        >
+                          {game.status !== "scheduled" ? game.awayScore : "-"}
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      class="gmt-game-status"
+                      style={`background: ${statusColor(game.status)}18; color: ${statusColor(game.status)}; border: 1px solid ${statusColor(game.status)}30;`}
+                    >
+                      {statusLabel(game.status)}
+                    </div>
+                  </div>
+                );
+              }}
+            </For>
+          </div>
+          <PaginationBar />
+        </Show>
+      </Show>
 
-            <Show when={selectedGameId() !== null}>
-                <GameDetailModal
-                    gameId={selectedGameId()!}
-                    onClose={() => setSelectedGameId(null)}
-                    onDeleted={() => {
-                        setSelectedGameId(null);
-                        refetchGames();
-                    }}
-                />
-            </Show>
-        </>
-    );
+      <Show when={selectedGameId() !== null}>
+        <GameDetailModal
+          gameId={selectedGameId()!}
+          onClose={() => setSelectedGameId(null)}
+          onDeleted={() => {
+            setSelectedGameId(null);
+            refetchGames();
+          }}
+        />
+      </Show>
+    </>
+  );
 }
