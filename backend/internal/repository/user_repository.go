@@ -119,13 +119,23 @@ func (r *userRepository) UpdateUser(ctx context.Context, userID int64, user mode
 }
 
 func (r *userRepository) PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error {
+	teamID, teamIDSet := toPgInt8Nullable(user.TeamID)
+
+	// When TeamID is explicitly null, clear it with a dedicated query because
+	// COALESCE in UpdateUserDynamic would silently ignore a NULL argument.
+	if teamIDSet && !teamID.Valid {
+		if err := r.queries.ClearUserTeamID(ctx, userID); err != nil {
+			return r.logErr(err)
+		}
+	}
+
 	return r.queries.UpdateUserDynamic(ctx, UpdateUserDynamicParams{
 		ID:           userID,
 		Email:        toText(user.Email),
 		FirstName:    toText(user.FirstName),
 		LastName:     toText(user.LastName),
 		PhoneNumber:  toText(user.PhoneNumber),
-		TeamID:       toPgInt8(user.TeamID),
+		TeamID:       teamID,
 		JerseyNumber: toPgInt4(user.JerseyNumber),
 	})
 }

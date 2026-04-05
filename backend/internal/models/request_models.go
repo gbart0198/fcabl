@@ -17,12 +17,12 @@ type CreateUserRequest struct {
 }
 
 type PartialUpdateUserRequest struct {
-	Email        *string `json:"email,omitempty" binding:"omitempty,email" example:"john.doe@example.com"`
-	PhoneNumber  *string `json:"phoneNumber,omitempty" binding:"omitempty,e164" example:"+1234567890"`
-	FirstName    *string `json:"firstName,omitempty" binding:"omitempty,min=1" example:"John"`
-	LastName     *string `json:"lastName,omitempty" binding:"omitempty,min=1" example:"Doe"`
-	TeamID       *int64  `json:"teamId,omitempty" binding:"omitempty,gt=0" example:"1"`
-	JerseyNumber *int32  `json:"jerseyNumber,omitempty" binding:"omitempty,gt=0" example:"10"`
+	Email        *string         `json:"email,omitempty" binding:"omitempty,email" example:"john.doe@example.com"`
+	PhoneNumber  *string         `json:"phoneNumber,omitempty" binding:"omitempty,e164" example:"+1234567890"`
+	FirstName    *string         `json:"firstName,omitempty" binding:"omitempty,min=1" example:"John"`
+	LastName     *string         `json:"lastName,omitempty" binding:"omitempty,min=1" example:"Doe"`
+	TeamID       Nullable[int64] `json:"teamId"`
+	JerseyNumber *int32          `json:"jerseyNumber,omitempty" binding:"omitempty,gt=0" example:"10"`
 }
 
 type UpdateUserRequest struct {

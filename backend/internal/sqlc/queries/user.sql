@@ -67,3 +67,6 @@ RETURNING id, email, phone_number, first_name, last_name, role, created_at, upda
 
 -- name: SetGoogleID :exec
 UPDATE users SET google_id = $1, updated_at = NOW() WHERE id = $2;
+
+-- name: ClearUserTeamID :exec
+UPDATE users SET team_id = NULL, updated_at = NOW() WHERE id = $1;
