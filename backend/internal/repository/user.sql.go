@@ -11,6 +11,18 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const clearUserTeamID = `-- name: ClearUserTeamID :exec
+UPDATE users SET team_id = NULL, updated_at = NOW() WHERE id = $1
+`
+
+// ClearUserTeamID
+//
+//	UPDATE users SET team_id = NULL, updated_at = NOW() WHERE id = $1
+func (q *Queries) ClearUserTeamID(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, clearUserTeamID, id)
+	return err
+}
+
 const createOAuthUser = `-- name: CreateOAuthUser :one
 INSERT INTO users (email, first_name, last_name, role, google_id)
 VALUES ($1, $2, $3, 'player', $4)
