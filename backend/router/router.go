@@ -89,15 +89,12 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	authorizedUserGroup := protected.Group("/user")
 	authorizedUserGroup.Use(middleware.UserMiddleware())
 	{
-		authorizedUserGroup.POST("", userH.CreateUser)
-		authorizedUserGroup.PUT("/:id", userH.UpdateUser)
 		authorizedUserGroup.PATCH("/:id", userH.PartialUpdateUser)
 	}
 
 	protectedTeam := protected.Group("/team")
 	{
 		protectedTeam.POST("", teamH.CreateTeam)
-		protectedTeam.PATCH("/:id", teamH.PartialUpdateTeam)
 	}
 
 	// --------------------------------------------------------------------------------------------
@@ -110,6 +107,8 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	{
 		adminUserGroup.GET("", userH.ListUsers)
 		adminUserGroup.DELETE("/:id", userH.DeleteUser)
+		adminUserGroup.PUT("/:id", userH.UpdateUser) // only allow full update for admin
+		adminUserGroup.POST("", userH.CreateUser)
 	}
 
 	adminGameGroup := admin.Group("/game")
@@ -128,6 +127,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	{
 		adminTeam.DELETE("/:id", teamH.DeleteTeam)
 		adminTeam.PUT("/:id", teamH.UpdateTeam)
+		adminTeam.PATCH("/:id", teamH.PartialUpdateTeam)
 	}
 
 	adminPayment := admin.Group("/payment")
