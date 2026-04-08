@@ -11,7 +11,6 @@ import { backupAndDeleteSchedule, bulkCreateGames } from "@/api/gameAdmin";
 import { generateSchedule } from "@/utils/round-robin";
 import { CreateGamePayload } from "@/types";
 import { ApiError } from "@/api/client";
-import { ChevronDown } from "@/icons";
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
