@@ -82,14 +82,11 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	protected := r.Group("/api")
 	protected.Use(middleware.AuthMiddleware(jwtService))
 
-	protectedUserGroup := protected.Group("/user")
-	{
-		protectedUserGroup.GET("/:id", userH.GetUser)
-	}
 	authorizedUserGroup := protected.Group("/user")
 	authorizedUserGroup.Use(middleware.UserMiddleware())
 	{
 		authorizedUserGroup.PATCH("/:id", userH.PartialUpdateUser)
+		authorizedUserGroup.GET("/:id", userH.GetUser)
 	}
 
 	protectedTeam := protected.Group("/team")

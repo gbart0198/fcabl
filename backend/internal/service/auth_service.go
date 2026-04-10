@@ -180,7 +180,7 @@ func (s *authService) VerifyToken(ctx context.Context, token string) (models.Use
 
 func (s *authService) RequestPasswordReset(ctx context.Context, email string) (string, error) {
 	// Find user by email
-	user, err := s.userRepo.GetUserByEmail(ctx, email)
+	_, err := s.userRepo.GetUserByEmail(ctx, email)
 	if err != nil {
 		// Don't reveal whether email exists for security
 		return "", nil
@@ -194,8 +194,6 @@ func (s *authService) RequestPasswordReset(ctx context.Context, email string) (s
 	}
 
 	// Note: We need a repository method to store the reset token
-	// For now, return the token - the actual storage would need to be implemented
-	slog.Info("Password reset requested", "email", email, "userId", user.ID, "token", resetToken)
 
 	return resetToken, nil
 }
