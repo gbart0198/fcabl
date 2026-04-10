@@ -38,24 +38,37 @@ const ScheduleList: Component<ScheduleListProps> = (props) => {
     };
 
     return (
-        <div class="space-y-6">
+        <div class="space-y-4">
             <For each={dateKeys()}>
                 {(dateKey) => {
                     const gamesForDate = () =>
                         sortGamesByTime(groupedGames().get(dateKey) ?? []);
 
                     return (
-                        <section>
+                        <section
+                            style="position: relative; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; overflow: hidden; backdrop-filter: blur(8px); box-shadow: 0 8px 24px rgba(0,0,0,0.2);"
+                        >
+                            {/* Gold accent bar at top of the card */}
+                            <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #d4b93f, #b4992f);" />
+
                             <DateHeader
                                 date={dateKey}
                                 isOpen={isOpen(dateKey)}
+                                gameCount={gamesForDate().length}
                                 onClick={() => toggle(dateKey)}
                             />
+
+                            {/* Bottom border of header shown when open */}
+                            <div
+                                style={isOpen(dateKey)
+                                    ? 'height: 1px; background: rgba(255,255,255,0.07); margin: 0 1.25rem; transition: opacity 0.15s ease;'
+                                    : 'height: 1px; background: rgba(255,255,255,0.07); margin: 0 1.25rem; opacity: 0;'}
+                            />
+
                             <div
                                 style={isOpen(dateKey)
                                     ? 'overflow: hidden; transition: opacity 0.2s ease;'
                                     : 'overflow: hidden; height: 0; opacity: 0; pointer-events: none;'}
-                                class="mt-3 space-y-3"
                             >
                                 <For each={gamesForDate()}>
                                     {(game) => <GameCard game={game} teamMap={props.teamMap} />}
