@@ -3,6 +3,7 @@
 package router
 
 import (
+	"log/slog"
 	"net/http"
 
 	"github.com/gbart/fcabl-api/internal/auth"
@@ -12,6 +13,7 @@ import (
 	"github.com/gbart/fcabl-api/internal/service"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"github.com/resend/resend-go/v3"
 )
 
 func SetupRouter(services *service.Container, cfg *config.Config, jwtService auth.JWTService) *gin.Engine {
@@ -142,6 +144,42 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		adminGameDetailsGroup.DELETE("/:id", gameDetailsH.DeleteGameDetailByID)
 		adminGameDetailsGroup.DELETE("", gameDetailsH.DeleteGameDetails)
 	}
+	adminEmailGroup := admin.Group("/test") // temporary route for email testing
+	emailHandler := NewEmailHandler(cfg)
+	{
+		adminEmailGroup.GET("/email/:dest", emailHandler.TestEmail)
+	}
 
 	return r
+}
+
+type EmailHandler struct {
+	config *config.Config
+}
+
+func NewEmailHandler(cfg *config.Config) *EmailHandler {
+	return &EmailHandler{
+		config: cfg,
+	}
+}
+
+func (h *EmailHandler) TestEmail(c *gin.Context) {
+	dest := c.Param("dest")
+
+	client := resend.NewClient(h.config.EmailApiKey)
+
+	params := &resend.SendEmailRequest{
+		From:    "onboarding@resend.dev",
+		To:      []string{dest},
+		Subject: "Hello World",
+		Html:    "<p>Congrats on sending your <strong>first email</strong>!</p>",
+	}
+
+	sent, err := client.Emails.Send(params)
+	if err != nil {
+		slog.Error("failed to send email", "err", err)
+	}
+
+	slog.Info("email sent", "id", sent.Id, "destination", dest)
+
 }
