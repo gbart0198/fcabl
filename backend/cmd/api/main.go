@@ -27,6 +27,9 @@ func main() {
 	if cfg.DatabaseURL == "" {
 		log.Fatal("DATABASE_URL environment variable is required")
 	}
+	if cfg.EmailApiKey == "" {
+		log.Fatal("EMAIL_API_KEY environment variable is required")
+	}
 
 	pg, err := db.NewPG(context.Background(), cfg.DatabaseURL)
 	if err != nil {

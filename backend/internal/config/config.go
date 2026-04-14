@@ -19,9 +19,10 @@ type Config struct {
 	GoogleClientID             string
 	GoogleClientSecret         string
 	GoogleRedirectURL          string
+	SecureCookies              bool
+	EmailApiKey                string
 	// SecureCookies controls the Secure flag on all cookies.
 	// Set SECURE_COOKIES=true in production (HTTPS). Leave unset for local HTTP development.
-	SecureCookies bool
 }
 
 func Load() (*Config, error) {
@@ -56,6 +57,7 @@ func Load() (*Config, error) {
 		GoogleClientSecret:         getEnv("GOOGLE_CLIENT_SECRET", ""),
 		GoogleRedirectURL:          getEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/api/auth/google/callback"),
 		SecureCookies:              getEnv("SECURE_COOKIES", "false") == "true",
+		EmailApiKey:                getEnv("EMAIL_API_KEY", ""),
 	}, nil
 }
 
