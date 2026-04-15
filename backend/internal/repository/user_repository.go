@@ -20,7 +20,8 @@ type UserRepository interface {
 	PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error
 	DeleteUser(ctx context.Context, userID int64) error
 	UpdateUserPassword(ctx context.Context, userID int64, hashedPassword string) error
-	// OAuth methods
+
+	// OAuth methods --------
 	GetUserByGoogleID(ctx context.Context, googleID string) (models.UserResponse, error)
 	CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string) (models.UserResponse, error)
 	SetGoogleID(ctx context.Context, userID int64, googleID string) error
@@ -131,7 +132,6 @@ func (r *userRepository) PartialUpdateUser(ctx context.Context, userID int64, us
 
 	return r.queries.UpdateUserDynamic(ctx, UpdateUserDynamicParams{
 		ID:           userID,
-		Email:        toText(user.Email),
 		FirstName:    toText(user.FirstName),
 		LastName:     toText(user.LastName),
 		PhoneNumber:  toText(user.PhoneNumber),

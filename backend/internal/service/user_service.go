@@ -4,6 +4,7 @@ package service
 import (
 	"context"
 	"log/slog"
+	"strings"
 
 	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/models"
@@ -45,6 +46,7 @@ func (s *userService) GetUserByID(ctx context.Context, userID int64) (models.Use
 	return s.repo.GetUserByID(ctx, userID)
 }
 func (s *userService) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
+	email = strings.ToLower(email) // normalize email to lowercase
 	return s.repo.GetUserByEmail(ctx, email)
 }
 
@@ -58,6 +60,8 @@ func (s *userService) CreateUser(ctx context.Context, user models.CreateUserRequ
 		slog.Error(err.Error())
 		return models.UserResponse{}, err
 	}
+
+	user.Email = strings.ToLower(user.Email) // normalize email to lowercase
 
 	return s.repo.CreateUser(ctx, user, hashedPassword)
 }
