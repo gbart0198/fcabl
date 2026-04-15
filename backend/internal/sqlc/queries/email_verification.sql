@@ -1,0 +1,19 @@
+-- name: GetEmailVerificationToken :one
+SELECT token, user_id, expires_at
+FROM email_verification_tokens
+WHERE token = $1;
+
+-- name: CreateEmailVerificationToken :one
+INSERT INTO email_verification_tokens (user_id, token, expires_at)
+VALUES ($1, $2, $3)
+RETURNING id;
+
+-- name: InvalidateEmailVerificationToken :exec
+UPDATE email_verification_tokens
+SET valid = FALSE
+WHERE token = $1;
+
+-- name: VerifyUserEmail :exec
+UPDATE users
+SET email_verified = TRUE, updated_at = NOW()
+WHERE id = $1;

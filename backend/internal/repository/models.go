@@ -8,6 +8,15 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type EmailVerificationToken struct {
+	ID        int64            `json:"id"`
+	UserID    int64            `json:"userId"`
+	Token     string           `json:"token"`
+	ExpiresAt pgtype.Timestamp `json:"expiresAt"`
+	CreatedAt pgtype.Timestamp `json:"createdAt"`
+	Valid     bool             `json:"valid"`
+}
+
 type Game struct {
 	ID         int64            `json:"id"`
 	HomeTeamID int64            `json:"homeTeamId"`
@@ -76,17 +85,18 @@ type Team struct {
 }
 
 type User struct {
-	ID           int64            `json:"id"`
-	Email        string           `json:"email"`
-	PhoneNumber  pgtype.Text      `json:"phoneNumber"`
-	PasswordHash pgtype.Text      `json:"passwordHash"`
-	FirstName    string           `json:"firstName"`
-	LastName     string           `json:"lastName"`
-	Role         string           `json:"role"`
-	FeeRemainder int32            `json:"feeRemainder"`
-	TeamID       pgtype.Int8      `json:"teamId"`
-	JerseyNumber pgtype.Int4      `json:"jerseyNumber"`
-	CreatedAt    pgtype.Timestamp `json:"createdAt"`
-	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
-	GoogleID     pgtype.Text      `json:"googleId"`
+	ID            int64            `json:"id"`
+	Email         string           `json:"email"`
+	PhoneNumber   pgtype.Text      `json:"phoneNumber"`
+	PasswordHash  pgtype.Text      `json:"passwordHash"`
+	FirstName     string           `json:"firstName"`
+	LastName      string           `json:"lastName"`
+	Role          string           `json:"role"`
+	FeeRemainder  int32            `json:"feeRemainder"`
+	TeamID        pgtype.Int8      `json:"teamId"`
+	JerseyNumber  pgtype.Int4      `json:"jerseyNumber"`
+	CreatedAt     pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt     pgtype.Timestamp `json:"updatedAt"`
+	GoogleID      pgtype.Text      `json:"googleId"`
+	EmailVerified bool             `json:"emailVerified"`
 }

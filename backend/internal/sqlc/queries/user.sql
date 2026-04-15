@@ -9,11 +9,11 @@ VALUES ($1, $2, $3, $4)
 RETURNING *;
 
 -- name: GetUserById :one
-SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at
+SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at, email_verified
 FROM users WHERE id = $1;
 
 -- name: ListUsers :many
-SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at
+SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at, email_verified
 FROM users
 order by id;
 
@@ -37,11 +37,11 @@ DELETE FROM users
 where id = $1;
 
 -- name: GetUserByEmailWithPassword :one
-SELECT id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at, google_id
+SELECT id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at, google_id, email_verified
 FROM users WHERE email = $1;
 
 -- name: GetUserByEmail :one
-SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
+SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at, email_verified
 FROM users WHERE email = $1;
 
 -- name: UpdateUserDynamic :exec
@@ -56,7 +56,7 @@ SET
 WHERE id = sqlc.arg('id');
 
 -- name: GetUserByGoogleID :one
-SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id
+SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id, email_verified
 FROM users WHERE google_id = $1;
 
 -- name: CreateOAuthUser :one
