@@ -11,17 +11,17 @@ type EmailService interface {
 	SendEmail(sender string, destination []string, subject string, content string) error
 }
 
-type emailService struct {
+type resendEmailService struct {
 	config *config.Config
 }
 
-func NewEmailService(config *config.Config) EmailService {
-	return &emailService{
+func NewResendEmailService(config *config.Config) EmailService {
+	return &resendEmailService{
 		config: config,
 	}
 }
 
-func (s *emailService) SendEmail(sender string, destinations []string, subject string, content string) error {
+func (s *resendEmailService) SendEmail(sender string, destinations []string, subject string, content string) error {
 
 	client := resend.NewClient(s.config.EmailApiKey)
 
