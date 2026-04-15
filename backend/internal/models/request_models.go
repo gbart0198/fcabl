@@ -17,7 +17,6 @@ type CreateUserRequest struct {
 }
 
 type PartialUpdateUserRequest struct {
-	Email        *string         `json:"email,omitempty" binding:"omitempty,email" example:"john.doe@example.com"`
 	PhoneNumber  *string         `json:"phoneNumber,omitempty" binding:"omitempty,e164" example:"+1234567890"`
 	FirstName    *string         `json:"firstName,omitempty" binding:"omitempty,min=1" example:"John"`
 	LastName     *string         `json:"lastName,omitempty" binding:"omitempty,min=1" example:"Doe"`
