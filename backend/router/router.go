@@ -167,7 +167,13 @@ func (h *EmailHandler) TestEmail(c *gin.Context) {
 	sender := "no-reply@fcabl.com"
 	subject := "Testing Domain Change"
 	body := "<h1>Hello there from FCABL!</h1>\\n<p>Here's some extra text</p>"
-	err := h.services.Email.SendEmail(sender, []string{dest}, subject, body)
+	request := service.EmailRequest{
+		Sender:      sender,
+		Destination: []string{dest},
+		Subject:     subject,
+		Content:     body,
+	}
+	err := h.services.Email.SendEmail(request)
 	if err != nil {
 		slog.Error("Failed to send email. Check logs for details")
 	}

@@ -4,8 +4,14 @@ ENV POSTGRES_USER={user}
 ENV POSTGRES_PASSWORD={pwd}
 ENV POSTGRES_DB={db_schema}
 
-COPY internal/repository/schema/001_initial_schema.sql /docker-entrypoint-initdb.d/01-schema.sql
-COPY seed_data.sql /docker-entrypoint-initdb.d/02-seed.sql
+COPY internal/sqlc/schema/001_initial_schema.sql /docker-entrypoint-initdb.d/01-schema.sql
+COPY internal/sqlc/schema/002_password_reset.sql /docker-entrypoint-initdb.d/02-pwd.sql
+COPY internal/sqlc/schema/003_validate_game_details.sql /docker-entrypoint-initdb.d/03-validate-game.sql
+COPY internal/sqlc/schema/004_google_oauth.sql /docker-entrypoint-initdb.d/04-oauth.sql
+COPY internal/sqlc/schema/005_refresh_token.sql /docker-entrypoint-initdb.d/05-refresh_token.sql
+COPY internal/sqlc/schema/006_games_historical.sql /docker-entrypoint-initdb.d/06-games_historical.sql
+COPY internal/sqlc/schema/007_email_verification.sql /docker-entrypoint-initdb.d/07-email-verification.sql
+COPY seed_data.sql /docker-entrypoint-initdb.d/03-seed.sql
 
 EXPOSE 5432
 

@@ -78,7 +78,7 @@ func (q *Queries) CreateOAuthUser(ctx context.Context, arg CreateOAuthUserParams
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (email, phone_number, password_hash, first_name, last_name, role, jersey_number, team_id, fee_remainder)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-RETURNING id, email, phone_number, password_hash, first_name, last_name, role, fee_remainder, team_id, jersey_number, created_at, updated_at, google_id
+RETURNING id, email, phone_number, password_hash, first_name, last_name, role, fee_remainder, team_id, jersey_number, created_at, updated_at, google_id, email_verified
 `
 
 type CreateUserParams struct {
@@ -97,7 +97,7 @@ type CreateUserParams struct {
 //
 //	INSERT INTO users (email, phone_number, password_hash, first_name, last_name, role, jersey_number, team_id, fee_remainder)
 //	VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-//	RETURNING id, email, phone_number, password_hash, first_name, last_name, role, fee_remainder, team_id, jersey_number, created_at, updated_at, google_id
+//	RETURNING id, email, phone_number, password_hash, first_name, last_name, role, fee_remainder, team_id, jersey_number, created_at, updated_at, google_id, email_verified
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
 	row := q.db.QueryRow(ctx, createUser,
 		arg.Email,
@@ -125,6 +125,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.GoogleID,
+		&i.EmailVerified,
 	)
 	return i, err
 }
@@ -132,7 +133,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 const createUserSimple = `-- name: CreateUserSimple :one
 INSERT INTO users (email, first_name, last_name, role)
 VALUES ($1, $2, $3, $4)
-RETURNING id, email, phone_number, password_hash, first_name, last_name, role, fee_remainder, team_id, jersey_number, created_at, updated_at, google_id
+RETURNING id, email, phone_number, password_hash, first_name, last_name, role, fee_remainder, team_id, jersey_number, created_at, updated_at, google_id, email_verified
 `
 
 type CreateUserSimpleParams struct {
@@ -146,7 +147,7 @@ type CreateUserSimpleParams struct {
 //
 //	INSERT INTO users (email, first_name, last_name, role)
 //	VALUES ($1, $2, $3, $4)
-//	RETURNING id, email, phone_number, password_hash, first_name, last_name, role, fee_remainder, team_id, jersey_number, created_at, updated_at, google_id
+//	RETURNING id, email, phone_number, password_hash, first_name, last_name, role, fee_remainder, team_id, jersey_number, created_at, updated_at, google_id, email_verified
 func (q *Queries) CreateUserSimple(ctx context.Context, arg CreateUserSimpleParams) (User, error) {
 	row := q.db.QueryRow(ctx, createUserSimple,
 		arg.Email,
@@ -169,6 +170,7 @@ func (q *Queries) CreateUserSimple(ctx context.Context, arg CreateUserSimplePara
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.GoogleID,
+		&i.EmailVerified,
 	)
 	return i, err
 }
@@ -188,24 +190,25 @@ func (q *Queries) DeleteUser(ctx context.Context, id int64) error {
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
+SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at, email_verified
 FROM users WHERE email = $1
 `
 
 type GetUserByEmailRow struct {
-	ID          int64            `json:"id"`
-	Email       string           `json:"email"`
-	PhoneNumber pgtype.Text      `json:"phoneNumber"`
-	FirstName   string           `json:"firstName"`
-	LastName    string           `json:"lastName"`
-	Role        string           `json:"role"`
-	CreatedAt   pgtype.Timestamp `json:"createdAt"`
-	UpdatedAt   pgtype.Timestamp `json:"updatedAt"`
+	ID            int64            `json:"id"`
+	Email         string           `json:"email"`
+	PhoneNumber   pgtype.Text      `json:"phoneNumber"`
+	FirstName     string           `json:"firstName"`
+	LastName      string           `json:"lastName"`
+	Role          string           `json:"role"`
+	CreatedAt     pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt     pgtype.Timestamp `json:"updatedAt"`
+	EmailVerified bool             `json:"emailVerified"`
 }
 
 // GetUserByEmail
 //
-//	SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at
+//	SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at, email_verified
 //	FROM users WHERE email = $1
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error) {
 	row := q.db.QueryRow(ctx, getUserByEmail, email)
@@ -219,31 +222,33 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEm
 		&i.Role,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.EmailVerified,
 	)
 	return i, err
 }
 
 const getUserByEmailWithPassword = `-- name: GetUserByEmailWithPassword :one
-SELECT id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at, google_id
+SELECT id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at, google_id, email_verified
 FROM users WHERE email = $1
 `
 
 type GetUserByEmailWithPasswordRow struct {
-	ID           int64            `json:"id"`
-	Email        string           `json:"email"`
-	PhoneNumber  pgtype.Text      `json:"phoneNumber"`
-	PasswordHash pgtype.Text      `json:"passwordHash"`
-	FirstName    string           `json:"firstName"`
-	LastName     string           `json:"lastName"`
-	Role         string           `json:"role"`
-	CreatedAt    pgtype.Timestamp `json:"createdAt"`
-	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
-	GoogleID     pgtype.Text      `json:"googleId"`
+	ID            int64            `json:"id"`
+	Email         string           `json:"email"`
+	PhoneNumber   pgtype.Text      `json:"phoneNumber"`
+	PasswordHash  pgtype.Text      `json:"passwordHash"`
+	FirstName     string           `json:"firstName"`
+	LastName      string           `json:"lastName"`
+	Role          string           `json:"role"`
+	CreatedAt     pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt     pgtype.Timestamp `json:"updatedAt"`
+	GoogleID      pgtype.Text      `json:"googleId"`
+	EmailVerified bool             `json:"emailVerified"`
 }
 
 // GetUserByEmailWithPassword
 //
-//	SELECT id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at, google_id
+//	SELECT id, email, phone_number, password_hash, first_name, last_name, role, created_at, updated_at, google_id, email_verified
 //	FROM users WHERE email = $1
 func (q *Queries) GetUserByEmailWithPassword(ctx context.Context, email string) (GetUserByEmailWithPasswordRow, error) {
 	row := q.db.QueryRow(ctx, getUserByEmailWithPassword, email)
@@ -259,30 +264,32 @@ func (q *Queries) GetUserByEmailWithPassword(ctx context.Context, email string) 
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.GoogleID,
+		&i.EmailVerified,
 	)
 	return i, err
 }
 
 const getUserByGoogleID = `-- name: GetUserByGoogleID :one
-SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id
+SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id, email_verified
 FROM users WHERE google_id = $1
 `
 
 type GetUserByGoogleIDRow struct {
-	ID          int64            `json:"id"`
-	Email       string           `json:"email"`
-	PhoneNumber pgtype.Text      `json:"phoneNumber"`
-	FirstName   string           `json:"firstName"`
-	LastName    string           `json:"lastName"`
-	Role        string           `json:"role"`
-	CreatedAt   pgtype.Timestamp `json:"createdAt"`
-	UpdatedAt   pgtype.Timestamp `json:"updatedAt"`
-	GoogleID    pgtype.Text      `json:"googleId"`
+	ID            int64            `json:"id"`
+	Email         string           `json:"email"`
+	PhoneNumber   pgtype.Text      `json:"phoneNumber"`
+	FirstName     string           `json:"firstName"`
+	LastName      string           `json:"lastName"`
+	Role          string           `json:"role"`
+	CreatedAt     pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt     pgtype.Timestamp `json:"updatedAt"`
+	GoogleID      pgtype.Text      `json:"googleId"`
+	EmailVerified bool             `json:"emailVerified"`
 }
 
 // GetUserByGoogleID
 //
-//	SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id
+//	SELECT id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id, email_verified
 //	FROM users WHERE google_id = $1
 func (q *Queries) GetUserByGoogleID(ctx context.Context, googleID pgtype.Text) (GetUserByGoogleIDRow, error) {
 	row := q.db.QueryRow(ctx, getUserByGoogleID, googleID)
@@ -297,32 +304,34 @@ func (q *Queries) GetUserByGoogleID(ctx context.Context, googleID pgtype.Text) (
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.GoogleID,
+		&i.EmailVerified,
 	)
 	return i, err
 }
 
 const getUserById = `-- name: GetUserById :one
-SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at
+SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at, email_verified
 FROM users WHERE id = $1
 `
 
 type GetUserByIdRow struct {
-	ID           int64            `json:"id"`
-	Email        string           `json:"email"`
-	PhoneNumber  pgtype.Text      `json:"phoneNumber"`
-	FirstName    string           `json:"firstName"`
-	LastName     string           `json:"lastName"`
-	Role         string           `json:"role"`
-	JerseyNumber pgtype.Int4      `json:"jerseyNumber"`
-	TeamID       pgtype.Int8      `json:"teamId"`
-	FeeRemainder int32            `json:"feeRemainder"`
-	CreatedAt    pgtype.Timestamp `json:"createdAt"`
-	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
+	ID            int64            `json:"id"`
+	Email         string           `json:"email"`
+	PhoneNumber   pgtype.Text      `json:"phoneNumber"`
+	FirstName     string           `json:"firstName"`
+	LastName      string           `json:"lastName"`
+	Role          string           `json:"role"`
+	JerseyNumber  pgtype.Int4      `json:"jerseyNumber"`
+	TeamID        pgtype.Int8      `json:"teamId"`
+	FeeRemainder  int32            `json:"feeRemainder"`
+	CreatedAt     pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt     pgtype.Timestamp `json:"updatedAt"`
+	EmailVerified bool             `json:"emailVerified"`
 }
 
 // GetUserById
 //
-//	SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at
+//	SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at, email_verified
 //	FROM users WHERE id = $1
 func (q *Queries) GetUserById(ctx context.Context, id int64) (GetUserByIdRow, error) {
 	row := q.db.QueryRow(ctx, getUserById, id)
@@ -339,33 +348,35 @@ func (q *Queries) GetUserById(ctx context.Context, id int64) (GetUserByIdRow, er
 		&i.FeeRemainder,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.EmailVerified,
 	)
 	return i, err
 }
 
 const listUsers = `-- name: ListUsers :many
-SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at
+SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at, email_verified
 FROM users
 order by id
 `
 
 type ListUsersRow struct {
-	ID           int64            `json:"id"`
-	Email        string           `json:"email"`
-	PhoneNumber  pgtype.Text      `json:"phoneNumber"`
-	FirstName    string           `json:"firstName"`
-	LastName     string           `json:"lastName"`
-	Role         string           `json:"role"`
-	JerseyNumber pgtype.Int4      `json:"jerseyNumber"`
-	TeamID       pgtype.Int8      `json:"teamId"`
-	FeeRemainder int32            `json:"feeRemainder"`
-	CreatedAt    pgtype.Timestamp `json:"createdAt"`
-	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
+	ID            int64            `json:"id"`
+	Email         string           `json:"email"`
+	PhoneNumber   pgtype.Text      `json:"phoneNumber"`
+	FirstName     string           `json:"firstName"`
+	LastName      string           `json:"lastName"`
+	Role          string           `json:"role"`
+	JerseyNumber  pgtype.Int4      `json:"jerseyNumber"`
+	TeamID        pgtype.Int8      `json:"teamId"`
+	FeeRemainder  int32            `json:"feeRemainder"`
+	CreatedAt     pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt     pgtype.Timestamp `json:"updatedAt"`
+	EmailVerified bool             `json:"emailVerified"`
 }
 
 // ListUsers
 //
-//	SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at
+//	SELECT id, email, phone_number, first_name, last_name, role, jersey_number, team_id, fee_remainder, created_at, updated_at, email_verified
 //	FROM users
 //	order by id
 func (q *Queries) ListUsers(ctx context.Context) ([]ListUsersRow, error) {
@@ -389,6 +400,7 @@ func (q *Queries) ListUsers(ctx context.Context) ([]ListUsersRow, error) {
 			&i.FeeRemainder,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.EmailVerified,
 		); err != nil {
 			return nil, err
 		}
