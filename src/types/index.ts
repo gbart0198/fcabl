@@ -169,6 +169,7 @@ export interface AdminUser {
     updatedAt?: string;
     jerseyNumber?: number;
     feeRemainder?: number;
+    emailVerified: boolean;
     teamId?: number | null;
 }
 
