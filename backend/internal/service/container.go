@@ -13,6 +13,7 @@ type Container struct {
 	GameDetail GameDetailService
 	Payment    PaymentService
 	Auth       AuthService
+	Email      EmailService
 }
 
 func NewContainer(repo *repository.Queries, cfg *config.Config, jwtService auth.JWTService) *Container {
@@ -27,5 +28,6 @@ func NewContainer(repo *repository.Queries, cfg *config.Config, jwtService auth.
 		GameDetail: NewGameDetailService(gameDetailsRepo),
 		Payment:    NewPaymentService(repository.NewPaymentRepository(repo)),
 		Auth:       NewAuthService(userRepo, refreshTokenRepo, passwordService, jwtService),
+		Email:      NewEmailService(cfg),
 	}
 }
