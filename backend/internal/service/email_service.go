@@ -8,7 +8,14 @@ import (
 )
 
 type EmailService interface {
-	SendEmail(sender string, destination []string, subject string, content string) error
+	SendEmail(request EmailRequest) error
+}
+
+type EmailRequest struct {
+	Sender      string
+	Destination []string
+	Subject     string
+	Content     string
 }
 
 type resendEmailService struct {
@@ -21,15 +28,15 @@ func NewResendEmailService(config *config.Config) EmailService {
 	}
 }
 
-func (s *resendEmailService) SendEmail(sender string, destinations []string, subject string, content string) error {
+func (s *resendEmailService) SendEmail(request EmailRequest) error {
 
 	client := resend.NewClient(s.config.EmailApiKey)
 
 	params := &resend.SendEmailRequest{
-		From:    sender,
-		To:      destinations,
-		Subject: subject,
-		Html:    content,
+		From:    request.Sender,
+		To:      request.Destination,
+		Subject: request.Subject,
+		Html:    request.Content,
 	}
 
 	sent, err := client.Emails.Send(params)
@@ -38,6 +45,6 @@ func (s *resendEmailService) SendEmail(sender string, destinations []string, sub
 		return err
 	}
 
-	slog.Info("email sent", "id", sent.Id, "destination", destinations)
+	slog.Info("email sent", "id", sent.Id, "destination", request.Destination)
 	return nil
 }
