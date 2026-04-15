@@ -26,7 +26,7 @@ func (q *Queries) ClearUserTeamID(ctx context.Context, id int64) error {
 const createOAuthUser = `-- name: CreateOAuthUser :one
 INSERT INTO users (email, first_name, last_name, role, google_id)
 VALUES ($1, $2, $3, 'player', $4)
-RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id
+RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id, email_verified
 `
 
 type CreateOAuthUserParams struct {
@@ -37,22 +37,23 @@ type CreateOAuthUserParams struct {
 }
 
 type CreateOAuthUserRow struct {
-	ID          int64            `json:"id"`
-	Email       string           `json:"email"`
-	PhoneNumber pgtype.Text      `json:"phoneNumber"`
-	FirstName   string           `json:"firstName"`
-	LastName    string           `json:"lastName"`
-	Role        string           `json:"role"`
-	CreatedAt   pgtype.Timestamp `json:"createdAt"`
-	UpdatedAt   pgtype.Timestamp `json:"updatedAt"`
-	GoogleID    pgtype.Text      `json:"googleId"`
+	ID            int64            `json:"id"`
+	Email         string           `json:"email"`
+	PhoneNumber   pgtype.Text      `json:"phoneNumber"`
+	FirstName     string           `json:"firstName"`
+	LastName      string           `json:"lastName"`
+	Role          string           `json:"role"`
+	CreatedAt     pgtype.Timestamp `json:"createdAt"`
+	UpdatedAt     pgtype.Timestamp `json:"updatedAt"`
+	GoogleID      pgtype.Text      `json:"googleId"`
+	EmailVerified bool             `json:"emailVerified"`
 }
 
 // CreateOAuthUser
 //
 //	INSERT INTO users (email, first_name, last_name, role, google_id)
 //	VALUES ($1, $2, $3, 'player', $4)
-//	RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id
+//	RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id, email_verified
 func (q *Queries) CreateOAuthUser(ctx context.Context, arg CreateOAuthUserParams) (CreateOAuthUserRow, error) {
 	row := q.db.QueryRow(ctx, createOAuthUser,
 		arg.Email,
@@ -71,6 +72,7 @@ func (q *Queries) CreateOAuthUser(ctx context.Context, arg CreateOAuthUserParams
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.GoogleID,
+		&i.EmailVerified,
 	)
 	return i, err
 }

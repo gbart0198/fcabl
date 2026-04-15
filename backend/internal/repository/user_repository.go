@@ -202,97 +202,104 @@ func (u *ListUsersSimpleRow) toUserResponse() models.UserResponse {
 
 func (u *ListUsersRow) toUserResponse() models.UserResponse {
 	return models.UserResponse{
-		ID:           u.ID,
-		Email:        u.Email,
-		FirstName:    u.FirstName,
-		LastName:     u.LastName,
-		PhoneNumber:  textPtr(u.PhoneNumber),
-		Role:         stringPtr(u.Role),
-		TeamID:       int8Ptr(u.TeamID),
-		FeeRemainder: &u.FeeRemainder,
-		JerseyNumber: int4Ptr(u.JerseyNumber),
-		CreatedAt:    pgTimestampToTimePtr(u.CreatedAt),
-		UpdatedAt:    pgTimestampToTimePtr(u.UpdatedAt),
+		ID:            u.ID,
+		Email:         u.Email,
+		FirstName:     u.FirstName,
+		LastName:      u.LastName,
+		EmailVerified: u.EmailVerified,
+		PhoneNumber:   textPtr(u.PhoneNumber),
+		Role:          stringPtr(u.Role),
+		TeamID:        int8Ptr(u.TeamID),
+		FeeRemainder:  &u.FeeRemainder,
+		JerseyNumber:  int4Ptr(u.JerseyNumber),
+		CreatedAt:     pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:     pgTimestampToTimePtr(u.UpdatedAt),
 	}
 }
 
 func (u *GetUserByIdRow) toUserDetailedResponse() models.UserResponse {
 	return models.UserResponse{
-		ID:           u.ID,
-		Email:        u.Email,
-		PhoneNumber:  textPtr(u.PhoneNumber),
-		FirstName:    u.FirstName,
-		LastName:     u.LastName,
-		Role:         stringPtr(u.Role),
-		CreatedAt:    pgTimestampToTimePtr(u.CreatedAt),
-		UpdatedAt:    pgTimestampToTimePtr(u.UpdatedAt),
-		TeamID:       int8Ptr(u.TeamID),
-		JerseyNumber: int4Ptr(u.JerseyNumber),
+		ID:            u.ID,
+		Email:         u.Email,
+		PhoneNumber:   textPtr(u.PhoneNumber),
+		FirstName:     u.FirstName,
+		LastName:      u.LastName,
+		EmailVerified: u.EmailVerified,
+		Role:          stringPtr(u.Role),
+		CreatedAt:     pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:     pgTimestampToTimePtr(u.UpdatedAt),
+		TeamID:        int8Ptr(u.TeamID),
+		JerseyNumber:  int4Ptr(u.JerseyNumber),
 	}
 }
 
 func (u *GetUserByEmailRow) toUserDetailedResponse() models.UserResponse {
 	return models.UserResponse{
-		ID:          u.ID,
-		Email:       u.Email,
-		PhoneNumber: textPtr(u.PhoneNumber),
-		FirstName:   u.FirstName,
-		LastName:    u.LastName,
-		Role:        stringPtr(u.Role),
-		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
-		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
+		ID:            u.ID,
+		Email:         u.Email,
+		PhoneNumber:   textPtr(u.PhoneNumber),
+		FirstName:     u.FirstName,
+		EmailVerified: u.EmailVerified,
+		LastName:      u.LastName,
+		Role:          stringPtr(u.Role),
+		CreatedAt:     pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:     pgTimestampToTimePtr(u.UpdatedAt),
 	}
 }
 
 func (u *GetUserByGoogleIDRow) toUserDetailedResponse() models.UserResponse {
 	return models.UserResponse{
-		ID:          u.ID,
-		Email:       u.Email,
-		PhoneNumber: textPtr(u.PhoneNumber),
-		FirstName:   u.FirstName,
-		LastName:    u.LastName,
-		Role:        stringPtr(u.Role),
-		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
-		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
+		ID:            u.ID,
+		Email:         u.Email,
+		PhoneNumber:   textPtr(u.PhoneNumber),
+		FirstName:     u.FirstName,
+		EmailVerified: u.EmailVerified,
+		LastName:      u.LastName,
+		Role:          stringPtr(u.Role),
+		CreatedAt:     pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:     pgTimestampToTimePtr(u.UpdatedAt),
 	}
 }
 
 func (u *CreateOAuthUserRow) toUserDetailedResponse() models.UserResponse {
 	return models.UserResponse{
-		ID:          u.ID,
-		Email:       u.Email,
-		PhoneNumber: textPtr(u.PhoneNumber),
-		FirstName:   u.FirstName,
-		LastName:    u.LastName,
-		Role:        stringPtr(u.Role),
-		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
-		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
+		ID:            u.ID,
+		Email:         u.Email,
+		PhoneNumber:   textPtr(u.PhoneNumber),
+		FirstName:     u.FirstName,
+		LastName:      u.LastName,
+		EmailVerified: u.EmailVerified,
+		Role:          stringPtr(u.Role),
+		CreatedAt:     pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:     pgTimestampToTimePtr(u.UpdatedAt),
 	}
 }
 
 func (u *User) toUserDetailedResponse() models.UserResponse {
 	return models.UserResponse{
-		ID:          u.ID,
-		Email:       u.Email,
-		PhoneNumber: textPtr(u.PhoneNumber),
-		FirstName:   u.FirstName,
-		LastName:    u.LastName,
-		Role:        stringPtr(u.Role),
-		CreatedAt:   pgTimestampToTimePtr(u.CreatedAt),
-		UpdatedAt:   pgTimestampToTimePtr(u.UpdatedAt),
+		ID:            u.ID,
+		Email:         u.Email,
+		PhoneNumber:   textPtr(u.PhoneNumber),
+		FirstName:     u.FirstName,
+		LastName:      u.LastName,
+		EmailVerified: u.EmailVerified,
+		Role:          stringPtr(u.Role),
+		CreatedAt:     pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:     pgTimestampToTimePtr(u.UpdatedAt),
 	}
 }
 
 func (u *GetUserByEmailWithPasswordRow) toUserWithPasswordResponse() models.UserWithPasswordResponse {
 	return models.UserWithPasswordResponse{
-		ID:           u.ID,
-		Email:        u.Email,
-		PhoneNumber:  textPtr(u.PhoneNumber),
-		FirstName:    u.FirstName,
-		LastName:     u.LastName,
-		Role:         stringPtr(u.Role),
-		CreatedAt:    pgTimestampToTimePtr(u.CreatedAt),
-		UpdatedAt:    pgTimestampToTimePtr(u.UpdatedAt),
-		PasswordHash: u.PasswordHash.String,
+		ID:            u.ID,
+		Email:         u.Email,
+		PhoneNumber:   textPtr(u.PhoneNumber),
+		FirstName:     u.FirstName,
+		LastName:      u.LastName,
+		EmailVerified: u.EmailVerified,
+		Role:          stringPtr(u.Role),
+		CreatedAt:     pgTimestampToTimePtr(u.CreatedAt),
+		UpdatedAt:     pgTimestampToTimePtr(u.UpdatedAt),
+		PasswordHash:  u.PasswordHash.String,
 	}
 }

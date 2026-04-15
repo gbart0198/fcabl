@@ -6,31 +6,33 @@ import (
 )
 
 type UserResponse struct {
-	ID           int64      `json:"id" example:"1"`
-	Email        string     `json:"email" example:"john.doe@example.com"`
-	PhoneNumber  *string    `json:"phoneNumber,omitempty" example:"+1234567890"`
-	FirstName    string     `json:"firstName" example:"John"`
-	LastName     string     `json:"lastName" example:"Doe"`
-	Role         *string    `json:"role,omitempty" example:"admin"`
-	TeamID       *int64     `json:"teamId,omitempty"`
-	TeamName     *string    `json:"teamName,omitempty"`
-	JerseyNumber *int32     `json:"jerseyNumber,omitempty"`
-	FeeRemainder *int32     `json:"feeRemainder,omitempty"`
-	CreatedAt    *time.Time `json:"createdAt,omitempty" example:"2024-01-15T10:30:00Z"`
-	UpdatedAt    *time.Time `json:"updatedAt,omitempty" example:"2024-01-15T10:30:00Z"`
+	ID            int64      `json:"id" example:"1"`
+	Email         string     `json:"email" example:"john.doe@example.com"`
+	PhoneNumber   *string    `json:"phoneNumber,omitempty" example:"+1234567890"`
+	FirstName     string     `json:"firstName" example:"John"`
+	LastName      string     `json:"lastName" example:"Doe"`
+	EmailVerified bool       `json:"emailVerified" example:"true"`
+	Role          *string    `json:"role,omitempty" example:"admin"`
+	TeamID        *int64     `json:"teamId,omitempty"`
+	TeamName      *string    `json:"teamName,omitempty"`
+	JerseyNumber  *int32     `json:"jerseyNumber,omitempty"`
+	FeeRemainder  *int32     `json:"feeRemainder,omitempty"`
+	CreatedAt     *time.Time `json:"createdAt,omitempty" example:"2024-01-15T10:30:00Z"`
+	UpdatedAt     *time.Time `json:"updatedAt,omitempty" example:"2024-01-15T10:30:00Z"`
 }
 
 // UserWithPasswordResponse is kept for internal usage where the password hash is required.
 type UserWithPasswordResponse struct {
-	ID           int64      `json:"id"`
-	Email        string     `json:"email"`
-	PhoneNumber  *string    `json:"phoneNumber,omitempty"`
-	FirstName    string     `json:"firstName"`
-	LastName     string     `json:"lastName"`
-	Role         *string    `json:"role,omitempty"`
-	CreatedAt    *time.Time `json:"createdAt,omitempty"`
-	UpdatedAt    *time.Time `json:"updatedAt,omitempty"`
-	PasswordHash string     `json:"passwordHash"`
+	ID            int64      `json:"id"`
+	Email         string     `json:"email"`
+	PhoneNumber   *string    `json:"phoneNumber,omitempty"`
+	FirstName     string     `json:"firstName"`
+	LastName      string     `json:"lastName"`
+	EmailVerified bool       `json:"emailVerified"`
+	Role          *string    `json:"role,omitempty"`
+	CreatedAt     *time.Time `json:"createdAt,omitempty"`
+	UpdatedAt     *time.Time `json:"updatedAt,omitempty"`
+	PasswordHash  string     `json:"passwordHash"`
 }
 
 type TeamResponse struct {
