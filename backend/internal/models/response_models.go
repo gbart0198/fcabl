@@ -32,7 +32,7 @@ type UserWithPasswordResponse struct {
 	Role          *string    `json:"role,omitempty"`
 	CreatedAt     *time.Time `json:"createdAt,omitempty"`
 	UpdatedAt     *time.Time `json:"updatedAt,omitempty"`
-	PasswordHash  string     `json:"passwordHash"`
+	PasswordHash  string
 }
 
 type TeamResponse struct {
