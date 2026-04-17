@@ -28,7 +28,7 @@ type CreateNewRefreshTokenRow struct {
 	UserID      int64            `json:"userId"`
 	TokenHash   string           `json:"tokenHash"`
 	Valid       bool             `json:"valid"`
-	NextTokenID pgtype.Int4      `json:"nextTokenId"`
+	NextTokenID pgtype.Int8      `json:"nextTokenId"`
 	ExpiresAt   pgtype.Timestamp `json:"expiresAt"`
 }
 
@@ -132,7 +132,7 @@ type GetRefreshTokenByHashRow struct {
 	UserID      int64            `json:"userId"`
 	TokenHash   string           `json:"tokenHash"`
 	Valid       bool             `json:"valid"`
-	NextTokenID pgtype.Int4      `json:"nextTokenId"`
+	NextTokenID pgtype.Int8      `json:"nextTokenId"`
 	ExpiresAt   pgtype.Timestamp `json:"expiresAt"`
 }
 

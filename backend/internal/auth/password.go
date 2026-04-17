@@ -3,10 +3,12 @@ package auth
 import (
 	"crypto/rand"
 	"encoding/hex"
-	"errors"
+	passwordvalidator "github.com/wagslane/go-password-validator"
 
 	"golang.org/x/crypto/bcrypt"
 )
+
+const minEntropyBits = 60
 
 const bcryptCost = 12
 
@@ -47,10 +49,7 @@ func (s *passwordService) GenerateResetToken() (string, error) {
 }
 
 // VerifyPasswordStrength checks if a password meets strength requirements
+// Uses the go-password-validator library to ensure the password has sufficient entropy
 func (s *passwordService) VerifyPasswordStrength(password string) error {
-	if len(password) < 8 {
-		return errors.New("password must be at least 8 characters")
-		// TODO: add more checks
-	}
-	return nil
+	return passwordvalidator.Validate(password, minEntropyBits)
 }

@@ -53,7 +53,8 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 	}
 
 	if err := s.passwordService.VerifyPasswordStrength(req.Password); err != nil {
-		return models.AuthResponse{}, errors.New("password does not meet strength requirements")
+		slog.Error("Password does not meet strength requirements", "error", err)
+		return models.AuthResponse{}, err
 	}
 	hashedPassword, err := s.passwordService.HashPassword(req.Password)
 	if err != nil {

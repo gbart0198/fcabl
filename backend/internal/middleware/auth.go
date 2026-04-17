@@ -49,6 +49,9 @@ func AdminMiddleware() gin.HandlerFunc {
 	}
 }
 
+// UserMiddleware checks if user has permissions to access the route and modify
+// user data. It allows access if the user is an admin or if the user is modifying their own
+// data (e.g., accessing /users/:id where :id matches their user ID).
 func UserMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		role, roleExists := c.Get("userRole")

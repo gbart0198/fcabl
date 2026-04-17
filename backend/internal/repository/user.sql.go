@@ -560,22 +560,21 @@ func (q *Queries) UpdateUserDynamic(ctx context.Context, arg UpdateUserDynamicPa
 
 const updateUserPassword = `-- name: UpdateUserPassword :exec
 UPDATE users
-SET password_hash = $1, updated_at = $2, updated_at = NOW()
-WHERE id = $3
+SET password_hash = $1, updated_at = NOW()
+WHERE id = $2
 `
 
 type UpdateUserPasswordParams struct {
-	PasswordHash pgtype.Text      `json:"passwordHash"`
-	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
-	ID           int64            `json:"id"`
+	PasswordHash pgtype.Text `json:"passwordHash"`
+	ID           int64       `json:"id"`
 }
 
 // UpdateUserPassword
 //
 //	UPDATE users
-//	SET password_hash = $1, updated_at = $2, updated_at = NOW()
-//	WHERE id = $3
+//	SET password_hash = $1, updated_at = NOW()
+//	WHERE id = $2
 func (q *Queries) UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) error {
-	_, err := q.db.Exec(ctx, updateUserPassword, arg.PasswordHash, arg.UpdatedAt, arg.ID)
+	_, err := q.db.Exec(ctx, updateUserPassword, arg.PasswordHash, arg.ID)
 	return err
 }

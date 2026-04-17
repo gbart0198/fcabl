@@ -1,4 +1,4 @@
-CREATE TABLE games_history (
+CREATE TABLE IF NOT EXISTS games_history (
     id BIGSERIAL PRIMARY KEY,
     home_team_id BIGINT,
     away_team_id BIGINT,

@@ -148,7 +148,6 @@ func (r *userRepository) UpdateUserPassword(ctx context.Context, userID int64, h
 	return r.queries.UpdateUserPassword(ctx, UpdateUserPasswordParams{
 		ID:           userID,
 		PasswordHash: pgtype.Text{String: hashedPassword, Valid: true},
-		UpdatedAt:    pgtype.Timestamp{Valid: true, Time: timePtrOrNow(nil)},
 	})
 }
 

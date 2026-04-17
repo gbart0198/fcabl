@@ -1,7 +1,7 @@
 ALTER TABLE users
 ADD COLUMN email_verified BOOLEAN NOT NULL DEFAULT FALSE;
 
-CREATE TABLE email_verification_tokens (
+CREATE TABLE IF NOT EXISTS email_verification_tokens (
     id BIGSERIAL PRIMARY KEY,
     user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     token TEXT UNIQUE NOT NULL,
