@@ -29,8 +29,8 @@ WHERE id = $9;
 
 -- name: UpdateUserPassword :exec
 UPDATE users
-SET password_hash = $1, updated_at = $2, updated_at = NOW()
-WHERE id = $3;
+SET password_hash = $1, updated_at = NOW()
+WHERE id = $2;
 
 -- name: DeleteUser :exec
 DELETE FROM users

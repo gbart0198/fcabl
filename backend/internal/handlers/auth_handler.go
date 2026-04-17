@@ -332,7 +332,7 @@ func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
 	}
 
 	oauthCfg := h.googleOAuthConfig()
-	googleToken, err := oauthCfg.Exchange(context.Background(), code)
+	googleToken, err := oauthCfg.Exchange(c.Request.Context(), code)
 	if err != nil {
 		slog.Error("Failed to exchange OAuth code", "error", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to exchange authorization code"})
