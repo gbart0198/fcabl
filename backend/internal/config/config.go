@@ -40,7 +40,7 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("invalid REFRESH_TOKEN_EXPIRATION_DAYS: %v", err)
 	}
 
-	resetTokenExpMin, err := strconv.Atoi(getEnv("RESET_TOKEN_EXPIRATION_MINUTES", "30"))
+	resetTokenExpMin, err := strconv.Atoi(getEnv("RESET_TOKEN_EXPIRATION_MINUTES", "60"))
 	if err != nil {
 		return nil, fmt.Errorf("invalid RESET_TOKEN_EXPIRATION_MINUTES: %v", err)
 	}

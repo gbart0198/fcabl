@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"time"
 
@@ -26,11 +27,29 @@ type AuthService interface {
 	GoogleLogin(ctx context.Context, googleID, email, firstName, lastName string, emailVerified bool) (models.AuthResponse, error)
 }
 
+var ErrInvalidPasswordResetToken = errors.New("invalid or expired password reset token")
+
+type BadRequestError struct {
+	Err error
+}
+
+func (e BadRequestError) Error() string {
+	return e.Err.Error()
+}
+
+func (e BadRequestError) Unwrap() error {
+	return e.Err
+}
+
 type authService struct {
-	userRepo         repository.UserRepository
-	refreshTokenRepo repository.RefreshTokenRepository
-	passwordService  auth.PasswordService
-	jwtService       auth.JWTService
+	userRepo          repository.UserRepository
+	refreshTokenRepo  repository.RefreshTokenRepository
+	passwordResetRepo repository.PasswordResetRepository
+	passwordService   auth.PasswordService
+	jwtService        auth.JWTService
+	emailService      EmailService
+	frontendURL       string
+	resetExpiry       time.Duration
 }
 
 func NewAuthService(userRepo repository.UserRepository, refreshTokenRepo repository.RefreshTokenRepository,
@@ -40,6 +59,22 @@ func NewAuthService(userRepo repository.UserRepository, refreshTokenRepo reposit
 		refreshTokenRepo: refreshTokenRepo,
 		passwordService:  passwordService,
 		jwtService:       jwtService,
+		resetExpiry:      time.Hour,
+	}
+}
+
+func NewAuthServiceWithPasswordReset(userRepo repository.UserRepository, refreshTokenRepo repository.RefreshTokenRepository,
+	passwordResetRepo repository.PasswordResetRepository, passwordService auth.PasswordService, jwtService auth.JWTService,
+	emailService EmailService, frontendURL string, resetTokenExpirationMinutes int) AuthService {
+	return &authService{
+		userRepo:          userRepo,
+		refreshTokenRepo:  refreshTokenRepo,
+		passwordResetRepo: passwordResetRepo,
+		passwordService:   passwordService,
+		jwtService:        jwtService,
+		emailService:      emailService,
+		frontendURL:       frontendURL,
+		resetExpiry:       time.Duration(resetTokenExpirationMinutes) * time.Minute,
 	}
 }
 
@@ -181,8 +216,12 @@ func (s *authService) VerifyToken(ctx context.Context, token string) (models.Use
 
 func (s *authService) RequestPasswordReset(ctx context.Context, email string) (string, error) {
 	// Find user by email
-	_, err := s.userRepo.GetUserByEmail(ctx, email)
+	user, err := s.userRepo.GetUserByEmail(ctx, email)
 	if err != nil {
+		if !errors.Is(err, pgx.ErrNoRows) {
+			slog.Error("Database error checking user for password reset", "email", email, "error", err)
+			return "", errors.New("failed to process request")
+		}
 		// Don't reveal whether email exists for security
 		return "", nil
 	}
@@ -194,7 +233,27 @@ func (s *authService) RequestPasswordReset(ctx context.Context, email string) (s
 		return "", errors.New("failed to process request")
 	}
 
-	// Note: We need a repository method to store the reset token
+	tokenHash := auth.ComputeDigest(resetToken)
+	expiryMinutes := int32(s.resetExpiry / time.Minute)
+	if expiryMinutes < 1 {
+		expiryMinutes = 1
+	}
+	if _, err := s.passwordResetRepo.CreateToken(ctx, user.ID, tokenHash, expiryMinutes); err != nil {
+		slog.Error("Failed to store password reset token", "userID", user.ID, "error", err)
+		return "", errors.New("failed to process request")
+	}
+
+	resetURL := fmt.Sprintf("%s/password-reset?token=%s", s.frontendURL, resetToken)
+	html := buildPasswordResetEmail(user.FirstName, resetURL, int(s.resetExpiry/time.Minute))
+	if err := s.emailService.SendEmail(EmailRequest{
+		Sender:      "no-reply@fcabl.com",
+		Destination: []string{user.Email},
+		Subject:     "Reset your FCABL password",
+		Content:     html,
+	}); err != nil {
+		slog.Error("Failed to send password reset email", "userID", user.ID, "email", user.Email, "error", err)
+		return "", errors.New("failed to process request")
+	}
 
 	return resetToken, nil
 }
@@ -202,7 +261,17 @@ func (s *authService) RequestPasswordReset(ctx context.Context, email string) (s
 func (s *authService) ResetPassword(ctx context.Context, token string, newPassword string) error {
 	// Verify password strength
 	if err := s.passwordService.VerifyPasswordStrength(newPassword); err != nil {
-		return err
+		return BadRequestError{Err: err}
+	}
+
+	tokenHash := auth.ComputeDigest(token)
+	resetRecord, err := s.passwordResetRepo.GetToken(ctx, tokenHash)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return BadRequestError{Err: ErrInvalidPasswordResetToken}
+		}
+		slog.Error("Failed to look up password reset token", "error", err)
+		return errors.New("failed to reset password")
 	}
 
 	// Hash new password
@@ -212,15 +281,76 @@ func (s *authService) ResetPassword(ctx context.Context, token string, newPasswo
 		return errors.New("failed to reset password")
 	}
 
-	// Note: We need to:
-	// 1. Get the token from DB to find user_id
-	// 2. Update user password
-	// 3. Mark token as used
-	// This requires additional repository methods
+	if err := s.userRepo.UpdateUserPassword(ctx, resetRecord.UserID, hashedPassword); err != nil {
+		slog.Error("Failed to update user password from reset token", "userID", resetRecord.UserID, "error", err)
+		return errors.New("failed to reset password")
+	}
 
-	slog.Info("Password reset processed", "token", token, "hashedPasswordLength", len(hashedPassword))
+	if err := s.passwordResetRepo.MarkTokenAsUsed(ctx, tokenHash); err != nil {
+		slog.Error("Failed to mark password reset token as used", "userID", resetRecord.UserID, "error", err)
+		return errors.New("failed to reset password")
+	}
 
-	return errors.New("reset password not fully implemented - need token verification and user update")
+	return nil
+}
+
+func buildPasswordResetEmail(firstName, resetURL string, expiryMinutes int) string {
+	return fmt.Sprintf(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reset your password - FCABL</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f4f5;font-family:Arial,Helvetica,sans-serif;">
+  <table width="100%%" cellpadding="0" cellspacing="0" style="background-color:#f4f4f5;padding:40px 0;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" style="background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+          <tr>
+            <td style="background-color:#1a1a2e;padding:32px 40px;text-align:center;">
+              <h1 style="margin:0;color:#ffffff;font-size:24px;letter-spacing:2px;">FCABL</h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:40px 40px 32px;">
+              <h2 style="margin:0 0 16px;color:#1a1a2e;font-size:20px;">Password reset for %s</h2>
+              <p style="margin:0 0 24px;color:#4b5563;font-size:15px;line-height:1.6;">
+                We received a request to reset your FCABL password. Use the button below to choose a new password.
+                This link will expire in <strong>%d minutes</strong>.
+              </p>
+              <table cellpadding="0" cellspacing="0" style="margin:0 0 32px;">
+                <tr>
+                  <td style="background-color:#1a1a2e;border-radius:6px;">
+                    <a href="%s"
+                       style="display:inline-block;padding:14px 32px;color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none;letter-spacing:0.5px;">
+                      Reset Password
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0 0 8px;color:#6b7280;font-size:13px;">
+                If the button doesn't work, copy and paste this URL into your browser:
+              </p>
+              <p style="margin:0;word-break:break-all;">
+                <a href="%s" style="color:#1a1a2e;font-size:13px;">%s</a>
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#f9fafb;padding:24px 40px;border-top:1px solid #e5e7eb;">
+              <p style="margin:0;color:#9ca3af;font-size:12px;line-height:1.6;text-align:center;">
+                If you did not request a password reset, you can safely ignore this email.<br/>
+                &copy; FCABL. All rights reserved.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`, firstName, expiryMinutes, resetURL, resetURL, resetURL)
 }
 
 // GoogleLogin finds or creates a user for a Google OAuth sign-in, then issues a JWT.
