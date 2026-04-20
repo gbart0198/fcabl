@@ -24,16 +24,17 @@ func (q *Queries) ClearUserTeamID(ctx context.Context, id int64) error {
 }
 
 const createOAuthUser = `-- name: CreateOAuthUser :one
-INSERT INTO users (email, first_name, last_name, role, google_id)
-VALUES ($1, $2, $3, 'player', $4)
+INSERT INTO users (email, first_name, last_name, role, google_id, email_verified)
+VALUES ($1, $2, $3, 'player', $4, $5)
 RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id, email_verified
 `
 
 type CreateOAuthUserParams struct {
-	Email     string      `json:"email"`
-	FirstName string      `json:"firstName"`
-	LastName  string      `json:"lastName"`
-	GoogleID  pgtype.Text `json:"googleId"`
+	Email         string      `json:"email"`
+	FirstName     string      `json:"firstName"`
+	LastName      string      `json:"lastName"`
+	GoogleID      pgtype.Text `json:"googleId"`
+	EmailVerified bool        `json:"emailVerified"`
 }
 
 type CreateOAuthUserRow struct {
@@ -51,8 +52,8 @@ type CreateOAuthUserRow struct {
 
 // CreateOAuthUser
 //
-//	INSERT INTO users (email, first_name, last_name, role, google_id)
-//	VALUES ($1, $2, $3, 'player', $4)
+//	INSERT INTO users (email, first_name, last_name, role, google_id, email_verified)
+//	VALUES ($1, $2, $3, 'player', $4, $5)
 //	RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id, email_verified
 func (q *Queries) CreateOAuthUser(ctx context.Context, arg CreateOAuthUserParams) (CreateOAuthUserRow, error) {
 	row := q.db.QueryRow(ctx, createOAuthUser,
@@ -60,6 +61,7 @@ func (q *Queries) CreateOAuthUser(ctx context.Context, arg CreateOAuthUserParams
 		arg.FirstName,
 		arg.LastName,
 		arg.GoogleID,
+		arg.EmailVerified,
 	)
 	var i CreateOAuthUserRow
 	err := row.Scan(

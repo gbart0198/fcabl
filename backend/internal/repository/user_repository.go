@@ -23,7 +23,7 @@ type UserRepository interface {
 
 	// OAuth methods --------
 	GetUserByGoogleID(ctx context.Context, googleID string) (models.UserResponse, error)
-	CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string) (models.UserResponse, error)
+	CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string, emailVerified bool) (models.UserResponse, error)
 	SetGoogleID(ctx context.Context, userID int64, googleID string) error
 }
 
@@ -161,12 +161,13 @@ func (r *userRepository) GetUserByGoogleID(ctx context.Context, googleID string)
 }
 
 // CreateOAuthUser creates a new user record for a Google OAuth sign-in (no password, no phone).
-func (r *userRepository) CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string) (models.UserResponse, error) {
+func (r *userRepository) CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string, emailVerified bool) (models.UserResponse, error) {
 	userRow, err := r.queries.CreateOAuthUser(ctx, CreateOAuthUserParams{
-		Email:     email,
-		FirstName: firstName,
-		LastName:  lastName,
-		GoogleID:  pgtype.Text{String: googleID, Valid: true},
+		Email:         email,
+		FirstName:     firstName,
+		LastName:      lastName,
+		GoogleID:      pgtype.Text{String: googleID, Valid: true},
+		EmailVerified: emailVerified,
 	})
 	if err != nil {
 		return models.UserResponse{}, r.logErr(err)

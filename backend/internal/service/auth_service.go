@@ -23,7 +23,7 @@ type AuthService interface {
 	InvalidateRefreshTokenFamily(ctx context.Context, tokenID int64) error
 	RequestPasswordReset(ctx context.Context, email string) (string, error)
 	ResetPassword(ctx context.Context, token string, newPassword string) error
-	GoogleLogin(ctx context.Context, googleID, email, firstName, lastName string) (models.AuthResponse, error)
+	GoogleLogin(ctx context.Context, googleID, email, firstName, lastName string, emailVerified bool) (models.AuthResponse, error)
 }
 
 type authService struct {
@@ -226,9 +226,8 @@ func (s *authService) ResetPassword(ctx context.Context, token string, newPasswo
 // GoogleLogin finds or creates a user for a Google OAuth sign-in, then issues a JWT.
 // Priority:
 //  1. Existing account already linked to this googleID → issue token.
-//  2. Existing email/password account with same email → link googleID, issue token.
-//  3. No existing account → create OAuth user, issue token.
-func (s *authService) GoogleLogin(ctx context.Context, googleID, email, firstName, lastName string) (models.AuthResponse, error) {
+//  2. No existing account → create OAuth user, issue token.
+func (s *authService) GoogleLogin(ctx context.Context, googleID, email, firstName, lastName string, emailVerified bool) (models.AuthResponse, error) {
 	// 1. Look up by Google ID
 	user, err := s.userRepo.GetUserByGoogleID(ctx, googleID)
 	if err == nil {
@@ -244,27 +243,8 @@ func (s *authService) GoogleLogin(ctx context.Context, googleID, email, firstNam
 		return models.AuthResponse{}, errors.New("login failed")
 	}
 
-	// 2. Look up by email — link existing account
-	user, err = s.userRepo.GetUserByEmail(ctx, email)
-	if err == nil {
-		if linkErr := s.userRepo.SetGoogleID(ctx, user.ID, googleID); linkErr != nil {
-			slog.Error("Failed to link Google ID to existing account", "error", linkErr)
-			// Non-fatal: we can still issue a token
-		}
-		token, err := s.jwtService.GenerateToken(user.ID, user.Email, *user.Role)
-		if err != nil {
-			slog.Error("Failed to generate token after linking Google ID", "error", err)
-			return models.AuthResponse{}, errors.New("login failed")
-		}
-		return models.AuthResponse{Token: token, User: user}, nil
-	}
-	if !errors.Is(err, pgx.ErrNoRows) {
-		slog.Error("Database error looking up email for Google login", "error", err)
-		return models.AuthResponse{}, errors.New("login failed")
-	}
-
-	// 3. Create new OAuth user
-	user, err = s.userRepo.CreateOAuthUser(ctx, email, firstName, lastName, googleID)
+	// 2. Create new OAuth user
+	user, err = s.userRepo.CreateOAuthUser(ctx, email, firstName, lastName, googleID, emailVerified)
 	if err != nil {
 		slog.Error("Failed to create OAuth user", "error", err)
 		return models.AuthResponse{}, errors.New("registration failed")
