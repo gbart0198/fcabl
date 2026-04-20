@@ -35,7 +35,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	teamH := handlers.NewTeamHandler(services.Team)
 	gameDetailsH := handlers.NewGameDetailHandler(services.GameDetail)
 	paymentH := handlers.NewPaymentHandler(services.Payment)
-	authH := handlers.NewAuthHandler(services.Auth, services.User, cfg)
+	authH := handlers.NewAuthHandler(services.Auth, services.User, services.EmailVerification, cfg)
 
 	// --------------------------------------------------------------------------------------------
 	// -------------------------------- Public Routes ---------------------------------------------
@@ -69,6 +69,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		publicAuth.POST("/register", authH.Register)
 		publicAuth.POST("/login", authH.Login)
 		publicAuth.POST("/verify", authH.VerifyToken)
+		publicAuth.POST("/verify-email", authH.VerifyEmail)
 		publicAuth.POST("/logout", authH.Logout)
 		publicAuth.POST("/refresh", authH.RefreshAccessToken)
 		publicAuth.POST("/password-reset/request", authH.RequestPasswordReset)

@@ -89,6 +89,9 @@ type mockUserService struct {
 func (m *mockUserService) ListUsers(ctx context.Context) ([]models.UserResponse, error) {
 	return nil, nil
 }
+func (m *mockUserService) ListUsersSimple(ctx context.Context) ([]models.UserResponse, error) {
+	return nil, nil
+}
 func (m *mockUserService) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
 	return m.getUserByIDResult, m.getUserByIDErr
 }
@@ -107,6 +110,23 @@ func (m *mockUserService) PartialUpdateUser(ctx context.Context, userID int64, u
 func (m *mockUserService) DeleteUser(ctx context.Context, userID int64) error { return nil }
 
 // ---------------------------------------------------------------------------
+// Mock: EmailVerificationService
+// ---------------------------------------------------------------------------
+
+type mockEmailVerificationService struct {
+	createAndSendErr error
+	verifyEmailErr   error
+}
+
+func (m *mockEmailVerificationService) CreateAndSendVerification(ctx context.Context, userID int64, email, firstName string) error {
+	return m.createAndSendErr
+}
+
+func (m *mockEmailVerificationService) VerifyEmail(ctx context.Context, token string) error {
+	return m.verifyEmailErr
+}
+
+// ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
@@ -123,7 +143,7 @@ func testConfig() *config.Config {
 }
 
 func setupRouter(authSvc *mockAuthService, userSvc *mockUserService) *gin.Engine {
-	h := NewAuthHandler(authSvc, userSvc, testConfig())
+	h := NewAuthHandler(authSvc, userSvc, &mockEmailVerificationService{}, testConfig())
 	r := gin.New()
 	auth := r.Group("/api/auth")
 	{

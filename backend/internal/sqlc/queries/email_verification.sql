@@ -1,7 +1,8 @@
 -- name: GetEmailVerificationToken :one
-SELECT token, user_id, expires_at
+SELECT token, user_id, expires_at, valid
 FROM email_verification_tokens
-WHERE token = $1;
+WHERE token = $1
+AND valid = TRUE;
 
 -- name: CreateEmailVerificationToken :one
 INSERT INTO email_verification_tokens (user_id, token, expires_at)

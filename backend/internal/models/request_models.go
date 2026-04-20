@@ -169,4 +169,8 @@ type ResetPasswordRequest struct {
 	Password string `json:"password" binding:"required,min=8"`
 }
 
+type VerifyEmailRequest struct {
+	Token string `json:"token" binding:"required"`
+}
+
 // Helper functions removed - GameDetailResource is now the single superset struct
