@@ -6,6 +6,11 @@ import Button from '@/components/ui/Button';
 
 const PASSWORD_RESET_ERROR_MESSAGE = 'There was an error processing your request. Please contact support@fcabl.com if this persists.';
 
+const formatPasswordResetError = (message?: string) => {
+  if (!message?.trim()) return PASSWORD_RESET_ERROR_MESSAGE;
+  return `There was an error processing your request: ${message}. Please contact support@fcabl.com if this persists.`;
+};
+
 const inputClass =
   'w-full px-3 py-2.5 rounded-lg text-sm text-white placeholder-white/25 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all duration-150';
 const inputStyle =
@@ -48,11 +53,7 @@ const PasswordReset: Component = () => {
       setPassword('');
       setConfirmPassword('');
     } catch (error) {
-      if (error instanceof ApiError && (error.status === 400 || error.status >= 500)) {
-        setErrorMessage(PASSWORD_RESET_ERROR_MESSAGE);
-      } else {
-        setErrorMessage(error instanceof ApiError ? error.message : PASSWORD_RESET_ERROR_MESSAGE);
-      }
+      setErrorMessage(error instanceof ApiError ? formatPasswordResetError(error.message) : PASSWORD_RESET_ERROR_MESSAGE);
     } finally {
       setIsSubmitting(false);
     }
