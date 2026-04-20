@@ -97,6 +97,7 @@ export interface User {
     role?: Role;
     teamId?: number | null;
     jerseyNumber?: number | null;
+    emailVerified?: boolean;
 }
 
 export interface LoginPayload {

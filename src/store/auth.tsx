@@ -5,7 +5,7 @@ import {
     useContext,
     type ParentProps,
 } from 'solid-js';
-import { login, register, logout, verifyToken } from '@/api/auth';
+import { login, register, logout, resendVerificationEmail, verifyToken } from '@/api/auth';
 import type { User, LoginPayload, RegisterPayload } from '@/types';
 
 interface AuthContextValue {
@@ -17,7 +17,10 @@ interface AuthContextValue {
     login: (payload: LoginPayload) => Promise<void>;
     register: (payload: RegisterPayload) => Promise<void>;
     logout: () => Promise<void>;
+    requestVerificationEmail: () => Promise<string>;
     updateUser: (updated: User) => void;
+    showEmailUnverifiedToast: () => boolean;
+    dismissEmailUnverifiedToast: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue>();
@@ -25,11 +28,19 @@ const AuthContext = createContext<AuthContextValue>();
 export function AuthProvider(props: ParentProps) {
     const [user, setUser] = createSignal<User | null>(null);
     const [isAuthLoading, setIsAuthLoading] = createSignal(true);
+    const [showEmailUnverifiedToast, setShowEmailUnverifiedToast] = createSignal(false);
+
+    const maybeShowUnverifiedToast = (u: User | null) => {
+        if (u && u.emailVerified === false) {
+            setShowEmailUnverifiedToast(true);
+        }
+    };
 
     onMount(async () => {
         try {
             const existing = await verifyToken();
             setUser(existing);
+            maybeShowUnverifiedToast(existing);
         } finally {
             setIsAuthLoading(false);
         }
@@ -41,6 +52,7 @@ export function AuthProvider(props: ParentProps) {
         try {
             const res = await login(payload);
             setUser(res.user);
+            maybeShowUnverifiedToast(res.user);
         } finally {
             setIsAuthLoading(false);
         }
@@ -52,6 +64,7 @@ export function AuthProvider(props: ParentProps) {
         try {
             const res = await register(payload);
             setUser(res.user);
+            maybeShowUnverifiedToast(res.user);
         } finally {
             setIsAuthLoading(false);
         }
@@ -68,11 +81,25 @@ export function AuthProvider(props: ParentProps) {
             setIsAuthLoading(false);
         }
         setUser(null);
+        setShowEmailUnverifiedToast(false);
     };
 
     const isUserProfileComplete = (user: User | null) => {
         if (!user) return true;
         return Boolean(user.firstName?.trim() && user.lastName?.trim() && user.phoneNumber?.trim() && user.teamId != null && user.email != null);
+    };
+
+    const handleRequestVerificationEmail = async () => {
+        const currentUser = user();
+
+        if (!currentUser?.email) {
+            throw new Error('Unable to resend verification email.');
+        }
+
+        return resendVerificationEmail({
+            userId: currentUser.id,
+            email: currentUser.email,
+        });
     };
 
     return (
@@ -86,7 +113,10 @@ export function AuthProvider(props: ParentProps) {
                 login: handleLogin,
                 register: handleRegister,
                 logout: handleLogout,
+                requestVerificationEmail: handleRequestVerificationEmail,
                 updateUser: setUser,
+                showEmailUnverifiedToast,
+                dismissEmailUnverifiedToast: () => setShowEmailUnverifiedToast(false),
             }}
         >
             {props.children}
