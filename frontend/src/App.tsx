@@ -9,6 +9,7 @@ import Teams from './pages/Teams';
 import TeamDetail from './pages/TeamDetail';
 import Profile from './pages/Profile';
 import Admin from './pages/Admin';
+import PasswordReset from './pages/PasswordReset';
 import VerifyEmail from './pages/VerifyEmail';
 import { AuthProvider, useAuth } from './store/auth';
 import CompleteProfileModal from './components/ui/CompleteProfileModal';
@@ -97,6 +98,7 @@ const App: Component = () => {
                 <Route path="/teams/:id" component={TeamDetail} />
                 <Route path="/profile" component={Profile} />
                 <Route path="/admin" component={Admin} />
+                <Route path="/password-reset" component={PasswordReset} />
                 <Route path="/verify-email" component={VerifyEmail} />
             </Router>
         </AuthProvider>
