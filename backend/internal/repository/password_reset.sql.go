@@ -88,6 +88,24 @@ func (q *Queries) GetPasswordResetToken(ctx context.Context, token string) (Pass
 	return i, err
 }
 
+const invalidatePasswordResetTokensByUserID = `-- name: InvalidatePasswordResetTokensByUserID :exec
+UPDATE password_reset_tokens
+SET used = TRUE
+WHERE user_id = $1
+AND used = FALSE
+`
+
+// InvalidatePasswordResetTokensByUserID
+//
+//	UPDATE password_reset_tokens
+//	SET used = TRUE
+//	WHERE user_id = $1
+//	AND used = FALSE
+func (q *Queries) InvalidatePasswordResetTokensByUserID(ctx context.Context, userID int64) error {
+	_, err := q.db.Exec(ctx, invalidatePasswordResetTokensByUserID, userID)
+	return err
+}
+
 const markPasswordResetTokenAsUsed = `-- name: MarkPasswordResetTokenAsUsed :exec
 UPDATE password_reset_tokens
 SET used = TRUE

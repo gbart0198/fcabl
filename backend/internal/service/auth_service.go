@@ -238,6 +238,10 @@ func (s *authService) RequestPasswordReset(ctx context.Context, email string) (s
 	if expiryMinutes < 1 {
 		expiryMinutes = 1
 	}
+	if err := s.passwordResetRepo.InvalidateTokensByUserID(ctx, user.ID); err != nil {
+		slog.Error("Failed to invalidate existing password reset tokens", "userID", user.ID, "error", err)
+		return "", errors.New("failed to process request")
+	}
 	if _, err := s.passwordResetRepo.CreateToken(ctx, user.ID, tokenHash, expiryMinutes); err != nil {
 		slog.Error("Failed to store password reset token", "userID", user.ID, "error", err)
 		return "", errors.New("failed to process request")
