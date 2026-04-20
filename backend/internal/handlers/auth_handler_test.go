@@ -12,6 +12,7 @@ import (
 
 	"github.com/gbart/fcabl-api/internal/config"
 	"github.com/gbart/fcabl-api/internal/models"
+	"github.com/gbart/fcabl-api/internal/service"
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
 )
@@ -73,7 +74,7 @@ func (m *mockAuthService) RequestPasswordReset(ctx context.Context, email string
 func (m *mockAuthService) ResetPassword(ctx context.Context, token string, newPassword string) error {
 	return m.resetPasswordErr
 }
-func (m *mockAuthService) GoogleLogin(ctx context.Context, googleID, email, firstName, lastName string) (models.AuthResponse, error) {
+func (m *mockAuthService) GoogleLogin(ctx context.Context, googleID, email, firstName, lastName string, emailVerified bool) (models.AuthResponse, error) {
 	return m.googleLoginResult, m.googleLoginErr
 }
 
@@ -87,6 +88,9 @@ type mockUserService struct {
 }
 
 func (m *mockUserService) ListUsers(ctx context.Context) ([]models.UserResponse, error) {
+	return nil, nil
+}
+func (m *mockUserService) ListUsersSimple(ctx context.Context) ([]models.UserResponse, error) {
 	return nil, nil
 }
 func (m *mockUserService) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
@@ -107,6 +111,28 @@ func (m *mockUserService) PartialUpdateUser(ctx context.Context, userID int64, u
 func (m *mockUserService) DeleteUser(ctx context.Context, userID int64) error { return nil }
 
 // ---------------------------------------------------------------------------
+// Mock: EmailVerificationService
+// ---------------------------------------------------------------------------
+
+type mockEmailVerificationService struct {
+	createAndSendErr error
+	resendErr        error
+	verifyEmailErr   error
+}
+
+func (m *mockEmailVerificationService) CreateAndSendVerification(ctx context.Context, userID int64, email, firstName string) error {
+	return m.createAndSendErr
+}
+
+func (m *mockEmailVerificationService) ResendVerification(ctx context.Context, userID int64, email, firstName string) error {
+	return m.resendErr
+}
+
+func (m *mockEmailVerificationService) VerifyEmail(ctx context.Context, token string) error {
+	return m.verifyEmailErr
+}
+
+// ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
@@ -119,11 +145,12 @@ func testConfig() *config.Config {
 		JWTExpirationMinutes:       15,
 		RefreshTokenExpirationDays: 7,
 		FrontendURL:                "http://localhost:5173",
+		SecureCookies:              true,
 	}
 }
 
 func setupRouter(authSvc *mockAuthService, userSvc *mockUserService) *gin.Engine {
-	h := NewAuthHandler(authSvc, userSvc, testConfig())
+	h := NewAuthHandler(authSvc, userSvc, &mockEmailVerificationService{}, testConfig())
 	r := gin.New()
 	auth := r.Group("/api/auth")
 	{
@@ -138,10 +165,46 @@ func setupRouter(authSvc *mockAuthService, userSvc *mockUserService) *gin.Engine
 	return r
 }
 
+func setupProtectedAuthRouter(authSvc *mockAuthService, userSvc *mockUserService, emailSvc *mockEmailVerificationService) *gin.Engine {
+	h := NewAuthHandler(authSvc, userSvc, emailSvc, testConfig())
+	r := gin.New()
+	auth := r.Group("/api/auth")
+	auth.Use(func(c *gin.Context) {
+		if userID := c.GetHeader("X-Test-User-ID"); userID != "" {
+			var parsed int64
+			for _, ch := range userID {
+				parsed = parsed*10 + int64(ch-'0')
+			}
+			c.Set("userID", parsed)
+		}
+		if role := c.GetHeader("X-Test-User-Role"); role != "" {
+			c.Set("userRole", role)
+		}
+		c.Next()
+	})
+	auth.POST("/resend-verification", h.ResendVerification)
+	return r
+}
+
 func postJSON(r *gin.Engine, path string, body any, cookies ...*http.Cookie) *httptest.ResponseRecorder {
 	b, _ := json.Marshal(body)
 	req := httptest.NewRequest(http.MethodPost, path, bytes.NewBuffer(b))
 	req.Header.Set("Content-Type", "application/json")
+	for _, c := range cookies {
+		req.AddCookie(c)
+	}
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	return w
+}
+
+func postJSONWithHeaders(r *gin.Engine, path string, body any, headers map[string]string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
+	b, _ := json.Marshal(body)
+	req := httptest.NewRequest(http.MethodPost, path, bytes.NewBuffer(b))
+	req.Header.Set("Content-Type", "application/json")
+	for key, value := range headers {
+		req.Header.Set(key, value)
+	}
 	for _, c := range cookies {
 		req.AddCookie(c)
 	}
@@ -736,6 +799,112 @@ func TestResetPasswordHandler_ServiceError_Returns500(t *testing.T) {
 
 	if w.Code != http.StatusInternalServerError {
 		t.Errorf("expected 500 (feature not implemented), got %d", w.Code)
+	}
+}
+
+func TestResendVerificationHandler_UserCanResendOwnVerification(t *testing.T) {
+	r := setupProtectedAuthRouter(&mockAuthService{}, &mockUserService{
+		getUserByIDResult: models.UserResponse{ID: 7, Email: "alice@example.com", FirstName: "Alice", EmailVerified: false},
+	}, &mockEmailVerificationService{})
+
+	w := postJSONWithHeaders(r, "/api/auth/resend-verification", map[string]any{
+		"userId": 7,
+		"email":  "alice@example.com",
+	}, map[string]string{
+		"X-Test-User-ID":   "7",
+		"X-Test-User-Role": "player",
+	})
+
+	if w.Code != http.StatusOK {
+		t.Errorf("expected 200, got %d — body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestResendVerificationHandler_AdminCanResendForAnotherUser(t *testing.T) {
+	r := setupProtectedAuthRouter(&mockAuthService{}, &mockUserService{
+		getUserByIDResult: models.UserResponse{ID: 9, Email: "bob@example.com", FirstName: "Bob", EmailVerified: false},
+	}, &mockEmailVerificationService{})
+
+	w := postJSONWithHeaders(r, "/api/auth/resend-verification", map[string]any{
+		"userId": 9,
+		"email":  "bob@example.com",
+	}, map[string]string{
+		"X-Test-User-ID":   "1",
+		"X-Test-User-Role": "admin",
+	})
+
+	if w.Code != http.StatusOK {
+		t.Errorf("expected 200, got %d — body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestResendVerificationHandler_NonAdminCannotResendForOtherUser(t *testing.T) {
+	r := setupProtectedAuthRouter(&mockAuthService{}, &mockUserService{}, &mockEmailVerificationService{})
+
+	w := postJSONWithHeaders(r, "/api/auth/resend-verification", map[string]any{
+		"userId": 9,
+		"email":  "bob@example.com",
+	}, map[string]string{
+		"X-Test-User-ID":   "7",
+		"X-Test-User-Role": "player",
+	})
+
+	if w.Code != http.StatusForbidden {
+		t.Errorf("expected 403, got %d — body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestResendVerificationHandler_EmailMismatchReturns403(t *testing.T) {
+	r := setupProtectedAuthRouter(&mockAuthService{}, &mockUserService{
+		getUserByIDResult: models.UserResponse{ID: 7, Email: "alice@example.com", FirstName: "Alice", EmailVerified: false},
+	}, &mockEmailVerificationService{})
+
+	w := postJSONWithHeaders(r, "/api/auth/resend-verification", map[string]any{
+		"userId": 7,
+		"email":  "other@example.com",
+	}, map[string]string{
+		"X-Test-User-ID":   "7",
+		"X-Test-User-Role": "player",
+	})
+
+	if w.Code != http.StatusForbidden {
+		t.Errorf("expected 403, got %d — body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestResendVerificationHandler_AlreadyVerifiedReturns409(t *testing.T) {
+	r := setupProtectedAuthRouter(&mockAuthService{}, &mockUserService{
+		getUserByIDResult: models.UserResponse{ID: 7, Email: "alice@example.com", FirstName: "Alice", EmailVerified: true},
+	}, &mockEmailVerificationService{})
+
+	w := postJSONWithHeaders(r, "/api/auth/resend-verification", map[string]any{
+		"userId": 7,
+		"email":  "alice@example.com",
+	}, map[string]string{
+		"X-Test-User-ID":   "7",
+		"X-Test-User-Role": "player",
+	})
+
+	if w.Code != http.StatusConflict {
+		t.Errorf("expected 409, got %d — body: %s", w.Code, w.Body.String())
+	}
+}
+
+func TestResendVerificationHandler_CooldownReturns429(t *testing.T) {
+	r := setupProtectedAuthRouter(&mockAuthService{}, &mockUserService{
+		getUserByIDResult: models.UserResponse{ID: 7, Email: "alice@example.com", FirstName: "Alice", EmailVerified: false},
+	}, &mockEmailVerificationService{resendErr: service.ErrVerificationResendTooSoon})
+
+	w := postJSONWithHeaders(r, "/api/auth/resend-verification", map[string]any{
+		"userId": 7,
+		"email":  "alice@example.com",
+	}, map[string]string{
+		"X-Test-User-ID":   "7",
+		"X-Test-User-Role": "player",
+	})
+
+	if w.Code != http.StatusTooManyRequests {
+		t.Errorf("expected 429, got %d — body: %s", w.Code, w.Body.String())
 	}
 }
 

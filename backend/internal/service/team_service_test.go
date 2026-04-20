@@ -14,7 +14,7 @@ type MockTeamRepo struct {
 	mockTeamResponses            []models.TeamResponse
 	mockTeamWithPlayersResponses []models.TeamResponse
 	mockTeamDetailedResponse     models.TeamResponse
-	createdTeamID                int64
+	createdTeam                  models.TeamResponse
 	mockErr                      error
 
 	lastTeamID              int64
@@ -63,9 +63,9 @@ func (m *MockTeamRepo) GetTeamWithPlayers(ctx context.Context, teamID int64) (mo
 	}, nil
 }
 
-func (m *MockTeamRepo) CreateTeam(ctx context.Context, team models.CreateTeamRequest) (int64, error) {
+func (m *MockTeamRepo) CreateTeam(ctx context.Context, team models.CreateTeamRequest) (models.TeamResponse, error) {
 	m.lastCreateReq = &team
-	return m.createdTeamID, m.mockErr
+	return m.createdTeam, m.mockErr
 }
 
 func (m *MockTeamRepo) UpdateTeam(ctx context.Context, teamID int64, team models.UpdateTeamRequest) error {
@@ -265,7 +265,7 @@ func TestGetTeam_Error(t *testing.T) {
 // CreateTeam Tests
 
 func TestCreateTeam_Success(t *testing.T) {
-	mockRepo := &MockTeamRepo{createdTeamID: 42}
+	mockRepo := &MockTeamRepo{createdTeam: models.TeamResponse{ID: 42, Name: "New Team"}}
 	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
 	ctx := context.Background()
 
@@ -273,13 +273,13 @@ func TestCreateTeam_Success(t *testing.T) {
 		Name: "New Team",
 	}
 
-	teamID, err := svc.CreateTeam(ctx, req)
+	team, err := svc.CreateTeam(ctx, req)
 
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
 	}
-	if teamID != 42 {
-		t.Errorf("expected team ID 42, got %d", teamID)
+	if team.ID != 42 {
+		t.Errorf("expected team ID 42, got %d", team.ID)
 	}
 	if mockRepo.lastCreateReq == nil {
 		t.Error("expected lastCreateReq to be set")
@@ -299,13 +299,13 @@ func TestCreateTeam_Error(t *testing.T) {
 		Name: "Duplicate",
 	}
 
-	teamID, err := svc.CreateTeam(ctx, req)
+	team, err := svc.CreateTeam(ctx, req)
 
 	if err != expectedErr {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
 	}
-	if teamID != 0 {
-		t.Errorf("expected team ID 0 on error, got %d", teamID)
+	if team.ID != 0 {
+		t.Errorf("expected empty team on error, got %+v", team)
 	}
 }
 

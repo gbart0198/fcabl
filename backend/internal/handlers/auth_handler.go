@@ -22,16 +22,18 @@ import (
 )
 
 type AuthHandler struct {
-	authService service.AuthService
-	userService service.UserService
-	config      *config.Config
+	authService              service.AuthService
+	userService              service.UserService
+	emailVerificationService service.EmailVerificationService
+	config                   *config.Config
 }
 
-func NewAuthHandler(authService service.AuthService, userService service.UserService, cfg *config.Config) *AuthHandler {
+func NewAuthHandler(authService service.AuthService, userService service.UserService, emailVerificationService service.EmailVerificationService, cfg *config.Config) *AuthHandler {
 	return &AuthHandler{
-		authService: authService,
-		userService: userService,
-		config:      cfg,
+		authService:              authService,
+		userService:              userService,
+		emailVerificationService: emailVerificationService,
+		config:                   cfg,
 	}
 }
 
@@ -65,6 +67,19 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 	setRefreshTokenCookie(c, refreshToken, h.config.RefreshTokenExpirationDays, h.config.SecureCookies)
+
+	// Send verification email asynchronously so it does not delay the response.
+	go func() {
+		if err := h.emailVerificationService.CreateAndSendVerification(
+			context.Background(),
+			authResponse.User.ID,
+			authResponse.User.Email,
+			authResponse.User.FirstName,
+		); err != nil {
+			slog.Error("Failed to send verification email after registration",
+				"userID", authResponse.User.ID, "error", err)
+		}
+	}()
 
 	c.JSON(http.StatusOK, gin.H{
 		"data": gin.H{
@@ -198,6 +213,96 @@ func (h *AuthHandler) ResetPassword(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Password reset successfully"}})
 }
 
+// VerifyEmail handles POST /api/auth/verify-email.
+// It is intentionally unauthenticated — the user may not have an active session
+// when they click the link in the email.
+func (h *AuthHandler) VerifyEmail(c *gin.Context) {
+	var req models.VerifyEmailRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "token is required"})
+		return
+	}
+
+	if err := h.emailVerificationService.VerifyEmail(c.Request.Context(), req.Token); err != nil {
+		slog.Warn("Email verification failed", "error", err)
+		status := http.StatusBadRequest
+		c.JSON(status, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Email verified successfully"}})
+}
+
+func (h *AuthHandler) ResendVerification(c *gin.Context) {
+	var req models.ResendVerificationRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid resend verification request"})
+		return
+	}
+
+	callerIDVal, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
+		return
+	}
+
+	callerID, ok := callerIDVal.(int64)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user ID in token"})
+		return
+	}
+
+	roleVal, exists := c.Get("userRole")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
+		return
+	}
+
+	role, ok := roleVal.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user role in token"})
+		return
+	}
+
+	if role != "admin" && callerID != req.UserID {
+		c.JSON(http.StatusForbidden, gin.H{"error": "User access required"})
+		return
+	}
+
+	user, err := h.userService.GetUserByID(c.Request.Context(), req.UserID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+		} else {
+			slog.Error("Failed to fetch user for resend verification", "userID", req.UserID, "error", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to resend verification email"})
+		}
+		return
+	}
+
+	if user.Email != req.Email {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Email does not match authenticated user"})
+		return
+	}
+
+	if user.EmailVerified {
+		c.JSON(http.StatusConflict, gin.H{"error": "Email is already verified"})
+		return
+	}
+
+	if err := h.emailVerificationService.ResendVerification(c.Request.Context(), user.ID, user.Email, user.FirstName); err != nil {
+		if errors.Is(err, service.ErrVerificationResendTooSoon) {
+			c.JSON(http.StatusTooManyRequests, gin.H{"error": err.Error()})
+			return
+		}
+		slog.Error("Failed to resend verification email", "userID", user.ID, "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to resend verification email"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Verification email sent"}})
+}
+
 func (h *AuthHandler) RefreshAccessToken(c *gin.Context) {
 	refreshToken, err := c.Cookie("refresh_token")
 	if err != nil {
@@ -307,10 +412,11 @@ func (h *AuthHandler) GoogleOAuthRedirect(c *gin.Context) {
 
 // googleUserInfo is the subset of data we need from the Google userinfo API.
 type googleUserInfo struct {
-	Sub        string `json:"sub"`
-	Email      string `json:"email"`
-	GivenName  string `json:"given_name"`
-	FamilyName string `json:"family_name"`
+	Sub           string `json:"sub"`
+	Email         string `json:"email"`
+	GivenName     string `json:"given_name"`
+	FamilyName    string `json:"family_name"`
+	EmailVerified bool   `json:"email_verified"`
 }
 
 // GoogleOAuthCallback handles the callback from Google after user consent.
@@ -368,7 +474,7 @@ func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
 		return
 	}
 
-	authResponse, err := h.authService.GoogleLogin(c.Request.Context(), info.Sub, info.Email, info.GivenName, info.FamilyName)
+	authResponse, err := h.authService.GoogleLogin(c.Request.Context(), info.Sub, info.Email, info.GivenName, info.FamilyName, info.EmailVerified)
 	if err != nil {
 		slog.Error("GoogleLogin service error", "error", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "authentication failed"})
@@ -390,6 +496,7 @@ func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
 		return
 	}
 	setRefreshTokenCookie(c, refreshToken, h.config.RefreshTokenExpirationDays, h.config.SecureCookies)
+
 	c.Redirect(http.StatusFound, h.config.FrontendURL)
 }
 
