@@ -1,7 +1,9 @@
-import { createSignal, Show } from 'solid-js';import Modal from './Modal';
+import { createSignal, Show } from 'solid-js';
+import Modal from './Modal';
 import Button from './Button';
 import PhoneInput from './PhoneInput';
 import { useAuth } from '@/store/auth';
+import { requestPasswordReset } from '@/api/auth';
 import { ApiError } from '@/api/client';
 
 interface AuthModalProps {
@@ -10,6 +12,9 @@ interface AuthModalProps {
 }
 
 type Tab = 'login' | 'register';
+
+const PASSWORD_RESET_SUCCESS_MESSAGE = 'If there is an associated account with the provided email, a link will be sent.';
+const PASSWORD_RESET_ERROR_MESSAGE = 'There was an error processing your request. Please contact support@fcabl.com if this persists.';
 
 const inputClass =
   'w-full px-3 py-2.5 rounded-lg text-sm text-white placeholder-white/25 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all duration-150';
@@ -21,6 +26,9 @@ export default function AuthModal(props: AuthModalProps) {
   const auth = useAuth();
   const [tab, setTab] = createSignal<Tab>('login');
   const [error, setError] = createSignal('');
+  const [message, setMessage] = createSignal('');
+  const [isForgotPassword, setIsForgotPassword] = createSignal(false);
+  const [isRequestingPasswordReset, setIsRequestingPasswordReset] = createSignal(false);
 
   const [loginEmail, setLoginEmail] = createSignal('');
   const [loginPassword, setLoginPassword] = createSignal('');
@@ -35,11 +43,28 @@ export default function AuthModal(props: AuthModalProps) {
   const switchTab = (t: Tab) => {
     setTab(t);
     setError('');
+    setMessage('');
+    setIsForgotPassword(false);
+  };
+
+  const resetFeedback = () => {
+    setError('');
+    setMessage('');
+  };
+
+  const openForgotPassword = () => {
+    resetFeedback();
+    setIsForgotPassword(true);
+  };
+
+  const closeForgotPassword = () => {
+    resetFeedback();
+    setIsForgotPassword(false);
   };
 
   const handleLogin = async (e: Event) => {
     e.preventDefault();
-    setError('');
+    resetFeedback();
     try {
       await auth.login({ email: loginEmail(), password: loginPassword() });
       props.onClose();
@@ -50,7 +75,7 @@ export default function AuthModal(props: AuthModalProps) {
 
   const handleRegister = async (e: Event) => {
     e.preventDefault();
-    setError('');
+    resetFeedback();
     if (!regPhoneValid()) {
       setError('Please enter a valid phone number.');
       return;
@@ -66,6 +91,28 @@ export default function AuthModal(props: AuthModalProps) {
       props.onClose();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Registration failed. Please try again.');
+    }
+  };
+
+  const handleForgotPassword = async (e: Event) => {
+    e.preventDefault();
+
+    if (isRequestingPasswordReset()) return;
+
+    resetFeedback();
+    setIsRequestingPasswordReset(true);
+
+    try {
+      await requestPasswordReset({ email: loginEmail().trim() });
+      setMessage(PASSWORD_RESET_SUCCESS_MESSAGE);
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 400 || err.status >= 500)) {
+        setError(PASSWORD_RESET_ERROR_MESSAGE);
+      } else {
+        setError(err instanceof ApiError ? err.message : PASSWORD_RESET_ERROR_MESSAGE);
+      }
+    } finally {
+      setIsRequestingPasswordReset(false);
     }
   };
 
@@ -145,29 +192,31 @@ export default function AuthModal(props: AuthModalProps) {
         </button>
       </div>
 
-      {/* Google Sign-In */}
-      <button
-        type="button"
-        onClick={handleGoogleSignIn}
-        style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.6rem 1rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; font-size: 0.85rem; font-weight: 600; color: rgba(255,255,255,0.75); transition: all 0.2s; margin-bottom: 1rem;"
-        onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.10)')}
-        onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.06)')}
-      >
-        <svg style="width: 1.1rem; height: 1.1rem; flex-shrink: 0;" viewBox="0 0 24 24">
-          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05" />
-          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-        </svg>
-        Sign in with Google
-      </button>
+      <Show when={!isForgotPassword()}>
+        {/* Google Sign-In */}
+        <button
+          type="button"
+          onClick={handleGoogleSignIn}
+          style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.6rem 1rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; font-size: 0.85rem; font-weight: 600; color: rgba(255,255,255,0.75); transition: all 0.2s; margin-bottom: 1rem;"
+          onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.10)')}
+          onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.06)')}
+        >
+          <svg style="width: 1.1rem; height: 1.1rem; flex-shrink: 0;" viewBox="0 0 24 24">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05" />
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+          </svg>
+          Sign in with Google
+        </button>
 
-      {/* Divider */}
-      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
-        <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.08);" />
-        <span style="font-size: 0.7rem; color: rgba(255,255,255,0.25); text-transform: uppercase; letter-spacing: 0.06em;">or</span>
-        <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.08);" />
-      </div>
+        {/* Divider */}
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+          <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.08);" />
+          <span style="font-size: 0.7rem; color: rgba(255,255,255,0.25); text-transform: uppercase; letter-spacing: 0.06em;">or</span>
+          <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.08);" />
+        </div>
+      </Show>
 
       {/* Error banner */}
       <Show when={error()}>
@@ -181,37 +230,86 @@ export default function AuthModal(props: AuthModalProps) {
         </div>
       </Show>
 
+      <Show when={message()}>
+        <div style="background: rgba(34,197,94,0.10); border: 1px solid rgba(34,197,94,0.25); border-radius: 8px; padding: 0.6rem 0.85rem; font-size: 0.82rem; color: #bbf7d0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem; line-height: 1.5;">
+          <svg style="width: 0.9rem; height: 0.9rem; flex-shrink: 0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          {message()}
+        </div>
+      </Show>
+
       {/* Login form */}
       <Show when={tab() === 'login'}>
-        <form onSubmit={handleLogin} class="space-y-4">
-          <div>
-            <label style={labelStyle}>Email</label>
-            <input
-              type="email"
-              class={inputClass}
-              style={inputStyle}
-              value={loginEmail()}
-              onInput={(e) => setLoginEmail(e.currentTarget.value)}
-              required
-              autocomplete="email"
-            />
-          </div>
-          <div>
-            <label style={labelStyle}>Password</label>
-            <input
-              type="password"
-              class={inputClass}
-              style={inputStyle}
-              value={loginPassword()}
-              onInput={(e) => setLoginPassword(e.currentTarget.value)}
-              required
-              autocomplete="current-password"
-            />
-          </div>
-          <Button type="submit" variant="primary" class="w-full">
-            Sign In
-          </Button>
-        </form>
+        <Show
+          when={!isForgotPassword()}
+          fallback={
+            <form onSubmit={handleForgotPassword} class="space-y-4">
+              <p style="font-size: 0.82rem; line-height: 1.5; color: rgba(255,255,255,0.55); margin-bottom: 0.15rem;">
+                Enter your email and we will send a reset link if an account exists.
+              </p>
+              <div>
+                <label style={labelStyle}>Email</label>
+                <input
+                  type="email"
+                  class={inputClass}
+                  style={inputStyle}
+                  value={loginEmail()}
+                  onInput={(e) => setLoginEmail(e.currentTarget.value)}
+                  required
+                  autocomplete="email"
+                />
+              </div>
+              <Button type="submit" variant="primary" class="w-full" disabled={isRequestingPasswordReset()}>
+                {isRequestingPasswordReset() ? 'Sending...' : 'Send Reset Link'}
+              </Button>
+              <button
+                type="button"
+                onClick={closeForgotPassword}
+                style="width: 100%; background: transparent; border: none; padding: 0; font-size: 0.82rem; font-weight: 600; color: rgba(255,255,255,0.55); text-decoration: underline; cursor: pointer;"
+              >
+                Back to Login
+              </button>
+            </form>
+          }
+        >
+          <form onSubmit={handleLogin} class="space-y-4">
+            <div>
+              <label style={labelStyle}>Email</label>
+              <input
+                type="email"
+                class={inputClass}
+                style={inputStyle}
+                value={loginEmail()}
+                onInput={(e) => setLoginEmail(e.currentTarget.value)}
+                required
+                autocomplete="email"
+              />
+            </div>
+            <div>
+              <label style={labelStyle}>Password</label>
+              <input
+                type="password"
+                class={inputClass}
+                style={inputStyle}
+                value={loginPassword()}
+                onInput={(e) => setLoginPassword(e.currentTarget.value)}
+                required
+                autocomplete="current-password"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={openForgotPassword}
+              style="background: transparent; border: none; padding: 0; margin-top: -0.25rem; font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.55); text-decoration: underline; cursor: pointer;"
+            >
+              Forgot Password?
+            </button>
+            <Button type="submit" variant="primary" class="w-full">
+              Sign In
+            </Button>
+          </form>
+        </Show>
       </Show>
 
       {/* Register form */}

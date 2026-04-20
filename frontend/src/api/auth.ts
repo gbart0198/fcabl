@@ -28,6 +28,15 @@ interface ResendVerificationPayload {
     email: string;
 }
 
+interface PasswordResetRequestPayload {
+    email: string;
+}
+
+interface PasswordResetConfirmPayload {
+    token: string;
+    password: string;
+}
+
 export interface AuthResponse {
     user: User;
 }
@@ -94,4 +103,18 @@ export async function resendVerificationEmail(payload: ResendVerificationPayload
         body: JSON.stringify(payload),
     });
     return res.data.message;
+}
+
+export function requestPasswordReset(payload: PasswordResetRequestPayload): Promise<void> {
+    return apiClient<void>('/auth/password-reset/request', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+    });
+}
+
+export function confirmPasswordReset(payload: PasswordResetConfirmPayload): Promise<void> {
+    return apiClient<void>('/auth/password-reset/confirm', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+    });
 }
