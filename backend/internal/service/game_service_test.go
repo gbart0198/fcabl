@@ -69,6 +69,14 @@ func (m *MockGameRepo) DeleteGame(ctx context.Context, gameID int64) error {
 	return m.mockErr
 }
 
+func (m *MockGameRepo) BackupGames(ctx context.Context) error {
+	return m.mockErr
+}
+
+func (m *MockGameRepo) DeleteAllGames(ctx context.Context) error {
+	return m.mockErr
+}
+
 func createMockGameResponse(id int64) models.GameResponse {
 	homeName := "Team A"
 	awayName := "Team B"

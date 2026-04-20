@@ -83,6 +83,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	// --------------------------------------------------------------------------------------------
 	protected := r.Group("/api")
 	protected.Use(middleware.AuthMiddleware(jwtService))
+	protected.POST("/auth/resend-verification", authH.ResendVerification)
 
 	authorizedUserGroup := protected.Group("/user")
 	authorizedUserGroup.Use(middleware.UserMiddleware())

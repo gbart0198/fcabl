@@ -233,6 +233,76 @@ func (h *AuthHandler) VerifyEmail(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Email verified successfully"}})
 }
 
+func (h *AuthHandler) ResendVerification(c *gin.Context) {
+	var req models.ResendVerificationRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid resend verification request"})
+		return
+	}
+
+	callerIDVal, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
+		return
+	}
+
+	callerID, ok := callerIDVal.(int64)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user ID in token"})
+		return
+	}
+
+	roleVal, exists := c.Get("userRole")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
+		return
+	}
+
+	role, ok := roleVal.(string)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user role in token"})
+		return
+	}
+
+	if role != "admin" && callerID != req.UserID {
+		c.JSON(http.StatusForbidden, gin.H{"error": "User access required"})
+		return
+	}
+
+	user, err := h.userService.GetUserByID(c.Request.Context(), req.UserID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+		} else {
+			slog.Error("Failed to fetch user for resend verification", "userID", req.UserID, "error", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to resend verification email"})
+		}
+		return
+	}
+
+	if user.Email != req.Email {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Email does not match authenticated user"})
+		return
+	}
+
+	if user.EmailVerified {
+		c.JSON(http.StatusConflict, gin.H{"error": "Email is already verified"})
+		return
+	}
+
+	if err := h.emailVerificationService.ResendVerification(c.Request.Context(), user.ID, user.Email, user.FirstName); err != nil {
+		if errors.Is(err, service.ErrVerificationResendTooSoon) {
+			c.JSON(http.StatusTooManyRequests, gin.H{"error": err.Error()})
+			return
+		}
+		slog.Error("Failed to resend verification email", "userID", user.ID, "error", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to resend verification email"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Verification email sent"}})
+}
+
 func (h *AuthHandler) RefreshAccessToken(c *gin.Context) {
 	refreshToken, err := c.Cookie("refresh_token")
 	if err != nil {

@@ -13,10 +13,14 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+var ErrVerificationResendTooSoon = errors.New("verification email was sent recently; please wait 60 seconds")
+
 type EmailVerificationService interface {
 	// CreateAndSendVerification generates a token, persists it, and fires the
 	// verification email. Intended to be called in a goroutine after registration.
 	CreateAndSendVerification(ctx context.Context, userID int64, email, firstName string) error
+	// ResendVerification rotates the active token after enforcing a short cooldown.
+	ResendVerification(ctx context.Context, userID int64, email, firstName string) error
 	// VerifyEmail validates the token, marks the user as verified, and
 	// invalidates the token so it cannot be reused.
 	VerifyEmail(ctx context.Context, token string) error
@@ -51,6 +55,29 @@ func generateVerificationToken() (string, error) {
 }
 
 func (s *emailVerificationService) CreateAndSendVerification(ctx context.Context, userID int64, email, firstName string) error {
+	return s.createAndSendVerification(ctx, userID, email, firstName)
+}
+
+func (s *emailVerificationService) ResendVerification(ctx context.Context, userID int64, email, firstName string) error {
+	latestToken, err := s.repo.GetLatestTokenByUserID(ctx, userID)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		slog.Error("Failed to get latest verification token", "userID", userID, "error", err)
+		return err
+	}
+
+	if err == nil && time.Since(latestToken.CreatedAt) < time.Minute {
+		return ErrVerificationResendTooSoon
+	}
+
+	if err := s.repo.InvalidateTokensByUserID(ctx, userID); err != nil {
+		slog.Error("Failed to invalidate old verification tokens", "userID", userID, "error", err)
+		return err
+	}
+
+	return s.createAndSendVerification(ctx, userID, email, firstName)
+}
+
+func (s *emailVerificationService) createAndSendVerification(ctx context.Context, userID int64, email, firstName string) error {
 	token, err := generateVerificationToken()
 	if err != nil {
 		slog.Error("Failed to generate email verification token", "userID", userID, "error", err)
