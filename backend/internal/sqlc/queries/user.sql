@@ -60,8 +60,8 @@ SELECT id, email, phone_number, first_name, last_name, role, created_at, updated
 FROM users WHERE google_id = $1;
 
 -- name: CreateOAuthUser :one
-INSERT INTO users (email, first_name, last_name, role, google_id)
-VALUES ($1, $2, $3, 'player', $4)
+INSERT INTO users (email, first_name, last_name, role, google_id, email_verified)
+VALUES ($1, $2, $3, 'player', $4, $5)
 RETURNING id, email, phone_number, first_name, last_name, role, created_at, updated_at, google_id, email_verified;
 
 -- name: SetGoogleID :exec

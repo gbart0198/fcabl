@@ -36,26 +36,34 @@ func (q *Queries) CreateEmailVerificationToken(ctx context.Context, arg CreateEm
 }
 
 const getEmailVerificationToken = `-- name: GetEmailVerificationToken :one
-SELECT token, user_id, expires_at
+SELECT token, user_id, expires_at, valid
 FROM email_verification_tokens
 WHERE token = $1
+AND valid = TRUE
 `
 
 type GetEmailVerificationTokenRow struct {
 	Token     string           `json:"token"`
 	UserID    int64            `json:"userId"`
 	ExpiresAt pgtype.Timestamp `json:"expiresAt"`
+	Valid     bool             `json:"valid"`
 }
 
 // GetEmailVerificationToken
 //
-//	SELECT token, user_id, expires_at
+//	SELECT token, user_id, expires_at, valid
 //	FROM email_verification_tokens
 //	WHERE token = $1
+//	AND valid = TRUE
 func (q *Queries) GetEmailVerificationToken(ctx context.Context, token string) (GetEmailVerificationTokenRow, error) {
 	row := q.db.QueryRow(ctx, getEmailVerificationToken, token)
 	var i GetEmailVerificationTokenRow
-	err := row.Scan(&i.Token, &i.UserID, &i.ExpiresAt)
+	err := row.Scan(
+		&i.Token,
+		&i.UserID,
+		&i.ExpiresAt,
+		&i.Valid,
+	)
 	return i, err
 }
 

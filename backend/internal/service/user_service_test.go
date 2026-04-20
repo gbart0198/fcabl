@@ -23,6 +23,10 @@ func (m *MockUserRepo) ListUsers(ctx context.Context) ([]models.UserResponse, er
 	return m.mockUserResponses, m.mockErr
 }
 
+func (m *MockUserRepo) ListUsersSimple(ctx context.Context) ([]models.UserResponse, error) {
+	return m.mockUserResponses, m.mockErr
+}
+
 func (m *MockUserRepo) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
 	if m.mockErr != nil {
 		return models.UserResponse{}, m.mockErr

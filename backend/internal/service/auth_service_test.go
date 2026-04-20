@@ -819,6 +819,9 @@ type mockUserRepoWithCallControl struct {
 func (m *mockUserRepoWithCallControl) ListUsers(ctx context.Context) ([]models.UserResponse, error) {
 	return nil, nil
 }
+func (m *mockUserRepoWithCallControl) ListUsersSimple(ctx context.Context) ([]models.UserResponse, error) {
+	return nil, nil
+}
 func (m *mockUserRepoWithCallControl) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
 	return m.getUserByIDResult, m.getUserByIDErr
 }
