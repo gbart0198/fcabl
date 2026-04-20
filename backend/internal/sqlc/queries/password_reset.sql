@@ -1,6 +1,10 @@
 -- name: CreatePasswordResetToken :one
 INSERT INTO password_reset_tokens (user_id, token, expires_at)
-VALUES ($1, $2, $3)
+VALUES (
+    sqlc.arg('user_id'),
+    sqlc.arg('token'),
+    NOW() + make_interval(mins => sqlc.arg('expiry_minutes')::int)
+)
 RETURNING id, token, expires_at;
 
 -- name: GetPasswordResetToken :one

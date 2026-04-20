@@ -160,7 +160,7 @@ func setupRouter(authSvc *mockAuthService, userSvc *mockUserService) *gin.Engine
 		auth.GET("/verify", h.VerifyToken)
 		auth.POST("/refresh", h.RefreshAccessToken)
 		auth.POST("/password-reset/request", h.RequestPasswordReset)
-		auth.POST("/password-reset", h.ResetPassword)
+		auth.POST("/password-reset/confirm", h.ResetPassword)
 	}
 	return r
 }
@@ -757,7 +757,7 @@ func TestRequestPasswordResetHandler_InvalidBody_Returns400(t *testing.T) {
 	}
 }
 
-func TestRequestPasswordResetHandler_ValidEmail_Returns200WithToken(t *testing.T) {
+func TestRequestPasswordResetHandler_ValidEmail_Returns200WithoutToken(t *testing.T) {
 	authSvc := &mockAuthService{requestPasswordResetResult: "reset-token-abc"}
 	r := setupRouter(authSvc, &mockUserService{})
 
@@ -768,17 +768,16 @@ func TestRequestPasswordResetHandler_ValidEmail_Returns200WithToken(t *testing.T
 	if w.Code != http.StatusOK {
 		t.Errorf("expected 200, got %d", w.Code)
 	}
-	// DEV behaviour: resetToken is included in response (known issue).
 	body := w.Body.String()
-	if !contains(body, "resetToken") {
-		t.Error("expected resetToken in response (dev-only exposure — should be removed in production)")
+	if contains(body, "resetToken") {
+		t.Error("did not expect reset token to be exposed in response")
 	}
 }
 
 func TestResetPasswordHandler_InvalidBody_Returns400(t *testing.T) {
 	r := setupRouter(&mockAuthService{}, &mockUserService{})
 
-	w := postJSON(r, "/api/auth/password-reset", map[string]string{
+	w := postJSON(r, "/api/auth/password-reset/confirm", map[string]string{
 		"token": "tok",
 		// missing password field
 	})
@@ -788,17 +787,48 @@ func TestResetPasswordHandler_InvalidBody_Returns400(t *testing.T) {
 	}
 }
 
-func TestResetPasswordHandler_ServiceError_Returns500(t *testing.T) {
-	authSvc := &mockAuthService{resetPasswordErr: errors.New("reset password not fully implemented")}
+func TestResetPasswordHandler_InvalidToken_Returns400(t *testing.T) {
+	authSvc := &mockAuthService{resetPasswordErr: service.BadRequestError{Err: service.ErrInvalidPasswordResetToken}}
 	r := setupRouter(authSvc, &mockUserService{})
 
-	w := postJSON(r, "/api/auth/password-reset", map[string]string{
+	w := postJSON(r, "/api/auth/password-reset/confirm", map[string]string{
+		"token":    "some-reset-token",
+		"password": "newpassword123",
+	})
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected 400 for invalid reset token, got %d", w.Code)
+	}
+}
+
+func TestResetPasswordHandler_WeakPassword_Returns400(t *testing.T) {
+	authSvc := &mockAuthService{resetPasswordErr: service.BadRequestError{Err: errors.New("password too weak")}}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/password-reset/confirm", map[string]string{
+		"token":    "some-reset-token",
+		"password": "newpassword123",
+	})
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected 400 for weak password, got %d", w.Code)
+	}
+	if !contains(w.Body.String(), "password too weak") {
+		t.Errorf("expected weak password error in response, got %s", w.Body.String())
+	}
+}
+
+func TestResetPasswordHandler_InternalError_Returns500(t *testing.T) {
+	authSvc := &mockAuthService{resetPasswordErr: errors.New("database failure")}
+	r := setupRouter(authSvc, &mockUserService{})
+
+	w := postJSON(r, "/api/auth/password-reset/confirm", map[string]string{
 		"token":    "some-reset-token",
 		"password": "newpassword123",
 	})
 
 	if w.Code != http.StatusInternalServerError {
-		t.Errorf("expected 500 (feature not implemented), got %d", w.Code)
+		t.Errorf("expected 500 for internal error, got %d", w.Code)
 	}
 }
 

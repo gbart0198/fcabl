@@ -13,14 +13,18 @@ import (
 
 const createPasswordResetToken = `-- name: CreatePasswordResetToken :one
 INSERT INTO password_reset_tokens (user_id, token, expires_at)
-VALUES ($1, $2, $3)
+VALUES (
+    $1,
+    $2,
+    NOW() + make_interval(mins => $3::int)
+)
 RETURNING id, token, expires_at
 `
 
 type CreatePasswordResetTokenParams struct {
-	UserID    int64            `json:"userId"`
-	Token     string           `json:"token"`
-	ExpiresAt pgtype.Timestamp `json:"expiresAt"`
+	UserID        int64  `json:"userId"`
+	Token         string `json:"token"`
+	ExpiryMinutes int32  `json:"expiryMinutes"`
 }
 
 type CreatePasswordResetTokenRow struct {
@@ -32,10 +36,14 @@ type CreatePasswordResetTokenRow struct {
 // CreatePasswordResetToken
 //
 //	INSERT INTO password_reset_tokens (user_id, token, expires_at)
-//	VALUES ($1, $2, $3)
+//	VALUES (
+//	    $1,
+//	    $2,
+//	    NOW() + make_interval(mins => $3::int)
+//	)
 //	RETURNING id, token, expires_at
 func (q *Queries) CreatePasswordResetToken(ctx context.Context, arg CreatePasswordResetTokenParams) (CreatePasswordResetTokenRow, error) {
-	row := q.db.QueryRow(ctx, createPasswordResetToken, arg.UserID, arg.Token, arg.ExpiresAt)
+	row := q.db.QueryRow(ctx, createPasswordResetToken, arg.UserID, arg.Token, arg.ExpiryMinutes)
 	var i CreatePasswordResetTokenRow
 	err := row.Scan(&i.ID, &i.Token, &i.ExpiresAt)
 	return i, err
