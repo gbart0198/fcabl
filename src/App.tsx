@@ -1,5 +1,6 @@
-import { Component, ParentProps, Show } from 'solid-js';
+import { Component, ParentProps, Show, createSignal } from 'solid-js';
 import { Router, Route } from '@solidjs/router';
+import { ApiError } from '@/api/client';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import Home from './pages/Home';
@@ -8,12 +9,38 @@ import Teams from './pages/Teams';
 import TeamDetail from './pages/TeamDetail';
 import Profile from './pages/Profile';
 import Admin from './pages/Admin';
+import VerifyEmail from './pages/VerifyEmail';
 import { AuthProvider, useAuth } from './store/auth';
 import CompleteProfileModal from './components/ui/CompleteProfileModal';
 import LoadingOverlay from './components/ui/LoadingOverlay';
+import Toast from './components/ui/Toast';
 
 const Layout: Component<ParentProps> = (props) => {
     const auth = useAuth();
+    const [isResendingVerification, setIsResendingVerification] = createSignal(false);
+    const [resendVerificationMessage, setResendVerificationMessage] = createSignal('');
+    const [resendVerificationError, setResendVerificationError] = createSignal('');
+
+    const handleResendVerification = async () => {
+        if (isResendingVerification()) return;
+
+        setIsResendingVerification(true);
+        setResendVerificationMessage('');
+        setResendVerificationError('');
+
+        try {
+            const message = await auth.requestVerificationEmail();
+            setResendVerificationMessage(message);
+        } catch (error) {
+            setResendVerificationError(
+                error instanceof ApiError
+                    ? error.message
+                    : 'Unable to resend verification email.',
+            );
+        } finally {
+            setIsResendingVerification(false);
+        }
+    };
 
     return (
         <div class="min-h-screen flex flex-col" style="background: linear-gradient(160deg, #0a1628 0%, #0d1b2e 40%, #0a1628 100%); color: #f1f5f9;">
@@ -27,6 +54,34 @@ const Layout: Component<ParentProps> = (props) => {
             </Show>
             <Show when={auth.isAuthLoading()}>
                 <LoadingOverlay />
+            </Show>
+            <Show when={auth.showEmailUnverifiedToast()}>
+                <Toast
+                    message={
+                        <span>
+                            Your email address is not verified.{' '}
+                            <button
+                                type="button"
+                                onClick={handleResendVerification}
+                                disabled={isResendingVerification()}
+                                style="background: transparent; border: none; padding: 0; color: #fef08a; text-decoration: underline; cursor: pointer; font: inherit;"
+                            >
+                                {isResendingVerification() ? 'Sending...' : 'Resend verification email'}
+                            </button>
+                            <Show when={!!resendVerificationMessage()}>
+                                <span style="display: block; margin-top: 0.35rem; color: #bbf7d0;">
+                                    {resendVerificationMessage()}
+                                </span>
+                            </Show>
+                            <Show when={!!resendVerificationError()}>
+                                <span style="display: block; margin-top: 0.35rem; color: #fca5a5;">
+                                    {resendVerificationError()}
+                                </span>
+                            </Show>
+                        </span>
+                    }
+                    onDismiss={auth.dismissEmailUnverifiedToast}
+                />
             </Show>
         </div>
     );
@@ -42,6 +97,7 @@ const App: Component = () => {
                 <Route path="/teams/:id" component={TeamDetail} />
                 <Route path="/profile" component={Profile} />
                 <Route path="/admin" component={Admin} />
+                <Route path="/verify-email" component={VerifyEmail} />
             </Router>
         </AuthProvider>
     );

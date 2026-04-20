@@ -68,6 +68,9 @@ const Profile: Component = () => {
     const [loading, setLoading] = createSignal(false);
     const [error, setError] = createSignal('');
     const [success, setSuccess] = createSignal(false);
+    const [isResendingVerification, setIsResendingVerification] = createSignal(false);
+    const [verificationMessage, setVerificationMessage] = createSignal('');
+    const [verificationError, setVerificationError] = createSignal('');
 
     const enterEdit = () => {
         setFirstName(u()?.firstName ?? '');
@@ -117,6 +120,23 @@ const Profile: Component = () => {
             setError(err instanceof ApiError ? err.message : 'Failed to save profile. Please try again.');
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleResendVerification = async () => {
+        if (isResendingVerification()) return;
+
+        setIsResendingVerification(true);
+        setVerificationMessage('');
+        setVerificationError('');
+
+        try {
+            const message = await auth.requestVerificationEmail();
+            setVerificationMessage(message);
+        } catch (err) {
+            setVerificationError(err instanceof ApiError ? err.message : 'Unable to resend verification email.');
+        } finally {
+            setIsResendingVerification(false);
         }
     };
 
@@ -417,6 +437,82 @@ const Profile: Component = () => {
           color: #fca5a5;
         }
 
+        .profile-banner-warning {
+          margin-top: 0.9rem;
+          background: rgba(212, 185, 63, 0.1);
+          border: 1px solid rgba(212, 185, 63, 0.24);
+          color: #fde68a;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 0.9rem;
+        }
+
+        .profile-banner-warning__body {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.5rem;
+          flex: 1;
+          min-width: 0;
+        }
+
+        .profile-banner-warning__copy {
+          display: flex;
+          flex-direction: column;
+          gap: 0.2rem;
+          min-width: 0;
+        }
+
+        .profile-banner-warning__title {
+          font-size: 0.8rem;
+          font-weight: 700;
+          letter-spacing: 0.03em;
+          text-transform: uppercase;
+        }
+
+        .profile-banner-warning__text {
+          color: rgba(253, 230, 138, 0.82);
+          line-height: 1.45;
+        }
+
+        .profile-banner-warning__feedback {
+          font-size: 0.76rem;
+          line-height: 1.35;
+        }
+
+        .profile-banner-warning__feedback.success {
+          color: #86efac;
+        }
+
+        .profile-banner-warning__feedback.error {
+          color: #fca5a5;
+        }
+
+        .profile-verify-btn {
+          flex-shrink: 0;
+          align-self: center;
+          background: rgba(212, 185, 63, 0.16);
+          border: 1px solid rgba(212, 185, 63, 0.3);
+          color: #fde68a;
+          border-radius: 999px;
+          padding: 0.45rem 0.8rem;
+          font-size: 0.72rem;
+          font-weight: 700;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+
+        .profile-verify-btn:hover:not(:disabled) {
+          background: rgba(212, 185, 63, 0.24);
+          border-color: rgba(212, 185, 63, 0.45);
+        }
+
+        .profile-verify-btn:disabled {
+          opacity: 0.55;
+          cursor: not-allowed;
+        }
+
         /* iti (phone input) dark overrides */
         .profile-page .iti {
           width: 100%;
@@ -495,6 +591,38 @@ const Profile: Component = () => {
                             </button>
                         </Show>
                     </div>
+
+                    <Show when={u()?.emailVerified === false}>
+                        <div class="profile-banner profile-banner-warning">
+                            <div class="profile-banner-warning__body">
+                                <IconMail />
+                                <div class="profile-banner-warning__copy">
+                                    <div class="profile-banner-warning__title">Email Not Verified</div>
+                                    <div class="profile-banner-warning__text">
+                                        Verify your email address to finish activating your account.
+                                    </div>
+                                    <Show when={!!verificationMessage()}>
+                                        <div class="profile-banner-warning__feedback success">
+                                            {verificationMessage()}
+                                        </div>
+                                    </Show>
+                                    <Show when={!!verificationError()}>
+                                        <div class="profile-banner-warning__feedback error">
+                                            {verificationError()}
+                                        </div>
+                                    </Show>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                class="profile-verify-btn"
+                                onClick={handleResendVerification}
+                                disabled={isResendingVerification()}
+                            >
+                                {isResendingVerification() ? 'Sending...' : 'Resend Email'}
+                            </button>
+                        </div>
+                    </Show>
 
                     {/* ── Success banner ──────────────────────────────────────────── */}
                     <Show when={success()}>
