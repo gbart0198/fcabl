@@ -129,18 +129,21 @@ func (m *MockAuthPasswordService) GenerateResetToken() (string, error) {
 }
 
 type MockPasswordResetRepo struct {
-	createTokenErr      error
-	getTokenResult      repository.PasswordResetTokenResult
-	getTokenErr         error
-	markTokenAsUsedErr  error
-	deleteExpiredErr    error
-	createTokenCalled   bool
-	getTokenCalled      bool
-	markTokenUsedCalled bool
-	lastUserID          int64
-	lastTokenHash       string
-	lastMarkedTokenHash string
-	lastExpiryMinutes   int32
+	createTokenErr         error
+	getTokenResult         repository.PasswordResetTokenResult
+	getTokenErr            error
+	markTokenAsUsedErr     error
+	invalidateByUserErr    error
+	deleteExpiredErr       error
+	createTokenCalled      bool
+	getTokenCalled         bool
+	markTokenUsedCalled    bool
+	invalidateByUserCalled bool
+	lastUserID             int64
+	lastTokenHash          string
+	lastMarkedTokenHash    string
+	lastExpiryMinutes      int32
+	lastInvalidatedUserID  int64
 }
 
 func (m *MockPasswordResetRepo) CreateToken(ctx context.Context, userID int64, tokenHash string, expiryMinutes int32) (int64, error) {
@@ -161,6 +164,12 @@ func (m *MockPasswordResetRepo) MarkTokenAsUsed(ctx context.Context, tokenHash s
 	m.markTokenUsedCalled = true
 	m.lastMarkedTokenHash = tokenHash
 	return m.markTokenAsUsedErr
+}
+
+func (m *MockPasswordResetRepo) InvalidateTokensByUserID(ctx context.Context, userID int64) error {
+	m.invalidateByUserCalled = true
+	m.lastInvalidatedUserID = userID
+	return m.invalidateByUserErr
 }
 
 func (m *MockPasswordResetRepo) DeleteExpiredTokens(ctx context.Context) error {
@@ -801,6 +810,12 @@ func TestRequestPasswordReset_Success(t *testing.T) {
 	if resetRepo.lastTokenHash != auth.ComputeDigest(resetToken) {
 		t.Fatal("expected stored reset token hash to match SHA-256 digest")
 	}
+	if !resetRepo.invalidateByUserCalled {
+		t.Fatal("expected existing reset tokens to be invalidated before creating a new one")
+	}
+	if resetRepo.lastInvalidatedUserID != 7 {
+		t.Fatalf("expected invalidation for user 7, got %d", resetRepo.lastInvalidatedUserID)
+	}
 	if resetRepo.lastExpiryMinutes != 60 {
 		t.Fatalf("expected 60-minute reset expiry, got %d", resetRepo.lastExpiryMinutes)
 	}
@@ -833,6 +848,9 @@ func TestRequestPasswordReset_UserNotFound_ReturnsSuccessWithoutSideEffects(t *t
 	if resetRepo.createTokenCalled {
 		t.Fatal("did not expect token persistence when email is missing")
 	}
+	if resetRepo.invalidateByUserCalled {
+		t.Fatal("did not expect invalidation when email is missing")
+	}
 	if emailSvc.sendCalled {
 		t.Fatal("did not expect email to be sent when email is missing")
 	}
@@ -849,6 +867,28 @@ func TestRequestPasswordReset_DBLookupFailure_ReturnsError(t *testing.T) {
 
 	if err == nil || err.Error() != "failed to process request" {
 		t.Fatalf("expected failed-to-process error, got %v", err)
+	}
+}
+
+func TestRequestPasswordReset_InvalidateExistingTokensFailure_ReturnsError(t *testing.T) {
+	user := makeUserResponse(7, "alice@example.com", "player")
+	user.FirstName = "Alice"
+	customRepo := &mockUserRepoWithCallControl{getByEmailResult: user}
+	resetRepo := &MockPasswordResetRepo{invalidateByUserErr: errors.New("update failed")}
+	pw := &MockAuthPasswordService{resetToken: strings.Repeat("a", 128)}
+	emailSvc := &mockAuthEmailSender{}
+
+	svc := newAuthSvcWithPasswordReset(customRepo, &MockRefreshTokenRepo{}, resetRepo, pw, &MockJWTService{}, emailSvc, "http://localhost:5173", 60)
+	_, err := svc.RequestPasswordReset(context.Background(), "alice@example.com")
+
+	if err == nil || err.Error() != "failed to process request" {
+		t.Fatalf("expected failed-to-process error, got %v", err)
+	}
+	if resetRepo.createTokenCalled {
+		t.Fatal("did not expect new reset token to be created when invalidation fails")
+	}
+	if emailSvc.sendCalled {
+		t.Fatal("did not expect email to be sent when invalidation fails")
 	}
 }
 

@@ -18,6 +18,7 @@ type PasswordResetRepository interface {
 	CreateToken(ctx context.Context, userID int64, tokenHash string, expiryMinutes int32) (int64, error)
 	GetToken(ctx context.Context, tokenHash string) (PasswordResetTokenResult, error)
 	MarkTokenAsUsed(ctx context.Context, tokenHash string) error
+	InvalidateTokensByUserID(ctx context.Context, userID int64) error
 	DeleteExpiredTokens(ctx context.Context) error
 }
 
@@ -59,6 +60,10 @@ func (r *passwordResetRepository) GetToken(ctx context.Context, tokenHash string
 
 func (r *passwordResetRepository) MarkTokenAsUsed(ctx context.Context, tokenHash string) error {
 	return r.queries.MarkPasswordResetTokenAsUsed(ctx, tokenHash)
+}
+
+func (r *passwordResetRepository) InvalidateTokensByUserID(ctx context.Context, userID int64) error {
+	return r.queries.InvalidatePasswordResetTokensByUserID(ctx, userID)
 }
 
 func (r *passwordResetRepository) DeleteExpiredTokens(ctx context.Context) error {

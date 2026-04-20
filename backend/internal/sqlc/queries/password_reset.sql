@@ -17,6 +17,12 @@ UPDATE password_reset_tokens
 SET used = TRUE
 WHERE token = $1;
 
+-- name: InvalidatePasswordResetTokensByUserID :exec
+UPDATE password_reset_tokens
+SET used = TRUE
+WHERE user_id = $1
+AND used = FALSE;
+
 -- name: DeleteExpiredPasswordResetTokens :exec
 DELETE FROM password_reset_tokens
 WHERE expires_at < NOW() OR used = TRUE;
