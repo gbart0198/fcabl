@@ -173,4 +173,9 @@ type VerifyEmailRequest struct {
 	Token string `json:"token" binding:"required"`
 }
 
+type ResendVerificationRequest struct {
+	UserID int64  `json:"userId" binding:"required,gt=0"`
+	Email  string `json:"email" binding:"required,email"`
+}
+
 // Helper functions removed - GameDetailResource is now the single superset struct

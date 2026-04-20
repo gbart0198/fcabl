@@ -67,6 +67,42 @@ func (q *Queries) GetEmailVerificationToken(ctx context.Context, token string) (
 	return i, err
 }
 
+const getLatestEmailVerificationTokenByUserID = `-- name: GetLatestEmailVerificationTokenByUserID :one
+SELECT token, user_id, expires_at, created_at, valid
+FROM email_verification_tokens
+WHERE user_id = $1
+ORDER BY created_at DESC, id DESC
+LIMIT 1
+`
+
+type GetLatestEmailVerificationTokenByUserIDRow struct {
+	Token     string           `json:"token"`
+	UserID    int64            `json:"userId"`
+	ExpiresAt pgtype.Timestamp `json:"expiresAt"`
+	CreatedAt pgtype.Timestamp `json:"createdAt"`
+	Valid     bool             `json:"valid"`
+}
+
+// GetLatestEmailVerificationTokenByUserID
+//
+//	SELECT token, user_id, expires_at, created_at, valid
+//	FROM email_verification_tokens
+//	WHERE user_id = $1
+//	ORDER BY created_at DESC, id DESC
+//	LIMIT 1
+func (q *Queries) GetLatestEmailVerificationTokenByUserID(ctx context.Context, userID int64) (GetLatestEmailVerificationTokenByUserIDRow, error) {
+	row := q.db.QueryRow(ctx, getLatestEmailVerificationTokenByUserID, userID)
+	var i GetLatestEmailVerificationTokenByUserIDRow
+	err := row.Scan(
+		&i.Token,
+		&i.UserID,
+		&i.ExpiresAt,
+		&i.CreatedAt,
+		&i.Valid,
+	)
+	return i, err
+}
+
 const invalidateEmailVerificationToken = `-- name: InvalidateEmailVerificationToken :exec
 UPDATE email_verification_tokens
 SET valid = FALSE
@@ -80,6 +116,24 @@ WHERE token = $1
 //	WHERE token = $1
 func (q *Queries) InvalidateEmailVerificationToken(ctx context.Context, token string) error {
 	_, err := q.db.Exec(ctx, invalidateEmailVerificationToken, token)
+	return err
+}
+
+const invalidateEmailVerificationTokensByUserID = `-- name: InvalidateEmailVerificationTokensByUserID :exec
+UPDATE email_verification_tokens
+SET valid = FALSE
+WHERE user_id = $1
+AND valid = TRUE
+`
+
+// InvalidateEmailVerificationTokensByUserID
+//
+//	UPDATE email_verification_tokens
+//	SET valid = FALSE
+//	WHERE user_id = $1
+//	AND valid = TRUE
+func (q *Queries) InvalidateEmailVerificationTokensByUserID(ctx context.Context, userID int64) error {
+	_, err := q.db.Exec(ctx, invalidateEmailVerificationTokensByUserID, userID)
 	return err
 }
 

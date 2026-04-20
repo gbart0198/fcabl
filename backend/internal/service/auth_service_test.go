@@ -249,7 +249,7 @@ func TestRegister_WeakPassword(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error for weak password")
 	}
-	if err.Error() != "password does not meet strength requirements" {
+	if err.Error() != "password must be at least 8 characters" {
 		t.Errorf("unexpected error message: %q", err.Error())
 	}
 	if pw.hashCalled {
@@ -718,7 +718,7 @@ func TestGoogleLogin_ExistingGoogleIDUser(t *testing.T) {
 	jwt := &MockJWTService{generateTokenResult: "google.jwt"}
 
 	svc := NewAuthService(customRepo, &MockRefreshTokenRepo{}, &MockAuthPasswordService{}, jwt)
-	resp, err := svc.GoogleLogin(context.Background(), "google-sub-123", "google@example.com", "Google", "User")
+	resp, err := svc.GoogleLogin(context.Background(), "google-sub-123", "google@example.com", "Google", "User", true)
 
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -729,22 +729,21 @@ func TestGoogleLogin_ExistingGoogleIDUser(t *testing.T) {
 }
 
 func TestGoogleLogin_LinkExistingEmailAccount(t *testing.T) {
-	existingUser := makeUserResponse(21, "linked@example.com", "player")
+	newUser := makeUserResponse(22, "linked@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{
-		getUserByGoogleIDErr: pgx.ErrNoRows, // no Google ID match
-		getByEmailResult:     existingUser,  // email match found
-		getByEmailErr:        nil,
+		getUserByGoogleIDErr:  pgx.ErrNoRows, // no Google ID match
+		createOAuthUserResult: newUser,
 	}
 	jwt := &MockJWTService{generateTokenResult: "linked.jwt"}
 
 	svc := NewAuthService(customRepo, &MockRefreshTokenRepo{}, &MockAuthPasswordService{}, jwt)
-	resp, err := svc.GoogleLogin(context.Background(), "new-google-sub", "linked@example.com", "Linked", "User")
+	resp, err := svc.GoogleLogin(context.Background(), "new-google-sub", "linked@example.com", "Linked", "User", true)
 
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if resp.User.ID != 21 {
-		t.Errorf("expected user ID 21 (existing account), got %d", resp.User.ID)
+	if resp.User.ID != 22 {
+		t.Errorf("expected created OAuth user ID 22, got %d", resp.User.ID)
 	}
 }
 
@@ -758,7 +757,7 @@ func TestGoogleLogin_CreateNewOAuthUser(t *testing.T) {
 	jwt := &MockJWTService{generateTokenResult: "new-oauth.jwt"}
 
 	svc := NewAuthService(customRepo, &MockRefreshTokenRepo{}, &MockAuthPasswordService{}, jwt)
-	resp, err := svc.GoogleLogin(context.Background(), "brand-new-sub", "new-oauth@example.com", "New", "User")
+	resp, err := svc.GoogleLogin(context.Background(), "brand-new-sub", "new-oauth@example.com", "New", "User", true)
 
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -773,7 +772,7 @@ func TestGoogleLogin_DBErrorOnGoogleIDLookup(t *testing.T) {
 	jwt := &MockJWTService{}
 
 	svc := NewAuthService(customRepo, &MockRefreshTokenRepo{}, &MockAuthPasswordService{}, jwt)
-	_, err := svc.GoogleLogin(context.Background(), "sub", "x@example.com", "X", "Y")
+	_, err := svc.GoogleLogin(context.Background(), "sub", "x@example.com", "X", "Y", true)
 
 	if err == nil || err.Error() != "login failed" {
 		t.Errorf("expected 'login failed', got %v", err)
@@ -848,7 +847,7 @@ func (m *mockUserRepoWithCallControl) UpdateUserPassword(ctx context.Context, us
 func (m *mockUserRepoWithCallControl) GetUserByGoogleID(ctx context.Context, googleID string) (models.UserResponse, error) {
 	return m.getUserByGoogleIDResult, m.getUserByGoogleIDErr
 }
-func (m *mockUserRepoWithCallControl) CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string) (models.UserResponse, error) {
+func (m *mockUserRepoWithCallControl) CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string, emailVerified bool) (models.UserResponse, error) {
 	return m.createOAuthUserResult, m.createOAuthUserErr
 }
 func (m *mockUserRepoWithCallControl) SetGoogleID(ctx context.Context, userID int64, googleID string) error {

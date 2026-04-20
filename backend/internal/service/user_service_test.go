@@ -86,7 +86,7 @@ func (m *MockUserRepo) GetUserByGoogleID(ctx context.Context, googleID string) (
 	return m.mockUserDetailedResponse, nil
 }
 
-func (m *MockUserRepo) CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string) (models.UserResponse, error) {
+func (m *MockUserRepo) CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string, emailVerified bool) (models.UserResponse, error) {
 	return m.createdUser, m.mockErr
 }
 
@@ -410,14 +410,14 @@ func TestUpdateUser_Error(t *testing.T) {
 }
 
 func TestPartialUpdateUser_Success(t *testing.T) {
-	email := "partial@gmail.com"
+	phoneNumber := "+15551234567"
 	mockRepo := &MockUserRepo{mockErr: nil}
 	mockPasswordService := &MockPasswordService{}
 	svc := NewUserService(mockRepo, mockPasswordService)
 	ctx := context.Background()
 
 	user := models.PartialUpdateUserRequest{
-		Email: &email,
+		PhoneNumber: &phoneNumber,
 	}
 
 	err := svc.PartialUpdateUser(ctx, 1, user)
@@ -427,8 +427,8 @@ func TestPartialUpdateUser_Success(t *testing.T) {
 	if mockRepo.lastPartialUpdateReq == nil {
 		t.Error("expected lastPartialUpdateReq to be set")
 	}
-	if mockRepo.lastPartialUpdateReq.Email == nil || *mockRepo.lastPartialUpdateReq.Email != email {
-		t.Errorf("expected email %s, got %v", email, mockRepo.lastPartialUpdateReq.Email)
+	if mockRepo.lastPartialUpdateReq.PhoneNumber == nil || *mockRepo.lastPartialUpdateReq.PhoneNumber != phoneNumber {
+		t.Errorf("expected phone number %s, got %v", phoneNumber, mockRepo.lastPartialUpdateReq.PhoneNumber)
 	}
 }
 
