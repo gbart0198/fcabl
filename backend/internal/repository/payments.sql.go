@@ -11,6 +11,53 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const createCompletedPaymentAndApplyFee = `-- name: CreateCompletedPaymentAndApplyFee :one
+WITH updated_user AS (
+    UPDATE users
+    SET fee_remainder = GREATEST(fee_remainder - $3, 0),
+        updated_at = NOW()
+    WHERE id = $1
+    RETURNING id
+)
+INSERT INTO payments (user_id, transaction_id, amount, status, payment_date)
+SELECT $1, $2, $3, 'completed', NOW()
+FROM updated_user
+RETURNING id, user_id, transaction_id, amount, status, payment_date
+`
+
+type CreateCompletedPaymentAndApplyFeeParams struct {
+	UserID        int64  `json:"userId"`
+	TransactionID string `json:"transactionId"`
+	Amount        int32  `json:"amount"`
+}
+
+// CreateCompletedPaymentAndApplyFee
+//
+//	WITH updated_user AS (
+//	    UPDATE users
+//	    SET fee_remainder = GREATEST(fee_remainder - $3, 0),
+//	        updated_at = NOW()
+//	    WHERE id = $1
+//	    RETURNING id
+//	)
+//	INSERT INTO payments (user_id, transaction_id, amount, status, payment_date)
+//	SELECT $1, $2, $3, 'completed', NOW()
+//	FROM updated_user
+//	RETURNING id, user_id, transaction_id, amount, status, payment_date
+func (q *Queries) CreateCompletedPaymentAndApplyFee(ctx context.Context, arg CreateCompletedPaymentAndApplyFeeParams) (Payment, error) {
+	row := q.db.QueryRow(ctx, createCompletedPaymentAndApplyFee, arg.UserID, arg.TransactionID, arg.Amount)
+	var i Payment
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.TransactionID,
+		&i.Amount,
+		&i.Status,
+		&i.PaymentDate,
+	)
+	return i, err
+}
+
 const createPayment = `-- name: CreatePayment :one
 INSERT INTO payments (user_id, transaction_id, amount, status, payment_date)
 VALUES ($1, $2, $3, $4, NOW())

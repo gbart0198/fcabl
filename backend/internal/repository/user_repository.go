@@ -230,6 +230,7 @@ func (u *GetUserByIdRow) toUserDetailedResponse() models.UserResponse {
 		UpdatedAt:     pgTimestampToTimePtr(u.UpdatedAt),
 		TeamID:        int8Ptr(u.TeamID),
 		JerseyNumber:  int4Ptr(u.JerseyNumber),
+		FeeRemainder:  &u.FeeRemainder,
 	}
 }
 
