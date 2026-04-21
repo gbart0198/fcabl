@@ -3,6 +3,19 @@ INSERT INTO payments (user_id, transaction_id, amount, status, payment_date)
 VALUES ($1, $2, $3, $4, NOW())
 RETURNING *;
 
+-- name: CreateCompletedPaymentAndApplyFee :one
+WITH updated_user AS (
+    UPDATE users
+    SET fee_remainder = GREATEST(fee_remainder - sqlc.arg('amount'), 0),
+        updated_at = NOW()
+    WHERE id = sqlc.arg('user_id')
+    RETURNING id
+)
+INSERT INTO payments (user_id, transaction_id, amount, status, payment_date)
+SELECT sqlc.arg('user_id'), sqlc.arg('transaction_id'), sqlc.arg('amount'), 'completed', NOW()
+FROM updated_user
+RETURNING *;
+
 -- name: GetPaymentById :one
 SELECT * FROM payments WHERE id = $1;
 

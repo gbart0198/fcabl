@@ -41,7 +41,7 @@ func (s *passwordService) VerifyPassword(hashedPassword, password string) error 
 
 // GenerateResetToken creates a secure random token for password resets
 func (s *passwordService) GenerateResetToken() (string, error) {
-	bytes := make([]byte, 32)
+	bytes := make([]byte, 64)
 	if _, err := rand.Read(bytes); err != nil {
 		return "", err
 	}

@@ -71,6 +71,13 @@ type PaymentResponse struct {
 	Email         *string   `json:"email,omitempty"`
 }
 
+type CheckoutSessionResponse struct {
+	CheckoutSessionID string `json:"checkoutSessionId"`
+	CheckoutURL       string `json:"checkoutUrl"`
+	Amount            int32  `json:"amount"`
+	Currency          string `json:"currency"`
+}
+
 type GameDetailResponse struct {
 	ID           int64   `json:"id"`
 	GameID       int64   `json:"gameId"`

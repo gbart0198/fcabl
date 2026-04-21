@@ -13,6 +13,7 @@ type PaymentRepository interface {
 	ListPaymentsByUser(ctx context.Context, userID int64) ([]models.PaymentResponse, error)
 	ListPaymentsByStatus(ctx context.Context, status string) ([]models.PaymentResponse, error)
 	CreatePayment(ctx context.Context, req models.CreatePaymentRequest) (models.PaymentResponse, error)
+	CreateCompletedPaymentAndApplyFee(ctx context.Context, req models.CreatePaymentRequest) (models.PaymentResponse, error)
 	UpdatePaymentStatus(ctx context.Context, id int64, status string) error
 	DeletePayment(ctx context.Context, id int64) error
 }
@@ -85,6 +86,19 @@ func (r *paymentRepository) CreatePayment(ctx context.Context, req models.Create
 		Status:        req.Status,
 	}
 	payment, err := r.queries.CreatePayment(ctx, params)
+	if err != nil {
+		return models.PaymentResponse{}, err
+	}
+	return payment.toPaymentResponse(), nil
+}
+
+func (r *paymentRepository) CreateCompletedPaymentAndApplyFee(ctx context.Context, req models.CreatePaymentRequest) (models.PaymentResponse, error) {
+	params := CreateCompletedPaymentAndApplyFeeParams{
+		UserID:        req.UserID,
+		TransactionID: req.StripeID,
+		Amount:        req.Amount,
+	}
+	payment, err := r.queries.CreateCompletedPaymentAndApplyFee(ctx, params)
 	if err != nil {
 		return models.PaymentResponse{}, err
 	}

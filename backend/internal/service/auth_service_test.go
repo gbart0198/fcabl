@@ -3,11 +3,13 @@ package service
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/models"
+	"github.com/gbart/fcabl-api/internal/repository"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -126,6 +128,66 @@ func (m *MockAuthPasswordService) GenerateResetToken() (string, error) {
 	return m.resetToken, m.resetTokenErr
 }
 
+type MockPasswordResetRepo struct {
+	createTokenErr         error
+	getTokenResult         repository.PasswordResetTokenResult
+	getTokenErr            error
+	markTokenAsUsedErr     error
+	invalidateByUserErr    error
+	deleteExpiredErr       error
+	createTokenCalled      bool
+	getTokenCalled         bool
+	markTokenUsedCalled    bool
+	invalidateByUserCalled bool
+	lastUserID             int64
+	lastTokenHash          string
+	lastMarkedTokenHash    string
+	lastExpiryMinutes      int32
+	lastInvalidatedUserID  int64
+}
+
+func (m *MockPasswordResetRepo) CreateToken(ctx context.Context, userID int64, tokenHash string, expiryMinutes int32) (int64, error) {
+	m.createTokenCalled = true
+	m.lastUserID = userID
+	m.lastTokenHash = tokenHash
+	m.lastExpiryMinutes = expiryMinutes
+	return 1, m.createTokenErr
+}
+
+func (m *MockPasswordResetRepo) GetToken(ctx context.Context, tokenHash string) (repository.PasswordResetTokenResult, error) {
+	m.getTokenCalled = true
+	m.lastTokenHash = tokenHash
+	return m.getTokenResult, m.getTokenErr
+}
+
+func (m *MockPasswordResetRepo) MarkTokenAsUsed(ctx context.Context, tokenHash string) error {
+	m.markTokenUsedCalled = true
+	m.lastMarkedTokenHash = tokenHash
+	return m.markTokenAsUsedErr
+}
+
+func (m *MockPasswordResetRepo) InvalidateTokensByUserID(ctx context.Context, userID int64) error {
+	m.invalidateByUserCalled = true
+	m.lastInvalidatedUserID = userID
+	return m.invalidateByUserErr
+}
+
+func (m *MockPasswordResetRepo) DeleteExpiredTokens(ctx context.Context) error {
+	return m.deleteExpiredErr
+}
+
+type mockAuthEmailSender struct {
+	sendErr     error
+	sendCalled  bool
+	lastRequest EmailRequest
+}
+
+func (m *mockAuthEmailSender) SendEmail(request EmailRequest) error {
+	m.sendCalled = true
+	m.lastRequest = request
+	return m.sendErr
+}
+
 // ---------------------------------------------------------------------------
 // Test helpers
 // ---------------------------------------------------------------------------
@@ -146,6 +208,12 @@ func makeUserWithPassword(id int64, email, role, hash string) models.UserWithPas
 func newAuthSvc(userRepo *MockUserRepo, rtRepo *MockRefreshTokenRepo,
 	pw *MockAuthPasswordService, jwt *MockJWTService) AuthService {
 	return NewAuthService(userRepo, rtRepo, pw, jwt)
+}
+
+func newAuthSvcWithPasswordReset(userRepo repository.UserRepository, rtRepo repository.RefreshTokenRepository,
+	prRepo repository.PasswordResetRepository, pw auth.PasswordService, jwt auth.JWTService,
+	emailSvc EmailService, frontendURL string, expiryMinutes int) AuthService {
+	return NewAuthServiceWithPasswordReset(userRepo, rtRepo, prRepo, pw, jwt, emailSvc, frontendURL, expiryMinutes)
 }
 
 // ---------------------------------------------------------------------------
@@ -712,6 +780,188 @@ func TestGenerateAccessToken_JWTError(t *testing.T) {
 // 7. GoogleLogin
 // ---------------------------------------------------------------------------
 
+func TestRequestPasswordReset_Success(t *testing.T) {
+	user := makeUserResponse(7, "alice@example.com", "player")
+	user.FirstName = "Alice"
+	customRepo := &mockUserRepoWithCallControl{getByEmailResult: user}
+	resetRepo := &MockPasswordResetRepo{}
+	pw := &MockAuthPasswordService{resetToken: strings.Repeat("a", 128)}
+	jwt := &MockJWTService{}
+	emailSvc := &mockAuthEmailSender{}
+
+	svc := newAuthSvcWithPasswordReset(customRepo, &MockRefreshTokenRepo{}, resetRepo, pw, jwt, emailSvc, "http://localhost:5173", 60)
+	resetToken, err := svc.RequestPasswordReset(context.Background(), "alice@example.com")
+
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if resetToken != strings.Repeat("a", 128) {
+		t.Fatalf("expected reset token to be returned to caller, got %q", resetToken)
+	}
+	if !resetRepo.createTokenCalled {
+		t.Fatal("expected reset token to be stored")
+	}
+	if resetRepo.lastUserID != 7 {
+		t.Fatalf("expected token created for user 7, got %d", resetRepo.lastUserID)
+	}
+	if resetRepo.lastTokenHash == resetToken {
+		t.Fatal("expected reset token to be stored hashed, not plaintext")
+	}
+	if resetRepo.lastTokenHash != auth.ComputeDigest(resetToken) {
+		t.Fatal("expected stored reset token hash to match SHA-256 digest")
+	}
+	if !resetRepo.invalidateByUserCalled {
+		t.Fatal("expected existing reset tokens to be invalidated before creating a new one")
+	}
+	if resetRepo.lastInvalidatedUserID != 7 {
+		t.Fatalf("expected invalidation for user 7, got %d", resetRepo.lastInvalidatedUserID)
+	}
+	if resetRepo.lastExpiryMinutes != 60 {
+		t.Fatalf("expected 60-minute reset expiry, got %d", resetRepo.lastExpiryMinutes)
+	}
+	if !emailSvc.sendCalled {
+		t.Fatal("expected password reset email to be sent")
+	}
+	if emailSvc.lastRequest.Subject != "Reset your FCABL password" {
+		t.Fatalf("unexpected email subject: %q", emailSvc.lastRequest.Subject)
+	}
+	if !strings.Contains(emailSvc.lastRequest.Content, "http://localhost:5173/password-reset?token="+resetToken) {
+		t.Fatal("expected password reset email to include frontend reset URL with token")
+	}
+}
+
+func TestRequestPasswordReset_UserNotFound_ReturnsSuccessWithoutSideEffects(t *testing.T) {
+	customRepo := &mockUserRepoWithCallControl{getByEmailErr: pgx.ErrNoRows}
+	resetRepo := &MockPasswordResetRepo{}
+	pw := &MockAuthPasswordService{resetToken: strings.Repeat("a", 128)}
+	emailSvc := &mockAuthEmailSender{}
+
+	svc := newAuthSvcWithPasswordReset(customRepo, &MockRefreshTokenRepo{}, resetRepo, pw, &MockJWTService{}, emailSvc, "http://localhost:5173", 60)
+	resetToken, err := svc.RequestPasswordReset(context.Background(), "ghost@example.com")
+
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if resetToken != "" {
+		t.Fatalf("expected no token when email is missing, got %q", resetToken)
+	}
+	if resetRepo.createTokenCalled {
+		t.Fatal("did not expect token persistence when email is missing")
+	}
+	if resetRepo.invalidateByUserCalled {
+		t.Fatal("did not expect invalidation when email is missing")
+	}
+	if emailSvc.sendCalled {
+		t.Fatal("did not expect email to be sent when email is missing")
+	}
+}
+
+func TestRequestPasswordReset_DBLookupFailure_ReturnsError(t *testing.T) {
+	customRepo := &mockUserRepoWithCallControl{getByEmailErr: errors.New("db unavailable")}
+	resetRepo := &MockPasswordResetRepo{}
+	pw := &MockAuthPasswordService{resetToken: strings.Repeat("a", 128)}
+	emailSvc := &mockAuthEmailSender{}
+
+	svc := newAuthSvcWithPasswordReset(customRepo, &MockRefreshTokenRepo{}, resetRepo, pw, &MockJWTService{}, emailSvc, "http://localhost:5173", 60)
+	_, err := svc.RequestPasswordReset(context.Background(), "alice@example.com")
+
+	if err == nil || err.Error() != "failed to process request" {
+		t.Fatalf("expected failed-to-process error, got %v", err)
+	}
+}
+
+func TestRequestPasswordReset_InvalidateExistingTokensFailure_ReturnsError(t *testing.T) {
+	user := makeUserResponse(7, "alice@example.com", "player")
+	user.FirstName = "Alice"
+	customRepo := &mockUserRepoWithCallControl{getByEmailResult: user}
+	resetRepo := &MockPasswordResetRepo{invalidateByUserErr: errors.New("update failed")}
+	pw := &MockAuthPasswordService{resetToken: strings.Repeat("a", 128)}
+	emailSvc := &mockAuthEmailSender{}
+
+	svc := newAuthSvcWithPasswordReset(customRepo, &MockRefreshTokenRepo{}, resetRepo, pw, &MockJWTService{}, emailSvc, "http://localhost:5173", 60)
+	_, err := svc.RequestPasswordReset(context.Background(), "alice@example.com")
+
+	if err == nil || err.Error() != "failed to process request" {
+		t.Fatalf("expected failed-to-process error, got %v", err)
+	}
+	if resetRepo.createTokenCalled {
+		t.Fatal("did not expect new reset token to be created when invalidation fails")
+	}
+	if emailSvc.sendCalled {
+		t.Fatal("did not expect email to be sent when invalidation fails")
+	}
+}
+
+func TestResetPassword_Success(t *testing.T) {
+	customRepo := &mockUserRepoWithCallControl{}
+	resetRepo := &MockPasswordResetRepo{getTokenResult: repository.PasswordResetTokenResult{UserID: 11}}
+	pw := &MockAuthPasswordService{hashResult: "$2a$12$newhash"}
+
+	svc := newAuthSvcWithPasswordReset(customRepo, &MockRefreshTokenRepo{}, resetRepo, pw, &MockJWTService{}, &mockAuthEmailSender{}, "http://localhost:5173", 60)
+	err := svc.ResetPassword(context.Background(), "plain-reset-token", "StrongPassword123!")
+
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if !pw.verifyStrengthCalled {
+		t.Fatal("expected password strength check")
+	}
+	if !pw.hashCalled {
+		t.Fatal("expected password hashing")
+	}
+	if customRepo.lastUpdatedPasswordUserID != 11 {
+		t.Fatalf("expected password update for user 11, got %d", customRepo.lastUpdatedPasswordUserID)
+	}
+	if customRepo.lastUpdatedPasswordHash != "$2a$12$newhash" {
+		t.Fatalf("expected hashed password to be persisted, got %q", customRepo.lastUpdatedPasswordHash)
+	}
+	if !resetRepo.markTokenUsedCalled {
+		t.Fatal("expected reset token to be marked used")
+	}
+	if resetRepo.lastMarkedTokenHash != auth.ComputeDigest("plain-reset-token") {
+		t.Fatal("expected hashed reset token to be marked used")
+	}
+}
+
+func TestResetPassword_WeakPassword_ReturnsBadRequestError(t *testing.T) {
+	resetRepo := &MockPasswordResetRepo{}
+	pw := &MockAuthPasswordService{verifyStrengthErr: errors.New("password too weak")}
+
+	svc := newAuthSvcWithPasswordReset(&mockUserRepoWithCallControl{}, &MockRefreshTokenRepo{}, resetRepo, pw, &MockJWTService{}, &mockAuthEmailSender{}, "http://localhost:5173", 60)
+	err := svc.ResetPassword(context.Background(), "plain-reset-token", "weak")
+
+	var badReqErr BadRequestError
+	if !errors.As(err, &badReqErr) {
+		t.Fatalf("expected bad request error, got %v", err)
+	}
+	if err.Error() != "password too weak" {
+		t.Fatalf("expected original strength error, got %q", err.Error())
+	}
+	if resetRepo.getTokenCalled {
+		t.Fatal("did not expect token lookup when password is weak")
+	}
+}
+
+func TestResetPassword_InvalidToken_ReturnsBadRequestError(t *testing.T) {
+	resetRepo := &MockPasswordResetRepo{getTokenErr: pgx.ErrNoRows}
+	pw := &MockAuthPasswordService{}
+
+	svc := newAuthSvcWithPasswordReset(&mockUserRepoWithCallControl{}, &MockRefreshTokenRepo{}, resetRepo, pw, &MockJWTService{}, &mockAuthEmailSender{}, "http://localhost:5173", 60)
+	err := svc.ResetPassword(context.Background(), "missing-token", "StrongPassword123!")
+
+	var badReqErr BadRequestError
+	if !errors.As(err, &badReqErr) {
+		t.Fatalf("expected bad request error, got %v", err)
+	}
+	if !errors.Is(err, ErrInvalidPasswordResetToken) {
+		t.Fatalf("expected invalid-token sentinel, got %v", err)
+	}
+}
+
+// ---------------------------------------------------------------------------
+// 7. GoogleLogin
+// ---------------------------------------------------------------------------
+
 func TestGoogleLogin_ExistingGoogleIDUser(t *testing.T) {
 	user := makeUserResponse(20, "google@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{getUserByGoogleIDResult: user}
@@ -813,6 +1063,11 @@ type mockUserRepoWithCallControl struct {
 	// CreateOAuthUser
 	createOAuthUserResult models.UserResponse
 	createOAuthUserErr    error
+
+	// UpdateUserPassword
+	updateUserPasswordErr     error
+	lastUpdatedPasswordUserID int64
+	lastUpdatedPasswordHash   string
 }
 
 func (m *mockUserRepoWithCallControl) ListUsers(ctx context.Context) ([]models.UserResponse, error) {
@@ -842,7 +1097,9 @@ func (m *mockUserRepoWithCallControl) PartialUpdateUser(ctx context.Context, use
 }
 func (m *mockUserRepoWithCallControl) DeleteUser(ctx context.Context, userID int64) error { return nil }
 func (m *mockUserRepoWithCallControl) UpdateUserPassword(ctx context.Context, userID int64, hashedPassword string) error {
-	return nil
+	m.lastUpdatedPasswordUserID = userID
+	m.lastUpdatedPasswordHash = hashedPassword
+	return m.updateUserPasswordErr
 }
 func (m *mockUserRepoWithCallControl) GetUserByGoogleID(ctx context.Context, googleID string) (models.UserResponse, error) {
 	return m.getUserByGoogleIDResult, m.getUserByGoogleIDErr

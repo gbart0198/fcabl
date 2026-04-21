@@ -30,6 +30,12 @@ func main() {
 	if cfg.EmailApiKey == "" {
 		log.Fatal("EMAIL_API_KEY environment variable is required")
 	}
+	if cfg.StripeSecretKey == "" {
+		log.Fatal("STRIPE_SECRET_KEY environment variable is required")
+	}
+	if cfg.StripeWebhookSecret == "" {
+		log.Fatal("STRIPE_WEBHOOK_SECRET environment variable is required")
+	}
 
 	pg, err := db.NewPG(context.Background(), cfg.DatabaseURL)
 	if err != nil {
