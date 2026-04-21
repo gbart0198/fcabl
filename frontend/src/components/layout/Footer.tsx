@@ -1,3 +1,5 @@
+import { A } from '@solidjs/router';
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
@@ -13,6 +15,14 @@ export default function Footer() {
         >
           Fairfield County Adult Basketball League
         </p>
+        <div class="mb-2">
+          <A
+            href="/support"
+            style="color: #d4b93f; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;"
+          >
+            Contact Us
+          </A>
+        </div>
         <p style="color: rgba(255,255,255,0.3); font-size: 0.8rem;">
           {currentYear} FCABL. All rights reserved.
         </p>
