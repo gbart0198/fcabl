@@ -21,6 +21,11 @@ type Config struct {
 	GoogleRedirectURL          string
 	SecureCookies              bool
 	EmailApiKey                string
+	StripeSecretKey            string
+	StripeWebhookSecret        string
+	StripeCheckoutSuccessURL   string
+	StripeCheckoutCancelURL    string
+	StripeCurrency             string
 	// SecureCookies controls the Secure flag on all cookies.
 	// Set SECURE_COOKIES=true in production (HTTPS). Leave unset for local HTTP development.
 }
@@ -58,6 +63,11 @@ func Load() (*Config, error) {
 		GoogleRedirectURL:          getEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/api/auth/google/callback"),
 		SecureCookies:              getEnv("SECURE_COOKIES", "false") == "true",
 		EmailApiKey:                getEnv("EMAIL_API_KEY", ""),
+		StripeSecretKey:            getEnv("STRIPE_SECRET_KEY", ""),
+		StripeWebhookSecret:        getEnv("STRIPE_WEBHOOK_SECRET", ""),
+		StripeCheckoutSuccessURL:   getEnv("STRIPE_CHECKOUT_SUCCESS_URL", getEnv("FRONTEND_URL", "http://localhost:5173")+"/payment/success"),
+		StripeCheckoutCancelURL:    getEnv("STRIPE_CHECKOUT_CANCEL_URL", getEnv("FRONTEND_URL", "http://localhost:5173")+"/payment/cancel"),
+		StripeCurrency:             getEnv("STRIPE_CURRENCY", "usd"),
 	}, nil
 }
 

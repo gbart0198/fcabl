@@ -15,6 +15,11 @@ http:
       }
   auth: inherit
 
+runtime:
+  variables:
+    - name: env-url
+      value: http://localhost:8080
+
 settings:
   encodeUrl: true
   timeout: 0
