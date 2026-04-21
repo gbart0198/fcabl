@@ -2,7 +2,9 @@ import { Component, createEffect, createSignal, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { useAuth } from '@/store/auth';
 import { partialUpdateProfile } from '@/api/profile';
+import { createCheckoutSession } from '@/api/payment';
 import { ApiError } from '@/api/client';
+import Modal from '@/components/ui/Modal';
 import PhoneInput from '@/components/ui/PhoneInput';
 import Button from '@/components/ui/Button';
 
@@ -71,6 +73,11 @@ const Profile: Component = () => {
     const [isResendingVerification, setIsResendingVerification] = createSignal(false);
     const [verificationMessage, setVerificationMessage] = createSignal('');
     const [verificationError, setVerificationError] = createSignal('');
+    const [isCreatingCheckoutSession, setIsCreatingCheckoutSession] = createSignal(false);
+    const [paymentError, setPaymentError] = createSignal('');
+    const [isPaymentModalOpen, setIsPaymentModalOpen] = createSignal(false);
+    const [paymentAmount, setPaymentAmount] = createSignal('');
+    const [paymentModalError, setPaymentModalError] = createSignal('');
 
     const enterEdit = () => {
         setFirstName(u()?.firstName ?? '');
@@ -140,6 +147,82 @@ const Profile: Component = () => {
         }
     };
 
+    const handlePayNow = async () => {
+        setPaymentError('');
+        setPaymentModalError('');
+        setPaymentAmount('');
+        setIsPaymentModalOpen(true);
+    };
+
+    const closePaymentModal = () => {
+        if (isCreatingCheckoutSession()) return;
+        setIsPaymentModalOpen(false);
+        setPaymentAmount('');
+        setPaymentModalError('');
+    };
+
+    const remainingFeeCents = () => u()?.feeRemainder ?? 0;
+
+    const paymentAmountCents = () => {
+        const trimmed = paymentAmount().trim();
+        if (!trimmed) return null;
+
+        const normalized = trimmed.replace(/[$,\s]/g, '');
+        if (!/^\d+(\.\d{0,2})?$/.test(normalized)) return null;
+
+        const amount = Number(normalized);
+        if (!Number.isFinite(amount)) return null;
+
+        return Math.round(amount * 100);
+    };
+
+    const paymentAmountError = () => {
+        const trimmed = paymentAmount().trim();
+        if (!trimmed) return 'Enter an amount between $1.00 and your remaining balance.';
+
+        const cents = paymentAmountCents();
+        if (cents == null) return 'Enter a valid dollar amount with up to two decimal places.';
+        if (cents < 100) return 'Minimum payment is $1.00.';
+        if (cents > remainingFeeCents()) return 'Amount cannot exceed your remaining balance.';
+        return '';
+    };
+
+    const canProceedToStripe = () => !paymentAmountError() && !isCreatingCheckoutSession();
+
+    const handleProceedToStripe = async () => {
+        if (isCreatingCheckoutSession()) return;
+
+        const amount = paymentAmountCents();
+        const amountError = paymentAmountError();
+        if (amount == null || amountError) {
+            setPaymentModalError('');
+            return;
+        }
+
+        setPaymentError('');
+        setPaymentModalError('');
+        setIsCreatingCheckoutSession(true);
+
+        try {
+            const checkoutSession = await createCheckoutSession({
+                idempotencyKey: crypto.randomUUID(),
+                amount,
+            });
+
+            if (!checkoutSession.checkoutUrl) {
+                throw new Error('Missing Stripe checkout URL.');
+            }
+
+            window.location.href = checkoutSession.checkoutUrl;
+        } catch (err) {
+            const message = err instanceof ApiError ? err.message : 'Unable to start payment checkout. Please try again.';
+            setPaymentError(message);
+            setPaymentModalError(message);
+        } finally {
+            setIsCreatingCheckoutSession(false);
+        }
+    };
+
     // Derive initials from the user object
     const initials = () => {
         const user = u();
@@ -155,6 +238,8 @@ const Profile: Component = () => {
         const parts = [user.firstName, user.lastName].filter(Boolean);
         return parts.length > 0 ? parts.join(' ') : user.email;
     };
+
+    const formatCents = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
     const inputClass =
         'profile-input w-full px-3 py-2.5 rounded-lg text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all duration-150';
@@ -265,6 +350,143 @@ const Profile: Component = () => {
           border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
 
+        .profile-remaining-fees-content {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          flex: 1;
+          min-width: 0;
+        }
+
+        .profile-field-row.profile-field-row-highlight {
+          margin-top: 0.75rem;
+          margin-left: -1rem;
+          margin-right: -1rem;
+          padding: 1rem;
+          align-items: center;
+          justify-content: center;
+          min-height: 88px;
+          border: 1px solid rgba(212, 185, 63, 0.24);
+          border-radius: 12px;
+          background: linear-gradient(135deg, rgba(212, 185, 63, 0.12), rgba(212, 185, 63, 0.05));
+          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+        }
+
+        .profile-field-row.profile-field-row-highlight:last-child {
+          padding-bottom: 1rem;
+        }
+
+        .profile-field-row.profile-field-row-highlight.is-settled {
+          border-color: rgba(34, 197, 94, 0.28);
+          background: linear-gradient(135deg, rgba(34, 197, 94, 0.14), rgba(34, 197, 94, 0.06));
+        }
+
+        .profile-field-row.profile-field-row-highlight.is-settled .profile-field-icon {
+          background: rgba(34, 197, 94, 0.12);
+          border-color: rgba(34, 197, 94, 0.24);
+          color: #86efac;
+        }
+
+        .profile-pay-now-btn {
+          margin-left: auto;
+          padding: 0.7rem 1rem;
+          white-space: nowrap;
+        }
+
+        .profile-payment-modal-copy {
+          color: rgba(255, 255, 255, 0.72);
+          font-size: 0.95rem;
+          line-height: 1.6;
+          margin-bottom: 1.25rem;
+        }
+
+        .profile-payment-modal-label {
+          display: block;
+          font-size: 0.75rem;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: rgba(255, 255, 255, 0.45);
+          margin-bottom: 0.45rem;
+        }
+
+        .profile-payment-modal-label-row {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 0.75rem;
+          margin-bottom: 0.45rem;
+        }
+
+        .profile-payment-modal-balance {
+          margin-left: auto;
+          font-size: 0.78rem;
+          font-weight: 600;
+          color: rgba(255, 255, 255, 0.62);
+          text-align: right;
+          white-space: nowrap;
+        }
+
+        .profile-payment-modal-input-wrap {
+          position: relative;
+        }
+
+        .profile-payment-modal-currency {
+          position: absolute;
+          left: 0.95rem;
+          top: 50%;
+          transform: translateY(-50%);
+          font-size: 1rem;
+          font-weight: 700;
+          color: rgba(255, 255, 255, 0.72);
+          pointer-events: none;
+        }
+
+        .profile-payment-modal-input {
+          width: 100%;
+          background: rgba(255, 255, 255, 0.07);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 10px;
+          color: #ffffff;
+          padding: 0.85rem 0.95rem 0.85rem 2rem;
+          font-size: 1rem;
+          transition: all 0.15s ease;
+        }
+
+        .profile-payment-modal-input:focus {
+          outline: none;
+          border-color: rgba(212, 185, 63, 0.55);
+          box-shadow: 0 0 0 3px rgba(212, 185, 63, 0.12);
+          background: rgba(255, 255, 255, 0.1);
+        }
+
+        .profile-payment-modal-hint {
+          margin-top: 0.55rem;
+          font-size: 0.82rem;
+          color: rgba(255, 255, 255, 0.55);
+        }
+
+        .profile-payment-modal-validation {
+          margin-top: 0.9rem;
+          border-radius: 10px;
+          padding: 0.7rem 0.85rem;
+          font-size: 0.82rem;
+          line-height: 1.45;
+          background: rgba(212, 185, 63, 0.1);
+          border: 1px solid rgba(212, 185, 63, 0.22);
+          color: #fde68a;
+        }
+
+        .profile-payment-modal-actions {
+          display: flex;
+          gap: 0.75rem;
+          margin-top: 1.25rem;
+        }
+
+        .profile-payment-modal-actions > * {
+          flex: 1;
+        }
+
         .profile-field-row:last-child {
           border-bottom: none;
           padding-bottom: 0;
@@ -300,6 +522,16 @@ const Profile: Component = () => {
           font-size: 0.92rem;
           color: rgba(255, 255, 255, 0.88);
           font-weight: 400;
+        }
+
+        .profile-field-value.profile-field-value-highlight {
+          color: #f6e18d;
+          font-weight: 700;
+          letter-spacing: 0.01em;
+        }
+
+        .profile-field-row.profile-field-row-highlight.is-settled .profile-field-value.profile-field-value-highlight {
+          color: #86efac;
         }
 
         .profile-field-empty {
@@ -437,6 +669,10 @@ const Profile: Component = () => {
           color: #fca5a5;
         }
 
+        .profile-payment-error {
+          margin-top: 0.75rem;
+        }
+
         .profile-banner-warning {
           margin-top: 0.9rem;
           background: rgba(212, 185, 63, 0.1);
@@ -572,6 +808,37 @@ const Profile: Component = () => {
           color: #ffffff !important;
           border-radius: 6px !important;
         }
+
+        @media (max-width: 640px) {
+          .profile-field-row.profile-field-row-highlight {
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: center;
+            gap: 0.85rem;
+          }
+
+          .profile-pay-now-btn {
+            margin-left: 0;
+            width: 100%;
+            justify-content: center;
+          }
+
+          .profile-payment-modal-actions {
+            flex-direction: column;
+          }
+
+          .profile-payment-modal-label-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.3rem;
+          }
+
+          .profile-payment-modal-balance {
+            margin-left: 0;
+            text-align: left;
+            white-space: normal;
+          }
+        }
       `}</style>
 
             <div class="profile-page">
@@ -678,6 +945,37 @@ const Profile: Component = () => {
                                     </div>
                                 </div>
 
+                                <div class={`profile-field-row profile-field-row-highlight ${(u()?.feeRemainder ?? 0) <= 0 ? 'is-settled' : ''}`}>
+                                    <div class="profile-remaining-fees-content">
+                                        <div class="profile-field-icon"><IconMail /></div>
+                                        <div>
+                                            <div class="profile-field-label">Remaining Fees</div>
+                                            <div class="profile-field-value profile-field-value-highlight">
+                                                {(u()?.feeRemainder ?? 0) > 0
+                                                    ? `${formatCents(u()?.feeRemainder ?? 0)} remaining`
+                                                    : 'You have no remaining fees!'}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <Show when={(u()?.feeRemainder ?? 0) > 0}>
+                                        <Button
+                                            class="profile-pay-now-btn"
+                                            variant="secondary"
+                                            disabled={isCreatingCheckoutSession()}
+                                            onClick={handlePayNow}
+                                        >
+                                            Pay Now
+                                        </Button>
+                                    </Show>
+                                </div>
+
+                                <Show when={paymentError() && !isPaymentModalOpen()}>
+                                    <div class="profile-banner profile-banner-error profile-payment-error" role="alert">
+                                        {paymentError()}
+                                    </div>
+                                </Show>
+
                             </div>
                         }
                     >
@@ -758,6 +1056,69 @@ const Profile: Component = () => {
 
                 </div>
             </div>
+
+            <Modal isOpen={isPaymentModalOpen()} onClose={closePaymentModal} title="Make a Payment">
+                <p class="profile-payment-modal-copy">
+                    Enter the amount you would like to pay. All payments are processed by Stripe.
+                </p>
+
+                <div>
+                    <div class="profile-payment-modal-label-row">
+                        <label class="profile-payment-modal-label" for="payment-amount">Payment Amount</label>
+                        <div class="profile-payment-modal-balance">
+                            Remaining balance: {formatCents(remainingFeeCents())}
+                        </div>
+                    </div>
+                    <div class="profile-payment-modal-input-wrap">
+                        <span class="profile-payment-modal-currency">$</span>
+                        <input
+                            id="payment-amount"
+                            type="text"
+                            inputmode="decimal"
+                            class="profile-payment-modal-input"
+                            value={paymentAmount()}
+                            onInput={(e) => {
+                                setPaymentAmount(e.currentTarget.value);
+                                if (paymentModalError()) setPaymentModalError('');
+                            }}
+                            placeholder="25.00"
+                            disabled={isCreatingCheckoutSession()}
+                        />
+                    </div>
+                </div>
+
+                <Show when={!paymentModalError() && paymentAmountError()}>
+                    <div class="profile-payment-modal-validation" role="status">
+                        {paymentAmountError()}
+                    </div>
+                </Show>
+
+                <Show when={paymentModalError()}>
+                    <div style="margin-top: 0.9rem;">
+                        <div class="profile-banner profile-banner-error" role="alert">
+                            <IconX />
+                            {paymentModalError()}
+                        </div>
+                    </div>
+                </Show>
+
+                <div class="profile-payment-modal-actions">
+                    <Button
+                        variant="outline"
+                        onClick={closePaymentModal}
+                        disabled={isCreatingCheckoutSession()}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        onClick={handleProceedToStripe}
+                        disabled={!canProceedToStripe()}
+                    >
+                        {isCreatingCheckoutSession() ? 'Opening...' : 'Proceed to Stripe'}
+                    </Button>
+                </div>
+            </Modal>
         </>
     );
 };
