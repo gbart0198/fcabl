@@ -10,6 +10,9 @@ import TeamDetail from './pages/TeamDetail';
 import Profile from './pages/Profile';
 import Admin from './pages/Admin';
 import PasswordReset from './pages/PasswordReset';
+import PaymentError from './pages/PaymentError';
+import PaymentSuccess from './pages/PaymentSuccess';
+import Support from './pages/Support';
 import VerifyEmail from './pages/VerifyEmail';
 import { AuthProvider, useAuth } from './store/auth';
 import CompleteProfileModal from './components/ui/CompleteProfileModal';
@@ -96,9 +99,12 @@ const App: Component = () => {
                 <Route path="/schedule" component={Schedule} />
                 <Route path="/teams" component={Teams} />
                 <Route path="/teams/:id" component={TeamDetail} />
+                <Route path="/support" component={Support} />
                 <Route path="/profile" component={Profile} />
                 <Route path="/admin" component={Admin} />
                 <Route path="/password-reset" component={PasswordReset} />
+                <Route path="/payment/success" component={PaymentSuccess} />
+                <Route path="/payment/error" component={PaymentError} />
                 <Route path="/verify-email" component={VerifyEmail} />
             </Router>
         </AuthProvider>
