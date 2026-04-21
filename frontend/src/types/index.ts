@@ -97,6 +97,7 @@ export interface User {
     role?: Role;
     teamId?: number | null;
     jerseyNumber?: number | null;
+    feeRemainder?: number;
     emailVerified?: boolean;
 }
 
