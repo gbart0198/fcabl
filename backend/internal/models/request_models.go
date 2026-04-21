@@ -98,6 +98,11 @@ type UpdatePaymentStatusRequest struct {
 	Status string `json:"status" binding:"required"`
 }
 
+type CreateCheckoutSessionRequest struct {
+	IdempotencyKey string `json:"idempotencyKey" binding:"required,min=1"`
+	Amount         int32  `json:"amount" binding:"required,gt=0"`
+}
+
 type CreateTeamRequest struct {
 	Name string `json:"name" binding:"required"`
 }

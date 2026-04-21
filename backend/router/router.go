@@ -3,7 +3,6 @@
 package router
 
 import (
-	"log/slog"
 	"net/http"
 
 	"github.com/gbart/fcabl-api/internal/auth"
@@ -77,6 +76,10 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		publicAuth.GET("/google", authH.GoogleOAuthRedirect)
 		publicAuth.GET("/google/callback", authH.GoogleOAuthCallback)
 	}
+	publicPayment := public.Group("/payment")
+	{
+		publicPayment.POST("/webhook/stripe", paymentH.StripeWebhook)
+	}
 
 	// --------------------------------------------------------------------------------------------
 	// -------------------------------- Protected Routes ---------------------------------------------
@@ -84,6 +87,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	protected := r.Group("/api")
 	protected.Use(middleware.AuthMiddleware(jwtService))
 	protected.POST("/auth/resend-verification", authH.ResendVerification)
+	protected.POST("/payment/checkout-session", paymentH.CreateCheckoutSession)
 
 	authorizedUserGroup := protected.Group("/user")
 	authorizedUserGroup.Use(middleware.UserMiddleware())
@@ -145,38 +149,5 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		adminGameDetailsGroup.DELETE("/:id", gameDetailsH.DeleteGameDetailByID)
 		adminGameDetailsGroup.DELETE("", gameDetailsH.DeleteGameDetails)
 	}
-	adminEmailGroup := admin.Group("/email") // temporary route for email testing
-	emailHandler := NewEmailHandler(services)
-	{
-		adminEmailGroup.GET("/:dest", emailHandler.TestEmail)
-	}
-
 	return r
-}
-
-type EmailHandler struct {
-	services *service.Container
-}
-
-func NewEmailHandler(services *service.Container) *EmailHandler {
-	return &EmailHandler{
-		services: services,
-	}
-}
-
-func (h *EmailHandler) TestEmail(c *gin.Context) {
-	dest := c.Param("dest")
-	sender := "no-reply@fcabl.com"
-	subject := "Testing Domain Change"
-	body := "<h1>Hello there from FCABL!</h1>\\n<p>Here's some extra text</p>"
-	request := service.EmailRequest{
-		Sender:      sender,
-		Destination: []string{dest},
-		Subject:     subject,
-		Content:     body,
-	}
-	err := h.services.Email.SendEmail(request)
-	if err != nil {
-		slog.Error("Failed to send email. Check logs for details")
-	}
 }

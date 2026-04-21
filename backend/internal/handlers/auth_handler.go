@@ -182,7 +182,7 @@ func (h *AuthHandler) RequestPasswordReset(c *gin.Context) {
 		return
 	}
 
-	resetToken, err := h.authService.RequestPasswordReset(c.Request.Context(), req.Email)
+	_, err := h.authService.RequestPasswordReset(c.Request.Context(), req.Email)
 	if err != nil {
 		slog.Error("Password reset request failed", "error", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -191,8 +191,7 @@ func (h *AuthHandler) RequestPasswordReset(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"data": gin.H{
-			"message":    "If the email exists, a reset link has been sent",
-			"resetToken": resetToken, // REMOVE IN PRODUCTION - only for development
+			"message": "If the email exists, a reset link has been sent",
 		},
 	})
 }
@@ -205,8 +204,13 @@ func (h *AuthHandler) ResetPassword(c *gin.Context) {
 	}
 
 	if err := h.authService.ResetPassword(c.Request.Context(), req.Token, req.Password); err != nil {
-		slog.Error("Password reset failed", "error", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		slog.Warn("Password reset failed", "error", err)
+		status := http.StatusInternalServerError
+		var badRequestErr service.BadRequestError
+		if errors.As(err, &badRequestErr) {
+			status = http.StatusBadRequest
+		}
+		c.JSON(status, gin.H{"error": err.Error()})
 		return
 	}
 

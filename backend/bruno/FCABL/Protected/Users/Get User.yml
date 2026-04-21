@@ -5,8 +5,13 @@ info:
 
 http:
   method: GET
-  url: "{{env-url}}{{path}}/:id"
+  url: "{{env-url}}{{path}}/18"
   auth: inherit
+
+runtime:
+  variables:
+    - name: env-url
+      value: http://localhost:8080
 
 settings:
   encodeUrl: true

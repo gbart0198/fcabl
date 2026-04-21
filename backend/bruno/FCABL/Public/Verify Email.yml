@@ -1,0 +1,21 @@
+info:
+  name: Verify Email
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: http://localhost:8080/api/auth/verify-email
+  body:
+    type: json
+    data: |-
+      {
+        "token": "dfdda0d2eda6ced3af4bf4afefc6ee996f1f0bc96af03b1c199ff46b443fbd5c033798a60083789799a059a45cf0707679e820722a85db3664d8832ba57121b8"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
