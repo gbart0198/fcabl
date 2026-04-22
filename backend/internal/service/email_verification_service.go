@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/repository"
 	"github.com/jackc/pgx/v5"
 )
@@ -83,9 +84,10 @@ func (s *emailVerificationService) createAndSendVerification(ctx context.Context
 		slog.Error("Failed to generate email verification token", "userID", userID, "error", err)
 		return err
 	}
+	tokenHash := auth.ComputeDigest(token)
 
 	expiresAt := time.Now().Add(24 * time.Hour)
-	if _, err := s.repo.CreateToken(ctx, userID, token, expiresAt); err != nil {
+	if _, err := s.repo.CreateToken(ctx, userID, tokenHash, expiresAt); err != nil {
 		slog.Error("Failed to store email verification token", "userID", userID, "error", err)
 		return err
 	}
@@ -99,16 +101,17 @@ func (s *emailVerificationService) createAndSendVerification(ctx context.Context
 		Subject:     "Verify your FCABL email address",
 		Content:     html,
 	}); err != nil {
-		slog.Error("Failed to send verification email", "userID", userID, "email", email, "error", err)
+		slog.Error("Failed to send verification email", "userID", userID, "error", err)
 		return err
 	}
 
-	slog.Info("Verification email sent", "userID", userID, "email", email)
+	slog.Info("Verification email sent", "userID", userID)
 	return nil
 }
 
 func (s *emailVerificationService) VerifyEmail(ctx context.Context, token string) error {
-	record, err := s.repo.GetToken(ctx, token)
+	tokenHash := auth.ComputeDigest(token)
+	record, err := s.repo.GetToken(ctx, tokenHash)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return errors.New("invalid or already used verification link")
@@ -119,7 +122,7 @@ func (s *emailVerificationService) VerifyEmail(ctx context.Context, token string
 
 	if time.Now().After(record.ExpiresAt) {
 		// Invalidate the expired token so it cannot be retried.
-		if invalidateErr := s.repo.InvalidateToken(ctx, token); invalidateErr != nil {
+		if invalidateErr := s.repo.InvalidateToken(ctx, tokenHash); invalidateErr != nil {
 			slog.Error("Failed to invalidate expired verification token", "error", invalidateErr)
 		}
 		return errors.New("verification link has expired")
@@ -130,7 +133,7 @@ func (s *emailVerificationService) VerifyEmail(ctx context.Context, token string
 		return errors.New("verification failed")
 	}
 
-	if err := s.repo.InvalidateToken(ctx, token); err != nil {
+	if err := s.repo.InvalidateToken(ctx, tokenHash); err != nil {
 		// Non-fatal: the user is already verified. Log and continue.
 		slog.Error("Failed to invalidate verification token after successful verification", "error", err)
 	}

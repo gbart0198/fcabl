@@ -12,38 +12,38 @@ import (
 )
 
 const createEmailVerificationToken = `-- name: CreateEmailVerificationToken :one
-INSERT INTO email_verification_tokens (user_id, token, expires_at)
+INSERT INTO email_verification_tokens (user_id, token_hash, expires_at)
 VALUES ($1, $2, $3)
 RETURNING id
 `
 
 type CreateEmailVerificationTokenParams struct {
 	UserID    int64            `json:"userId"`
-	Token     string           `json:"token"`
+	TokenHash string           `json:"tokenHash"`
 	ExpiresAt pgtype.Timestamp `json:"expiresAt"`
 }
 
 // CreateEmailVerificationToken
 //
-//	INSERT INTO email_verification_tokens (user_id, token, expires_at)
+//	INSERT INTO email_verification_tokens (user_id, token_hash, expires_at)
 //	VALUES ($1, $2, $3)
 //	RETURNING id
 func (q *Queries) CreateEmailVerificationToken(ctx context.Context, arg CreateEmailVerificationTokenParams) (int64, error) {
-	row := q.db.QueryRow(ctx, createEmailVerificationToken, arg.UserID, arg.Token, arg.ExpiresAt)
+	row := q.db.QueryRow(ctx, createEmailVerificationToken, arg.UserID, arg.TokenHash, arg.ExpiresAt)
 	var id int64
 	err := row.Scan(&id)
 	return id, err
 }
 
 const getEmailVerificationToken = `-- name: GetEmailVerificationToken :one
-SELECT token, user_id, expires_at, valid
+SELECT token_hash, user_id, expires_at, valid
 FROM email_verification_tokens
-WHERE token = $1
+WHERE token_hash = $1
 AND valid = TRUE
 `
 
 type GetEmailVerificationTokenRow struct {
-	Token     string           `json:"token"`
+	TokenHash string           `json:"tokenHash"`
 	UserID    int64            `json:"userId"`
 	ExpiresAt pgtype.Timestamp `json:"expiresAt"`
 	Valid     bool             `json:"valid"`
@@ -51,15 +51,15 @@ type GetEmailVerificationTokenRow struct {
 
 // GetEmailVerificationToken
 //
-//	SELECT token, user_id, expires_at, valid
+//	SELECT token_hash, user_id, expires_at, valid
 //	FROM email_verification_tokens
-//	WHERE token = $1
+//	WHERE token_hash = $1
 //	AND valid = TRUE
-func (q *Queries) GetEmailVerificationToken(ctx context.Context, token string) (GetEmailVerificationTokenRow, error) {
-	row := q.db.QueryRow(ctx, getEmailVerificationToken, token)
+func (q *Queries) GetEmailVerificationToken(ctx context.Context, tokenHash string) (GetEmailVerificationTokenRow, error) {
+	row := q.db.QueryRow(ctx, getEmailVerificationToken, tokenHash)
 	var i GetEmailVerificationTokenRow
 	err := row.Scan(
-		&i.Token,
+		&i.TokenHash,
 		&i.UserID,
 		&i.ExpiresAt,
 		&i.Valid,
@@ -68,7 +68,7 @@ func (q *Queries) GetEmailVerificationToken(ctx context.Context, token string) (
 }
 
 const getLatestEmailVerificationTokenByUserID = `-- name: GetLatestEmailVerificationTokenByUserID :one
-SELECT token, user_id, expires_at, created_at, valid
+SELECT token_hash, user_id, expires_at, created_at, valid
 FROM email_verification_tokens
 WHERE user_id = $1
 ORDER BY created_at DESC, id DESC
@@ -76,7 +76,7 @@ LIMIT 1
 `
 
 type GetLatestEmailVerificationTokenByUserIDRow struct {
-	Token     string           `json:"token"`
+	TokenHash string           `json:"tokenHash"`
 	UserID    int64            `json:"userId"`
 	ExpiresAt pgtype.Timestamp `json:"expiresAt"`
 	CreatedAt pgtype.Timestamp `json:"createdAt"`
@@ -85,7 +85,7 @@ type GetLatestEmailVerificationTokenByUserIDRow struct {
 
 // GetLatestEmailVerificationTokenByUserID
 //
-//	SELECT token, user_id, expires_at, created_at, valid
+//	SELECT token_hash, user_id, expires_at, created_at, valid
 //	FROM email_verification_tokens
 //	WHERE user_id = $1
 //	ORDER BY created_at DESC, id DESC
@@ -94,7 +94,7 @@ func (q *Queries) GetLatestEmailVerificationTokenByUserID(ctx context.Context, u
 	row := q.db.QueryRow(ctx, getLatestEmailVerificationTokenByUserID, userID)
 	var i GetLatestEmailVerificationTokenByUserIDRow
 	err := row.Scan(
-		&i.Token,
+		&i.TokenHash,
 		&i.UserID,
 		&i.ExpiresAt,
 		&i.CreatedAt,
@@ -106,16 +106,16 @@ func (q *Queries) GetLatestEmailVerificationTokenByUserID(ctx context.Context, u
 const invalidateEmailVerificationToken = `-- name: InvalidateEmailVerificationToken :exec
 UPDATE email_verification_tokens
 SET valid = FALSE
-WHERE token = $1
+WHERE token_hash = $1
 `
 
 // InvalidateEmailVerificationToken
 //
 //	UPDATE email_verification_tokens
 //	SET valid = FALSE
-//	WHERE token = $1
-func (q *Queries) InvalidateEmailVerificationToken(ctx context.Context, token string) error {
-	_, err := q.db.Exec(ctx, invalidateEmailVerificationToken, token)
+//	WHERE token_hash = $1
+func (q *Queries) InvalidateEmailVerificationToken(ctx context.Context, tokenHash string) error {
+	_, err := q.db.Exec(ctx, invalidateEmailVerificationToken, tokenHash)
 	return err
 }
 

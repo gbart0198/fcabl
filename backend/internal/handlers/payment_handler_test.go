@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/gbart/fcabl-api/internal/models"
@@ -103,6 +104,8 @@ func setupPaymentRouter(paymentSvc *mockPaymentService) *gin.Engine {
 
 	public := r.Group("/api/payment")
 	public.POST("/webhook/stripe", h.StripeWebhook)
+	public.GET("", h.ListPayments)
+	public.PUT("/:id", h.UpdatePaymentStatus)
 
 	return r
 }
@@ -202,6 +205,62 @@ func TestStripeWebhookHandler_ServiceErrorReturns400(t *testing.T) {
 	}
 	if !contains(w.Body.String(), "invalid signature") {
 		t.Fatalf("expected webhook error in response, got %s", w.Body.String())
+	}
+}
+
+func TestListPaymentsHandler_InvalidStatusReturns400(t *testing.T) {
+	svc := &mockPaymentService{listPaymentsByStatusErr: errors.New("invalid status")}
+	r := setupPaymentRouter(svc)
+	req := httptest.NewRequest(http.MethodGet, "/api/payment?status=unknown", nil)
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d", w.Code)
+	}
+}
+
+func TestListPaymentsHandler_ShortErrorDoesNotPanic(t *testing.T) {
+	svc := &mockPaymentService{listPaymentsByStatusErr: errors.New("bad")}
+	r := setupPaymentRouter(svc)
+	req := httptest.NewRequest(http.MethodGet, "/api/payment?status=unknown", nil)
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusInternalServerError {
+		t.Fatalf("expected 500, got %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "Failed to fetch payments") {
+		t.Fatalf("expected generic error response, got %s", w.Body.String())
+	}
+}
+
+func TestUpdatePaymentStatusHandler_InvalidStatusReturns400(t *testing.T) {
+	svc := &mockPaymentService{updatePaymentStatusErr: errors.New("invalid status")}
+	r := setupPaymentRouter(svc)
+	req := httptest.NewRequest(http.MethodPut, "/api/payment/12", bytes.NewBufferString(`{"id":12,"status":"unknown"}`))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d", w.Code)
+	}
+}
+
+func TestUpdatePaymentStatusHandler_ShortErrorDoesNotPanic(t *testing.T) {
+	svc := &mockPaymentService{updatePaymentStatusErr: errors.New("bad")}
+	r := setupPaymentRouter(svc)
+	req := httptest.NewRequest(http.MethodPut, "/api/payment/12", bytes.NewBufferString(`{"id":12,"status":"unknown"}`))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusInternalServerError {
+		t.Fatalf("expected 500, got %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "Failed to update payment status") {
+		t.Fatalf("expected generic error response, got %s", w.Body.String())
 	}
 }
 

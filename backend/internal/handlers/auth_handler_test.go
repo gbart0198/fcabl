@@ -42,6 +42,7 @@ type mockAuthService struct {
 	resetPasswordErr             error
 	googleLoginResult            models.AuthResponse
 	googleLoginErr               error
+	generateAccessTokenCalled    bool
 }
 
 func (m *mockAuthService) Register(ctx context.Context, req models.RegisterRequest) (models.AuthResponse, error) {
@@ -66,6 +67,7 @@ func (m *mockAuthService) InvalidateRefreshTokenFamily(ctx context.Context, toke
 	return m.invalidateFamilyErr
 }
 func (m *mockAuthService) GenerateAccessToken(ctx context.Context, user models.UserResponse) (models.AuthResponse, error) {
+	m.generateAccessTokenCalled = true
 	return m.generateAccessTokenResult, m.generateAccessTokenErr
 }
 func (m *mockAuthService) RequestPasswordReset(ctx context.Context, email string) (string, error) {
@@ -675,6 +677,29 @@ func TestRefreshHandler_CreateNextTokenError_Returns500(t *testing.T) {
 	}
 }
 
+func TestRefreshHandler_UserLookupError_Returns500WithoutGeneratingToken(t *testing.T) {
+	validToken := models.RefreshTokenResponse{
+		ID: 5, UserID: 2, Valid: true,
+		ExpiresAt: time.Now().Add(time.Hour),
+	}
+	authSvc := &mockAuthService{
+		getRefreshTokenResult:        validToken,
+		createNextRefreshTokenResult: models.RefreshTokenResponse{ID: 6, UserID: 2},
+	}
+	userSvc := &mockUserService{getUserByIDErr: errors.New("db error")}
+	r := setupRouter(authSvc, userSvc)
+
+	w := postJSON(r, "/api/auth/refresh", nil,
+		&http.Cookie{Name: "refresh_token", Value: "valid-token"})
+
+	if w.Code != http.StatusInternalServerError {
+		t.Fatalf("expected 500, got %d", w.Code)
+	}
+	if authSvc.generateAccessTokenCalled {
+		t.Fatal("did not expect access token generation after user lookup failure")
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Cookie security property tests
 // ---------------------------------------------------------------------------
@@ -722,7 +747,7 @@ func TestAuthCookie_IsSecure(t *testing.T) {
 	}
 }
 
-func TestRefreshTokenCookie_ScopedToRefreshPath(t *testing.T) {
+func TestRefreshTokenCookie_ScopedToAuthPath(t *testing.T) {
 	role := "player"
 	authSvc := &mockAuthService{
 		loginResult:              models.AuthResponse{Token: "tok", User: models.UserResponse{ID: 1, Email: "x@x.com", Role: &role}},
@@ -735,8 +760,8 @@ func TestRefreshTokenCookie_ScopedToRefreshPath(t *testing.T) {
 	})
 
 	for _, c := range w.Result().Cookies() {
-		if c.Name == "refresh_token" && c.Path != "/api/auth/refresh" {
-			t.Errorf("refresh_token must be scoped to /api/auth/refresh, got path %q", c.Path)
+		if c.Name == "refresh_token" && c.Path != "/api/auth" {
+			t.Errorf("refresh_token must be scoped to /api/auth, got path %q", c.Path)
 		}
 	}
 }

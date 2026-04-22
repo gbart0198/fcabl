@@ -11,7 +11,7 @@ import (
 type EmailVerificationToken struct {
 	ID        int64            `json:"id"`
 	UserID    int64            `json:"userId"`
-	Token     string           `json:"token"`
+	TokenHash string           `json:"tokenHash"`
 	ExpiresAt pgtype.Timestamp `json:"expiresAt"`
 	CreatedAt pgtype.Timestamp `json:"createdAt"`
 	Valid     bool             `json:"valid"`

@@ -357,6 +357,7 @@ func (h *AuthHandler) RefreshAccessToken(c *gin.Context) {
 	if err != nil {
 		slog.Error("Failed to fetch user for refresh token", "error", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to refresh token"})
+		return
 	}
 
 	// generate a new JWT access token for the user
@@ -530,7 +531,7 @@ func clearAuthCookies(c *gin.Context, secure bool) {
 		Name:     "refresh_token",
 		Value:    "",
 		MaxAge:   -1,
-		Path:     "/api/auth/refresh",
+		Path:     "/api/auth",
 		Secure:   secure,
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
@@ -544,7 +545,7 @@ func setRefreshTokenCookie(c *gin.Context, token string, expirationTimeDays int,
 		Name:     "refresh_token",
 		Value:    token,
 		MaxAge:   expirationTimeDays * 86400,
-		Path:     "/api/auth/refresh",
+		Path:     "/api/auth",
 		Secure:   secure,
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,

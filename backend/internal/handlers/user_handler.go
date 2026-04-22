@@ -93,7 +93,6 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 		})
 		return
 	}
-	slog.Info("Received user update request", "userID", userID, "userData", user)
 
 	err = h.service.UpdateUser(c.Request.Context(), userID, user)
 	if err != nil {

@@ -14,4 +14,3 @@ COPY internal/sqlc/schema/007_email_verification.sql /docker-entrypoint-initdb.d
 COPY seed_data.sql /docker-entrypoint-initdb.d/03-seed.sql
 
 EXPOSE 5432
-

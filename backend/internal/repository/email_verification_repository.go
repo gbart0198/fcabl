@@ -9,7 +9,7 @@ import (
 
 // EmailVerificationTokenResult is the domain model returned from the repository.
 type EmailVerificationTokenResult struct {
-	Token     string
+	TokenHash string
 	UserID    int64
 	ExpiresAt time.Time
 	CreatedAt time.Time
@@ -17,10 +17,10 @@ type EmailVerificationTokenResult struct {
 }
 
 type EmailVerificationRepository interface {
-	CreateToken(ctx context.Context, userID int64, token string, expiresAt time.Time) (int64, error)
-	GetToken(ctx context.Context, token string) (EmailVerificationTokenResult, error)
+	CreateToken(ctx context.Context, userID int64, tokenHash string, expiresAt time.Time) (int64, error)
+	GetToken(ctx context.Context, tokenHash string) (EmailVerificationTokenResult, error)
 	GetLatestTokenByUserID(ctx context.Context, userID int64) (EmailVerificationTokenResult, error)
-	InvalidateToken(ctx context.Context, token string) error
+	InvalidateToken(ctx context.Context, tokenHash string) error
 	InvalidateTokensByUserID(ctx context.Context, userID int64) error
 	VerifyUserEmail(ctx context.Context, userID int64) error
 }
@@ -33,10 +33,10 @@ func NewEmailVerificationRepository(queries *Queries) EmailVerificationRepositor
 	return &emailVerificationRepository{queries: queries}
 }
 
-func (r *emailVerificationRepository) CreateToken(ctx context.Context, userID int64, token string, expiresAt time.Time) (int64, error) {
+func (r *emailVerificationRepository) CreateToken(ctx context.Context, userID int64, tokenHash string, expiresAt time.Time) (int64, error) {
 	return r.queries.CreateEmailVerificationToken(ctx, CreateEmailVerificationTokenParams{
-		UserID: userID,
-		Token:  token,
+		UserID:    userID,
+		TokenHash: tokenHash,
 		ExpiresAt: pgtype.Timestamp{
 			Time:  expiresAt,
 			Valid: true,
@@ -44,13 +44,13 @@ func (r *emailVerificationRepository) CreateToken(ctx context.Context, userID in
 	})
 }
 
-func (r *emailVerificationRepository) GetToken(ctx context.Context, token string) (EmailVerificationTokenResult, error) {
-	row, err := r.queries.GetEmailVerificationToken(ctx, token)
+func (r *emailVerificationRepository) GetToken(ctx context.Context, tokenHash string) (EmailVerificationTokenResult, error) {
+	row, err := r.queries.GetEmailVerificationToken(ctx, tokenHash)
 	if err != nil {
 		return EmailVerificationTokenResult{}, err
 	}
 	return EmailVerificationTokenResult{
-		Token:     row.Token,
+		TokenHash: row.TokenHash,
 		UserID:    row.UserID,
 		ExpiresAt: row.ExpiresAt.Time,
 		CreatedAt: time.Time{},
@@ -64,7 +64,7 @@ func (r *emailVerificationRepository) GetLatestTokenByUserID(ctx context.Context
 		return EmailVerificationTokenResult{}, err
 	}
 	return EmailVerificationTokenResult{
-		Token:     row.Token,
+		TokenHash: row.TokenHash,
 		UserID:    row.UserID,
 		ExpiresAt: row.ExpiresAt.Time,
 		CreatedAt: row.CreatedAt.Time,
@@ -72,8 +72,8 @@ func (r *emailVerificationRepository) GetLatestTokenByUserID(ctx context.Context
 	}, nil
 }
 
-func (r *emailVerificationRepository) InvalidateToken(ctx context.Context, token string) error {
-	return r.queries.InvalidateEmailVerificationToken(ctx, token)
+func (r *emailVerificationRepository) InvalidateToken(ctx context.Context, tokenHash string) error {
+	return r.queries.InvalidateEmailVerificationToken(ctx, tokenHash)
 }
 
 func (r *emailVerificationRepository) InvalidateTokensByUserID(ctx context.Context, userID int64) error {
