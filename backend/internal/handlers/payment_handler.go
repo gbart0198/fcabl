@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strings"
 
 	"github.com/gbart/fcabl-api/internal/models"
 	"github.com/gbart/fcabl-api/internal/service"
@@ -74,7 +75,7 @@ func (h *PaymentHandler) ListPayments(c *gin.Context) {
 	if status := c.Query("status"); status != "" {
 		payments, err := h.service.ListPaymentsByStatus(ctx, status)
 		if err != nil {
-			if err.Error()[:7] == "invalid" {
+			if strings.HasPrefix(err.Error(), "invalid") {
 				c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 				return
 			}
@@ -168,7 +169,7 @@ func (h *PaymentHandler) UpdatePaymentStatus(c *gin.Context) {
 	}
 
 	if err := h.service.UpdatePaymentStatus(c.Request.Context(), id, req.Status); err != nil {
-		if err.Error()[:7] == "invalid" {
+		if strings.HasPrefix(err.Error(), "invalid") {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}

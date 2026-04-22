@@ -4,6 +4,7 @@ package router
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/config"
@@ -12,10 +13,12 @@ import (
 	"github.com/gbart/fcabl-api/internal/service"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"golang.org/x/time/rate"
 )
 
 func SetupRouter(services *service.Container, cfg *config.Config, jwtService auth.JWTService) *gin.Engine {
 	r := gin.Default()
+	r.TrustedPlatform = gin.PlatformCloudflare
 
 	r.Use(cors.New(cors.Config{
 		AllowOrigins: []string{
@@ -35,6 +38,11 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	gameDetailsH := handlers.NewGameDetailHandler(services.GameDetail)
 	paymentH := handlers.NewPaymentHandler(services.Payment)
 	authH := handlers.NewAuthHandler(services.Auth, services.User, services.EmailVerification, cfg)
+	loginLimiter := middleware.NewIpRateLimiter(rate.Every(time.Minute/5), 5)
+	registerLimiter := middleware.NewIpRateLimiter(rate.Every(time.Minute/3), 3)
+	passwordResetLimiter := middleware.NewIpRateLimiter(rate.Every(time.Minute/3), 3)
+	resendVerificationLimiter := middleware.NewIpRateLimiter(rate.Every(time.Minute/3), 3)
+	stripeWebhookLimiter := middleware.NewIpRateLimiter(rate.Every(time.Second), 10)
 
 	// --------------------------------------------------------------------------------------------
 	// -------------------------------- Public Routes ---------------------------------------------
@@ -65,20 +73,20 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	}
 	publicAuth := public.Group("/auth")
 	{
-		publicAuth.POST("/register", authH.Register)
-		publicAuth.POST("/login", authH.Login)
+		publicAuth.POST("/register", middleware.RateLimitMiddleware(registerLimiter), authH.Register)
+		publicAuth.POST("/login", middleware.RateLimitMiddleware(loginLimiter), authH.Login)
 		publicAuth.POST("/verify", authH.VerifyToken)
 		publicAuth.POST("/verify-email", authH.VerifyEmail)
 		publicAuth.POST("/logout", authH.Logout)
 		publicAuth.POST("/refresh", authH.RefreshAccessToken)
-		publicAuth.POST("/password-reset/request", authH.RequestPasswordReset)
+		publicAuth.POST("/password-reset/request", middleware.RateLimitMiddleware(passwordResetLimiter), authH.RequestPasswordReset)
 		publicAuth.POST("/password-reset/confirm", authH.ResetPassword)
 		publicAuth.GET("/google", authH.GoogleOAuthRedirect)
 		publicAuth.GET("/google/callback", authH.GoogleOAuthCallback)
 	}
 	publicPayment := public.Group("/payment")
 	{
-		publicPayment.POST("/webhook/stripe", paymentH.StripeWebhook)
+		publicPayment.POST("/webhook/stripe", middleware.RateLimitMiddleware(stripeWebhookLimiter), paymentH.StripeWebhook)
 	}
 
 	// --------------------------------------------------------------------------------------------
@@ -86,7 +94,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	// --------------------------------------------------------------------------------------------
 	protected := r.Group("/api")
 	protected.Use(middleware.AuthMiddleware(jwtService))
-	protected.POST("/auth/resend-verification", authH.ResendVerification)
+	protected.POST("/auth/resend-verification", middleware.RateLimitMiddleware(resendVerificationLimiter), authH.ResendVerification)
 	protected.POST("/payment/checkout-session", paymentH.CreateCheckoutSession)
 
 	authorizedUserGroup := protected.Group("/user")

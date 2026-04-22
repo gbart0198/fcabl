@@ -45,6 +45,6 @@ func (s *resendEmailService) SendEmail(request EmailRequest) error {
 		return err
 	}
 
-	slog.Info("email sent", "id", sent.Id, "destination", request.Destination)
+	slog.Info("email sent", "id", sent.Id)
 	return nil
 }

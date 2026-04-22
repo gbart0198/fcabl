@@ -3,9 +3,11 @@ package service
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/repository"
 	"github.com/jackc/pgx/v5"
 )
@@ -25,18 +27,22 @@ type mockEmailVerificationRepo struct {
 	invalidateByUserCalled  bool
 	verifyUserEmailCalled   bool
 	lastCreateTokenUserID   int64
+	lastCreateTokenHash     string
+	lastGetTokenHash        string
 	lastInvalidatedToken    string
 	lastInvalidatedByUserID int64
 	lastVerifiedUserID      int64
 }
 
-func (m *mockEmailVerificationRepo) CreateToken(ctx context.Context, userID int64, token string, expiresAt time.Time) (int64, error) {
+func (m *mockEmailVerificationRepo) CreateToken(ctx context.Context, userID int64, tokenHash string, expiresAt time.Time) (int64, error) {
 	m.createTokenCalled = true
 	m.lastCreateTokenUserID = userID
+	m.lastCreateTokenHash = tokenHash
 	return 1, m.createTokenErr
 }
 
-func (m *mockEmailVerificationRepo) GetToken(ctx context.Context, token string) (repository.EmailVerificationTokenResult, error) {
+func (m *mockEmailVerificationRepo) GetToken(ctx context.Context, tokenHash string) (repository.EmailVerificationTokenResult, error) {
+	m.lastGetTokenHash = tokenHash
 	return m.getTokenResult, m.getTokenErr
 }
 
@@ -98,6 +104,12 @@ func TestResendVerification_SucceedsAfterCooldownAndRotatesToken(t *testing.T) {
 	if !emailSvc.sendCalled {
 		t.Fatal("expected verification email to be sent")
 	}
+	if repo.lastCreateTokenHash == "" {
+		t.Fatal("expected hashed verification token to be stored")
+	}
+	if !strings.Contains(emailSvc.lastRequest.Content, "token=") {
+		t.Fatal("expected plaintext verification token to be present in email content")
+	}
 }
 
 func TestResendVerification_BlocksDuringCooldown(t *testing.T) {
@@ -138,5 +150,55 @@ func TestResendVerification_AllowsFirstResendWhenNoPriorToken(t *testing.T) {
 	}
 	if !repo.createTokenCalled || !emailSvc.sendCalled {
 		t.Fatal("expected token creation and email send")
+	}
+}
+
+func TestVerifyEmail_HashesIncomingTokenBeforeLookupAndInvalidation(t *testing.T) {
+	plainToken := "plain-verification-token"
+	repo := &mockEmailVerificationRepo{
+		getTokenResult: repository.EmailVerificationTokenResult{
+			UserID:    5,
+			ExpiresAt: time.Now().Add(time.Hour),
+			Valid:     true,
+		},
+	}
+	svc := NewEmailVerificationService(repo, &mockEmailSender{}, "http://localhost:5173")
+
+	err := svc.VerifyEmail(context.Background(), plainToken)
+
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	expectedHash := auth.ComputeDigest(plainToken)
+	if repo.lastGetTokenHash != expectedHash {
+		t.Fatalf("expected token lookup hash %q, got %q", expectedHash, repo.lastGetTokenHash)
+	}
+	if repo.lastInvalidatedToken != expectedHash {
+		t.Fatalf("expected invalidation hash %q, got %q", expectedHash, repo.lastInvalidatedToken)
+	}
+	if !repo.verifyUserEmailCalled {
+		t.Fatal("expected user email to be marked verified")
+	}
+}
+
+func TestVerifyEmail_ExpiredTokenInvalidatesHashedToken(t *testing.T) {
+	plainToken := "expired-verification-token"
+	repo := &mockEmailVerificationRepo{
+		getTokenResult: repository.EmailVerificationTokenResult{
+			UserID:    5,
+			ExpiresAt: time.Now().Add(-time.Minute),
+			Valid:     true,
+		},
+	}
+	svc := NewEmailVerificationService(repo, &mockEmailSender{}, "http://localhost:5173")
+
+	err := svc.VerifyEmail(context.Background(), plainToken)
+
+	if err == nil || err.Error() != "verification link has expired" {
+		t.Fatalf("expected expired link error, got %v", err)
+	}
+	expectedHash := auth.ComputeDigest(plainToken)
+	if repo.lastInvalidatedToken != expectedHash {
+		t.Fatalf("expected invalidation hash %q, got %q", expectedHash, repo.lastInvalidatedToken)
 	}
 }
