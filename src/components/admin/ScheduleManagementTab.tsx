@@ -11,6 +11,7 @@ import { backupAndDeleteSchedule, bulkCreateGames } from "@/api/gameAdmin";
 import { generateSchedule } from "@/utils/round-robin";
 import { CreateGamePayload } from "@/types";
 import { ApiError } from "@/api/client";
+import { useAuth } from "@/store/auth";
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -83,7 +84,14 @@ const IconX = (): JSX.Element => (
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function ScheduleManagementTab(): JSX.Element {
-  const [teams] = createResource(fetchTeamsWithPlayers);
+  const auth = useAuth();
+  const canAccessAdmin = createMemo(
+    () => !auth.isAuthLoading() && auth.isAuthenticated() && auth.isAdmin(),
+  );
+  const [teams] = createResource(
+    () => (canAccessAdmin() ? true : undefined),
+    fetchTeamsWithPlayers,
+  );
 
   const [gamesPerTeam, setGamesPerTeam] = createSignal("");
   const [maxPerDay, setMaxPerDay] = createSignal("");

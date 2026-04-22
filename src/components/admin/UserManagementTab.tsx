@@ -9,11 +9,10 @@ import {
 } from "solid-js";
 import {
     fetchAllUsers,
-    fetchPlayerIdForUser,
-    fetchPlayerById,
     fetchPlayerPayments,
 } from "@/api/admin";
 import { fetchTeams } from "@/api/teams";
+import { useAuth } from "@/store/auth";
 import type { AdminUser, Team } from "@/types";
 
 const IconX = (): JSX.Element => (
@@ -191,25 +190,26 @@ interface UserDetailModalProps {
 }
 
 function UserDetailModal(props: UserDetailModalProps): JSX.Element {
-    const [teamsRes] = createResource(fetchTeams);
+    const auth = useAuth();
+    const canAccessAdmin = createMemo(
+        () => !auth.isAuthLoading() && auth.isAuthenticated() && auth.isAdmin(),
+    );
+    const [teamsRes] = createResource(
+        () => (canAccessAdmin() ? true : undefined),
+        fetchTeams,
+    );
     const teamMap = createMemo<Map<number, Team>>(() => {
         const map = new Map<number, Team>();
         for (const t of teamsRes()?.data ?? []) map.set(t.id, t);
         return map;
     });
 
-    const [playerId] = createResource(
-        () => props.user.id,
-        (userId) => fetchPlayerIdForUser(userId),
-    );
-
-    const [playerProfile] = createResource(
-        () => (playerId() != null ? playerId()! : undefined),
-        (pid) => fetchPlayerById(pid),
+    const hasPlayerProfile = createMemo(
+        () => props.user.teamId != null || props.user.jerseyNumber != null || props.user.feeRemainder != null,
     );
 
     const [payments] = createResource(
-        () => (playerProfile() ? props.user.id : undefined),
+        () => (canAccessAdmin() && hasPlayerProfile() ? props.user.id : undefined),
         (uid) => fetchPlayerPayments(uid),
     );
 
@@ -479,96 +479,67 @@ function UserDetailModal(props: UserDetailModalProps): JSX.Element {
                                 Player profile
                             </div>
                             <Show
-                                when={!playerId.loading && !playerProfile.loading}
+                                when={hasPlayerProfile()}
                                 fallback={
-                                    <div class="udm-full-loading">
-                                        <div class="udm-spinner" />
-                                        Loading player profile…
+                                    <div class="udm-no-player">
+                                        No player profile registered.
                                     </div>
                                 }
                             >
-                                <Show
-                                    when={playerProfile() != null}
-                                    fallback={
-                                        <div class="udm-no-player">
-                                            No player profile registered.
-                                        </div>
-                                    }
-                                >
-                                    {(_) => {
-                                        const p = playerProfile()!;
-                                        return (
-                                            <div class="udm-player-card">
-                                                <div class="udm-player-row-grid">
-                                                    <div class="udm-field">
-                                                        <div class="udm-field-label">
-                                                            <IconTrophy />
-                                                            Team
-                                                        </div>
-                                                        <div
-                                                            class={
-                                                                p.teamId
-                                                                    ? "udm-field-value"
-                                                                    : "udm-field-value udm-field-value-muted"
-                                                            }
-                                                        >
-                                                            {p.teamId
-                                                                ? (teamMap().get(p.teamId)?.name ??
-                                                                    `Team #${p.teamId}`)
-                                                                : "Unassigned"}
-                                                        </div>
-                                                    </div>
-                                                    <div class="udm-field">
-                                                        <div class="udm-field-label">Jersey #</div>
-                                                        <div
-                                                            class={
-                                                                p.jerseyNumber != null
-                                                                    ? "udm-field-value"
-                                                                    : "udm-field-value udm-field-value-muted"
-                                                            }
-                                                        >
-                                                            {p.jerseyNumber != null
-                                                                ? `#${p.jerseyNumber}`
-                                                                : "—"}
-                                                        </div>
-                                                    </div>
-                                                    <div class="udm-field">
-                                                        <div class="udm-field-label">
-                                                            <IconDollar />
-                                                            Fee remainder
-                                                        </div>
-                                                        <div class="udm-field-value">
-                                                            <Show
-                                                                when={(p.feeRemainder ?? 0) > 0}
-                                                                fallback={
-                                                                    <span class="udm-fee-paid">Paid in full</span>
-                                                                }
-                                                            >
-                                                                <span class="udm-fee-owed">
-                                                                    {formatCents(p.feeRemainder ?? 0)} owed
-                                                                </span>
-                                                            </Show>
-                                                        </div>
-                                                    </div>
-                                                    <div class="udm-field">
-                                                        <div class="udm-field-label">Player ID</div>
-                                                        <div
-                                                            class="udm-field-value"
-                                                            style="color:rgba(255,255,255,0.35);font-size:0.82rem;"
-                                                        >
-                                                            #{p.id}
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                <div class="udm-player-card">
+                                    <div class="udm-player-row-grid">
+                                        <div class="udm-field">
+                                            <div class="udm-field-label">
+                                                <IconTrophy />
+                                                Team
                                             </div>
-                                        );
-                                    }}
-                                </Show>
+                                            <div
+                                                class={
+                                                    user.teamId != null
+                                                        ? "udm-field-value"
+                                                        : "udm-field-value udm-field-value-muted"
+                                                }
+                                            >
+                                                {user.teamId != null
+                                                    ? (teamMap().get(user.teamId)?.name ?? `Team #${user.teamId}`)
+                                                    : "Unassigned"}
+                                            </div>
+                                        </div>
+                                        <div class="udm-field">
+                                            <div class="udm-field-label">Jersey #</div>
+                                            <div
+                                                class={
+                                                    user.jerseyNumber != null
+                                                        ? "udm-field-value"
+                                                        : "udm-field-value udm-field-value-muted"
+                                                }
+                                            >
+                                                {user.jerseyNumber != null ? `#${user.jerseyNumber}` : "—"}
+                                            </div>
+                                        </div>
+                                        <div class="udm-field">
+                                            <div class="udm-field-label">
+                                                <IconDollar />
+                                                Fee remainder
+                                            </div>
+                                            <div class="udm-field-value">
+                                                <Show
+                                                    when={(user.feeRemainder ?? 0) > 0}
+                                                    fallback={<span class="udm-fee-paid">Paid in full</span>}
+                                                >
+                                                    <span class="udm-fee-owed">
+                                                        {formatCents(user.feeRemainder ?? 0)} owed
+                                                    </span>
+                                                </Show>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </Show>
                         </div>
 
                         {/* ── Payment History ── */}
-                        <Show when={playerProfile() != null}>
+                        <Show when={hasPlayerProfile()}>
                             <div class="udm-detail-section">
                                 <div class="udm-section-heading">
                                     <IconCreditCard />
@@ -629,11 +600,18 @@ function UserDetailModal(props: UserDetailModalProps): JSX.Element {
 const PAGE_SIZE = 10;
 
 export default function UserManagementTab(): JSX.Element {
+    const auth = useAuth();
+    const canAccessAdmin = createMemo(
+        () => !auth.isAuthLoading() && auth.isAuthenticated() && auth.isAdmin(),
+    );
     const [selectedUser, setSelectedUser] = createSignal<AdminUser | null>(null);
     const [search, setSearch] = createSignal("");
     const [currentPage, setCurrentPage] = createSignal(1);
 
-    const [users] = createResource(fetchAllUsers);
+    const [users] = createResource(
+        () => (canAccessAdmin() ? true : undefined),
+        fetchAllUsers,
+    );
 
     const filteredUsers = createMemo(() => {
         const all = users() ?? [];

@@ -10,6 +10,7 @@ import {
 import { createStore, produce } from "solid-js/store";
 import { Portal } from "solid-js/web";
 import { ApiError } from "@/api/client";
+import { useAuth } from "@/store/auth";
 import {
   fetchAllGames,
   fetchGameById,
@@ -860,6 +861,10 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
 const PAGE_SIZE = 10;
 
 export default function GameManagementTab(): JSX.Element {
+  const auth = useAuth();
+  const canAccessAdmin = createMemo(
+    () => !auth.isAuthLoading() && auth.isAuthenticated() && auth.isAdmin(),
+  );
   const [statusFilter, setStatusFilter] = createSignal<GameStatus | "all">(
     "all",
   );
@@ -868,8 +873,14 @@ export default function GameManagementTab(): JSX.Element {
   const [selectedGameId, setSelectedGameId] = createSignal<number | null>(null);
   const [currentPage, setCurrentPage] = createSignal(1);
 
-  const [games, { refetch: refetchGames }] = createResource(fetchAllGames);
-  const [teams] = createResource(fetchTeamsWithPlayers);
+  const [games, { refetch: refetchGames }] = createResource(
+    () => (canAccessAdmin() ? true : undefined),
+    fetchAllGames,
+  );
+  const [teams] = createResource(
+    () => (canAccessAdmin() ? true : undefined),
+    fetchTeamsWithPlayers,
+  );
 
   const filteredGames = createMemo(() => {
     const all = games();
