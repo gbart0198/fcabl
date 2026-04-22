@@ -1,11 +1,10 @@
-import { Component, createEffect, createMemo, createResource, createSignal, For, Show, Switch, Match } from 'solid-js';
-import { useNavigate } from '@solidjs/router';
+import { Component, createMemo, createResource, createSignal, For, Show, Switch, Match } from 'solid-js';
 import { useAuth } from '@/store/auth';
 import GameManagementTab from '@/components/admin/GameManagementTab';
 import UserManagementTab from '@/components/admin/UserManagementTab';
 import TeamManagementTab from '@/components/admin/TeamManagementTab';
 import ScheduleManagementTab from '@/components/admin/ScheduleManagementTab';
-import { fetchAllUsers, fetchTeamsWithPlayers, fetchAllPlayersWithFees } from '@/api/admin';
+import { fetchAllUsers, fetchTeamsWithPlayers } from '@/api/admin';
 import type { JSX } from 'solid-js';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
@@ -91,18 +90,25 @@ interface StatCard {
 
 const Admin: Component = () => {
     const auth = useAuth();
-    const navigate = useNavigate();
     const [activeTab, setActiveTab] = createSignal<TabId>('games');
+    const canAccessAdmin = createMemo(
+        () => !auth.isAuthLoading() && auth.isAuthenticated() && auth.isAdmin(),
+    );
 
-    const [users] = createResource(fetchAllUsers);
-    const [teams] = createResource(fetchTeamsWithPlayers);
-    const [players] = createResource(fetchAllPlayersWithFees);
+    const [users] = createResource(
+        () => (canAccessAdmin() ? true : undefined),
+        fetchAllUsers,
+    );
+    const [teams] = createResource(
+        () => (canAccessAdmin() ? true : undefined),
+        fetchTeamsWithPlayers,
+    );
 
     const statCards = createMemo<StatCard[]>(() => {
         const userCount = users()?.length;
         const teamCount = teams()?.length;
-        const paidCount = players()
-            ? players()!.filter((p) => p.feeRemainder === 0).length
+        const paidCount = users()
+            ? users()!.filter((user) => user.feeRemainder === 0).length
             : undefined;
 
         return [
@@ -130,75 +136,71 @@ const Admin: Component = () => {
         ];
     });
 
-    createEffect(() => {
-        if (auth.isAuthLoading()) return;
-        if (!auth.isAuthenticated() || !auth.isAdmin()) navigate('/');
-    });
-
     return (
-        <div class="admin-page">
+        <Show when={canAccessAdmin()}>
+            <div class="admin-page">
 
-            {/* ── Header ─────────────────────────────────────────────────── */}
-            <div class="admin-header">
-                <div>
-                    <div class="admin-badge">
-                        <IconShield />
-                        Admin
+                {/* ── Header ─────────────────────────────────────────────────── */}
+                <div class="admin-header">
+                    <div>
+                        <div class="admin-badge">
+                            <IconShield />
+                            Admin
+                        </div>
+                        <div class="admin-title">Control Panel</div>
+                        <div class="admin-subtitle">League administration and management</div>
                     </div>
-                    <div class="admin-title">Control Panel</div>
-                    <div class="admin-subtitle">League administration and management</div>
+
+                    <div class="admin-header-stats">
+                        <For each={statCards()}>
+                            {(card) => (
+                                <div
+                                    class="admin-header-stat-badge"
+                                    style={`background: ${card.accent}12; border-color: ${card.accent}30; color: ${card.accent};`}
+                                >
+                                    <span class="admin-header-stat-badge-icon">{card.icon()}</span>
+                                    <span class="admin-header-stat-badge-value">{card.value}</span>
+                                    <span class="admin-header-stat-badge-label">{card.label}</span>
+                                </div>
+                            )}
+                        </For>
+                    </div>
                 </div>
 
-                <div class="admin-header-stats">
-                    <For each={statCards()}>
-                        {(card) => (
-                            <div
-                                class="admin-header-stat-badge"
-                                style={`background: ${card.accent}12; border-color: ${card.accent}30; color: ${card.accent};`}
+                {/* ── Tab Bar ────────────────────────────────────────────────── */}
+                <div class="admin-tabs">
+                    <For each={TABS}>
+                        {(tab) => (
+                            <button
+                                class={`admin-tab-btn${activeTab() === tab.id ? ' active' : ''}`}
+                                onClick={() => setActiveTab(tab.id)}
                             >
-                                <span class="admin-header-stat-badge-icon">{card.icon()}</span>
-                                <span class="admin-header-stat-badge-value">{card.value}</span>
-                                <span class="admin-header-stat-badge-label">{card.label}</span>
-                            </div>
+                                <span class="admin-tab-btn-icon">{tab.icon()}</span>
+                                {tab.label}
+                            </button>
                         )}
                     </For>
                 </div>
-            </div>
 
-            {/* ── Tab Bar ────────────────────────────────────────────────── */}
-            <div class="admin-tabs">
-                <For each={TABS}>
-                    {(tab) => (
-                        <button
-                            class={`admin-tab-btn${activeTab() === tab.id ? ' active' : ''}`}
-                            onClick={() => setActiveTab(tab.id)}
-                        >
-                            <span class="admin-tab-btn-icon">{tab.icon()}</span>
-                            {tab.label}
-                        </button>
-                    )}
-                </For>
+                {/* ── Tab Content ────────────────────────────────────────────── */}
+                <div class="admin-tab-content">
+                    <Switch>
+                        <Match when={activeTab() === 'games'}>
+                            <GameManagementTab />
+                        </Match>
+                        <Match when={activeTab() === 'users'}>
+                            <UserManagementTab />
+                        </Match>
+                        <Match when={activeTab() === 'teams'}>
+                            <TeamManagementTab />
+                        </Match>
+                        <Match when={activeTab() === 'schedule'}>
+                            <ScheduleManagementTab />
+                        </Match>
+                    </Switch>
+                </div>
             </div>
-
-            {/* ── Tab Content ────────────────────────────────────────────── */}
-            <div class="admin-tab-content">
-                <Switch>
-                    <Match when={activeTab() === 'games'}>
-                        <GameManagementTab />
-                    </Match>
-                    <Match when={activeTab() === 'users'}>
-                        <UserManagementTab />
-                    </Match>
-                    <Match when={activeTab() === 'teams'}>
-                        <TeamManagementTab />
-                    </Match>
-                    <Match when={activeTab() === 'schedule'}>
-                        <ScheduleManagementTab />
-                    </Match>
-                </Switch>
-            </div>
-
-        </div>
+        </Show>
     );
 };
 

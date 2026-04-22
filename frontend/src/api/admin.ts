@@ -1,4 +1,4 @@
-import { apiClient, ApiError } from "./client";
+import { apiClient } from "./client";
 import type {
   Team,
   AdminPlayer,
@@ -64,45 +64,6 @@ export async function fetchAllUsers(): Promise<AdminUser[]> {
 }
 
 /**
- * Resolves the player ID for a given user.
- * GET /player/?userId=:id — public endpoint.
- * Returns null if the user has no player profile.
- * NOTE: backend returns 500 (not empty array) when userId has no player — treated as null.
- */
-export async function fetchPlayerIdForUser(
-  userId: number,
-): Promise<number | null> {
-  try {
-    const res = await apiClient<DataWrapper<AdminPlayer[]>>(
-      `/player/?userId=${userId}`,
-    );
-    return res.data[0]?.id ?? null;
-  } catch {
-    // Backend 500s when no player exists for the given userId
-    return null;
-  }
-}
-
-/**
- * Fetches full player details including feeRemainder and user info.
- * GET /player/:id?include=user — any authenticated user.
- * Returns null if no player exists with the given id (404).
- */
-export async function fetchPlayerById(
-  playerId: number,
-): Promise<AdminPlayer | null> {
-  try {
-    const res = await apiClient<DataWrapper<AdminPlayer>>(
-      `/player/${playerId}?include=user`,
-    );
-    return res.data;
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
-    throw err;
-  }
-}
-
-/**
  * Fetches all payments for a given user.
  * GET /payment?userId=:id — admin only.
  */
@@ -122,14 +83,4 @@ export async function fetchPlayerPayments(
 export async function fetchAllPayments(): Promise<AdminPayment[]> {
   const res = await apiClient<DataWrapper<AdminPayment[]>>("/payment");
   return res.data;
-}
-
-/**
- * Fetches all players with their feeRemainder by first getting the full player
- * list and then fetching each player individually in parallel.
- * Returns only players that were successfully fetched.
- */
-export async function fetchAllPlayersWithFees(): Promise<AdminUser[]> {
-  const list = await fetchAllUsers();
-  return list.filter((p): p is AdminUser => p !== null);
 }

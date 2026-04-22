@@ -11,10 +11,12 @@ import {
     fetchTeamsWithPlayers,
     updateTeam,
     fetchAllUsers,
+    updatePlayer,
 } from "@/api/admin";
 import {
     partialUpdateProfile
 } from "@/api/profile"
+import { useAuth } from "@/store/auth";
 import type { TeamWithPlayers, AdminPlayer } from "@/types";
 import {
     IconX,
@@ -32,8 +34,15 @@ interface TeamEditModalProps {
 }
 
 function TeamEditModal(props: TeamEditModalProps): JSX.Element {
+    const auth = useAuth();
+    const canAccessAdmin = createMemo(
+        () => !auth.isAuthLoading() && auth.isAuthenticated() && auth.isAdmin(),
+    );
     const [allPlayers, { refetch: refetchPlayers }] =
-        createResource(fetchAllUsers);
+        createResource(
+            () => (canAccessAdmin() ? true : undefined),
+            fetchAllUsers,
+        );
 
     const [teamName, setTeamName] = createSignal(props.team.name);
     const [nameLoading, setNameLoading] = createSignal(false);
@@ -993,7 +1002,12 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
 // ─── TeamManagementTab ─────────────────────────────────────────────────────────
 
 export default function TeamManagementTab(): JSX.Element {
+    const auth = useAuth();
+    const canAccessAdmin = createMemo(
+        () => !auth.isAuthLoading() && auth.isAuthenticated() && auth.isAdmin(),
+    );
     const [teams, { refetch: refetchTeams }] = createResource(
+        () => (canAccessAdmin() ? true : undefined),
         fetchTeamsWithPlayers,
     );
     const [editingTeam, setEditingTeam] = createSignal<TeamWithPlayers | null>(

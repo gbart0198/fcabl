@@ -1,5 +1,5 @@
 import { Component, ParentProps, Show, createSignal } from 'solid-js';
-import { Router, Route } from '@solidjs/router';
+import { Router, Route, Navigate } from '@solidjs/router';
 import { ApiError } from '@/api/client';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
@@ -91,6 +91,18 @@ const Layout: Component<ParentProps> = (props) => {
     );
 };
 
+const AdminRoute: Component = () => {
+    const auth = useAuth();
+
+    return (
+        <Show when={!auth.isAuthLoading()}>
+            <Show when={auth.isAuthenticated() && auth.isAdmin()} fallback={<Navigate href="/" />}>
+                <Admin />
+            </Show>
+        </Show>
+    );
+};
+
 const App: Component = () => {
     return (
         <AuthProvider>
@@ -101,7 +113,7 @@ const App: Component = () => {
                 <Route path="/teams/:id" component={TeamDetail} />
                 <Route path="/support" component={Support} />
                 <Route path="/profile" component={Profile} />
-                <Route path="/admin" component={Admin} />
+                <Route path="/admin" component={AdminRoute} />
                 <Route path="/password-reset" component={PasswordReset} />
                 <Route path="/payment/success" component={PaymentSuccess} />
                 <Route path="/payment/error" component={PaymentError} />
