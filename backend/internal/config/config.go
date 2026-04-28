@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
 	"strconv"
 
@@ -33,7 +34,7 @@ type Config struct {
 func Load() (*Config, error) {
 	err := godotenv.Load()
 	if err != nil {
-		fmt.Printf("No .env file found or error loading it: %v\n", err)
+		slog.Warn("No .env file found or error loading it", "err", err.Error())
 	}
 	jwtExpMinutes, err := strconv.Atoi(getEnv("JWT_EXPIRATION_MINUTES", "15"))
 	if err != nil {
