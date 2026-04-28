@@ -1,0 +1,12 @@
+{$SITE_ADDRESS} {
+	root * {$SITE_ROOT}
+	encode zstd gzip
+	file_server
+
+	@api path /api/*
+	handle @api {
+		reverse_proxy 127.0.0.1:{$API_HOST_PORT}
+	}
+
+	try_files {path} /index.html
+}
