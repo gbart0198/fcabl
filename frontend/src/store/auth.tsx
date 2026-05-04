@@ -30,6 +30,11 @@ export function AuthProvider(props: ParentProps) {
     const [isAuthLoading, setIsAuthLoading] = createSignal(true);
     const [showEmailUnverifiedToast, setShowEmailUnverifiedToast] = createSignal(false);
 
+    const resolveAuthenticatedUser = async (fallbackUser: User) => {
+        const verifiedUser = await verifyToken();
+        return verifiedUser ?? fallbackUser;
+    };
+
     const maybeShowUnverifiedToast = (u: User | null) => {
         if (u && u.emailVerified === false) {
             setShowEmailUnverifiedToast(true);
@@ -51,8 +56,9 @@ export function AuthProvider(props: ParentProps) {
         setIsAuthLoading(true);
         try {
             const res = await login(payload);
-            setUser(res.user);
-            maybeShowUnverifiedToast(res.user);
+            const authenticatedUser = await resolveAuthenticatedUser(res.user);
+            setUser(authenticatedUser);
+            maybeShowUnverifiedToast(authenticatedUser);
         } finally {
             setIsAuthLoading(false);
         }
@@ -63,8 +69,9 @@ export function AuthProvider(props: ParentProps) {
         setIsAuthLoading(true);
         try {
             const res = await register(payload);
-            setUser(res.user);
-            maybeShowUnverifiedToast(res.user);
+            const authenticatedUser = await resolveAuthenticatedUser(res.user);
+            setUser(authenticatedUser);
+            maybeShowUnverifiedToast(authenticatedUser);
         } finally {
             setIsAuthLoading(false);
         }

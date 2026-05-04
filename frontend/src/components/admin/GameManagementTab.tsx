@@ -26,7 +26,6 @@ import type { AdminGame, GameStatus } from "@/types";
 import {
   IconX,
   IconSearch,
-  IconCalendar,
   IconTrash,
   IconCheck,
   IconAlertTriangle,
@@ -1133,10 +1132,7 @@ export default function GameManagementTab(): JSX.Element {
         <Show
           when={filteredGames().length > 0}
           fallback={
-            <div class="gmt-empty">
-              <IconCalendar />
-              <div style="margin-top:0.75rem;">No games found</div>
-            </div>
+            <div class="gmt-empty">No games have been scheduled yet.</div>
           }
         >
           <PaginationBar />
