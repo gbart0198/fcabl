@@ -76,9 +76,6 @@ func (r *teamRepository) ListTeams(ctx context.Context, includes []string) ([]mo
 }
 
 func (r *teamRepository) GetTeam(ctx context.Context, teamID int64, includes []string) (models.TeamResponse, error) {
-	//includesMap := createIncludesMap(includes)
-	// TODO: Update to return players if "players" is included in the includes slice
-
 	row, err := r.queries.GetTeamById(ctx, teamID)
 
 	if err != nil {

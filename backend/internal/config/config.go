@@ -27,6 +27,7 @@ type Config struct {
 	StripeCheckoutSuccessURL   string
 	StripeCheckoutCancelURL    string
 	StripeCurrency             string
+	PlayerFee                  int
 	// SecureCookies controls the Secure flag on all cookies.
 	// Set SECURE_COOKIES=true in production (HTTPS). Leave unset for local HTTP development.
 }
@@ -51,6 +52,11 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("invalid RESET_TOKEN_EXPIRATION_MINUTES: %v", err)
 	}
 
+	playerFee, err := strconv.Atoi(getEnv("FEE_REMAINDER", "10000"))
+	if err != nil {
+		return nil, fmt.Errorf("invalid FEE_REMAINDER: %v", err)
+	}
+
 	return &Config{
 		DatabaseURL:                getEnv("DATABASE_URL", ""),
 		JWTSecret:                  getEnv("JWT_SECRET", ""),
@@ -69,6 +75,7 @@ func Load() (*Config, error) {
 		StripeCheckoutSuccessURL:   getEnv("STRIPE_CHECKOUT_SUCCESS_URL", getEnv("FRONTEND_URL", "http://localhost:5173")+"/payment/success"),
 		StripeCheckoutCancelURL:    getEnv("STRIPE_CHECKOUT_CANCEL_URL", getEnv("FRONTEND_URL", "http://localhost:5173")+"/payment/cancel"),
 		StripeCurrency:             getEnv("STRIPE_CURRENCY", "usd"),
+		PlayerFee:                  playerFee,
 	}, nil
 }
 

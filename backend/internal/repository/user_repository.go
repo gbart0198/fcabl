@@ -15,7 +15,7 @@ type UserRepository interface {
 	GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error)
 	GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error)
 	GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPasswordResponse, error)
-	CreateUser(ctx context.Context, user models.CreateUserRequest, hashedPassword string) (models.UserResponse, error)
+	CreateUser(ctx context.Context, user models.CreateUserRequest, hashedPassword string, playerFee int32) (models.UserResponse, error)
 	UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error
 	PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error
 	DeleteUser(ctx context.Context, userID int64) error
@@ -93,7 +93,7 @@ func (r *userRepository) GetUserByEmailWithPassword(ctx context.Context, email s
 	return userRow.toUserWithPasswordResponse(), nil
 }
 
-func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserRequest, hashedPassword string) (models.UserResponse, error) {
+func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserRequest, hashedPassword string, playerFee int32) (models.UserResponse, error) {
 	newUser, err := r.queries.CreateUser(ctx, CreateUserParams{
 		Email:        user.Email,
 		FirstName:    user.FirstName,
@@ -101,6 +101,7 @@ func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserR
 		Role:         user.Role,
 		PasswordHash: pgtype.Text{String: hashedPassword, Valid: true},
 		PhoneNumber:  pgtype.Text{String: user.PhoneNumber, Valid: true},
+		FeeRemainder: playerFee,
 	})
 	if err != nil {
 		return models.UserResponse{}, r.logErr(err)

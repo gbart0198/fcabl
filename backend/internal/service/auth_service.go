@@ -49,6 +49,7 @@ type authService struct {
 	jwtService        auth.JWTService
 	emailService      EmailService
 	frontendURL       string
+	playerFee         int
 	resetExpiry       time.Duration
 }
 
@@ -65,7 +66,7 @@ func NewAuthService(userRepo repository.UserRepository, refreshTokenRepo reposit
 
 func NewAuthServiceWithPasswordReset(userRepo repository.UserRepository, refreshTokenRepo repository.RefreshTokenRepository,
 	passwordResetRepo repository.PasswordResetRepository, passwordService auth.PasswordService, jwtService auth.JWTService,
-	emailService EmailService, frontendURL string, resetTokenExpirationMinutes int) AuthService {
+	emailService EmailService, frontendURL string, resetTokenExpirationMinutes int, playerFee int) AuthService {
 	return &authService{
 		userRepo:          userRepo,
 		refreshTokenRepo:  refreshTokenRepo,
@@ -75,6 +76,7 @@ func NewAuthServiceWithPasswordReset(userRepo repository.UserRepository, refresh
 		emailService:      emailService,
 		frontendURL:       frontendURL,
 		resetExpiry:       time.Duration(resetTokenExpirationMinutes) * time.Minute,
+		playerFee:         playerFee,
 	}
 }
 
@@ -105,7 +107,7 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 		Role:        "player",
 	}
 
-	user, err := s.userRepo.CreateUser(ctx, createReq, hashedPassword)
+	user, err := s.userRepo.CreateUser(ctx, createReq, hashedPassword, int32(s.playerFee))
 	if err != nil {
 		slog.Error("Failed to create user", "error", err)
 		return models.AuthResponse{}, errors.New("registration failed")

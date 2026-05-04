@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/gbart/fcabl-api/internal/auth"
+	"github.com/gbart/fcabl-api/internal/config"
 	"github.com/gbart/fcabl-api/internal/models"
 	"github.com/gbart/fcabl-api/internal/repository"
 )
@@ -25,12 +26,14 @@ type UserService interface {
 type userService struct {
 	repo            repository.UserRepository
 	passwordService auth.PasswordService
+	config          *config.Config
 }
 
-func NewUserService(repo repository.UserRepository, passwordService auth.PasswordService) UserService {
+func NewUserService(repo repository.UserRepository, passwordService auth.PasswordService, cfg *config.Config) UserService {
 	return &userService{
 		repo:            repo,
 		passwordService: passwordService,
+		config:          cfg,
 	}
 }
 
@@ -63,7 +66,7 @@ func (s *userService) CreateUser(ctx context.Context, user models.CreateUserRequ
 
 	user.Email = strings.ToLower(user.Email) // normalize email to lowercase
 
-	return s.repo.CreateUser(ctx, user, hashedPassword)
+	return s.repo.CreateUser(ctx, user, hashedPassword, int32(s.config.PlayerFee))
 }
 func (s *userService) UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error {
 	return s.repo.UpdateUser(ctx, userID, user)

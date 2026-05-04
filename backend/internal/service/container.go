@@ -26,12 +26,12 @@ func NewContainer(repo *repository.Queries, cfg *config.Config, jwtService auth.
 	emailSvc := NewResendEmailService(cfg)
 	emailVerificationRepo := repository.NewEmailVerificationRepository(repo)
 	return &Container{
-		User:              NewUserService(userRepo, passwordService),
+		User:              NewUserService(userRepo, passwordService, cfg),
 		Game:              NewGameService(repository.NewGameRepository(repo)),
 		Team:              NewTeamService(repository.NewTeamRepository(repo), gameDetailsRepo),
 		GameDetail:        NewGameDetailService(gameDetailsRepo),
 		Payment:           NewPaymentService(repository.NewPaymentRepository(repo), userRepo, cfg),
-		Auth:              NewAuthServiceWithPasswordReset(userRepo, refreshTokenRepo, passwordResetRepo, passwordService, jwtService, emailSvc, cfg.FrontendURL, cfg.ResetTokenExpirationMin),
+		Auth:              NewAuthServiceWithPasswordReset(userRepo, refreshTokenRepo, passwordResetRepo, passwordService, jwtService, emailSvc, cfg.FrontendURL, cfg.ResetTokenExpirationMin, cfg.PlayerFee),
 		Email:             emailSvc,
 		EmailVerification: NewEmailVerificationService(emailVerificationRepo, emailSvc, cfg.FrontendURL),
 	}
