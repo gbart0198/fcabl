@@ -1,8 +1,9 @@
-import { Component, createEffect, createSignal, Show } from 'solid-js';
+import { Component, createEffect, createResource, createSignal, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { useAuth } from '@/store/auth';
 import { partialUpdateProfile } from '@/api/profile';
 import { createCheckoutSession } from '@/api/payment';
+import { fetchTeam } from '@/api/teams';
 import { ApiError } from '@/api/client';
 import Modal from '@/components/ui/Modal';
 import PhoneInput from '@/components/ui/PhoneInput';
@@ -56,9 +57,10 @@ const IconX = () => (
 const Profile: Component = () => {
     const auth = useAuth();
     const navigate = useNavigate();
+    const isProfileReady = () => !auth.isAuthLoading() && auth.isAuthenticated() && auth.user() != null;
 
     createEffect(() => {
-        if (!auth.isAuthenticated()) navigate('/');
+        if (!auth.isAuthLoading() && !auth.isAuthenticated()) navigate('/');
     });
 
     const u = () => auth.user()!;
@@ -80,6 +82,11 @@ const Profile: Component = () => {
     const [paymentAmount, setPaymentAmount] = createSignal('');
     const [paymentModalError, setPaymentModalError] = createSignal('');
     const [isCompleteProfileModalOpen, setIsCompleteProfileModalOpen] = createSignal(false);
+
+    const [team] = createResource(
+        () => u()?.teamId ?? undefined,
+        (teamId) => fetchTeam(teamId),
+    );
 
     const isProfileComplete = () => auth.isUserProfileComplete(u());
 
@@ -878,8 +885,9 @@ const Profile: Component = () => {
         }
       `}</style>
 
-            <div class="profile-page">
-                <div class="profile-content">
+            <Show when={isProfileReady()}>
+                <div class="profile-page">
+                    <div class="profile-content">
 
                     {/* ── Header ─────────────────────────────────────────────────── */}
                     <div class="profile-header">
@@ -979,6 +987,25 @@ const Profile: Component = () => {
                                     <div>
                                         <div class="profile-field-label">Email</div>
                                         <div class="profile-field-value">{u()?.email}</div>
+                                    </div>
+                                </div>
+
+                                <div class="profile-field-row">
+                                    <div class="profile-field-icon"><IconUser /></div>
+                                    <div>
+                                        <div class="profile-field-label">Team Membership</div>
+                                        <div class="profile-field-value">
+                                            <Show
+                                                when={u()?.teamId != null}
+                                                fallback={'You are not currently a member of a team.'}
+                                            >
+                                                <Show when={!team.loading} fallback={'Loading team information...'}>
+                                                    {team.error
+                                                        ? 'Team information unavailable.'
+                                                        : (team()?.name ?? 'Team information unavailable.')}
+                                                </Show>
+                                            </Show>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -1113,13 +1140,16 @@ const Profile: Component = () => {
                         </div>
                     </Show>
 
+                    </div>
                 </div>
-            </div>
+            </Show>
 
-            <CompleteProfileModal
-                isOpen={isCompleteProfileModalOpen()}
-                onClose={closeCompleteProfileModal}
-            />
+            <Show when={isProfileReady()}>
+                <CompleteProfileModal
+                    isOpen={isCompleteProfileModalOpen()}
+                    onClose={closeCompleteProfileModal}
+                />
+            </Show>
 
             <Modal isOpen={isPaymentModalOpen()} onClose={closePaymentModal} title="Make a Payment">
                 <p class="profile-payment-modal-copy">

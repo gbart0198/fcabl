@@ -62,6 +62,11 @@ export default function AuthModal(props: AuthModalProps) {
     setIsForgotPassword(false);
   };
 
+  const capitalizeFirstLetter = (message: string) => {
+    if (!message) return message;
+    return message.charAt(0).toUpperCase() + message.slice(1);
+  };
+
   const handleLogin = async (e: Event) => {
     e.preventDefault();
     resetFeedback();
@@ -69,7 +74,7 @@ export default function AuthModal(props: AuthModalProps) {
       await auth.login({ email: loginEmail(), password: loginPassword() });
       props.onClose();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Login failed. Please try again.');
+      setError(err instanceof ApiError ? capitalizeFirstLetter(err.message) : 'Login failed. Please try again.');
     }
   };
 
@@ -90,7 +95,7 @@ export default function AuthModal(props: AuthModalProps) {
       });
       props.onClose();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Registration failed. Please try again.');
+      setError(err instanceof ApiError ? capitalizeFirstLetter(err.message) : 'Registration failed. Please try again.');
     }
   };
 
@@ -109,7 +114,7 @@ export default function AuthModal(props: AuthModalProps) {
       if (err instanceof ApiError && (err.status === 400 || err.status >= 500)) {
         setError(PASSWORD_RESET_ERROR_MESSAGE);
       } else {
-        setError(err instanceof ApiError ? err.message : PASSWORD_RESET_ERROR_MESSAGE);
+        setError(err instanceof ApiError ? capitalizeFirstLetter(err.message) : PASSWORD_RESET_ERROR_MESSAGE);
       }
     } finally {
       setIsRequestingPasswordReset(false);
