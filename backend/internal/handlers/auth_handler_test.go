@@ -402,7 +402,7 @@ func TestLoginHandler_InvalidBody_Returns400(t *testing.T) {
 }
 
 func TestLoginHandler_InvalidCredentials_Returns401(t *testing.T) {
-	authSvc := &mockAuthService{loginErr: errors.New("invalid credentials")}
+	authSvc := &mockAuthService{loginErr: errors.New("Invalid credentials")}
 	r := setupRouter(authSvc, &mockUserService{})
 
 	w := postJSON(r, "/api/auth/login", map[string]string{
@@ -416,7 +416,7 @@ func TestLoginHandler_InvalidCredentials_Returns401(t *testing.T) {
 }
 
 func TestLoginHandler_DBError_Returns500(t *testing.T) {
-	authSvc := &mockAuthService{loginErr: errors.New("connection pool exhausted")}
+	authSvc := &mockAuthService{loginErr: errors.New("Connection pool exhausted")}
 	r := setupRouter(authSvc, &mockUserService{})
 
 	w := postJSON(r, "/api/auth/login", map[string]string{

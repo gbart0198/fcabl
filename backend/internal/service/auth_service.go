@@ -88,12 +88,12 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 		slog.WarnContext(ctx, "Registration rejected: email already registered",
 			observability.AppendContextFields(ctx)...,
 		)
-		return models.AuthResponse{}, errors.New("email already registered")
+		return models.AuthResponse{}, errors.New("Email already registered")
 	} else if !errors.Is(err, pgx.ErrNoRows) {
 		slog.ErrorContext(ctx, "Database error checking existing user during registration",
 			observability.AppendContextFields(ctx, "error", err)...,
 		)
-		return models.AuthResponse{}, errors.New("registration failed")
+		return models.AuthResponse{}, errors.New("Registration failed. Please contact support.")
 	}
 
 	if err := s.passwordService.VerifyPasswordStrength(req.Password); err != nil {
@@ -107,7 +107,7 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 		slog.ErrorContext(ctx, "Failed to hash password during registration",
 			observability.AppendContextFields(ctx, "error", err)...,
 		)
-		return models.AuthResponse{}, errors.New("registration failed")
+		return models.AuthResponse{}, errors.New("Registration failed. Please contact support.")
 	}
 
 	createReq := models.CreateUserRequest{
@@ -123,7 +123,7 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 		slog.ErrorContext(ctx, "Failed to create user during registration",
 			observability.AppendContextFields(ctx, "error", err)...,
 		)
-		return models.AuthResponse{}, errors.New("registration failed")
+		return models.AuthResponse{}, errors.New("Registration failed. Please contact support.")
 	}
 
 	token, err := s.jwtService.GenerateToken(user.ID, user.Email, *user.Role)
@@ -134,7 +134,7 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 				"error", err,
 			)...,
 		)
-		return models.AuthResponse{}, errors.New("registration failed")
+		return models.AuthResponse{}, errors.New("Registration failed. Please contact support.")
 	}
 
 	return models.AuthResponse{
@@ -543,7 +543,7 @@ func (s *authService) GoogleLogin(ctx context.Context, googleID, email, firstNam
 		slog.ErrorContext(ctx, "Failed to create OAuth user",
 			observability.AppendContextFields(ctx, "error", err)...,
 		)
-		return models.AuthResponse{}, errors.New("registration failed")
+		return models.AuthResponse{}, errors.New("Registration failed. Please contact support.")
 	}
 	token, err := s.jwtService.GenerateToken(user.ID, user.Email, *user.Role)
 	if err != nil {
@@ -553,7 +553,7 @@ func (s *authService) GoogleLogin(ctx context.Context, googleID, email, firstNam
 				"error", err,
 			)...,
 		)
-		return models.AuthResponse{}, errors.New("registration failed")
+		return models.AuthResponse{}, errors.New("Registration failed. Please contact support.")
 	}
 	slog.InfoContext(ctx, "Google login created new user",
 		observability.AppendContextFields(ctx, "user_id", user.ID)...,
@@ -570,7 +570,7 @@ func (s *authService) GenerateAccessToken(ctx context.Context, user models.UserR
 				"error", err,
 			)...,
 		)
-		return models.AuthResponse{}, errors.New("failed to generate access token")
+		return models.AuthResponse{}, errors.New("Failed to generate access token")
 	}
 	return models.AuthResponse{
 		Token: token,
