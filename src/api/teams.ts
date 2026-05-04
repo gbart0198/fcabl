@@ -12,6 +12,8 @@ interface DataWrapper<T> {
     data: T;
 }
 
+type TeamResponse = Team | DataWrapper<Team> | DataWrapper<Team[]>;
+
 export function fetchTeams(): Promise<TeamsResponse> {
     return apiClient<TeamsResponse>('/team');
 }
@@ -29,8 +31,18 @@ export async function createTeam(name: string): Promise<Team> {
     return res.data;
 }
 
-export function fetchTeam(id: number): Promise<Team> {
-    return apiClient<Team>(`/team/${id}`);
+export async function fetchTeam(id: number): Promise<Team> {
+    const res = await apiClient<TeamResponse>(`/team/${id}`);
+
+    if ('data' in res) {
+        const team = Array.isArray(res.data) ? res.data[0] : res.data;
+        if (!team) {
+            throw new Error('Team information unavailable.');
+        }
+        return team;
+    }
+
+    return res;
 }
 
 export function fetchTeamDetail(id: number): Promise<TeamDetailResponse> {

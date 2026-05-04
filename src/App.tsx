@@ -19,6 +19,7 @@ import VerifyEmail from './pages/VerifyEmail';
 import { AuthProvider, useAuth } from './store/auth';
 import LoadingOverlay from './components/ui/LoadingOverlay';
 import Toast from './components/ui/Toast';
+import Modal from './components/ui/Modal';
 
 interface ToastItem {
     id: number;
@@ -32,8 +33,8 @@ const Layout: Component<ParentProps> = (props) => {
     const auth = useAuth();
     const navigate = useNavigate();
     const [isResendingVerification, setIsResendingVerification] = createSignal(false);
-    const [resendVerificationMessage, setResendVerificationMessage] = createSignal('');
     const [resendVerificationError, setResendVerificationError] = createSignal('');
+    const [isVerificationSentModalOpen, setIsVerificationSentModalOpen] = createSignal(false);
     const [toasts, setToasts] = createSignal<ToastItem[]>([]);
     let nextToastId = 1;
     const toastTimers = new Map<number, number>();
@@ -92,12 +93,11 @@ const Layout: Component<ParentProps> = (props) => {
         if (isResendingVerification()) return;
 
         setIsResendingVerification(true);
-        setResendVerificationMessage('');
         setResendVerificationError('');
 
         try {
-            const message = await auth.requestVerificationEmail();
-            setResendVerificationMessage(message);
+            await auth.requestVerificationEmail();
+            setIsVerificationSentModalOpen(true);
         } catch (error) {
             setResendVerificationError(
                 error instanceof ApiError
@@ -128,11 +128,6 @@ const Layout: Component<ParentProps> = (props) => {
                     >
                         {isResendingVerification() ? 'Sending...' : 'Resend verification email'}
                     </button>
-                    <Show when={!!resendVerificationMessage()}>
-                        <span style="display: block; margin-top: 0.35rem; color: #bbf7d0;">
-                            {resendVerificationMessage()}
-                        </span>
-                    </Show>
                     <Show when={!!resendVerificationError()}>
                         <span style="display: block; margin-top: 0.35rem; color: #fca5a5;">
                             {resendVerificationError()}
@@ -195,6 +190,22 @@ const Layout: Component<ParentProps> = (props) => {
                     </For>
                 </div>
             </Show>
+            <Modal
+                isOpen={isVerificationSentModalOpen()}
+                onClose={() => setIsVerificationSentModalOpen(false)}
+                title="Email verification sent"
+            >
+                <p style="font-size: 0.9rem; line-height: 1.5; color: rgba(255,255,255,0.78); margin-bottom: 1.25rem;">
+                    A new email verification message has been sent.
+                </p>
+                <button
+                    type="button"
+                    onClick={() => setIsVerificationSentModalOpen(false)}
+                    style="width: 100%; padding: 0.65rem 0.9rem; border-radius: 10px; border: 1px solid rgba(212,185,63,0.38); background: rgba(212,185,63,0.12); color: #fef3c7; font-weight: 600; cursor: pointer;"
+                >
+                    Close
+                </button>
+            </Modal>
         </div>
     );
 };
