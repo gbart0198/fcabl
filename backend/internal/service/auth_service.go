@@ -9,6 +9,7 @@ import (
 
 	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/models"
+	"github.com/gbart/fcabl-api/internal/observability"
 	"github.com/gbart/fcabl-api/internal/repository"
 	"github.com/jackc/pgx/v5"
 )
@@ -83,19 +84,28 @@ func NewAuthServiceWithPasswordReset(userRepo repository.UserRepository, refresh
 func (s *authService) Register(ctx context.Context, req models.RegisterRequest) (models.AuthResponse, error) {
 	_, err := s.userRepo.GetUserByEmail(ctx, req.Email)
 	if err == nil {
+		slog.WarnContext(ctx, "Registration rejected: email already registered",
+			observability.AppendContextFields(ctx)...,
+		)
 		return models.AuthResponse{}, errors.New("email already registered")
 	} else if !errors.Is(err, pgx.ErrNoRows) {
-		slog.Error("Database error checking existing user", "error", err)
+		slog.ErrorContext(ctx, "Database error checking existing user during registration",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		return models.AuthResponse{}, errors.New("registration failed")
 	}
 
 	if err := s.passwordService.VerifyPasswordStrength(req.Password); err != nil {
-		slog.Error("Password does not meet strength requirements", "error", err)
+		slog.WarnContext(ctx, "Registration rejected: password does not meet strength requirements",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		return models.AuthResponse{}, err
 	}
 	hashedPassword, err := s.passwordService.HashPassword(req.Password)
 	if err != nil {
-		slog.Error("Failed to hash password", "error", err)
+		slog.ErrorContext(ctx, "Failed to hash password during registration",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		return models.AuthResponse{}, errors.New("registration failed")
 	}
 
@@ -109,13 +119,20 @@ func (s *authService) Register(ctx context.Context, req models.RegisterRequest) 
 
 	user, err := s.userRepo.CreateUser(ctx, createReq, hashedPassword, int32(s.playerFee))
 	if err != nil {
-		slog.Error("Failed to create user", "error", err)
+		slog.ErrorContext(ctx, "Failed to create user during registration",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		return models.AuthResponse{}, errors.New("registration failed")
 	}
 
 	token, err := s.jwtService.GenerateToken(user.ID, user.Email, *user.Role)
 	if err != nil {
-		slog.Error("Failed to generate token", "error", err)
+		slog.ErrorContext(ctx, "Failed to generate access token during registration",
+			observability.AppendContextFields(ctx,
+				"user_id", user.ID,
+				"error", err,
+			)...,
+		)
 		return models.AuthResponse{}, errors.New("registration failed")
 	}
 
@@ -129,7 +146,9 @@ func (s *authService) GetRefreshToken(ctx context.Context, token string) (models
 	hashedToken := auth.ComputeDigest(token)
 	refreshToken, err := s.refreshTokenRepo.GetRefreshToken(ctx, hashedToken)
 	if err != nil {
-		slog.Error("Database error retrieving refresh token", "error", err)
+		slog.ErrorContext(ctx, "Failed to retrieve refresh token",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		return models.RefreshTokenResponse{}, err
 	}
 	return refreshToken, nil
@@ -139,7 +158,12 @@ func (s *authService) CreateRefreshToken(ctx context.Context, userID int64, toke
 	tokenHash := auth.ComputeDigest(token)
 	refreshToken, err := s.refreshTokenRepo.CreateNewRefreshToken(ctx, userID, tokenHash, expiresAt)
 	if err != nil {
-		slog.Error("Database error creating refresh token", "error", err)
+		slog.ErrorContext(ctx, "Failed to create refresh token",
+			observability.AppendContextFields(ctx,
+				"user_id", userID,
+				"error", err,
+			)...,
+		)
 		return models.RefreshTokenResponse{}, err
 	}
 	return refreshToken, nil
@@ -150,7 +174,13 @@ func (s *authService) CreateNextRefreshToken(ctx context.Context, userID int64, 
 	tokenHash := auth.ComputeDigest(token)
 	refreshToken, err := s.refreshTokenRepo.CreateNextRefreshToken(ctx, userID, tokenHash, expiresAt, prevTokenID)
 	if err != nil {
-		slog.Error("Database error creating next refresh token", "error", err)
+		slog.ErrorContext(ctx, "Failed to create next refresh token",
+			observability.AppendContextFields(ctx,
+				"user_id", userID,
+				"previous_refresh_token_id", prevTokenID,
+				"error", err,
+			)...,
+		)
 		return models.RefreshTokenResponse{}, err
 	}
 	return refreshToken, nil
@@ -158,12 +188,26 @@ func (s *authService) CreateNextRefreshToken(ctx context.Context, userID int64, 
 
 func (s *authService) InvalidateRefreshTokenFamily(ctx context.Context, tokenID int64) error {
 	start := time.Now()
-	slog.Info("InvalidateRefreshTokenFamily started", "tokenID", tokenID)
+	slog.InfoContext(ctx, "InvalidateRefreshTokenFamily started",
+		observability.AppendContextFields(ctx, "refresh_token_id", tokenID)...,
+	)
 	if err := s.refreshTokenRepo.InvalidateRefreshTokenFamily(ctx, tokenID); err != nil {
-		slog.Error("Database error invalidating refresh token family", "error", err, "tokenID", tokenID, "duration", time.Since(start), "ctxErr", ctx.Err())
+		slog.ErrorContext(ctx, "Failed to invalidate refresh token family",
+			observability.AppendContextFields(ctx,
+				"refresh_token_id", tokenID,
+				"duration", time.Since(start),
+				"ctx_err", ctx.Err(),
+				"error", err,
+			)...,
+		)
 		return err
 	}
-	slog.Info("InvalidateRefreshTokenFamily completed", "tokenID", tokenID, "duration", time.Since(start))
+	slog.InfoContext(ctx, "InvalidateRefreshTokenFamily completed",
+		observability.AppendContextFields(ctx,
+			"refresh_token_id", tokenID,
+			"duration", time.Since(start),
+		)...,
+	)
 	return nil
 }
 
@@ -171,20 +215,33 @@ func (s *authService) Login(ctx context.Context, req models.LoginRequest) (model
 	userWithPassword, err := s.userRepo.GetUserByEmailWithPassword(ctx, req.Email)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
+			slog.WarnContext(ctx, "Login rejected: user not found")
 			return models.AuthResponse{}, errors.New("invalid credentials")
 		}
-		slog.Error("Database error during login", "error", err)
+		slog.ErrorContext(ctx, "Database error during login",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		return models.AuthResponse{}, errors.New("login failed")
 	}
 
 	if err := s.passwordService.VerifyPassword(userWithPassword.PasswordHash, req.Password); err != nil {
-		slog.Error("Failed to verify password", "error", err)
+		slog.WarnContext(ctx, "Login rejected: password verification failed",
+			observability.AppendContextFields(ctx,
+				"user_id", userWithPassword.ID,
+				"error", err,
+			)...,
+		)
 		return models.AuthResponse{}, errors.New("invalid credentials")
 	}
 
 	token, err := s.jwtService.GenerateToken(userWithPassword.ID, userWithPassword.Email, *userWithPassword.Role)
 	if err != nil {
-		slog.Error("Failed to generate token", "error", err)
+		slog.ErrorContext(ctx, "Failed to generate access token during login",
+			observability.AppendContextFields(ctx,
+				"user_id", userWithPassword.ID,
+				"error", err,
+			)...,
+		)
 		return models.AuthResponse{}, errors.New("login failed")
 	}
 
@@ -204,15 +261,26 @@ func (s *authService) Login(ctx context.Context, req models.LoginRequest) (model
 func (s *authService) VerifyToken(ctx context.Context, token string) (models.UserResponse, error) {
 	claims, err := s.jwtService.ValidateToken(token)
 	if err != nil {
+		slog.WarnContext(ctx, "Token validation failed",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		return models.UserResponse{}, errors.New("invalid or expired token")
 	}
 
 	user, err := s.userRepo.GetUserByID(ctx, claims.UserID)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
+			slog.WarnContext(ctx, "Token verification failed: user not found",
+				observability.AppendContextFields(ctx, "user_id", claims.UserID)...,
+			)
 			return models.UserResponse{}, errors.New("user not found")
 		}
-		slog.Error("Database error during token verification", "error", err)
+		slog.ErrorContext(ctx, "Database error during token verification",
+			observability.AppendContextFields(ctx,
+				"user_id", claims.UserID,
+				"error", err,
+			)...,
+		)
 		return models.UserResponse{}, errors.New("verification failed")
 	}
 
@@ -224,17 +292,25 @@ func (s *authService) RequestPasswordReset(ctx context.Context, email string) (s
 	user, err := s.userRepo.GetUserByEmail(ctx, email)
 	if err != nil {
 		if !errors.Is(err, pgx.ErrNoRows) {
-			slog.Error("Database error checking user for password reset", "email", email, "error", err)
+			slog.ErrorContext(ctx, "Database error checking user for password reset",
+				observability.AppendContextFields(ctx, "error", err)...,
+			)
 			return "", errors.New("failed to process request")
 		}
 		// Don't reveal whether email exists for security
+		slog.InfoContext(ctx, "Password reset requested for non-existent user")
 		return "", nil
 	}
 
 	// Generate reset token
 	resetToken, err := s.passwordService.GenerateResetToken()
 	if err != nil {
-		slog.Error("Failed to generate reset token", "error", err)
+		slog.ErrorContext(ctx, "Failed to generate password reset token",
+			observability.AppendContextFields(ctx,
+				"user_id", user.ID,
+				"error", err,
+			)...,
+		)
 		return "", errors.New("failed to process request")
 	}
 
@@ -244,11 +320,21 @@ func (s *authService) RequestPasswordReset(ctx context.Context, email string) (s
 		expiryMinutes = 1
 	}
 	if err := s.passwordResetRepo.InvalidateTokensByUserID(ctx, user.ID); err != nil {
-		slog.Error("Failed to invalidate existing password reset tokens", "userID", user.ID, "error", err)
+		slog.ErrorContext(ctx, "Failed to invalidate existing password reset tokens",
+			observability.AppendContextFields(ctx,
+				"user_id", user.ID,
+				"error", err,
+			)...,
+		)
 		return "", errors.New("failed to process request")
 	}
 	if _, err := s.passwordResetRepo.CreateToken(ctx, user.ID, tokenHash, expiryMinutes); err != nil {
-		slog.Error("Failed to store password reset token", "userID", user.ID, "error", err)
+		slog.ErrorContext(ctx, "Failed to store password reset token",
+			observability.AppendContextFields(ctx,
+				"user_id", user.ID,
+				"error", err,
+			)...,
+		)
 		return "", errors.New("failed to process request")
 	}
 
@@ -260,9 +346,18 @@ func (s *authService) RequestPasswordReset(ctx context.Context, email string) (s
 		Subject:     "Reset your FCABL password",
 		Content:     html,
 	}); err != nil {
-		slog.Error("Failed to send password reset email", "userID", user.ID, "email", user.Email, "error", err)
+		slog.ErrorContext(ctx, "Failed to send password reset email",
+			observability.AppendContextFields(ctx,
+				"user_id", user.ID,
+				"error", err,
+			)...,
+		)
 		return "", errors.New("failed to process request")
 	}
+
+	slog.InfoContext(ctx, "Password reset email dispatched",
+		observability.AppendContextFields(ctx, "user_id", user.ID)...,
+	)
 
 	return resetToken, nil
 }
@@ -270,6 +365,9 @@ func (s *authService) RequestPasswordReset(ctx context.Context, email string) (s
 func (s *authService) ResetPassword(ctx context.Context, token string, newPassword string) error {
 	// Verify password strength
 	if err := s.passwordService.VerifyPasswordStrength(newPassword); err != nil {
+		slog.WarnContext(ctx, "Password reset rejected: weak password",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		return BadRequestError{Err: err}
 	}
 
@@ -277,28 +375,50 @@ func (s *authService) ResetPassword(ctx context.Context, token string, newPasswo
 	resetRecord, err := s.passwordResetRepo.GetToken(ctx, tokenHash)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
+			slog.WarnContext(ctx, "Password reset rejected: token not found or expired")
 			return BadRequestError{Err: ErrInvalidPasswordResetToken}
 		}
-		slog.Error("Failed to look up password reset token", "error", err)
+		slog.ErrorContext(ctx, "Failed to look up password reset token",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		return errors.New("failed to reset password")
 	}
 
 	// Hash new password
 	hashedPassword, err := s.passwordService.HashPassword(newPassword)
 	if err != nil {
-		slog.Error("Failed to hash password", "error", err)
+		slog.ErrorContext(ctx, "Failed to hash password during password reset",
+			observability.AppendContextFields(ctx,
+				"user_id", resetRecord.UserID,
+				"error", err,
+			)...,
+		)
 		return errors.New("failed to reset password")
 	}
 
 	if err := s.userRepo.UpdateUserPassword(ctx, resetRecord.UserID, hashedPassword); err != nil {
-		slog.Error("Failed to update user password from reset token", "userID", resetRecord.UserID, "error", err)
+		slog.ErrorContext(ctx, "Failed to update user password from reset token",
+			observability.AppendContextFields(ctx,
+				"user_id", resetRecord.UserID,
+				"error", err,
+			)...,
+		)
 		return errors.New("failed to reset password")
 	}
 
 	if err := s.passwordResetRepo.MarkTokenAsUsed(ctx, tokenHash); err != nil {
-		slog.Error("Failed to mark password reset token as used", "userID", resetRecord.UserID, "error", err)
+		slog.ErrorContext(ctx, "Failed to mark password reset token as used",
+			observability.AppendContextFields(ctx,
+				"user_id", resetRecord.UserID,
+				"error", err,
+			)...,
+		)
 		return errors.New("failed to reset password")
 	}
+
+	slog.InfoContext(ctx, "Password reset completed",
+		observability.AppendContextFields(ctx, "user_id", resetRecord.UserID)...,
+	)
 
 	return nil
 }
@@ -372,34 +492,59 @@ func (s *authService) GoogleLogin(ctx context.Context, googleID, email, firstNam
 	if err == nil {
 		token, err := s.jwtService.GenerateToken(user.ID, user.Email, *user.Role)
 		if err != nil {
-			slog.Error("Failed to generate token for Google user", "error", err)
+			slog.ErrorContext(ctx, "Failed to generate access token for Google user",
+				observability.AppendContextFields(ctx,
+					"user_id", user.ID,
+					"error", err,
+				)...,
+			)
 			return models.AuthResponse{}, errors.New("login failed")
 		}
+		slog.InfoContext(ctx, "Google login matched existing user",
+			observability.AppendContextFields(ctx, "user_id", user.ID)...,
+		)
 		return models.AuthResponse{Token: token, User: user}, nil
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
-		slog.Error("Database error looking up Google ID", "error", err)
+		slog.ErrorContext(ctx, "Database error looking up Google identity",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		return models.AuthResponse{}, errors.New("login failed")
 	}
 
 	// 2. Create new OAuth user
 	user, err = s.userRepo.CreateOAuthUser(ctx, email, firstName, lastName, googleID, emailVerified)
 	if err != nil {
-		slog.Error("Failed to create OAuth user", "error", err)
+		slog.ErrorContext(ctx, "Failed to create OAuth user",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		return models.AuthResponse{}, errors.New("registration failed")
 	}
 	token, err := s.jwtService.GenerateToken(user.ID, user.Email, *user.Role)
 	if err != nil {
-		slog.Error("Failed to generate token for new OAuth user", "error", err)
+		slog.ErrorContext(ctx, "Failed to generate access token for new OAuth user",
+			observability.AppendContextFields(ctx,
+				"user_id", user.ID,
+				"error", err,
+			)...,
+		)
 		return models.AuthResponse{}, errors.New("registration failed")
 	}
+	slog.InfoContext(ctx, "Google login created new user",
+		observability.AppendContextFields(ctx, "user_id", user.ID)...,
+	)
 	return models.AuthResponse{Token: token, User: user}, nil
 }
 
 func (s *authService) GenerateAccessToken(ctx context.Context, user models.UserResponse) (models.AuthResponse, error) {
 	token, err := s.jwtService.GenerateToken(user.ID, user.Email, *user.Role)
 	if err != nil {
-		slog.Error("Failed to generate access token", "error", err)
+		slog.ErrorContext(ctx, "Failed to generate access token",
+			observability.AppendContextFields(ctx,
+				"user_id", user.ID,
+				"error", err,
+			)...,
+		)
 		return models.AuthResponse{}, errors.New("failed to generate access token")
 	}
 	return models.AuthResponse{

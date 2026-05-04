@@ -9,6 +9,7 @@ import (
 	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/config"
 	"github.com/gbart/fcabl-api/internal/models"
+	"github.com/gbart/fcabl-api/internal/observability"
 	"github.com/gbart/fcabl-api/internal/repository"
 )
 
@@ -60,7 +61,9 @@ func (s *userService) CreateUser(ctx context.Context, user models.CreateUserRequ
 
 	hashedPassword, err := s.passwordService.HashPassword(user.Password)
 	if err != nil {
-		slog.Error(err.Error())
+		slog.ErrorContext(ctx, "Failed to hash password during user creation",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		return models.UserResponse{}, err
 	}
 

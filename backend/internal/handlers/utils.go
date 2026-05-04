@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"strconv"
 
+	"github.com/gbart/fcabl-api/internal/observability"
 	"github.com/gin-gonic/gin"
 )
 
@@ -16,7 +17,6 @@ var (
 
 func getIntQueryParam(paramName string, c *gin.Context) (int64, error) {
 	stringValue := c.Query(paramName)
-	slog.Info("Starting GetTeamWithPlayers", "teamIdStr", stringValue)
 
 	if stringValue == "" {
 		return 0, fmt.Errorf("%w: parameter '%s' is empty", ErrParamEmpty, paramName)
@@ -49,17 +49,29 @@ func getIntPathParam(paramName string, c *gin.Context) (int64, error) {
 // getBoolQueryParam returns the boolean value of the query parameter with the given name.
 // If the parameter is empty or not a valid boolean, it logs an error and returns false.
 func getBoolQueryParam(paramName string, c *gin.Context) bool {
+	ctx := c.Request.Context()
 	stringValue := c.Query(paramName)
 
 	if stringValue == "" {
-		slog.Error("Query parameter is empty", "error", ErrParamEmpty, "param", paramName)
+		slog.WarnContext(ctx, "Boolean query parameter is empty",
+			observability.AppendContextFields(ctx,
+				"param", paramName,
+				"error", ErrParamEmpty,
+			)...,
+		)
 		return false
 	}
 
 	value, err := strconv.ParseBool(stringValue)
 
 	if err != nil {
-		slog.Error(err.Error())
+		slog.WarnContext(ctx, "Failed to parse boolean query parameter",
+			observability.AppendContextFields(ctx,
+				"param", paramName,
+				"value", stringValue,
+				"error", err,
+			)...,
+		)
 		return false
 	}
 

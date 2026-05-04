@@ -37,15 +37,15 @@ func NewUserRepository(queries *Queries) UserRepository {
 	}
 }
 
-func (r *userRepository) logErr(err error) error {
-	slog.Error(err.Error())
+func (r *userRepository) logErr(operation string, err error) error {
+	slog.Error(operation, "error", err)
 	return err
 }
 
 func (r *userRepository) ListUsers(ctx context.Context) ([]models.UserResponse, error) {
 	userRows, err := r.queries.ListUsers(ctx)
 	if err != nil {
-		return nil, r.logErr(err)
+		return nil, r.logErr("Failed to list users", err)
 	}
 	users := make([]models.UserResponse, len(userRows))
 	for i, userRow := range userRows {
@@ -57,7 +57,7 @@ func (r *userRepository) ListUsers(ctx context.Context) ([]models.UserResponse, 
 func (r *userRepository) ListUsersSimple(ctx context.Context) ([]models.UserResponse, error) {
 	userRows, err := r.queries.ListUsersSimple(ctx)
 	if err != nil {
-		return nil, r.logErr(err)
+		return nil, r.logErr("Failed to list users (simple)", err)
 	}
 	users := make([]models.UserResponse, len(userRows))
 	for i, userRow := range userRows {
@@ -69,7 +69,7 @@ func (r *userRepository) ListUsersSimple(ctx context.Context) ([]models.UserResp
 func (r *userRepository) GetUserByID(ctx context.Context, userID int64) (models.UserResponse, error) {
 	userRow, err := r.queries.GetUserById(ctx, userID)
 	if err != nil {
-		return models.UserResponse{}, r.logErr(err)
+		return models.UserResponse{}, r.logErr("Failed to get user by ID", err)
 	}
 
 	return userRow.toUserDetailedResponse(), nil
@@ -78,7 +78,7 @@ func (r *userRepository) GetUserByID(ctx context.Context, userID int64) (models.
 func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
 	userRow, err := r.queries.GetUserByEmail(ctx, email)
 	if err != nil {
-		return models.UserResponse{}, r.logErr(err)
+		return models.UserResponse{}, r.logErr("Failed to get user by email", err)
 	}
 
 	return userRow.toUserDetailedResponse(), nil
@@ -87,7 +87,7 @@ func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (mode
 func (r *userRepository) GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPasswordResponse, error) {
 	userRow, err := r.queries.GetUserByEmailWithPassword(ctx, email)
 	if err != nil {
-		return models.UserWithPasswordResponse{}, r.logErr(err)
+		return models.UserWithPasswordResponse{}, r.logErr("Failed to get user by email with password", err)
 	}
 
 	return userRow.toUserWithPasswordResponse(), nil
@@ -104,7 +104,7 @@ func (r *userRepository) CreateUser(ctx context.Context, user models.CreateUserR
 		FeeRemainder: playerFee,
 	})
 	if err != nil {
-		return models.UserResponse{}, r.logErr(err)
+		return models.UserResponse{}, r.logErr("Failed to create user", err)
 	}
 	return newUser.toUserDetailedResponse(), nil
 }
@@ -127,7 +127,7 @@ func (r *userRepository) PartialUpdateUser(ctx context.Context, userID int64, us
 	// COALESCE in UpdateUserDynamic would silently ignore a NULL argument.
 	if teamIDSet && !teamID.Valid {
 		if err := r.queries.ClearUserTeamID(ctx, userID); err != nil {
-			return r.logErr(err)
+			return r.logErr("Failed to clear user team ID", err)
 		}
 	}
 
@@ -171,7 +171,7 @@ func (r *userRepository) CreateOAuthUser(ctx context.Context, email, firstName, 
 		EmailVerified: emailVerified,
 	})
 	if err != nil {
-		return models.UserResponse{}, r.logErr(err)
+		return models.UserResponse{}, r.logErr("Failed to create OAuth user", err)
 	}
 	return userRow.toUserDetailedResponse(), nil
 }
