@@ -24,15 +24,15 @@ type JWTService interface {
 }
 
 type jwtService struct {
-	secret          []byte
-	expirationHours int
+	secret            []byte
+	expirationMinutes int
 }
 
 // NewJWTService creates a new JWTService instance with the given secret and expiration time
-func NewJWTService(secret string, expirationHours int) JWTService {
+func NewJWTService(secret string, expirationMinutes int) JWTService {
 	return &jwtService{
-		secret:          []byte(secret),
-		expirationHours: expirationHours,
+		secret:            []byte(secret),
+		expirationMinutes: expirationMinutes,
 	}
 }
 
@@ -43,7 +43,7 @@ func (s *jwtService) GenerateToken(userID int64, email, role string) (string, er
 		Email:  email,
 		Role:   role,
 		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * time.Duration(s.expirationHours))),
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Minute * time.Duration(s.expirationMinutes))),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 			NotBefore: jwt.NewNumericDate(time.Now()),
 		},
