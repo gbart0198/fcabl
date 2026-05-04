@@ -160,7 +160,7 @@ WITH RECURSIVE token_family AS (
     SELECT rt.id, rt.next_token_id
     FROM refresh_token rt
     WHERE rt.id = $1
-    UNION ALL
+    UNION
     SELECT rt.id, rt.next_token_id
     FROM refresh_token rt
     INNER JOIN token_family tf 
@@ -179,7 +179,7 @@ WHERE id IN
 //	    SELECT rt.id, rt.next_token_id
 //	    FROM refresh_token rt
 //	    WHERE rt.id = $1
-//	    UNION ALL
+//	    UNION
 //	    SELECT rt.id, rt.next_token_id
 //	    FROM refresh_token rt
 //	    INNER JOIN token_family tf

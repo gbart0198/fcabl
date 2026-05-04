@@ -7,9 +7,10 @@ COPY internal/sqlc/schema/004_google_oauth.sql /docker-entrypoint-initdb.d/04-go
 COPY internal/sqlc/schema/005_refresh_token.sql /docker-entrypoint-initdb.d/05-refresh-token.sql
 COPY internal/sqlc/schema/006_games_historical.sql /docker-entrypoint-initdb.d/06-games_historical.sql
 COPY internal/sqlc/schema/007_email_verification.sql /docker-entrypoint-initdb.d/07-email-verification.sql
-COPY seed-if-dev.sh /docker-entrypoint-initdb.d/08-seed-if-dev.sh
+COPY internal/sqlc/schema/008_fix_refresh_token_next_token_id.sql /docker-entrypoint-initdb.d/08-refresh-token-fix.sql
+COPY seed-if-dev.sh /docker-entrypoint-initdb.d/09-seed-if-dev.sh
 COPY seed_data.sql /seed_data.sql
 
-RUN chmod +x /docker-entrypoint-initdb.d/08-seed-if-dev.sh
+RUN chmod +x /docker-entrypoint-initdb.d/09-seed-if-dev.sh
 
 EXPOSE 5432
