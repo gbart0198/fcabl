@@ -2,6 +2,7 @@ import { createSignal, For, Show } from 'solid-js';
 import { A, useLocation, useNavigate } from '@solidjs/router';
 import { useAuth } from '@/store/auth';
 import { routes } from '@/routes';
+import logo from '../../../assets/fcabl_logo.jpg';
 import AuthModal from '../ui/AuthModal';
 
 
@@ -28,10 +29,16 @@ export default function Navbar() {
                     {/* Logo */}
                     <A
                         href="/"
+                        class="flex items-center gap-3"
                         style="font-family: 'Barlow Condensed', sans-serif; font-size: 1.6rem; font-weight: 800; letter-spacing: 0.06em; color: #d4b93f;"
                         onClick={closeMenu}
                     >
-                        FCABL
+                        <img
+                            src={logo}
+                            alt="FCABL logo"
+                            class="h-10 w-10 rounded-full object-cover border border-white/10"
+                        />
+                        <span>FCABL</span>
                     </A>
 
                     {/* Desktop Navigation */}
