@@ -8,7 +8,7 @@ interface ToastProps {
 export default function Toast(props: ToastProps) {
     return (
         <div
-            style="position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 9999; width: calc(100vw - 2rem); max-width: 26rem; background: rgba(20, 30, 50, 0.97); border: 1px solid rgba(212,185,63,0.35); border-radius: 10px; padding: 0.75rem 1rem; display: flex; align-items: flex-start; gap: 0.65rem; box-shadow: 0 4px 24px rgba(0,0,0,0.45);"
+            style="width: 100%; background: rgba(20, 30, 50, 0.97); border: 1px solid rgba(212,185,63,0.35); border-radius: 10px; padding: 0.75rem 1rem; display: flex; align-items: flex-start; gap: 0.65rem; box-shadow: 0 4px 24px rgba(0,0,0,0.45);"
             role="status"
             aria-live="polite"
         >

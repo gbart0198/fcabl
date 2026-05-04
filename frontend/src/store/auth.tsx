@@ -21,6 +21,10 @@ interface AuthContextValue {
     updateUser: (updated: User) => void;
     showEmailUnverifiedToast: () => boolean;
     dismissEmailUnverifiedToast: () => void;
+    showIncompleteProfileToast: () => boolean;
+    dismissIncompleteProfileToast: () => void;
+    requestOpenCompleteProfileModal: () => void;
+    consumeOpenCompleteProfileModalRequest: () => boolean;
 }
 
 const AuthContext = createContext<AuthContextValue>();
@@ -29,6 +33,13 @@ export function AuthProvider(props: ParentProps) {
     const [user, setUser] = createSignal<User | null>(null);
     const [isAuthLoading, setIsAuthLoading] = createSignal(true);
     const [showEmailUnverifiedToast, setShowEmailUnverifiedToast] = createSignal(false);
+    const [showIncompleteProfileToast, setShowIncompleteProfileToast] = createSignal(false);
+    const [openCompleteProfileModalRequested, setOpenCompleteProfileModalRequested] = createSignal(false);
+
+    const isUserProfileComplete = (user: User | null) => {
+        if (!user) return true;
+        return Boolean(user.firstName?.trim() && user.lastName?.trim() && user.phoneNumber?.trim() && user.teamId != null && user.email != null);
+    };
 
     const resolveAuthenticatedUser = async (fallbackUser: User) => {
         const verifiedUser = await verifyToken();
@@ -38,6 +49,10 @@ export function AuthProvider(props: ParentProps) {
     const maybeShowUnverifiedToast = (u: User | null) => {
         if (u && u.emailVerified === false) {
             setShowEmailUnverifiedToast(true);
+        }
+
+        if (u && !isUserProfileComplete(u)) {
+            setShowIncompleteProfileToast(true);
         }
     };
 
@@ -89,11 +104,8 @@ export function AuthProvider(props: ParentProps) {
         }
         setUser(null);
         setShowEmailUnverifiedToast(false);
-    };
-
-    const isUserProfileComplete = (user: User | null) => {
-        if (!user) return true;
-        return Boolean(user.firstName?.trim() && user.lastName?.trim() && user.phoneNumber?.trim() && user.teamId != null && user.email != null);
+        setShowIncompleteProfileToast(false);
+        setOpenCompleteProfileModalRequested(false);
     };
 
     const handleRequestVerificationEmail = async () => {
@@ -124,6 +136,14 @@ export function AuthProvider(props: ParentProps) {
                 updateUser: setUser,
                 showEmailUnverifiedToast,
                 dismissEmailUnverifiedToast: () => setShowEmailUnverifiedToast(false),
+                showIncompleteProfileToast,
+                dismissIncompleteProfileToast: () => setShowIncompleteProfileToast(false),
+                requestOpenCompleteProfileModal: () => setOpenCompleteProfileModalRequested(true),
+                consumeOpenCompleteProfileModalRequest: () => {
+                    const requested = openCompleteProfileModalRequested();
+                    if (requested) setOpenCompleteProfileModalRequested(false);
+                    return requested;
+                },
             }}
         >
             {props.children}

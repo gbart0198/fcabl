@@ -29,7 +29,6 @@ async function refreshAccessToken(): Promise<void> {
 
 async function parseErrorResponse(response: Response): Promise<ApiError> {
     const body = await response.json().catch(() => ({}));
-    console.log(body);
     const errorText: string =
         body?.error ||
         "Unknown error occurred. If this persists, please contact support.";
