@@ -1,4 +1,4 @@
-import { createSignal, Show } from 'solid-js';
+import { createEffect, createSignal, Show } from 'solid-js';
 import Modal from './Modal';
 import Button from './Button';
 import PhoneInput from './PhoneInput';
@@ -20,6 +20,9 @@ const inputClass =
   'w-full px-3 py-2.5 rounded-lg text-sm text-white placeholder-white/25 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all duration-150';
 const inputStyle =
   'background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: #ffffff;';
+const passwordInputStyle = `${inputStyle} padding-right: 2.8rem;`;
+const passwordToggleButtonStyle =
+  'position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border: none; border-radius: 6px; background: transparent; color: rgba(255,255,255,0.55); cursor: pointer;';
 const labelStyle = 'display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.4); margin-bottom: 0.4rem;';
 
 export default function AuthModal(props: AuthModalProps) {
@@ -32,6 +35,7 @@ export default function AuthModal(props: AuthModalProps) {
 
   const [loginEmail, setLoginEmail] = createSignal('');
   const [loginPassword, setLoginPassword] = createSignal('');
+  const [showLoginPassword, setShowLoginPassword] = createSignal(false);
 
   const [regFirstName, setRegFirstName] = createSignal('');
   const [regLastName, setRegLastName] = createSignal('');
@@ -39,12 +43,31 @@ export default function AuthModal(props: AuthModalProps) {
   const [regPhone, setRegPhone] = createSignal('');
   const [regPhoneValid, setRegPhoneValid] = createSignal(false);
   const [regPassword, setRegPassword] = createSignal('');
+  const [regConfirmPassword, setRegConfirmPassword] = createSignal('');
+  const [showRegPassword, setShowRegPassword] = createSignal(false);
+  const [showRegConfirmPassword, setShowRegConfirmPassword] = createSignal(false);
+
+  const resetRegistrationPasswords = () => {
+    setRegPassword('');
+    setRegConfirmPassword('');
+    setShowRegPassword(false);
+    setShowRegConfirmPassword(false);
+  };
+
+  createEffect(() => {
+    if (!props.isOpen) {
+      resetRegistrationPasswords();
+    }
+  });
 
   const switchTab = (t: Tab) => {
     setTab(t);
     setError('');
     setMessage('');
     setIsForgotPassword(false);
+    setShowLoginPassword(false);
+    setShowRegPassword(false);
+    setShowRegConfirmPassword(false);
   };
 
   const resetFeedback = () => {
@@ -81,10 +104,17 @@ export default function AuthModal(props: AuthModalProps) {
   const handleRegister = async (e: Event) => {
     e.preventDefault();
     resetFeedback();
+
     if (!regPhoneValid()) {
       setError('Please enter a valid phone number.');
       return;
     }
+
+    if (regPassword() !== regConfirmPassword()) {
+      setError('Password confirmation is incorrect. Please make sure both passwords match.');
+      return;
+    }
+
     try {
       await auth.register({
         email: regEmail(),
@@ -293,15 +323,41 @@ export default function AuthModal(props: AuthModalProps) {
             </div>
             <div>
               <label style={labelStyle}>Password</label>
-              <input
-                type="password"
-                class={inputClass}
-                style={inputStyle}
-                value={loginPassword()}
-                onInput={(e) => setLoginPassword(e.currentTarget.value)}
-                required
-                autocomplete="current-password"
-              />
+              <div style="position: relative;">
+                <input
+                  type={showLoginPassword() ? 'text' : 'password'}
+                  class={inputClass}
+                  style={passwordInputStyle}
+                  value={loginPassword()}
+                  onInput={(e) => setLoginPassword(e.currentTarget.value)}
+                  required
+                  autocomplete="current-password"
+                />
+                <button
+                  type="button"
+                  style={passwordToggleButtonStyle}
+                  onClick={() => setShowLoginPassword((current) => !current)}
+                  aria-label={showLoginPassword() ? 'Hide password' : 'Show password'}
+                  aria-pressed={showLoginPassword()}
+                >
+                  <Show
+                    when={!showLoginPassword()}
+                    fallback={
+                      <svg style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m4 4 16 16" />
+                        <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                        <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 11 7 11 7a13.16 13.16 0 0 1-2.1 2.95" />
+                        <path d="M6.61 6.61A13.53 13.53 0 0 0 1 12s4 7 11 7a10.44 10.44 0 0 0 5.27-1.42" />
+                      </svg>
+                    }
+                  >
+                    <svg style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </Show>
+                </button>
+              </div>
             </div>
             <button
               type="button"
@@ -370,15 +426,79 @@ export default function AuthModal(props: AuthModalProps) {
           </div>
           <div>
             <label style={labelStyle}>Password</label>
-            <input
-              type="password"
-              class={inputClass}
-              style={inputStyle}
-              value={regPassword()}
-              onInput={(e) => setRegPassword(e.currentTarget.value)}
-              required
-              autocomplete="new-password"
-            />
+            <div style="position: relative;">
+              <input
+                type={showRegPassword() ? 'text' : 'password'}
+                class={inputClass}
+                style={passwordInputStyle}
+                value={regPassword()}
+                onInput={(e) => setRegPassword(e.currentTarget.value)}
+                required
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                style={passwordToggleButtonStyle}
+                onClick={() => setShowRegPassword((current) => !current)}
+                aria-label={showRegPassword() ? 'Hide password' : 'Show password'}
+                aria-pressed={showRegPassword()}
+              >
+                <Show
+                  when={!showRegPassword()}
+                  fallback={
+                    <svg style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m4 4 16 16" />
+                      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 11 7 11 7a13.16 13.16 0 0 1-2.1 2.95" />
+                      <path d="M6.61 6.61A13.53 13.53 0 0 0 1 12s4 7 11 7a10.44 10.44 0 0 0 5.27-1.42" />
+                    </svg>
+                  }
+                >
+                  <svg style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </Show>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label style={labelStyle}>Confirm password</label>
+            <div style="position: relative;">
+              <input
+                type={showRegConfirmPassword() ? 'text' : 'password'}
+                class={inputClass}
+                style={passwordInputStyle}
+                value={regConfirmPassword()}
+                onInput={(e) => setRegConfirmPassword(e.currentTarget.value)}
+                required
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                style={passwordToggleButtonStyle}
+                onClick={() => setShowRegConfirmPassword((current) => !current)}
+                aria-label={showRegConfirmPassword() ? 'Hide password confirmation' : 'Show password confirmation'}
+                aria-pressed={showRegConfirmPassword()}
+              >
+                <Show
+                  when={!showRegConfirmPassword()}
+                  fallback={
+                    <svg style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m4 4 16 16" />
+                      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 11 7 11 7a13.16 13.16 0 0 1-2.1 2.95" />
+                      <path d="M6.61 6.61A13.53 13.53 0 0 0 1 12s4 7 11 7a10.44 10.44 0 0 0 5.27-1.42" />
+                    </svg>
+                  }
+                >
+                  <svg style="width: 1rem; height: 1rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </Show>
+              </button>
+            </div>
           </div>
           <Button type="submit" variant="primary" class="w-full" disabled={!regPhoneValid()}>
             Create Account
