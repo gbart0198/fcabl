@@ -42,3 +42,9 @@ UPDATE refresh_token
 SET valid = FALSE, updated_at = NOW()
 WHERE id IN 
     (SELECT id FROM token_family);
+
+-- name: InvalidateRefreshTokensByUserID :exec
+UPDATE refresh_token
+SET valid = FALSE, updated_at = NOW()
+WHERE user_id = $1
+  AND valid = TRUE;

@@ -194,3 +194,21 @@ func (q *Queries) InvalidateRefreshTokenFamily(ctx context.Context, id int64) er
 	_, err := q.db.Exec(ctx, invalidateRefreshTokenFamily, id)
 	return err
 }
+
+const invalidateRefreshTokensByUserID = `-- name: InvalidateRefreshTokensByUserID :exec
+UPDATE refresh_token
+SET valid = FALSE, updated_at = NOW()
+WHERE user_id = $1
+  AND valid = TRUE
+`
+
+// InvalidateRefreshTokensByUserID
+//
+//	UPDATE refresh_token
+//	SET valid = FALSE, updated_at = NOW()
+//	WHERE user_id = $1
+//	  AND valid = TRUE
+func (q *Queries) InvalidateRefreshTokensByUserID(ctx context.Context, userID int64) error {
+	_, err := q.db.Exec(ctx, invalidateRefreshTokensByUserID, userID)
+	return err
+}

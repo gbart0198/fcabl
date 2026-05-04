@@ -26,12 +26,15 @@ type MockRefreshTokenRepo struct {
 	createNextTokenResult models.RefreshTokenResponse
 	createNextTokenErr    error
 	invalidateFamilyErr   error
+	invalidateByUserErr   error
 
 	// Call capture
 	createNewTokenCalled      bool
 	createNextTokenCalled     bool
 	invalidateFamilyCalled    bool
+	invalidateByUserCalled    bool
 	lastInvalidatedTokenID    int64
+	lastInvalidatedUserID     int64
 	lastCreateNextPrevTokenID int64
 	lastCreatedTokenHash      string
 	lastCreatedUserID         int64
@@ -60,6 +63,12 @@ func (m *MockRefreshTokenRepo) InvalidateRefreshTokenFamily(ctx context.Context,
 	m.invalidateFamilyCalled = true
 	m.lastInvalidatedTokenID = tokenID
 	return m.invalidateFamilyErr
+}
+
+func (m *MockRefreshTokenRepo) InvalidateRefreshTokensByUserID(ctx context.Context, userID int64) error {
+	m.invalidateByUserCalled = true
+	m.lastInvalidatedUserID = userID
+	return m.invalidateByUserErr
 }
 
 // ---------------------------------------------------------------------------
@@ -894,10 +903,11 @@ func TestRequestPasswordReset_InvalidateExistingTokensFailure_ReturnsError(t *te
 
 func TestResetPassword_Success(t *testing.T) {
 	customRepo := &mockUserRepoWithCallControl{}
+	rtRepo := &MockRefreshTokenRepo{}
 	resetRepo := &MockPasswordResetRepo{getTokenResult: repository.PasswordResetTokenResult{UserID: 11}}
 	pw := &MockAuthPasswordService{hashResult: "$2a$12$newhash"}
 
-	svc := newAuthSvcWithPasswordReset(customRepo, &MockRefreshTokenRepo{}, resetRepo, pw, &MockJWTService{}, &mockAuthEmailSender{}, "http://localhost:5173", 60)
+	svc := newAuthSvcWithPasswordReset(customRepo, rtRepo, resetRepo, pw, &MockJWTService{}, &mockAuthEmailSender{}, "http://localhost:5173", 60)
 	err := svc.ResetPassword(context.Background(), "plain-reset-token", "StrongPassword123!")
 
 	if err != nil {
@@ -915,11 +925,40 @@ func TestResetPassword_Success(t *testing.T) {
 	if customRepo.lastUpdatedPasswordHash != "$2a$12$newhash" {
 		t.Fatalf("expected hashed password to be persisted, got %q", customRepo.lastUpdatedPasswordHash)
 	}
+	if !rtRepo.invalidateByUserCalled {
+		t.Fatal("expected refresh tokens to be revoked for the user")
+	}
+	if rtRepo.lastInvalidatedUserID != 11 {
+		t.Fatalf("expected refresh token revocation for user 11, got %d", rtRepo.lastInvalidatedUserID)
+	}
 	if !resetRepo.markTokenUsedCalled {
 		t.Fatal("expected reset token to be marked used")
 	}
 	if resetRepo.lastMarkedTokenHash != auth.ComputeDigest("plain-reset-token") {
 		t.Fatal("expected hashed reset token to be marked used")
+	}
+}
+
+func TestResetPassword_RevokeRefreshTokensFailure_ReturnsError(t *testing.T) {
+	customRepo := &mockUserRepoWithCallControl{}
+	rtRepo := &MockRefreshTokenRepo{invalidateByUserErr: errors.New("invalidate failed")}
+	resetRepo := &MockPasswordResetRepo{getTokenResult: repository.PasswordResetTokenResult{UserID: 11}}
+	pw := &MockAuthPasswordService{hashResult: "$2a$12$newhash"}
+
+	svc := newAuthSvcWithPasswordReset(customRepo, rtRepo, resetRepo, pw, &MockJWTService{}, &mockAuthEmailSender{}, "http://localhost:5173", 60)
+	err := svc.ResetPassword(context.Background(), "plain-reset-token", "StrongPassword123!")
+
+	if err == nil {
+		t.Fatal("expected error when refresh token revocation fails")
+	}
+	if err.Error() != "failed to reset password" {
+		t.Fatalf("expected generic reset failure, got %q", err.Error())
+	}
+	if !rtRepo.invalidateByUserCalled {
+		t.Fatal("expected refresh token revocation attempt")
+	}
+	if resetRepo.markTokenUsedCalled {
+		t.Fatal("did not expect reset token to be marked used when refresh token revocation fails")
 	}
 }
 
