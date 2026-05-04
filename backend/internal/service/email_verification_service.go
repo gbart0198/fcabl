@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/gbart/fcabl-api/internal/auth"
+	"github.com/gbart/fcabl-api/internal/observability"
 	"github.com/gbart/fcabl-api/internal/repository"
 	"github.com/jackc/pgx/v5"
 )
@@ -62,16 +63,29 @@ func (s *emailVerificationService) CreateAndSendVerification(ctx context.Context
 func (s *emailVerificationService) ResendVerification(ctx context.Context, userID int64, email, firstName string) error {
 	latestToken, err := s.repo.GetLatestTokenByUserID(ctx, userID)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		slog.Error("Failed to get latest verification token", "userID", userID, "error", err)
+		slog.ErrorContext(ctx, "Failed to get latest verification token",
+			observability.AppendContextFields(ctx,
+				"user_id", userID,
+				"error", err,
+			)...,
+		)
 		return err
 	}
 
 	if err == nil && time.Since(latestToken.CreatedAt) < time.Minute {
+		slog.WarnContext(ctx, "Verification resend requested too soon",
+			observability.AppendContextFields(ctx, "user_id", userID)...,
+		)
 		return ErrVerificationResendTooSoon
 	}
 
 	if err := s.repo.InvalidateTokensByUserID(ctx, userID); err != nil {
-		slog.Error("Failed to invalidate old verification tokens", "userID", userID, "error", err)
+		slog.ErrorContext(ctx, "Failed to invalidate old verification tokens",
+			observability.AppendContextFields(ctx,
+				"user_id", userID,
+				"error", err,
+			)...,
+		)
 		return err
 	}
 
@@ -81,14 +95,24 @@ func (s *emailVerificationService) ResendVerification(ctx context.Context, userI
 func (s *emailVerificationService) createAndSendVerification(ctx context.Context, userID int64, email, firstName string) error {
 	token, err := generateVerificationToken()
 	if err != nil {
-		slog.Error("Failed to generate email verification token", "userID", userID, "error", err)
+		slog.ErrorContext(ctx, "Failed to generate email verification token",
+			observability.AppendContextFields(ctx,
+				"user_id", userID,
+				"error", err,
+			)...,
+		)
 		return err
 	}
 	tokenHash := auth.ComputeDigest(token)
 
 	expiresAt := time.Now().Add(24 * time.Hour)
 	if _, err := s.repo.CreateToken(ctx, userID, tokenHash, expiresAt); err != nil {
-		slog.Error("Failed to store email verification token", "userID", userID, "error", err)
+		slog.ErrorContext(ctx, "Failed to store email verification token",
+			observability.AppendContextFields(ctx,
+				"user_id", userID,
+				"error", err,
+			)...,
+		)
 		return err
 	}
 
@@ -101,11 +125,18 @@ func (s *emailVerificationService) createAndSendVerification(ctx context.Context
 		Subject:     "Verify your FCABL email address",
 		Content:     html,
 	}); err != nil {
-		slog.Error("Failed to send verification email", "userID", userID, "error", err)
+		slog.ErrorContext(ctx, "Failed to send verification email",
+			observability.AppendContextFields(ctx,
+				"user_id", userID,
+				"error", err,
+			)...,
+		)
 		return err
 	}
 
-	slog.Info("Verification email sent", "userID", userID)
+	slog.InfoContext(ctx, "Verification email sent",
+		observability.AppendContextFields(ctx, "user_id", userID)...,
+	)
 	return nil
 }
 
@@ -114,31 +145,54 @@ func (s *emailVerificationService) VerifyEmail(ctx context.Context, token string
 	record, err := s.repo.GetToken(ctx, tokenHash)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
+			slog.WarnContext(ctx, "Email verification rejected: token not found")
 			return errors.New("invalid or already used verification link")
 		}
-		slog.Error("Failed to look up verification token", "error", err)
+		slog.ErrorContext(ctx, "Failed to look up verification token",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		return errors.New("verification failed")
 	}
 
 	if time.Now().After(record.ExpiresAt) {
 		// Invalidate the expired token so it cannot be retried.
 		if invalidateErr := s.repo.InvalidateToken(ctx, tokenHash); invalidateErr != nil {
-			slog.Error("Failed to invalidate expired verification token", "error", invalidateErr)
+			slog.ErrorContext(ctx, "Failed to invalidate expired verification token",
+				observability.AppendContextFields(ctx,
+					"user_id", record.UserID,
+					"error", invalidateErr,
+				)...,
+			)
 		}
+		slog.WarnContext(ctx, "Email verification link expired",
+			observability.AppendContextFields(ctx, "user_id", record.UserID)...,
+		)
 		return errors.New("verification link has expired")
 	}
 
 	if err := s.repo.VerifyUserEmail(ctx, record.UserID); err != nil {
-		slog.Error("Failed to mark user email as verified", "userID", record.UserID, "error", err)
+		slog.ErrorContext(ctx, "Failed to mark user email as verified",
+			observability.AppendContextFields(ctx,
+				"user_id", record.UserID,
+				"error", err,
+			)...,
+		)
 		return errors.New("verification failed")
 	}
 
 	if err := s.repo.InvalidateToken(ctx, tokenHash); err != nil {
 		// Non-fatal: the user is already verified. Log and continue.
-		slog.Error("Failed to invalidate verification token after successful verification", "error", err)
+		slog.ErrorContext(ctx, "Failed to invalidate verification token after successful verification",
+			observability.AppendContextFields(ctx,
+				"user_id", record.UserID,
+				"error", err,
+			)...,
+		)
 	}
 
-	slog.Info("Email verified successfully", "userID", record.UserID)
+	slog.InfoContext(ctx, "Email verified successfully",
+		observability.AppendContextFields(ctx, "user_id", record.UserID)...,
+	)
 	return nil
 }
 

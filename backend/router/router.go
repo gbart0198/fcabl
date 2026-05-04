@@ -17,11 +17,13 @@ import (
 )
 
 func SetupRouter(services *service.Container, cfg *config.Config, jwtService auth.JWTService) *gin.Engine {
-	r := gin.Default()
+	r := gin.New()
 	r.TrustedPlatform = gin.PlatformCloudflare
+	r.Use(gin.Recovery())
+	r.Use(middleware.RequestContextMiddleware())
 
 	r.Use(cors.New(cors.Config{
-		AllowOrigins: []string{cfg.FrontendURL},
+		AllowOrigins:     []string{cfg.FrontendURL},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Accept"},
 		AllowCredentials: true,
@@ -34,11 +36,11 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	gameDetailsH := handlers.NewGameDetailHandler(services.GameDetail)
 	paymentH := handlers.NewPaymentHandler(services.Payment)
 	authH := handlers.NewAuthHandler(services.Auth, services.User, services.EmailVerification, cfg)
-	loginLimiter := middleware.NewIpRateLimiter(rate.Every(time.Minute/5), 5)
-	registerLimiter := middleware.NewIpRateLimiter(rate.Every(time.Minute/3), 3)
-	passwordResetLimiter := middleware.NewIpRateLimiter(rate.Every(time.Minute/3), 3)
-	resendVerificationLimiter := middleware.NewIpRateLimiter(rate.Every(time.Minute/3), 3)
-	stripeWebhookLimiter := middleware.NewIpRateLimiter(rate.Every(time.Second), 10)
+	loginLimiter := middleware.NewIpRateLimiter("login", rate.Every(time.Minute/5), 5)
+	registerLimiter := middleware.NewIpRateLimiter("register", rate.Every(time.Minute/3), 3)
+	passwordResetLimiter := middleware.NewIpRateLimiter("password-reset", rate.Every(time.Minute/3), 3)
+	resendVerificationLimiter := middleware.NewIpRateLimiter("resend-verification", rate.Every(time.Minute/3), 3)
+	stripeWebhookLimiter := middleware.NewIpRateLimiter("stripe-webhook", rate.Every(time.Second), 10)
 
 	// --------------------------------------------------------------------------------------------
 	// -------------------------------- Public Routes ---------------------------------------------

@@ -213,7 +213,7 @@ func newAuthSvc(userRepo *MockUserRepo, rtRepo *MockRefreshTokenRepo,
 func newAuthSvcWithPasswordReset(userRepo repository.UserRepository, rtRepo repository.RefreshTokenRepository,
 	prRepo repository.PasswordResetRepository, pw auth.PasswordService, jwt auth.JWTService,
 	emailSvc EmailService, frontendURL string, expiryMinutes int) AuthService {
-	return NewAuthServiceWithPasswordReset(userRepo, rtRepo, prRepo, pw, jwt, emailSvc, frontendURL, expiryMinutes)
+	return NewAuthServiceWithPasswordReset(userRepo, rtRepo, prRepo, pw, jwt, emailSvc, frontendURL, expiryMinutes, 0)
 }
 
 // ---------------------------------------------------------------------------
@@ -1085,7 +1085,7 @@ func (m *mockUserRepoWithCallControl) GetUserByEmail(ctx context.Context, email 
 func (m *mockUserRepoWithCallControl) GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPasswordResponse, error) {
 	return m.getUserWithPasswordResult, m.getUserWithPasswordErr
 }
-func (m *mockUserRepoWithCallControl) CreateUser(ctx context.Context, user models.CreateUserRequest, passwordHash string) (models.UserResponse, error) {
+func (m *mockUserRepoWithCallControl) CreateUser(ctx context.Context, user models.CreateUserRequest, passwordHash string, playerFee int32) (models.UserResponse, error) {
 	m.createUserCalled = true
 	return m.createdUser, m.createUserErr
 }

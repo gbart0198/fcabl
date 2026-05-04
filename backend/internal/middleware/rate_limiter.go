@@ -1,9 +1,11 @@
 package middleware
 
 import (
+	"log/slog"
 	"sync"
 	"time"
 
+	"github.com/gbart/fcabl-api/internal/observability"
 	"github.com/gin-gonic/gin"
 	"golang.org/x/time/rate"
 )
@@ -16,18 +18,20 @@ type client struct {
 
 // IpRateLimiter manages rate limiting for clients based on their IP addresses
 type IpRateLimiter struct {
-	ips map[string]*client
-	mu  sync.Mutex
-	r   rate.Limit
-	b   int
+	name string
+	ips  map[string]*client
+	mu   sync.Mutex
+	r    rate.Limit
+	b    int
 }
 
 // NewIpRateLimiter initializes a new IpRateLimiter with the given rate and burst size
-func NewIpRateLimiter(r rate.Limit, b int) *IpRateLimiter {
+func NewIpRateLimiter(name string, r rate.Limit, b int) *IpRateLimiter {
 	i := &IpRateLimiter{
-		ips: make(map[string]*client),
-		r:   r,
-		b:   b,
+		name: name,
+		ips:  make(map[string]*client),
+		r:    r,
+		b:    b,
 	}
 
 	go i.cleanup()
@@ -65,10 +69,19 @@ func (i *IpRateLimiter) GetLimiter(ip string) *rate.Limiter {
 
 func RateLimitMiddleware(ipRateLimiter *IpRateLimiter) gin.HandlerFunc {
 	return func(c *gin.Context) {
+		ctx := c.Request.Context()
 		ip := c.ClientIP()
 		limiter := ipRateLimiter.GetLimiter(ip)
 
 		if !limiter.Allow() {
+			slog.WarnContext(ctx, "Rate limit exceeded",
+				observability.AppendContextFields(ctx,
+					"limiter", ipRateLimiter.name,
+					"path", c.Request.URL.Path,
+					"method", c.Request.Method,
+					"client_ip", ip,
+				)...,
+			)
 			c.AbortWithStatusJSON(429, gin.H{
 				"error": "Too many requests. Please try again later.",
 			})

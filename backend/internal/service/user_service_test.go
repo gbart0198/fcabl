@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/gbart/fcabl-api/internal/config"
 	"github.com/gbart/fcabl-api/internal/models"
 )
 
@@ -41,7 +42,7 @@ func (m *MockUserRepo) GetUserByEmail(ctx context.Context, email string) (models
 	return m.mockUserDetailedResponse, nil
 }
 
-func (m *MockUserRepo) CreateUser(ctx context.Context, user models.CreateUserRequest, passwordHash string) (models.UserResponse, error) {
+func (m *MockUserRepo) CreateUser(ctx context.Context, user models.CreateUserRequest, passwordHash string, playerFee int32) (models.UserResponse, error) {
 	return m.createdUser, m.mockErr
 }
 
@@ -165,11 +166,15 @@ func createMockUserDetailedResponse(id int64) models.UserResponse {
 	}
 }
 
+func testUserServiceConfig() *config.Config {
+	return &config.Config{PlayerFee: 0}
+}
+
 func TestListUsers_Success(t *testing.T) {
 	mockData := createMockUserResponses(3)
 	mockRepo := &MockUserRepo{mockUserResponses: mockData, mockErr: nil}
 	mockPasswordService := &MockPasswordService{}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	results, err := svc.ListUsers(ctx)
@@ -190,7 +195,7 @@ func TestListUsers_Success(t *testing.T) {
 func TestListUsers_Empty(t *testing.T) {
 	mockRepo := &MockUserRepo{mockUserResponses: []models.UserResponse{}, mockErr: nil}
 	mockPasswordService := &MockPasswordService{}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	results, err := svc.ListUsers(ctx)
@@ -206,7 +211,7 @@ func TestListUsers_Error(t *testing.T) {
 	expectedErr := errors.New("database connection failed")
 	mockRepo := &MockUserRepo{mockUserResponses: nil, mockErr: expectedErr}
 	mockPasswordService := &MockPasswordService{}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	results, err := svc.ListUsers(ctx)
@@ -222,7 +227,7 @@ func TestGetUserByID_Success(t *testing.T) {
 	mockData := createMockUserDetailedResponse(1)
 	mockRepo := &MockUserRepo{mockUserDetailedResponse: mockData, mockErr: nil}
 	mockPasswordService := &MockPasswordService{}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	result, err := svc.GetUserByID(ctx, 1)
@@ -250,7 +255,7 @@ func TestGetUserByID_Error(t *testing.T) {
 	expectedErr := errors.New("user not found")
 	mockRepo := &MockUserRepo{mockUserDetailedResponse: models.UserResponse{}, mockErr: expectedErr}
 	mockPasswordService := &MockPasswordService{}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	result, err := svc.GetUserByID(ctx, 999)
@@ -266,7 +271,7 @@ func TestGetUserByEmail_Success(t *testing.T) {
 	mockData := createMockUserDetailedResponse(1)
 	mockRepo := &MockUserRepo{mockUserDetailedResponse: mockData, mockErr: nil}
 	mockPasswordService := &MockPasswordService{}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	result, err := svc.GetUserByEmail(ctx, "test_user_1@gmail.com")
@@ -285,7 +290,7 @@ func TestGetUserByEmail_Error(t *testing.T) {
 	expectedErr := errors.New("email not found")
 	mockRepo := &MockUserRepo{mockUserDetailedResponse: models.UserResponse{}, mockErr: expectedErr}
 	mockPasswordService := &MockPasswordService{}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	result, err := svc.GetUserByEmail(ctx, "nonexistent@gmail.com")
@@ -313,7 +318,7 @@ func TestCreateUser_Success(t *testing.T) {
 	}
 	mockRepo := &MockUserRepo{createdUser: createdUser, mockErr: nil}
 	mockPasswordService := &MockPasswordService{mockHashResult: "hashed-password"}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	user := models.CreateUserRequest{
@@ -347,7 +352,7 @@ func TestCreateUser_Error(t *testing.T) {
 	expectedErr := errors.New("duplicate email")
 	mockRepo := &MockUserRepo{mockErr: expectedErr}
 	mockPasswordService := &MockPasswordService{mockHashResult: "hashed-password"}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	user := models.CreateUserRequest{
@@ -371,7 +376,7 @@ func TestCreateUser_Error(t *testing.T) {
 func TestUpdateUser_Success(t *testing.T) {
 	mockRepo := &MockUserRepo{mockErr: nil}
 	mockPasswordService := &MockPasswordService{}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	user := models.UpdateUserRequest{
@@ -392,7 +397,7 @@ func TestUpdateUser_Error(t *testing.T) {
 	expectedErr := errors.New("user not found")
 	mockRepo := &MockUserRepo{mockErr: expectedErr}
 	mockPasswordService := &MockPasswordService{}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	user := models.UpdateUserRequest{
@@ -413,7 +418,7 @@ func TestPartialUpdateUser_Success(t *testing.T) {
 	phoneNumber := "+15551234567"
 	mockRepo := &MockUserRepo{mockErr: nil}
 	mockPasswordService := &MockPasswordService{}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	user := models.PartialUpdateUserRequest{
@@ -437,7 +442,7 @@ func TestPartialUpdateUser_Error(t *testing.T) {
 	firstName := "PartialFirst"
 	mockRepo := &MockUserRepo{mockErr: expectedErr}
 	mockPasswordService := &MockPasswordService{}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	user := models.PartialUpdateUserRequest{
@@ -453,7 +458,7 @@ func TestPartialUpdateUser_Error(t *testing.T) {
 func TestDeleteUser_Success(t *testing.T) {
 	mockRepo := &MockUserRepo{mockErr: nil}
 	mockPasswordService := &MockPasswordService{}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	err := svc.DeleteUser(ctx, 1)
@@ -466,7 +471,7 @@ func TestDeleteUser_Error(t *testing.T) {
 	expectedErr := errors.New("user not found")
 	mockRepo := &MockUserRepo{mockErr: expectedErr}
 	mockPasswordService := &MockPasswordService{}
-	svc := NewUserService(mockRepo, mockPasswordService)
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
 	ctx := context.Background()
 
 	err := svc.DeleteUser(ctx, 999)

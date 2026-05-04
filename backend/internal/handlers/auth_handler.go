@@ -6,7 +6,6 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -14,6 +13,7 @@ import (
 
 	"github.com/gbart/fcabl-api/internal/config"
 	"github.com/gbart/fcabl-api/internal/models"
+	"github.com/gbart/fcabl-api/internal/observability"
 	"github.com/gbart/fcabl-api/internal/service"
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
@@ -38,16 +38,23 @@ func NewAuthHandler(authService service.AuthService, userService service.UserSer
 }
 
 func (h *AuthHandler) Register(c *gin.Context) {
+	ctx := c.Request.Context()
+	slog.InfoContext(ctx, "Registration request received")
+
 	var req models.RegisterRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		slog.Warn("Invalid registration request", "error", err)
+		slog.WarnContext(ctx, "Invalid registration request",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid registration data"})
 		return
 	}
 
-	authResponse, err := h.authService.Register(c.Request.Context(), req)
+	authResponse, err := h.authService.Register(ctx, req)
 	if err != nil {
-		slog.Error("Registration failed", "error", err)
+		slog.ErrorContext(ctx, "Registration failed",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -55,14 +62,24 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	setAuthCookie(c, authResponse.Token, h.config.JWTExpirationMinutes, h.config.SecureCookies)
 	refreshToken, err := generateRefreshToken()
 	if err != nil {
-		slog.Error("Failed to generate refresh token", "error", err)
+		slog.ErrorContext(ctx, "Failed to generate refresh token during registration",
+			observability.AppendContextFields(ctx,
+				"user_id", authResponse.User.ID,
+				"error", err,
+			)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
 		return
 	}
-	_, err = h.authService.CreateRefreshToken(c.Request.Context(), authResponse.User.ID, refreshToken,
+	_, err = h.authService.CreateRefreshToken(ctx, authResponse.User.ID, refreshToken,
 		time.Now().Add(time.Duration(h.config.RefreshTokenExpirationDays)*24*time.Hour))
 	if err != nil {
-		slog.Error("Failed to create refresh token in database", "error", err)
+		slog.ErrorContext(ctx, "Failed to persist refresh token during registration",
+			observability.AppendContextFields(ctx,
+				"user_id", authResponse.User.ID,
+				"error", err,
+			)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
 		return
 	}
@@ -70,16 +87,25 @@ func (h *AuthHandler) Register(c *gin.Context) {
 
 	// Send verification email asynchronously so it does not delay the response.
 	go func() {
+		asyncCtx := observability.WithUserID(observability.WithRequestID(context.Background(), observability.RequestIDFromContext(ctx)), authResponse.User.ID)
 		if err := h.emailVerificationService.CreateAndSendVerification(
-			context.Background(),
+			asyncCtx,
 			authResponse.User.ID,
 			authResponse.User.Email,
 			authResponse.User.FirstName,
 		); err != nil {
-			slog.Error("Failed to send verification email after registration",
-				"userID", authResponse.User.ID, "error", err)
+			slog.ErrorContext(asyncCtx, "Failed to send verification email after registration",
+				observability.AppendContextFields(asyncCtx,
+					"user_id", authResponse.User.ID,
+					"error", err,
+				)...,
+			)
 		}
 	}()
+
+	slog.InfoContext(ctx, "Registration completed",
+		observability.AppendContextFields(ctx, "user_id", authResponse.User.ID)...,
+	)
 
 	c.JSON(http.StatusOK, gin.H{
 		"data": gin.H{
@@ -89,16 +115,27 @@ func (h *AuthHandler) Register(c *gin.Context) {
 }
 
 func (h *AuthHandler) Login(c *gin.Context) {
+	ctx := c.Request.Context()
+	slog.InfoContext(ctx, "Login request received")
+
 	var req models.LoginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		slog.Warn("Invalid login request", "error", err)
+		slog.WarnContext(ctx, "Invalid login request",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid login data"})
 		return
 	}
 
-	authResponse, err := h.authService.Login(c.Request.Context(), req)
+	authResponse, err := h.authService.Login(ctx, req)
 	if err != nil {
-		slog.Error("Login failed", "error", err)
+		logFn := slog.ErrorContext
+		if err.Error() == "invalid credentials" {
+			logFn = slog.WarnContext
+		}
+		logFn(ctx, "Login failed",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		if err.Error() == "invalid credentials" {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
 		} else {
@@ -110,18 +147,32 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	setAuthCookie(c, authResponse.Token, h.config.JWTExpirationMinutes, h.config.SecureCookies)
 	refreshToken, err := generateRefreshToken()
 	if err != nil {
-		slog.Error("Failed to generate refresh token", "error", err)
+		slog.ErrorContext(ctx, "Failed to generate refresh token during login",
+			observability.AppendContextFields(ctx,
+				"user_id", authResponse.User.ID,
+				"error", err,
+			)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
 		return
 	}
-	_, err = h.authService.CreateRefreshToken(c.Request.Context(), authResponse.User.ID, refreshToken,
+	_, err = h.authService.CreateRefreshToken(ctx, authResponse.User.ID, refreshToken,
 		time.Now().Add(time.Duration(h.config.RefreshTokenExpirationDays)*24*time.Hour))
 	if err != nil {
-		slog.Error("Failed to create refresh token in database", "error", err)
+		slog.ErrorContext(ctx, "Failed to persist refresh token during login",
+			observability.AppendContextFields(ctx,
+				"user_id", authResponse.User.ID,
+				"error", err,
+			)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
 		return
 	}
 	setRefreshTokenCookie(c, refreshToken, h.config.RefreshTokenExpirationDays, h.config.SecureCookies)
+
+	slog.InfoContext(ctx, "Login completed",
+		observability.AppendContextFields(ctx, "user_id", authResponse.User.ID)...,
+	)
 
 	c.JSON(http.StatusOK, gin.H{
 		"data": gin.H{
@@ -131,72 +182,144 @@ func (h *AuthHandler) Login(c *gin.Context) {
 }
 
 func (h *AuthHandler) VerifyToken(c *gin.Context) {
+	ctx := c.Request.Context()
 	token, err := c.Cookie("auth_token")
 	if err != nil {
+		slog.WarnContext(ctx, "Token verification failed: auth cookie missing",
+			observability.AppendContextFields(ctx)...,
+		)
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "No token provided"})
 		return
 	}
 
-	user, err := h.authService.VerifyToken(c.Request.Context(), token)
+	user, err := h.authService.VerifyToken(ctx, token)
 	if err != nil {
+		slog.WarnContext(ctx, "Token verification failed",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
 		return
 	}
+
+	slog.InfoContext(ctx, "Token verification succeeded",
+		observability.AppendContextFields(ctx, "user_id", user.ID)...,
+	)
 
 	c.JSON(http.StatusOK, gin.H{"data": user})
 }
 
 func (h *AuthHandler) Logout(c *gin.Context) {
 	requestStart := time.Now()
-	slog.Info("Logout request started", "clientIP", c.ClientIP())
+	ctx := c.Request.Context()
+	slog.InfoContext(ctx, "Logout request started",
+		observability.AppendContextFields(ctx, "client_ip", c.ClientIP())...,
+	)
 
 	clearAuthCookies(c, h.config.SecureCookies)
 	refreshToken, err := c.Cookie("refresh_token")
 	if err != nil {
-		slog.Warn("No refresh token provided", "err", err, "requestDuration", time.Since(requestStart)) // Still clear auth cookies and return success to prevent token fishing
+		slog.WarnContext(ctx, "Logout request missing refresh token",
+			observability.AppendContextFields(ctx,
+				"error", err,
+				"request_duration", time.Since(requestStart),
+			)...,
+		) // Still clear auth cookies and return success to prevent token fishing
 		c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Logged out successfully"}})
 		return
 	}
 
 	lookupStart := time.Now()
-	slog.Info("Looking up refresh token during logout", "requestDuration", time.Since(requestStart))
-	existingRefreshToken, err := h.authService.GetRefreshToken(c.Request.Context(), refreshToken)
+	slog.InfoContext(ctx, "Looking up refresh token during logout",
+		observability.AppendContextFields(ctx, "request_duration", time.Since(requestStart))...,
+	)
+	existingRefreshToken, err := h.authService.GetRefreshToken(ctx, refreshToken)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			slog.Warn("Refresh token not found in database during logout", "lookupDuration", time.Since(lookupStart), "requestDuration", time.Since(requestStart))
+			slog.WarnContext(ctx, "Refresh token not found during logout",
+				observability.AppendContextFields(ctx,
+					"lookup_duration", time.Since(lookupStart),
+					"request_duration", time.Since(requestStart),
+				)...,
+			)
 			c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Logged out successfully"}})
 		} else {
-			slog.Error("Database error while verifying refresh token during logout", "error", err, "lookupDuration", time.Since(lookupStart), "requestDuration", time.Since(requestStart), "ctxErr", c.Request.Context().Err())
+			slog.ErrorContext(ctx, "Failed to verify refresh token during logout",
+				observability.AppendContextFields(ctx,
+					"error", err,
+					"lookup_duration", time.Since(lookupStart),
+					"request_duration", time.Since(requestStart),
+					"ctx_err", ctx.Err(),
+				)...,
+			)
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to logout"})
 		}
 		return
 	}
-	slog.Info("Refresh token lookup completed during logout", "tokenID", existingRefreshToken.ID, "userID", existingRefreshToken.UserID, "lookupDuration", time.Since(lookupStart), "requestDuration", time.Since(requestStart))
+	slog.InfoContext(ctx, "Refresh token lookup completed during logout",
+		observability.AppendContextFields(ctx,
+			"refresh_token_id", existingRefreshToken.ID,
+			"user_id", existingRefreshToken.UserID,
+			"lookup_duration", time.Since(lookupStart),
+			"request_duration", time.Since(requestStart),
+		)...,
+	)
 
 	invalidateStart := time.Now()
-	slog.Info("Invalidating refresh token family during logout", "tokenID", existingRefreshToken.ID, "userID", existingRefreshToken.UserID, "requestDuration", time.Since(requestStart))
-	if err := h.authService.InvalidateRefreshTokenFamily(c.Request.Context(), existingRefreshToken.ID); err != nil {
-		slog.Error("Failed to invalidate refresh token family during logout", "error", err, "tokenID", existingRefreshToken.ID, "userID", existingRefreshToken.UserID, "invalidateDuration", time.Since(invalidateStart), "requestDuration", time.Since(requestStart), "ctxErr", c.Request.Context().Err())
+	slog.InfoContext(ctx, "Invalidating refresh token family during logout",
+		observability.AppendContextFields(ctx,
+			"refresh_token_id", existingRefreshToken.ID,
+			"user_id", existingRefreshToken.UserID,
+			"request_duration", time.Since(requestStart),
+		)...,
+	)
+	if err := h.authService.InvalidateRefreshTokenFamily(ctx, existingRefreshToken.ID); err != nil {
+		slog.ErrorContext(ctx, "Failed to invalidate refresh token family during logout",
+			observability.AppendContextFields(ctx,
+				"error", err,
+				"refresh_token_id", existingRefreshToken.ID,
+				"user_id", existingRefreshToken.UserID,
+				"invalidate_duration", time.Since(invalidateStart),
+				"request_duration", time.Since(requestStart),
+				"ctx_err", ctx.Err(),
+			)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to logout"})
 		return
 	}
-	slog.Info("Logout request completed", "tokenID", existingRefreshToken.ID, "userID", existingRefreshToken.UserID, "invalidateDuration", time.Since(invalidateStart), "requestDuration", time.Since(requestStart))
+	slog.InfoContext(ctx, "Logout request completed",
+		observability.AppendContextFields(ctx,
+			"refresh_token_id", existingRefreshToken.ID,
+			"user_id", existingRefreshToken.UserID,
+			"invalidate_duration", time.Since(invalidateStart),
+			"request_duration", time.Since(requestStart),
+		)...,
+	)
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Logged out successfully"}})
 }
 
 func (h *AuthHandler) RequestPasswordReset(c *gin.Context) {
+	ctx := c.Request.Context()
+	slog.InfoContext(ctx, "Password reset request received")
+
 	var req models.RequestPasswordResetRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
+		slog.WarnContext(ctx, "Invalid password reset request",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
 
-	_, err := h.authService.RequestPasswordReset(c.Request.Context(), req.Email)
+	_, err := h.authService.RequestPasswordReset(ctx, req.Email)
 	if err != nil {
-		slog.Error("Password reset request failed", "error", err)
+		slog.ErrorContext(ctx, "Password reset request failed",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
+
+	slog.InfoContext(ctx, "Password reset request processed")
 
 	c.JSON(http.StatusOK, gin.H{
 		"data": gin.H{
@@ -206,22 +329,34 @@ func (h *AuthHandler) RequestPasswordReset(c *gin.Context) {
 }
 
 func (h *AuthHandler) ResetPassword(c *gin.Context) {
+	ctx := c.Request.Context()
+	slog.InfoContext(ctx, "Password reset confirmation received")
+
 	var req models.ResetPasswordRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
+		slog.WarnContext(ctx, "Invalid password reset confirmation request",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
 
-	if err := h.authService.ResetPassword(c.Request.Context(), req.Token, req.Password); err != nil {
-		slog.Warn("Password reset failed", "error", err)
+	if err := h.authService.ResetPassword(ctx, req.Token, req.Password); err != nil {
+		logFn := slog.ErrorContext
 		status := http.StatusInternalServerError
 		var badRequestErr service.BadRequestError
 		if errors.As(err, &badRequestErr) {
 			status = http.StatusBadRequest
+			logFn = slog.WarnContext
 		}
+		logFn(ctx, "Password reset failed",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(status, gin.H{"error": err.Error()})
 		return
 	}
+
+	slog.InfoContext(ctx, "Password reset completed")
 
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Password reset successfully"}})
 }
@@ -230,119 +365,193 @@ func (h *AuthHandler) ResetPassword(c *gin.Context) {
 // It is intentionally unauthenticated — the user may not have an active session
 // when they click the link in the email.
 func (h *AuthHandler) VerifyEmail(c *gin.Context) {
+	ctx := c.Request.Context()
+	slog.InfoContext(ctx, "Email verification request received")
+
 	var req models.VerifyEmailRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
+		slog.WarnContext(ctx, "Invalid email verification request",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": "token is required"})
 		return
 	}
 
-	if err := h.emailVerificationService.VerifyEmail(c.Request.Context(), req.Token); err != nil {
-		slog.Warn("Email verification failed", "error", err)
+	if err := h.emailVerificationService.VerifyEmail(ctx, req.Token); err != nil {
+		slog.WarnContext(ctx, "Email verification failed",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		status := http.StatusBadRequest
 		c.JSON(status, gin.H{"error": err.Error()})
 		return
 	}
 
+	slog.InfoContext(ctx, "Email verification completed")
+
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Email verified successfully"}})
 }
 
 func (h *AuthHandler) ResendVerification(c *gin.Context) {
+	ctx := c.Request.Context()
+	slog.InfoContext(ctx, "Resend verification request received")
+
 	var req models.ResendVerificationRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
+		slog.WarnContext(ctx, "Invalid resend verification request",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid resend verification request"})
 		return
 	}
 
 	callerIDVal, exists := c.Get("userID")
 	if !exists {
+		slog.WarnContext(ctx, "Resend verification rejected: missing authenticated user")
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
 		return
 	}
 
 	callerID, ok := callerIDVal.(int64)
 	if !ok {
+		slog.ErrorContext(ctx, "Resend verification failed: invalid authenticated user ID type")
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user ID in token"})
 		return
 	}
 
 	roleVal, exists := c.Get("userRole")
 	if !exists {
+		slog.WarnContext(ctx, "Resend verification rejected: missing authenticated role",
+			observability.AppendContextFields(ctx, "user_id", callerID)...,
+		)
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
 		return
 	}
 
 	role, ok := roleVal.(string)
 	if !ok {
+		slog.ErrorContext(ctx, "Resend verification failed: invalid authenticated role type",
+			observability.AppendContextFields(ctx, "user_id", callerID)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user role in token"})
 		return
 	}
 
 	if role != "admin" && callerID != req.UserID {
+		slog.WarnContext(ctx, "Resend verification forbidden for caller",
+			observability.AppendContextFields(ctx,
+				"user_id", callerID,
+				"target_user_id", req.UserID,
+				"role", role,
+			)...,
+		)
 		c.JSON(http.StatusForbidden, gin.H{"error": "User access required"})
 		return
 	}
 
-	user, err := h.userService.GetUserByID(c.Request.Context(), req.UserID)
+	user, err := h.userService.GetUserByID(ctx, req.UserID)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
+			slog.WarnContext(ctx, "Resend verification target user not found",
+				observability.AppendContextFields(ctx, "target_user_id", req.UserID)...,
+			)
 			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
 		} else {
-			slog.Error("Failed to fetch user for resend verification", "userID", req.UserID, "error", err)
+			slog.ErrorContext(ctx, "Failed to fetch user for resend verification",
+				observability.AppendContextFields(ctx,
+					"target_user_id", req.UserID,
+					"error", err,
+				)...,
+			)
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to resend verification email"})
 		}
 		return
 	}
 
 	if user.Email != req.Email {
+		slog.WarnContext(ctx, "Resend verification rejected: email mismatch",
+			observability.AppendContextFields(ctx, "target_user_id", req.UserID)...,
+		)
 		c.JSON(http.StatusForbidden, gin.H{"error": "Email does not match authenticated user"})
 		return
 	}
 
 	if user.EmailVerified {
+		slog.InfoContext(ctx, "Resend verification skipped: email already verified",
+			observability.AppendContextFields(ctx, "target_user_id", user.ID)...,
+		)
 		c.JSON(http.StatusConflict, gin.H{"error": "Email is already verified"})
 		return
 	}
 
-	if err := h.emailVerificationService.ResendVerification(c.Request.Context(), user.ID, user.Email, user.FirstName); err != nil {
+	if err := h.emailVerificationService.ResendVerification(ctx, user.ID, user.Email, user.FirstName); err != nil {
 		if errors.Is(err, service.ErrVerificationResendTooSoon) {
+			slog.WarnContext(ctx, "Resend verification throttled",
+				observability.AppendContextFields(ctx, "target_user_id", user.ID)...,
+			)
 			c.JSON(http.StatusTooManyRequests, gin.H{"error": err.Error()})
 			return
 		}
-		slog.Error("Failed to resend verification email", "userID", user.ID, "error", err)
+		slog.ErrorContext(ctx, "Failed to resend verification email",
+			observability.AppendContextFields(ctx,
+				"target_user_id", user.ID,
+				"error", err,
+			)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to resend verification email"})
 		return
 	}
+
+	slog.InfoContext(ctx, "Verification email resent",
+		observability.AppendContextFields(ctx, "target_user_id", user.ID)...,
+	)
 
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Verification email sent"}})
 }
 
 func (h *AuthHandler) RefreshAccessToken(c *gin.Context) {
+	ctx := c.Request.Context()
+	slog.InfoContext(ctx, "Refresh token request received")
+
 	refreshToken, err := c.Cookie("refresh_token")
 	if err != nil {
-		slog.Error("No refresh token provided", "error", err)
+		slog.WarnContext(ctx, "Refresh token request missing cookie",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Access Denied"})
 		return
 	}
 
-	existingRefreshToken, err := h.authService.GetRefreshToken(c.Request.Context(), refreshToken)
+	existingRefreshToken, err := h.authService.GetRefreshToken(ctx, refreshToken)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			slog.Warn("Refresh token not found in database")
+			slog.WarnContext(ctx, "Refresh token not found")
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Access Denied"})
 		} else {
-			slog.Error("Database error while verifying refresh token", "error", err)
+			slog.ErrorContext(ctx, "Failed to verify refresh token",
+				observability.AppendContextFields(ctx, "error", err)...,
+			)
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to refresh token"})
 		}
 		return
 	}
 	// verify the refresh token is not expired and valid
 	if existingRefreshToken.ExpiresAt.Before(time.Now()) || !existingRefreshToken.Valid {
-		slog.Warn("Attempted to use invalid refresh token.", "refreshTokenID",
-			existingRefreshToken.ID, "userID", existingRefreshToken.UserID)
+		slog.WarnContext(ctx, "Attempted to use invalid refresh token",
+			observability.AppendContextFields(ctx,
+				"refresh_token_id", existingRefreshToken.ID,
+				"user_id", existingRefreshToken.UserID,
+			)...,
+		)
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Access Denied"})
 
-		if err := h.authService.InvalidateRefreshTokenFamily(c.Request.Context(), existingRefreshToken.ID); err != nil {
-			slog.Error("Failed to invalidate refresh token family after expired token used", "error", err)
+		if err := h.authService.InvalidateRefreshTokenFamily(ctx, existingRefreshToken.ID); err != nil {
+			slog.ErrorContext(ctx, "Failed to invalidate refresh token family after invalid refresh token use",
+				observability.AppendContextFields(ctx,
+					"refresh_token_id", existingRefreshToken.ID,
+					"user_id", existingRefreshToken.UserID,
+					"error", err,
+				)...,
+			)
 		}
 		return
 	}
@@ -350,35 +559,64 @@ func (h *AuthHandler) RefreshAccessToken(c *gin.Context) {
 	// refresh token is valid and not expired, generate a new refresh token and invalidate the old refresh token in the database
 	newRefreshToken, err := generateRefreshToken()
 	if err != nil {
-		slog.Error("Failed to generate new refresh token", "error", err)
+		slog.ErrorContext(ctx, "Failed to generate new refresh token",
+			observability.AppendContextFields(ctx,
+				"refresh_token_id", existingRefreshToken.ID,
+				"user_id", existingRefreshToken.UserID,
+				"error", err,
+			)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to refresh token"})
 		return
 	}
 	expiry := time.Now().Add(time.Duration(h.config.RefreshTokenExpirationDays) * 24 * time.Hour)
-	if _, err := h.authService.CreateNextRefreshToken(c.Request.Context(), existingRefreshToken.UserID, newRefreshToken,
+	if _, err := h.authService.CreateNextRefreshToken(ctx, existingRefreshToken.UserID, newRefreshToken,
 		expiry, existingRefreshToken.ID); err != nil {
-		slog.Error("Failed to create next refresh token in database", "error", err)
+		slog.ErrorContext(ctx, "Failed to persist next refresh token",
+			observability.AppendContextFields(ctx,
+				"refresh_token_id", existingRefreshToken.ID,
+				"user_id", existingRefreshToken.UserID,
+				"error", err,
+			)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to refresh token"})
 		return
 	}
 
-	user, err := h.userService.GetUserByID(c.Request.Context(), existingRefreshToken.UserID)
+	user, err := h.userService.GetUserByID(ctx, existingRefreshToken.UserID)
 	if err != nil {
-		slog.Error("Failed to fetch user for refresh token", "error", err)
+		slog.ErrorContext(ctx, "Failed to fetch user during token refresh",
+			observability.AppendContextFields(ctx,
+				"user_id", existingRefreshToken.UserID,
+				"error", err,
+			)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to refresh token"})
 		return
 	}
 
 	// generate a new JWT access token for the user
-	authResponse, err := h.authService.GenerateAccessToken(c.Request.Context(), user)
+	authResponse, err := h.authService.GenerateAccessToken(ctx, user)
 	if err != nil {
-		slog.Error("Failed to generate new access token", "error", err)
+		slog.ErrorContext(ctx, "Failed to generate new access token",
+			observability.AppendContextFields(ctx,
+				"user_id", existingRefreshToken.UserID,
+				"error", err,
+			)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to refresh token"})
 		return
 	}
 
 	setAuthCookie(c, authResponse.Token, h.config.JWTExpirationMinutes, h.config.SecureCookies)
 	setRefreshTokenCookie(c, newRefreshToken, h.config.RefreshTokenExpirationDays, h.config.SecureCookies)
+
+	slog.InfoContext(ctx, "Access token refreshed",
+		observability.AppendContextFields(ctx,
+			"user_id", existingRefreshToken.UserID,
+			"refresh_token_id", existingRefreshToken.ID,
+		)...,
+	)
 
 	c.JSON(http.StatusNoContent, gin.H{})
 }
@@ -409,9 +647,14 @@ func generateOAuthState() (string, error) {
 // GoogleOAuthRedirect initiates the Google OAuth flow.
 // GET /api/auth/google
 func (h *AuthHandler) GoogleOAuthRedirect(c *gin.Context) {
+	ctx := c.Request.Context()
+	slog.InfoContext(ctx, "Google OAuth redirect requested")
+
 	state, err := generateOAuthState()
 	if err != nil {
-		slog.Error("Failed to generate OAuth state", "error", err)
+		slog.ErrorContext(ctx, "Failed to generate OAuth state",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to initiate login"})
 		return
 	}
@@ -421,6 +664,7 @@ func (h *AuthHandler) GoogleOAuthRedirect(c *gin.Context) {
 	c.SetCookie("oauth_state", state, 300, "/", "", h.config.SecureCookies, true)
 
 	url := h.googleOAuthConfig().AuthCodeURL(state, oauth2.AccessTypeOnline)
+	slog.InfoContext(ctx, "Redirecting to Google OAuth provider")
 	c.Redirect(http.StatusTemporaryRedirect, url)
 }
 
@@ -436,9 +680,15 @@ type googleUserInfo struct {
 // GoogleOAuthCallback handles the callback from Google after user consent.
 // GET /api/auth/google/callback
 func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
+	ctx := c.Request.Context()
+	slog.InfoContext(ctx, "Google OAuth callback received")
+
 	// Validate CSRF state.
 	cookieState, err := c.Cookie("oauth_state")
 	if err != nil || cookieState != c.Query("state") {
+		slog.WarnContext(ctx, "Google OAuth callback rejected: invalid state",
+			observability.AppendContextFields(ctx, "has_cookie_state", err == nil)...,
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid OAuth state"})
 		return
 	}
@@ -447,22 +697,27 @@ func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
 
 	code := c.Query("code")
 	if code == "" {
+		slog.WarnContext(ctx, "Google OAuth callback missing authorization code")
 		c.JSON(http.StatusBadRequest, gin.H{"error": "missing authorization code"})
 		return
 	}
 
 	oauthCfg := h.googleOAuthConfig()
-	googleToken, err := oauthCfg.Exchange(c.Request.Context(), code)
+	googleToken, err := oauthCfg.Exchange(ctx, code)
 	if err != nil {
-		slog.Error("Failed to exchange OAuth code", "error", err)
+		slog.ErrorContext(ctx, "Failed to exchange Google OAuth code",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to exchange authorization code"})
 		return
 	}
 
 	// Fetch user info from Google.
-	resp, err := oauthCfg.Client(context.Background(), googleToken).Get("https://www.googleapis.com/oauth2/v3/userinfo")
+	resp, err := oauthCfg.Client(ctx, googleToken).Get("https://www.googleapis.com/oauth2/v3/userinfo")
 	if err != nil {
-		slog.Error("Failed to fetch Google user info", "error", err)
+		slog.ErrorContext(ctx, "Failed to fetch Google user info",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch user info"})
 		return
 	}
@@ -470,27 +725,38 @@ func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		slog.Error("Failed to read Google user info response", "error", err)
+		slog.ErrorContext(ctx, "Failed to read Google user info response",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to read user info"})
 		return
 	}
 
 	var info googleUserInfo
 	if err := json.Unmarshal(body, &info); err != nil {
-		slog.Error("Failed to parse Google user info", "error", err)
+		slog.ErrorContext(ctx, "Failed to parse Google user info",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to parse user info"})
 		return
 	}
 
 	if info.Sub == "" || info.Email == "" {
-		slog.Error("Google user info missing required fields", "info", fmt.Sprintf("%+v", info))
+		slog.ErrorContext(ctx, "Google user info missing required fields",
+			observability.AppendContextFields(ctx,
+				"has_google_sub", info.Sub != "",
+				"has_email", info.Email != "",
+			)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "incomplete user info from Google"})
 		return
 	}
 
-	authResponse, err := h.authService.GoogleLogin(c.Request.Context(), info.Sub, info.Email, info.GivenName, info.FamilyName, info.EmailVerified)
+	authResponse, err := h.authService.GoogleLogin(ctx, info.Sub, info.Email, info.GivenName, info.FamilyName, info.EmailVerified)
 	if err != nil {
-		slog.Error("GoogleLogin service error", "error", err)
+		slog.ErrorContext(ctx, "Google login failed",
+			observability.AppendContextFields(ctx, "error", err)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "authentication failed"})
 		return
 	}
@@ -498,18 +764,32 @@ func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
 	setAuthCookie(c, authResponse.Token, h.config.JWTExpirationMinutes, h.config.SecureCookies)
 	refreshToken, err := generateRefreshToken()
 	if err != nil {
-		slog.Error("Failed to generate refresh token", "error", err)
+		slog.ErrorContext(ctx, "Failed to generate refresh token for Google login",
+			observability.AppendContextFields(ctx,
+				"user_id", authResponse.User.ID,
+				"error", err,
+			)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
 		return
 	}
-	_, err = h.authService.CreateRefreshToken(c.Request.Context(), authResponse.User.ID, refreshToken,
+	_, err = h.authService.CreateRefreshToken(ctx, authResponse.User.ID, refreshToken,
 		time.Now().Add(time.Duration(h.config.RefreshTokenExpirationDays)*24*time.Hour))
 	if err != nil {
-		slog.Error("Failed to create refresh token in database", "error", err)
+		slog.ErrorContext(ctx, "Failed to persist refresh token for Google login",
+			observability.AppendContextFields(ctx,
+				"user_id", authResponse.User.ID,
+				"error", err,
+			)...,
+		)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
 		return
 	}
 	setRefreshTokenCookie(c, refreshToken, h.config.RefreshTokenExpirationDays, h.config.SecureCookies)
+
+	slog.InfoContext(ctx, "Google login completed",
+		observability.AppendContextFields(ctx, "user_id", authResponse.User.ID)...,
+	)
 
 	c.Redirect(http.StatusFound, h.config.FrontendURL)
 }
