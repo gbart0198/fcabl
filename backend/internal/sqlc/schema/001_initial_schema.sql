@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
     first_name TEXT NOT NULL,
     last_name TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('player', 'admin')),
-    fee_remainder INT NOT NULL DEFAULT 15000,
+    fee_remainder INT NOT NULL DEFAULT 10000,
     team_id BIGINT REFERENCES teams(id) ON DELETE SET NULL,
     jersey_number INT,
     created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),
