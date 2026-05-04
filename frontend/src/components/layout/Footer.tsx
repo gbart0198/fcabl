@@ -23,6 +23,14 @@ export default function Footer() {
             Contact Us
           </A>
         </div>
+        <div class="mb-2">
+          <A
+            href="/sponsors"
+            style="color: #d4b93f; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;"
+          >
+            Sponsors
+          </A>
+        </div>
         <div class="mb-3">
           <A
             href="/privacy-policy"
