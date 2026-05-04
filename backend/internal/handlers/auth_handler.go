@@ -68,7 +68,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 				"error", err,
 			)...,
 		)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Registration failed. Please contact support."})
 		return
 	}
 	_, err = h.authService.CreateRefreshToken(ctx, authResponse.User.ID, refreshToken,
@@ -80,7 +80,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 				"error", err,
 			)...,
 		)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Registration failed. Please contact support."})
 		return
 	}
 	setRefreshTokenCookie(c, refreshToken, h.config.RefreshTokenExpirationDays, h.config.SecureCookies)
@@ -153,7 +153,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 				"error", err,
 			)...,
 		)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Registration failed. Please contact support."})
 		return
 	}
 	_, err = h.authService.CreateRefreshToken(ctx, authResponse.User.ID, refreshToken,
@@ -165,7 +165,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 				"error", err,
 			)...,
 		)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "registration failed"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Registration failed. Please contact support."})
 		return
 	}
 	setRefreshTokenCookie(c, refreshToken, h.config.RefreshTokenExpirationDays, h.config.SecureCookies)
