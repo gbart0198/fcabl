@@ -147,31 +147,40 @@ func (h *AuthHandler) VerifyToken(c *gin.Context) {
 }
 
 func (h *AuthHandler) Logout(c *gin.Context) {
+	requestStart := time.Now()
+	slog.Info("Logout request started", "clientIP", c.ClientIP())
+
 	clearAuthCookies(c, h.config.SecureCookies)
 	refreshToken, err := c.Cookie("refresh_token")
 	if err != nil {
-		slog.Warn("No refresh token provided", "err", err) // Still clear auth cookies and return success to prevent token fishing
+		slog.Warn("No refresh token provided", "err", err, "requestDuration", time.Since(requestStart)) // Still clear auth cookies and return success to prevent token fishing
 		c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Logged out successfully"}})
 		return
 	}
 
+	lookupStart := time.Now()
+	slog.Info("Looking up refresh token during logout", "requestDuration", time.Since(requestStart))
 	existingRefreshToken, err := h.authService.GetRefreshToken(c.Request.Context(), refreshToken)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			slog.Warn("Refresh token not found in database during logout")
+			slog.Warn("Refresh token not found in database during logout", "lookupDuration", time.Since(lookupStart), "requestDuration", time.Since(requestStart))
 			c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Logged out successfully"}})
 		} else {
-			slog.Error("Database error while verifying refresh token during logout", "error", err)
+			slog.Error("Database error while verifying refresh token during logout", "error", err, "lookupDuration", time.Since(lookupStart), "requestDuration", time.Since(requestStart), "ctxErr", c.Request.Context().Err())
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to logout"})
 		}
 		return
 	}
+	slog.Info("Refresh token lookup completed during logout", "tokenID", existingRefreshToken.ID, "userID", existingRefreshToken.UserID, "lookupDuration", time.Since(lookupStart), "requestDuration", time.Since(requestStart))
 
+	invalidateStart := time.Now()
+	slog.Info("Invalidating refresh token family during logout", "tokenID", existingRefreshToken.ID, "userID", existingRefreshToken.UserID, "requestDuration", time.Since(requestStart))
 	if err := h.authService.InvalidateRefreshTokenFamily(c.Request.Context(), existingRefreshToken.ID); err != nil {
-		slog.Error("Failed to invalidate refresh token family during logout", "error", err)
+		slog.Error("Failed to invalidate refresh token family during logout", "error", err, "tokenID", existingRefreshToken.ID, "userID", existingRefreshToken.UserID, "invalidateDuration", time.Since(invalidateStart), "requestDuration", time.Since(requestStart), "ctxErr", c.Request.Context().Err())
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to logout"})
 		return
 	}
+	slog.Info("Logout request completed", "tokenID", existingRefreshToken.ID, "userID", existingRefreshToken.UserID, "invalidateDuration", time.Since(invalidateStart), "requestDuration", time.Since(requestStart))
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Logged out successfully"}})
 }
 

@@ -157,10 +157,13 @@ func (s *authService) CreateNextRefreshToken(ctx context.Context, userID int64, 
 }
 
 func (s *authService) InvalidateRefreshTokenFamily(ctx context.Context, tokenID int64) error {
+	start := time.Now()
+	slog.Info("InvalidateRefreshTokenFamily started", "tokenID", tokenID)
 	if err := s.refreshTokenRepo.InvalidateRefreshTokenFamily(ctx, tokenID); err != nil {
-		slog.Error("Database error invalidating refresh token family", "error", err)
+		slog.Error("Database error invalidating refresh token family", "error", err, "tokenID", tokenID, "duration", time.Since(start), "ctxErr", ctx.Err())
 		return err
 	}
+	slog.Info("InvalidateRefreshTokenFamily completed", "tokenID", tokenID, "duration", time.Since(start))
 	return nil
 }
 
