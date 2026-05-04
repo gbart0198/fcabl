@@ -20,7 +20,6 @@ export default function PhoneInput(props: PhoneInputProps) {
 
     onMount(() => {
         if (!inputRef) return;
-        console.log(props.value)
 
         iti = intlTelInput(inputRef, {
             initialCountry: 'us',

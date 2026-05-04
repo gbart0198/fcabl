@@ -7,6 +7,7 @@ import { ApiError } from '@/api/client';
 import Modal from '@/components/ui/Modal';
 import PhoneInput from '@/components/ui/PhoneInput';
 import Button from '@/components/ui/Button';
+import CompleteProfileModal from '@/components/ui/CompleteProfileModal';
 
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
 
@@ -78,6 +79,27 @@ const Profile: Component = () => {
     const [isPaymentModalOpen, setIsPaymentModalOpen] = createSignal(false);
     const [paymentAmount, setPaymentAmount] = createSignal('');
     const [paymentModalError, setPaymentModalError] = createSignal('');
+    const [isCompleteProfileModalOpen, setIsCompleteProfileModalOpen] = createSignal(false);
+
+    const isProfileComplete = () => auth.isUserProfileComplete(u());
+
+    createEffect(() => {
+        if (!auth.isAuthenticated()) return;
+
+        const shouldOpen = auth.consumeOpenCompleteProfileModalRequest();
+        if (shouldOpen && !isProfileComplete()) {
+            setIsCompleteProfileModalOpen(true);
+        }
+    });
+
+    const openCompleteProfileModal = () => {
+        if (isProfileComplete()) return;
+        setIsCompleteProfileModalOpen(true);
+    };
+
+    const closeCompleteProfileModal = () => {
+        setIsCompleteProfileModalOpen(false);
+    };
 
     const enterEdit = () => {
         setFirstName(u()?.firstName ?? '');
@@ -385,6 +407,21 @@ const Profile: Component = () => {
           background: rgba(34, 197, 94, 0.12);
           border-color: rgba(34, 197, 94, 0.24);
           color: #86efac;
+        }
+
+        .profile-field-row.profile-field-row-highlight.profile-field-row-incomplete {
+          border-color: rgba(245, 158, 11, 0.32);
+          background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(245, 158, 11, 0.06));
+        }
+
+        .profile-field-row.profile-field-row-highlight.profile-field-row-incomplete .profile-field-icon {
+          background: rgba(245, 158, 11, 0.12);
+          border-color: rgba(245, 158, 11, 0.24);
+          color: #fcd34d;
+        }
+
+        .profile-field-row.profile-field-row-highlight.profile-field-row-incomplete .profile-field-value.profile-field-value-highlight {
+          color: #fde68a;
         }
 
         .profile-pay-now-btn {
@@ -945,6 +982,28 @@ const Profile: Component = () => {
                                     </div>
                                 </div>
 
+                                <Show when={!isProfileComplete()}>
+                                    <div class="profile-field-row profile-field-row-highlight profile-field-row-incomplete">
+                                        <div class="profile-remaining-fees-content">
+                                            <div class="profile-field-icon"><IconUser /></div>
+                                            <div>
+                                                <div class="profile-field-label">Profile Completion</div>
+                                                <div class="profile-field-value profile-field-value-highlight">
+                                                    Your profile is incomplete.
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <Button
+                                            class="profile-pay-now-btn"
+                                            variant="secondary"
+                                            onClick={openCompleteProfileModal}
+                                        >
+                                            Complete Profile
+                                        </Button>
+                                    </div>
+                                </Show>
+
                                 <div class={`profile-field-row profile-field-row-highlight ${(u()?.feeRemainder ?? 0) <= 0 ? 'is-settled' : ''}`}>
                                     <div class="profile-remaining-fees-content">
                                         <div class="profile-field-icon"><IconMail /></div>
@@ -1056,6 +1115,11 @@ const Profile: Component = () => {
 
                 </div>
             </div>
+
+            <CompleteProfileModal
+                isOpen={isCompleteProfileModalOpen()}
+                onClose={closeCompleteProfileModal}
+            />
 
             <Modal isOpen={isPaymentModalOpen()} onClose={closePaymentModal} title="Make a Payment">
                 <p class="profile-payment-modal-copy">

@@ -9,7 +9,12 @@ import { fetchTeams, createTeam, fetchTeamRoster } from '@/api/teams';
 import { ApiError } from '@/api/client';
 import type { Team, User } from '@/types';
 
-export default function CompleteProfileModal() {
+interface CompleteProfileModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+}
+
+export default function CompleteProfileModal(props: CompleteProfileModalProps) {
     const auth = useAuth();
     const [error, setError] = createSignal('');
     const [loading, setLoading] = createSignal(false);
@@ -29,6 +34,24 @@ export default function CompleteProfileModal() {
     const [jerseyError, setJerseyError] = createSignal('');
     const [takenJerseys, setTakenJerseys] = createSignal<number[]>([]);
     const [rosterLoading, setRosterLoading] = createSignal(false);
+
+    createEffect(on(() => props.isOpen, (isOpen) => {
+        if (!isOpen) return;
+        setError('');
+        setLoading(false);
+        setFirstName(u().firstName ?? '');
+        setLastName(u().lastName ?? '');
+        setPhoneNumber(u().phoneNumber ?? '');
+        setPhoneValid(false);
+        setSelectedTeamId(u().teamId ?? null);
+        setJerseyNumber('');
+        setIsCreatingTeam(false);
+        setNewTeamName('');
+        setCreatingTeamLoading(false);
+        setJerseyError('');
+        setTakenJerseys([]);
+        setRosterLoading(false);
+    }));
 
     const [teams, { mutate: mutateTeams }] = createResource(async () => {
         const res = await fetchTeams();
@@ -156,6 +179,7 @@ export default function CompleteProfileModal() {
 
             await partialUpdateProfile(u().id, payload);
             auth.updateUser({ ...u(), ...payload } as User);
+            props.onClose();
         } catch (err) {
             setError(err instanceof ApiError ? err.message : 'Failed to save profile. Please try again.');
         } finally {
@@ -165,7 +189,7 @@ export default function CompleteProfileModal() {
 
     return (
         <>
-            <Modal isOpen onClose={() => { }}>
+            <Modal isOpen={props.isOpen} onClose={props.onClose}>
                 <div style="margin-bottom: 1.25rem;">
                     <h2 style="font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; margin-bottom: 0.3rem;">
                         Complete your profile
