@@ -12,6 +12,7 @@ type RefreshTokenRepository interface {
 	CreateNewRefreshToken(ctx context.Context, userID int64, tokenHash string, expiresAt time.Time) (models.RefreshTokenResponse, error)
 	CreateNextRefreshToken(ctx context.Context, userID int64, tokenHash string, expiresAt time.Time, prevTokenID int64) (models.RefreshTokenResponse, error)
 	InvalidateRefreshTokenFamily(ctx context.Context, tokenID int64) error
+	InvalidateRefreshTokensByUserID(ctx context.Context, userID int64) error
 }
 
 type refreshTokenRepository struct {
@@ -58,6 +59,10 @@ func (r *refreshTokenRepository) CreateNextRefreshToken(ctx context.Context, use
 
 func (r *refreshTokenRepository) InvalidateRefreshTokenFamily(ctx context.Context, tokenID int64) error {
 	return r.queries.InvalidateRefreshTokenFamily(ctx, tokenID)
+}
+
+func (r *refreshTokenRepository) InvalidateRefreshTokensByUserID(ctx context.Context, userID int64) error {
+	return r.queries.InvalidateRefreshTokensByUserID(ctx, userID)
 }
 
 func (r *CreateNextRefreshTokenRow) toRefreshTokenResponse() models.RefreshTokenResponse {

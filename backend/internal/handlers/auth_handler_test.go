@@ -66,6 +66,9 @@ func (m *mockAuthService) CreateNextRefreshToken(ctx context.Context, userID int
 func (m *mockAuthService) InvalidateRefreshTokenFamily(ctx context.Context, tokenID int64) error {
 	return m.invalidateFamilyErr
 }
+func (m *mockAuthService) InvalidateRefreshTokensByUserID(ctx context.Context, userID int64) error {
+	return nil
+}
 func (m *mockAuthService) GenerateAccessToken(ctx context.Context, user models.UserResponse) (models.AuthResponse, error) {
 	m.generateAccessTokenCalled = true
 	return m.generateAccessTokenResult, m.generateAccessTokenErr

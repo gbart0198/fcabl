@@ -23,6 +23,7 @@ type AuthService interface {
 	CreateRefreshToken(ctx context.Context, userID int64, token string, expiresAt time.Time) (models.RefreshTokenResponse, error)
 	CreateNextRefreshToken(ctx context.Context, userID int64, token string, expiresAt time.Time, prevTokenID int64) (models.RefreshTokenResponse, error)
 	InvalidateRefreshTokenFamily(ctx context.Context, tokenID int64) error
+	InvalidateRefreshTokensByUserID(ctx context.Context, userID int64) error
 	RequestPasswordReset(ctx context.Context, email string) (string, error)
 	ResetPassword(ctx context.Context, token string, newPassword string) error
 	GoogleLogin(ctx context.Context, googleID, email, firstName, lastName string, emailVerified bool) (models.AuthResponse, error)
@@ -208,6 +209,20 @@ func (s *authService) InvalidateRefreshTokenFamily(ctx context.Context, tokenID 
 			"duration", time.Since(start),
 		)...,
 	)
+	return nil
+}
+
+func (s *authService) InvalidateRefreshTokensByUserID(ctx context.Context, userID int64) error {
+	if err := s.refreshTokenRepo.InvalidateRefreshTokensByUserID(ctx, userID); err != nil {
+		slog.ErrorContext(ctx, "Failed to invalidate refresh tokens by user ID",
+			observability.AppendContextFields(ctx,
+				"user_id", userID,
+				"error", err,
+			)...,
+		)
+		return err
+	}
+
 	return nil
 }
 
@@ -398,6 +413,16 @@ func (s *authService) ResetPassword(ctx context.Context, token string, newPasswo
 
 	if err := s.userRepo.UpdateUserPassword(ctx, resetRecord.UserID, hashedPassword); err != nil {
 		slog.ErrorContext(ctx, "Failed to update user password from reset token",
+			observability.AppendContextFields(ctx,
+				"user_id", resetRecord.UserID,
+				"error", err,
+			)...,
+		)
+		return errors.New("failed to reset password")
+	}
+
+	if err := s.refreshTokenRepo.InvalidateRefreshTokensByUserID(ctx, resetRecord.UserID); err != nil {
+		slog.ErrorContext(ctx, "Failed to revoke refresh tokens during password reset",
 			observability.AppendContextFields(ctx,
 				"user_id", resetRecord.UserID,
 				"error", err,
