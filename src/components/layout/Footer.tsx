@@ -23,6 +23,14 @@ export default function Footer() {
             Contact Us
           </A>
         </div>
+        <div class="mb-3">
+          <A
+            href="/privacy-policy"
+            style="color: rgba(255,255,255,0.65); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;"
+          >
+            Privacy Policy
+          </A>
+        </div>
         <p style="color: rgba(255,255,255,0.3); font-size: 0.8rem;">
           {currentYear} FCABL. All rights reserved.
         </p>

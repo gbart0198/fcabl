@@ -13,6 +13,7 @@ import PasswordReset from './pages/PasswordReset';
 import PaymentError from './pages/PaymentError';
 import PaymentSuccess from './pages/PaymentSuccess';
 import Support from './pages/Support';
+import PrivacyPolicy from './pages/PrivacyPolicy';
 import VerifyEmail from './pages/VerifyEmail';
 import { AuthProvider, useAuth } from './store/auth';
 import CompleteProfileModal from './components/ui/CompleteProfileModal';
@@ -112,6 +113,7 @@ const App: Component = () => {
                 <Route path="/teams" component={Teams} />
                 <Route path="/teams/:id" component={TeamDetail} />
                 <Route path="/support" component={Support} />
+                <Route path="/privacy-policy" component={PrivacyPolicy} />
                 <Route path="/profile" component={Profile} />
                 <Route path="/admin" component={AdminRoute} />
                 <Route path="/password-reset" component={PasswordReset} />
