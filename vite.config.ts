@@ -3,12 +3,15 @@ import solid from "vite-plugin-solid";
 import path from "path";
 import devtools from "solid-devtools/vite";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
     plugins: [
-        devtools({
-            /* features options - all disabled by default */
-            autoname: true, // e.g. enable autoname
-        }),
+        ...(mode === "development"
+            ? [
+                  devtools({
+                      autoname: true,
+                  }),
+              ]
+            : []),
         solid(),
     ],
     test: {
@@ -28,4 +31,4 @@ export default defineConfig({
             },
         },
     },
-});
+}));
