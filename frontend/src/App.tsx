@@ -10,6 +10,7 @@ import TeamDetail from './pages/TeamDetail';
 import Profile from './pages/Profile';
 import Admin from './pages/Admin';
 import PasswordReset from './pages/PasswordReset';
+import PaymentCancel from './pages/PaymentCancel';
 import PaymentError from './pages/PaymentError';
 import PaymentSuccess from './pages/PaymentSuccess';
 import Support from './pages/Support';
@@ -236,6 +237,7 @@ const App: Component = () => {
                 <Route path="/profile" component={Profile} />
                 <Route path="/admin" component={AdminRoute} />
                 <Route path="/password-reset" component={PasswordReset} />
+                <Route path="/payment/cancel" component={PaymentCancel} />
                 <Route path="/payment/success" component={PaymentSuccess} />
                 <Route path="/payment/error" component={PaymentError} />
                 <Route path="/verify-email" component={VerifyEmail} />
