@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -54,6 +56,18 @@ type mockPaymentRepo struct {
 	lastTransactionID             string
 }
 
+type mockPaymentEmailService struct {
+	sendErr  error
+	requests []EmailRequest
+}
+
+func (m *mockPaymentEmailService) SendEmail(request EmailRequest) error {
+	cloned := request
+	cloned.Destination = append([]string(nil), request.Destination...)
+	m.requests = append(m.requests, cloned)
+	return m.sendErr
+}
+
 func (m *mockPaymentRepo) ListPayments(ctx context.Context) ([]models.PaymentResponse, error) {
 	return m.listPaymentsResult, m.listPaymentsErr
 }
@@ -96,12 +110,14 @@ func (m *mockPaymentRepo) DeletePayment(ctx context.Context, id int64) error {
 	return m.deletePaymentErr
 }
 
-func newPaymentTestService(paymentRepo repository.PaymentRepository, userRepo repository.UserRepository, stripeClient stripeCheckoutSessionCreator, cfg *config.Config) *paymentService {
+func newPaymentTestService(paymentRepo repository.PaymentRepository, userRepo repository.UserRepository, emailSvc EmailService, stripeClient stripeCheckoutSessionCreator, cfg *config.Config) *paymentService {
 	return &paymentService{
 		repository: paymentRepo,
 		userRepo:   userRepo,
+		emailSvc:   emailSvc,
 		stripe:     stripeClient,
 		cfg:        cfg,
+		runAsync:   func(task func()) { task() },
 	}
 }
 
@@ -112,6 +128,7 @@ func paymentTestConfig() *config.Config {
 		StripeCheckoutSuccessURL: "http://localhost:5173/payment/success",
 		StripeCheckoutCancelURL:  "http://localhost:5173/payment/cancel",
 		StripeCurrency:           "usd",
+		SupportEmail:             "support@fcabl.com",
 	}
 }
 
@@ -153,7 +170,7 @@ func TestCreateCheckoutSession_Success(t *testing.T) {
 	userRepo := &MockUserRepo{mockUserDetailedResponse: models.UserResponse{ID: 7, Email: "player@example.com", FirstName: "Pat", LastName: "Player", FeeRemainder: &feeRemainder}}
 	stripeClient := &mockStripeCheckoutCreator{createResult: &stripe.CheckoutSession{ID: "cs_test_123", URL: "https://checkout.stripe.com/c/pay/cs_test_123"}}
 	repo := &mockPaymentRepo{}
-	svc := newPaymentTestService(repo, userRepo, stripeClient, paymentTestConfig())
+	svc := newPaymentTestService(repo, userRepo, nil, stripeClient, paymentTestConfig())
 
 	resp, err := svc.CreateCheckoutSession(context.Background(), 7, "idem-123", 5000)
 	if err != nil {
@@ -189,7 +206,7 @@ func TestCreateCheckoutSession_RejectsAmountGreaterThanFeeRemainder(t *testing.T
 	feeRemainder := int32(2500)
 	userRepo := &MockUserRepo{mockUserDetailedResponse: models.UserResponse{ID: 7, Email: "player@example.com", FeeRemainder: &feeRemainder}}
 	stripeClient := &mockStripeCheckoutCreator{}
-	svc := newPaymentTestService(&mockPaymentRepo{}, userRepo, stripeClient, paymentTestConfig())
+	svc := newPaymentTestService(&mockPaymentRepo{}, userRepo, nil, stripeClient, paymentTestConfig())
 
 	_, err := svc.CreateCheckoutSession(context.Background(), 7, "idem-123", 5000)
 	if err == nil || err.Error() != "amount exceeds fee remainder" {
@@ -204,7 +221,7 @@ func TestCreateCheckoutSession_RejectsNonPositiveAmount(t *testing.T) {
 	feeRemainder := int32(15000)
 	userRepo := &MockUserRepo{mockUserDetailedResponse: models.UserResponse{ID: 7, Email: "player@example.com", FeeRemainder: &feeRemainder}}
 	stripeClient := &mockStripeCheckoutCreator{}
-	svc := newPaymentTestService(&mockPaymentRepo{}, userRepo, stripeClient, paymentTestConfig())
+	svc := newPaymentTestService(&mockPaymentRepo{}, userRepo, nil, stripeClient, paymentTestConfig())
 
 	_, err := svc.CreateCheckoutSession(context.Background(), 7, "idem-123", 0)
 	if err == nil || err.Error() != "amount must be greater than 0" {
@@ -216,7 +233,7 @@ func TestHandleStripeWebhook_CompletedCreatesPaymentAndAppliesFee(t *testing.T) 
 	repo := &mockPaymentRepo{getPaymentByTransactionErr: pgx.ErrNoRows}
 	userRepo := &MockUserRepo{}
 	stripeClient := &mockStripeCheckoutCreator{}
-	svc := newPaymentTestService(repo, userRepo, stripeClient, paymentTestConfig())
+	svc := newPaymentTestService(repo, userRepo, nil, stripeClient, paymentTestConfig())
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_paid",
@@ -250,7 +267,7 @@ func TestHandleStripeWebhook_DuplicateTransactionIsIgnored(t *testing.T) {
 	repo := &mockPaymentRepo{getPaymentByTransactionResult: models.PaymentResponse{ID: 1, TransactionID: "cs_test_paid"}}
 	userRepo := &MockUserRepo{}
 	stripeClient := &mockStripeCheckoutCreator{}
-	svc := newPaymentTestService(repo, userRepo, stripeClient, paymentTestConfig())
+	svc := newPaymentTestService(repo, userRepo, nil, stripeClient, paymentTestConfig())
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_paid",
@@ -275,7 +292,7 @@ func TestHandleStripeWebhook_InvalidSignatureFails(t *testing.T) {
 	repo := &mockPaymentRepo{}
 	userRepo := &MockUserRepo{}
 	stripeClient := &mockStripeCheckoutCreator{}
-	svc := newPaymentTestService(repo, userRepo, stripeClient, paymentTestConfig())
+	svc := newPaymentTestService(repo, userRepo, nil, stripeClient, paymentTestConfig())
 
 	payload, _ := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_paid",
@@ -298,7 +315,7 @@ func TestHandleStripeWebhook_InvalidSignatureFails(t *testing.T) {
 
 func TestHandleStripeWebhook_FailedCreatesPaymentWithoutApplyingFee(t *testing.T) {
 	repo := &mockPaymentRepo{getPaymentByTransactionErr: pgx.ErrNoRows}
-	svc := newPaymentTestService(repo, &MockUserRepo{}, &mockStripeCheckoutCreator{}, paymentTestConfig())
+	svc := newPaymentTestService(repo, &MockUserRepo{}, nil, &mockStripeCheckoutCreator{}, paymentTestConfig())
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_failed",
@@ -322,6 +339,145 @@ func TestHandleStripeWebhook_FailedCreatesPaymentWithoutApplyingFee(t *testing.T
 	}
 }
 
+func TestHandleStripeWebhook_CompletedSendsReceiptEmail(t *testing.T) {
+	repo := &mockPaymentRepo{getPaymentByTransactionErr: pgx.ErrNoRows}
+	userRepo := &MockUserRepo{mockUserDetailedResponse: models.UserResponse{ID: 44, Email: "player@example.com", FirstName: "Pat"}}
+	emailSvc := &mockPaymentEmailService{}
+	svc := newPaymentTestService(repo, userRepo, emailSvc, &mockStripeCheckoutCreator{}, paymentTestConfig())
+
+	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
+		ID:                "cs_test_paid",
+		AmountTotal:       15000,
+		ClientReferenceID: "44",
+		Metadata:          map[string]string{"userId": "44"},
+	}, stripe.EventTypeCheckoutSessionCompleted)
+
+	err := svc.HandleStripeWebhook(context.Background(), payload, sig)
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if len(emailSvc.requests) != 1 {
+		t.Fatalf("expected one receipt email, got %d", len(emailSvc.requests))
+	}
+	request := emailSvc.requests[0]
+	if request.Subject != "Thank you for your payment!" {
+		t.Fatalf("unexpected subject: %q", request.Subject)
+	}
+	if len(request.Destination) != 1 || request.Destination[0] != "player@example.com" {
+		t.Fatalf("unexpected destination: %#v", request.Destination)
+	}
+	if !strings.Contains(request.Content, "Pat") {
+		t.Fatal("expected receipt email to include first name")
+	}
+	if !strings.Contains(request.Content, "USD 150.00") {
+		t.Fatal("expected receipt email to include formatted amount")
+	}
+	if !strings.Contains(request.Content, "cs_test_paid") {
+		t.Fatal("expected receipt email to include transaction id")
+	}
+}
+
+func TestHandleStripeWebhook_FailedSendsSupportAlertEmail(t *testing.T) {
+	repo := &mockPaymentRepo{getPaymentByTransactionErr: pgx.ErrNoRows}
+	emailSvc := &mockPaymentEmailService{}
+	svc := newPaymentTestService(repo, &MockUserRepo{}, emailSvc, &mockStripeCheckoutCreator{}, paymentTestConfig())
+
+	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
+		ID:                "cs_test_failed",
+		AmountTotal:       15000,
+		ClientReferenceID: "44",
+		Metadata:          map[string]string{"userId": "44"},
+	}, stripe.EventTypeCheckoutSessionExpired)
+
+	err := svc.HandleStripeWebhook(context.Background(), payload, sig)
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if len(emailSvc.requests) != 1 {
+		t.Fatalf("expected one support email, got %d", len(emailSvc.requests))
+	}
+	request := emailSvc.requests[0]
+	if request.Subject != "FCABL payment transaction failed" {
+		t.Fatalf("unexpected subject: %q", request.Subject)
+	}
+	if len(request.Destination) != 1 || request.Destination[0] != "support@fcabl.com" {
+		t.Fatalf("unexpected destination: %#v", request.Destination)
+	}
+	if !strings.Contains(request.Content, "evt_test_123") {
+		t.Fatal("expected support email to include event id")
+	}
+	if !strings.Contains(request.Content, "checkout.session.expired") {
+		t.Fatal("expected support email to include event type")
+	}
+	if !strings.Contains(request.Content, "cs_test_failed") {
+		t.Fatal("expected support email to include transaction id")
+	}
+}
+
+func TestHandleStripeWebhook_DuplicateDoesNotSendEmail(t *testing.T) {
+	repo := &mockPaymentRepo{getPaymentByTransactionResult: models.PaymentResponse{ID: 1, TransactionID: "cs_test_paid"}}
+	emailSvc := &mockPaymentEmailService{}
+	svc := newPaymentTestService(repo, &MockUserRepo{}, emailSvc, &mockStripeCheckoutCreator{}, paymentTestConfig())
+
+	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
+		ID:                "cs_test_paid",
+		AmountTotal:       15000,
+		ClientReferenceID: "44",
+		Metadata:          map[string]string{"userId": "44"},
+	}, stripe.EventTypeCheckoutSessionCompleted)
+
+	err := svc.HandleStripeWebhook(context.Background(), payload, sig)
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if len(emailSvc.requests) != 0 {
+		t.Fatalf("expected no emails on duplicate webhook, got %d", len(emailSvc.requests))
+	}
+}
+
+func TestHandleStripeWebhook_InvalidSignatureDoesNotSendEmail(t *testing.T) {
+	repo := &mockPaymentRepo{}
+	emailSvc := &mockPaymentEmailService{}
+	svc := newPaymentTestService(repo, &MockUserRepo{}, emailSvc, &mockStripeCheckoutCreator{}, paymentTestConfig())
+
+	payload, _ := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
+		ID:                "cs_test_paid",
+		AmountTotal:       15000,
+		ClientReferenceID: "44",
+		Metadata:          map[string]string{"userId": "44"},
+	}, stripe.EventTypeCheckoutSessionCompleted)
+
+	err := svc.HandleStripeWebhook(context.Background(), payload, "t=1,v1=bad")
+	if err == nil {
+		t.Fatal("expected invalid signature to fail")
+	}
+	if len(emailSvc.requests) != 0 {
+		t.Fatalf("expected no emails on invalid signature, got %d", len(emailSvc.requests))
+	}
+}
+
+func TestHandleStripeWebhook_EmailFailureIsNonFatal(t *testing.T) {
+	repo := &mockPaymentRepo{getPaymentByTransactionErr: pgx.ErrNoRows}
+	userRepo := &MockUserRepo{mockUserDetailedResponse: models.UserResponse{ID: 44, Email: "player@example.com", FirstName: "Pat"}}
+	emailSvc := &mockPaymentEmailService{sendErr: errors.New("smtp down")}
+	svc := newPaymentTestService(repo, userRepo, emailSvc, &mockStripeCheckoutCreator{}, paymentTestConfig())
+
+	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
+		ID:                "cs_test_paid",
+		AmountTotal:       15000,
+		ClientReferenceID: "44",
+		Metadata:          map[string]string{"userId": "44"},
+	}, stripe.EventTypeCheckoutSessionCompleted)
+
+	err := svc.HandleStripeWebhook(context.Background(), payload, sig)
+	if err != nil {
+		t.Fatalf("expected webhook handling success even when email fails, got %v", err)
+	}
+	if len(emailSvc.requests) != 1 {
+		t.Fatalf("expected one attempted email, got %d", len(emailSvc.requests))
+	}
+}
+
 func TestExtractStripeUserID_FallsBackToMetadata(t *testing.T) {
 	userID, err := extractStripeUserID(stripe.CheckoutSession{Metadata: map[string]string{"userId": "12"}})
 	if err != nil {
@@ -334,7 +490,7 @@ func TestExtractStripeUserID_FallsBackToMetadata(t *testing.T) {
 
 func TestHandleStripeWebhook_MissingUserIDFails(t *testing.T) {
 	repo := &mockPaymentRepo{getPaymentByTransactionErr: pgx.ErrNoRows}
-	svc := newPaymentTestService(repo, &MockUserRepo{}, &mockStripeCheckoutCreator{}, paymentTestConfig())
+	svc := newPaymentTestService(repo, &MockUserRepo{}, nil, &mockStripeCheckoutCreator{}, paymentTestConfig())
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:          "cs_missing_user",
