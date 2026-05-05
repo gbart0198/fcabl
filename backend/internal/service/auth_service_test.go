@@ -281,6 +281,35 @@ func TestRegister_Success(t *testing.T) {
 	_ = callCount
 }
 
+func TestRegister_NormalizesEmailBeforeLookupAndCreate(t *testing.T) {
+	user := makeUserResponse(1, "alice@example.com", "player")
+	customRepo := &mockUserRepoWithCallControl{
+		getByEmailErr: pgx.ErrNoRows,
+		createdUser:   user,
+	}
+	pw := &MockAuthPasswordService{hashResult: "$2a$12$fakehash"}
+	jwt := &MockJWTService{generateTokenResult: "signed.jwt.token"}
+
+	svc := NewAuthService(customRepo, &MockRefreshTokenRepo{}, pw, jwt)
+	_, err := svc.Register(context.Background(), models.RegisterRequest{
+		Email:       "  Alice@Example.COM  ",
+		Password:    "password123",
+		FirstName:   "Alice",
+		LastName:    "Smith",
+		PhoneNumber: "+1234567890",
+	})
+
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if customRepo.lastGetByEmail != "alice@example.com" {
+		t.Fatalf("expected registration lookup email to be normalized, got %q", customRepo.lastGetByEmail)
+	}
+	if customRepo.lastCreatedUser.Email != "alice@example.com" {
+		t.Fatalf("expected created user email to be normalized, got %q", customRepo.lastCreatedUser.Email)
+	}
+}
+
 func TestRegister_DuplicateEmail(t *testing.T) {
 	existingUser := makeUserResponse(5, "taken@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{
@@ -465,6 +494,26 @@ func TestLogin_Success(t *testing.T) {
 	}
 	if resp.User.Email != "bob@example.com" {
 		t.Errorf("expected email bob@example.com, got %s", resp.User.Email)
+	}
+}
+
+func TestLogin_NormalizesEmailBeforeLookup(t *testing.T) {
+	uwp := makeUserWithPassword(2, "bob@example.com", "player", "$2a$12$realHash")
+	customRepo := &mockUserRepoWithCallControl{getUserWithPasswordResult: uwp}
+	pw := &MockAuthPasswordService{verifyPasswordErr: nil}
+	jwt := &MockJWTService{generateTokenResult: "login.jwt"}
+
+	svc := NewAuthService(customRepo, &MockRefreshTokenRepo{}, pw, jwt)
+	_, err := svc.Login(context.Background(), models.LoginRequest{
+		Email:    "  BOB@Example.COM ",
+		Password: "correctpassword",
+	})
+
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if customRepo.lastGetUserWithPassword != "bob@example.com" {
+		t.Fatalf("expected login lookup email to be normalized, got %q", customRepo.lastGetUserWithPassword)
 	}
 }
 
@@ -839,6 +888,26 @@ func TestRequestPasswordReset_Success(t *testing.T) {
 	}
 }
 
+func TestRequestPasswordReset_NormalizesEmailBeforeLookup(t *testing.T) {
+	user := makeUserResponse(7, "alice@example.com", "player")
+	user.FirstName = "Alice"
+	customRepo := &mockUserRepoWithCallControl{getByEmailResult: user}
+	resetRepo := &MockPasswordResetRepo{}
+	pw := &MockAuthPasswordService{resetToken: strings.Repeat("a", 128)}
+	jwt := &MockJWTService{}
+	emailSvc := &mockAuthEmailSender{}
+
+	svc := newAuthSvcWithPasswordReset(customRepo, &MockRefreshTokenRepo{}, resetRepo, pw, jwt, emailSvc, "http://localhost:5173", 60)
+	_, err := svc.RequestPasswordReset(context.Background(), "  Alice@Example.COM ")
+
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if customRepo.lastGetByEmail != "alice@example.com" {
+		t.Fatalf("expected password reset lookup email to be normalized, got %q", customRepo.lastGetByEmail)
+	}
+}
+
 func TestRequestPasswordReset_UserNotFound_ReturnsSuccessWithoutSideEffects(t *testing.T) {
 	customRepo := &mockUserRepoWithCallControl{getByEmailErr: pgx.ErrNoRows}
 	resetRepo := &MockPasswordResetRepo{}
@@ -1017,6 +1086,25 @@ func TestGoogleLogin_ExistingGoogleIDUser(t *testing.T) {
 	}
 }
 
+func TestGoogleLogin_NormalizesEmailBeforeCreate(t *testing.T) {
+	newUser := makeUserResponse(22, "new-oauth@example.com", "player")
+	customRepo := &mockUserRepoWithCallControl{
+		getUserByGoogleIDErr:  pgx.ErrNoRows,
+		createOAuthUserResult: newUser,
+	}
+	jwt := &MockJWTService{generateTokenResult: "new-oauth.jwt"}
+
+	svc := NewAuthService(customRepo, &MockRefreshTokenRepo{}, &MockAuthPasswordService{}, jwt)
+	_, err := svc.GoogleLogin(context.Background(), "brand-new-sub", "  New-OAuth@Example.COM ", "New", "User", true)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if customRepo.lastCreateOAuthEmail != "new-oauth@example.com" {
+		t.Fatalf("expected OAuth email to be normalized before create, got %q", customRepo.lastCreateOAuthEmail)
+	}
+}
+
 func TestGoogleLogin_LinkExistingEmailAccount(t *testing.T) {
 	newUser := makeUserResponse(22, "linked@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{
@@ -1078,6 +1166,7 @@ type mockUserRepoWithCallControl struct {
 	// GetUserByEmail
 	getByEmailResult models.UserResponse
 	getByEmailErr    error
+	lastGetByEmail   string
 
 	// GetUserByID
 	getUserByIDResult models.UserResponse
@@ -1086,11 +1175,13 @@ type mockUserRepoWithCallControl struct {
 	// GetUserByEmailWithPassword
 	getUserWithPasswordResult models.UserWithPasswordResponse
 	getUserWithPasswordErr    error
+	lastGetUserWithPassword   string
 
 	// CreateUser
 	createdUser      models.UserResponse
 	createUserErr    error
 	createUserCalled bool
+	lastCreatedUser  models.CreateUserRequest
 
 	// GetUserByGoogleID
 	getUserByGoogleIDResult models.UserResponse
@@ -1102,6 +1193,7 @@ type mockUserRepoWithCallControl struct {
 	// CreateOAuthUser
 	createOAuthUserResult models.UserResponse
 	createOAuthUserErr    error
+	lastCreateOAuthEmail  string
 
 	// UpdateUserPassword
 	updateUserPasswordErr     error
@@ -1119,13 +1211,16 @@ func (m *mockUserRepoWithCallControl) GetUserByID(ctx context.Context, userID in
 	return m.getUserByIDResult, m.getUserByIDErr
 }
 func (m *mockUserRepoWithCallControl) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
+	m.lastGetByEmail = email
 	return m.getByEmailResult, m.getByEmailErr
 }
 func (m *mockUserRepoWithCallControl) GetUserByEmailWithPassword(ctx context.Context, email string) (models.UserWithPasswordResponse, error) {
+	m.lastGetUserWithPassword = email
 	return m.getUserWithPasswordResult, m.getUserWithPasswordErr
 }
 func (m *mockUserRepoWithCallControl) CreateUser(ctx context.Context, user models.CreateUserRequest, passwordHash string, playerFee int32) (models.UserResponse, error) {
 	m.createUserCalled = true
+	m.lastCreatedUser = user
 	return m.createdUser, m.createUserErr
 }
 func (m *mockUserRepoWithCallControl) UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error {
@@ -1144,6 +1239,7 @@ func (m *mockUserRepoWithCallControl) GetUserByGoogleID(ctx context.Context, goo
 	return m.getUserByGoogleIDResult, m.getUserByGoogleIDErr
 }
 func (m *mockUserRepoWithCallControl) CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string, emailVerified bool) (models.UserResponse, error) {
+	m.lastCreateOAuthEmail = email
 	return m.createOAuthUserResult, m.createOAuthUserErr
 }
 func (m *mockUserRepoWithCallControl) SetGoogleID(ctx context.Context, userID int64, googleID string) error {

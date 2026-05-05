@@ -18,6 +18,9 @@ type MockUserRepo struct {
 	mockErr                  error
 	createdUser              models.UserResponse
 	lastPartialUpdateReq     *models.PartialUpdateUserRequest
+	lastGetByEmail           string
+	lastCreateUserReq        *models.CreateUserRequest
+	lastUpdateUserReq        *models.UpdateUserRequest
 }
 
 func (m *MockUserRepo) ListUsers(ctx context.Context) ([]models.UserResponse, error) {
@@ -36,6 +39,7 @@ func (m *MockUserRepo) GetUserByID(ctx context.Context, userID int64) (models.Us
 }
 
 func (m *MockUserRepo) GetUserByEmail(ctx context.Context, email string) (models.UserResponse, error) {
+	m.lastGetByEmail = email
 	if m.mockErr != nil {
 		return models.UserResponse{}, m.mockErr
 	}
@@ -43,10 +47,12 @@ func (m *MockUserRepo) GetUserByEmail(ctx context.Context, email string) (models
 }
 
 func (m *MockUserRepo) CreateUser(ctx context.Context, user models.CreateUserRequest, passwordHash string, playerFee int32) (models.UserResponse, error) {
+	m.lastCreateUserReq = &user
 	return m.createdUser, m.mockErr
 }
 
 func (m *MockUserRepo) UpdateUser(ctx context.Context, userID int64, user models.UpdateUserRequest) error {
+	m.lastUpdateUserReq = &user
 	return m.mockErr
 }
 
@@ -286,6 +292,22 @@ func TestGetUserByEmail_Success(t *testing.T) {
 	}
 }
 
+func TestGetUserByEmail_NormalizesLookup(t *testing.T) {
+	mockData := createMockUserDetailedResponse(1)
+	mockRepo := &MockUserRepo{mockUserDetailedResponse: mockData, mockErr: nil}
+	mockPasswordService := &MockPasswordService{}
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
+	ctx := context.Background()
+
+	_, err := svc.GetUserByEmail(ctx, "  Test_User_1@GMAIL.COM ")
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if mockRepo.lastGetByEmail != "test_user_1@gmail.com" {
+		t.Fatalf("expected normalized email lookup, got %q", mockRepo.lastGetByEmail)
+	}
+}
+
 func TestGetUserByEmail_Error(t *testing.T) {
 	expectedErr := errors.New("email not found")
 	mockRepo := &MockUserRepo{mockUserDetailedResponse: models.UserResponse{}, mockErr: expectedErr}
@@ -348,6 +370,29 @@ func TestCreateUser_Success(t *testing.T) {
 	}
 }
 
+func TestCreateUser_NormalizesEmail(t *testing.T) {
+	role := "user"
+	mockRepo := &MockUserRepo{createdUser: models.UserResponse{ID: 42, Email: "newuser@gmail.com", Role: &role}, mockErr: nil}
+	mockPasswordService := &MockPasswordService{mockHashResult: "hashed-password"}
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
+	ctx := context.Background()
+
+	_, err := svc.CreateUser(ctx, models.CreateUserRequest{
+		Email:       "  NewUser@GMAIL.COM ",
+		FirstName:   "Jane",
+		LastName:    "Smith",
+		Role:        "user",
+		PhoneNumber: "+9876543210",
+		Password:    "test123",
+	})
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if mockRepo.lastCreateUserReq == nil || mockRepo.lastCreateUserReq.Email != "newuser@gmail.com" {
+		t.Fatalf("expected normalized create email, got %+v", mockRepo.lastCreateUserReq)
+	}
+}
+
 func TestCreateUser_Error(t *testing.T) {
 	expectedErr := errors.New("duplicate email")
 	mockRepo := &MockUserRepo{mockErr: expectedErr}
@@ -390,6 +435,27 @@ func TestUpdateUser_Success(t *testing.T) {
 	err := svc.UpdateUser(ctx, 1, user)
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
+	}
+}
+
+func TestUpdateUser_NormalizesEmail(t *testing.T) {
+	mockRepo := &MockUserRepo{mockErr: nil}
+	mockPasswordService := &MockPasswordService{}
+	svc := NewUserService(mockRepo, mockPasswordService, testUserServiceConfig())
+	ctx := context.Background()
+
+	err := svc.UpdateUser(ctx, 1, models.UpdateUserRequest{
+		Email:       "  Updated@GMAIL.COM ",
+		FirstName:   "UpdatedFirst",
+		LastName:    "UpdatedLast",
+		Role:        "admin",
+		PhoneNumber: "+9999999999",
+	})
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if mockRepo.lastUpdateUserReq == nil || mockRepo.lastUpdateUserReq.Email != "updated@gmail.com" {
+		t.Fatalf("expected normalized update email, got %+v", mockRepo.lastUpdateUserReq)
 	}
 }
 

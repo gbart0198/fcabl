@@ -83,6 +83,8 @@ func NewAuthServiceWithPasswordReset(userRepo repository.UserRepository, refresh
 }
 
 func (s *authService) Register(ctx context.Context, req models.RegisterRequest) (models.AuthResponse, error) {
+	req.Email = normalizeEmail(req.Email)
+
 	_, err := s.userRepo.GetUserByEmail(ctx, req.Email)
 	if err == nil {
 		slog.WarnContext(ctx, "Registration rejected: email already registered",
@@ -227,6 +229,8 @@ func (s *authService) InvalidateRefreshTokensByUserID(ctx context.Context, userI
 }
 
 func (s *authService) Login(ctx context.Context, req models.LoginRequest) (models.AuthResponse, error) {
+	req.Email = normalizeEmail(req.Email)
+
 	userWithPassword, err := s.userRepo.GetUserByEmailWithPassword(ctx, req.Email)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -303,6 +307,8 @@ func (s *authService) VerifyToken(ctx context.Context, token string) (models.Use
 }
 
 func (s *authService) RequestPasswordReset(ctx context.Context, email string) (string, error) {
+	email = normalizeEmail(email)
+
 	// Find user by email
 	user, err := s.userRepo.GetUserByEmail(ctx, email)
 	if err != nil {
@@ -512,6 +518,8 @@ func buildPasswordResetEmail(firstName, resetURL string, expiryMinutes int) stri
 //  1. Existing account already linked to this googleID → issue token.
 //  2. No existing account → create OAuth user, issue token.
 func (s *authService) GoogleLogin(ctx context.Context, googleID, email, firstName, lastName string, emailVerified bool) (models.AuthResponse, error) {
+	email = normalizeEmail(email)
+
 	// 1. Look up by Google ID
 	user, err := s.userRepo.GetUserByGoogleID(ctx, googleID)
 	if err == nil {
