@@ -1,6 +1,6 @@
 -- name: CreatePayment :one
-INSERT INTO payments (user_id, transaction_id, amount, status, payment_date)
-VALUES ($1, $2, $3, $4, NOW())
+INSERT INTO payments (user_id, transaction_id, amount, tax, status, payment_date)
+VALUES ($1, $2, $3, $4, $5, NOW())
 RETURNING *;
 
 -- name: CreateCompletedPaymentAndApplyFee :one
@@ -11,8 +11,8 @@ WITH updated_user AS (
     WHERE id = sqlc.arg('user_id')
     RETURNING id
 )
-INSERT INTO payments (user_id, transaction_id, amount, status, payment_date)
-SELECT sqlc.arg('user_id'), sqlc.arg('transaction_id'), sqlc.arg('amount'), 'completed', NOW()
+INSERT INTO payments (user_id, transaction_id, amount, tax, status, payment_date)
+SELECT sqlc.arg('user_id'), sqlc.arg('transaction_id'), sqlc.arg('amount'), sqlc.arg('tax'), 'completed', NOW()
 FROM updated_user
 RETURNING *;
 

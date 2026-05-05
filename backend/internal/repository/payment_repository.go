@@ -83,6 +83,7 @@ func (r *paymentRepository) CreatePayment(ctx context.Context, req models.Create
 		UserID:        req.UserID,
 		TransactionID: req.StripeID,
 		Amount:        req.Amount,
+		Tax:           req.Tax,
 		Status:        req.Status,
 	}
 	payment, err := r.queries.CreatePayment(ctx, params)
@@ -97,6 +98,7 @@ func (r *paymentRepository) CreateCompletedPaymentAndApplyFee(ctx context.Contex
 		UserID:        req.UserID,
 		TransactionID: req.StripeID,
 		Amount:        req.Amount,
+		Tax:           req.Tax,
 	}
 	payment, err := r.queries.CreateCompletedPaymentAndApplyFee(ctx, params)
 	if err != nil {
@@ -123,6 +125,7 @@ func (p Payment) toPaymentResponse() models.PaymentResponse {
 		UserID:        p.UserID,
 		TransactionID: p.TransactionID,
 		Amount:        p.Amount,
+		Tax:           p.Tax,
 		Status:        p.Status,
 		PaymentDate:   p.PaymentDate.Time,
 	}

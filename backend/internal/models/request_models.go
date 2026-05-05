@@ -90,6 +90,7 @@ type CreatePaymentRequest struct {
 	UserID   int64  `json:"userId" binding:"required"`
 	StripeID string `json:"stripeId" binding:"required"`
 	Amount   int32  `json:"amount" binding:"required"`
+	Tax      int32  `json:"-"`
 	Status   string `json:"status" binding:"required"`
 }
 

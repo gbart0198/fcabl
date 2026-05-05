@@ -19,16 +19,17 @@ WITH updated_user AS (
     WHERE id = $1
     RETURNING id
 )
-INSERT INTO payments (user_id, transaction_id, amount, status, payment_date)
-SELECT $1, $2, $3, 'completed', NOW()
+INSERT INTO payments (user_id, transaction_id, amount, tax, status, payment_date)
+SELECT $1, $2, $3, $4, 'completed', NOW()
 FROM updated_user
-RETURNING id, user_id, transaction_id, amount, status, payment_date
+RETURNING id, user_id, transaction_id, amount, status, payment_date, tax
 `
 
 type CreateCompletedPaymentAndApplyFeeParams struct {
 	UserID        int64  `json:"userId"`
 	TransactionID string `json:"transactionId"`
 	Amount        int32  `json:"amount"`
+	Tax           int32  `json:"tax"`
 }
 
 // CreateCompletedPaymentAndApplyFee
@@ -40,12 +41,17 @@ type CreateCompletedPaymentAndApplyFeeParams struct {
 //	    WHERE id = $1
 //	    RETURNING id
 //	)
-//	INSERT INTO payments (user_id, transaction_id, amount, status, payment_date)
-//	SELECT $1, $2, $3, 'completed', NOW()
+//	INSERT INTO payments (user_id, transaction_id, amount, tax, status, payment_date)
+//	SELECT $1, $2, $3, $4, 'completed', NOW()
 //	FROM updated_user
-//	RETURNING id, user_id, transaction_id, amount, status, payment_date
+//	RETURNING id, user_id, transaction_id, amount, status, payment_date, tax
 func (q *Queries) CreateCompletedPaymentAndApplyFee(ctx context.Context, arg CreateCompletedPaymentAndApplyFeeParams) (Payment, error) {
-	row := q.db.QueryRow(ctx, createCompletedPaymentAndApplyFee, arg.UserID, arg.TransactionID, arg.Amount)
+	row := q.db.QueryRow(ctx, createCompletedPaymentAndApplyFee,
+		arg.UserID,
+		arg.TransactionID,
+		arg.Amount,
+		arg.Tax,
+	)
 	var i Payment
 	err := row.Scan(
 		&i.ID,
@@ -54,33 +60,36 @@ func (q *Queries) CreateCompletedPaymentAndApplyFee(ctx context.Context, arg Cre
 		&i.Amount,
 		&i.Status,
 		&i.PaymentDate,
+		&i.Tax,
 	)
 	return i, err
 }
 
 const createPayment = `-- name: CreatePayment :one
-INSERT INTO payments (user_id, transaction_id, amount, status, payment_date)
-VALUES ($1, $2, $3, $4, NOW())
-RETURNING id, user_id, transaction_id, amount, status, payment_date
+INSERT INTO payments (user_id, transaction_id, amount, tax, status, payment_date)
+VALUES ($1, $2, $3, $4, $5, NOW())
+RETURNING id, user_id, transaction_id, amount, status, payment_date, tax
 `
 
 type CreatePaymentParams struct {
 	UserID        int64  `json:"userId"`
 	TransactionID string `json:"transactionId"`
 	Amount        int32  `json:"amount"`
+	Tax           int32  `json:"tax"`
 	Status        string `json:"status"`
 }
 
 // CreatePayment
 //
-//	INSERT INTO payments (user_id, transaction_id, amount, status, payment_date)
-//	VALUES ($1, $2, $3, $4, NOW())
-//	RETURNING id, user_id, transaction_id, amount, status, payment_date
+//	INSERT INTO payments (user_id, transaction_id, amount, tax, status, payment_date)
+//	VALUES ($1, $2, $3, $4, $5, NOW())
+//	RETURNING id, user_id, transaction_id, amount, status, payment_date, tax
 func (q *Queries) CreatePayment(ctx context.Context, arg CreatePaymentParams) (Payment, error) {
 	row := q.db.QueryRow(ctx, createPayment,
 		arg.UserID,
 		arg.TransactionID,
 		arg.Amount,
+		arg.Tax,
 		arg.Status,
 	)
 	var i Payment
@@ -91,6 +100,7 @@ func (q *Queries) CreatePayment(ctx context.Context, arg CreatePaymentParams) (P
 		&i.Amount,
 		&i.Status,
 		&i.PaymentDate,
+		&i.Tax,
 	)
 	return i, err
 }
@@ -110,12 +120,12 @@ func (q *Queries) DeletePayment(ctx context.Context, id int64) error {
 }
 
 const getPaymentById = `-- name: GetPaymentById :one
-SELECT id, user_id, transaction_id, amount, status, payment_date FROM payments WHERE id = $1
+SELECT id, user_id, transaction_id, amount, status, payment_date, tax FROM payments WHERE id = $1
 `
 
 // GetPaymentById
 //
-//	SELECT id, user_id, transaction_id, amount, status, payment_date FROM payments WHERE id = $1
+//	SELECT id, user_id, transaction_id, amount, status, payment_date, tax FROM payments WHERE id = $1
 func (q *Queries) GetPaymentById(ctx context.Context, id int64) (Payment, error) {
 	row := q.db.QueryRow(ctx, getPaymentById, id)
 	var i Payment
@@ -126,17 +136,18 @@ func (q *Queries) GetPaymentById(ctx context.Context, id int64) (Payment, error)
 		&i.Amount,
 		&i.Status,
 		&i.PaymentDate,
+		&i.Tax,
 	)
 	return i, err
 }
 
 const getPaymentByTransactionId = `-- name: GetPaymentByTransactionId :one
-SELECT id, user_id, transaction_id, amount, status, payment_date FROM payments WHERE transaction_id = $1
+SELECT id, user_id, transaction_id, amount, status, payment_date, tax FROM payments WHERE transaction_id = $1
 `
 
 // GetPaymentByTransactionId
 //
-//	SELECT id, user_id, transaction_id, amount, status, payment_date FROM payments WHERE transaction_id = $1
+//	SELECT id, user_id, transaction_id, amount, status, payment_date, tax FROM payments WHERE transaction_id = $1
 func (q *Queries) GetPaymentByTransactionId(ctx context.Context, transactionID string) (Payment, error) {
 	row := q.db.QueryRow(ctx, getPaymentByTransactionId, transactionID)
 	var i Payment
@@ -147,12 +158,13 @@ func (q *Queries) GetPaymentByTransactionId(ctx context.Context, transactionID s
 		&i.Amount,
 		&i.Status,
 		&i.PaymentDate,
+		&i.Tax,
 	)
 	return i, err
 }
 
 const getPaymentWithUser = `-- name: GetPaymentWithUser :one
-SELECT py.id, py.user_id, py.transaction_id, py.amount, py.status, py.payment_date, u.email, u.first_name, u.last_name
+SELECT py.id, py.user_id, py.transaction_id, py.amount, py.status, py.payment_date, py.tax, u.email, u.first_name, u.last_name
 FROM payments py
 INNER JOIN users u ON py.user_id = u.id
 WHERE py.id = $1
@@ -165,6 +177,7 @@ type GetPaymentWithUserRow struct {
 	Amount        int32            `json:"amount"`
 	Status        string           `json:"status"`
 	PaymentDate   pgtype.Timestamp `json:"paymentDate"`
+	Tax           int32            `json:"tax"`
 	Email         string           `json:"email"`
 	FirstName     string           `json:"firstName"`
 	LastName      string           `json:"lastName"`
@@ -172,7 +185,7 @@ type GetPaymentWithUserRow struct {
 
 // GetPaymentWithUser
 //
-//	SELECT py.id, py.user_id, py.transaction_id, py.amount, py.status, py.payment_date, u.email, u.first_name, u.last_name
+//	SELECT py.id, py.user_id, py.transaction_id, py.amount, py.status, py.payment_date, py.tax, u.email, u.first_name, u.last_name
 //	FROM payments py
 //	INNER JOIN users u ON py.user_id = u.id
 //	WHERE py.id = $1
@@ -186,6 +199,7 @@ func (q *Queries) GetPaymentWithUser(ctx context.Context, id int64) (GetPaymentW
 		&i.Amount,
 		&i.Status,
 		&i.PaymentDate,
+		&i.Tax,
 		&i.Email,
 		&i.FirstName,
 		&i.LastName,
@@ -238,13 +252,13 @@ func (q *Queries) GetUserPaymentSummary(ctx context.Context, userID int64) (GetU
 }
 
 const listPayments = `-- name: ListPayments :many
-SELECT id, user_id, transaction_id, amount, status, payment_date FROM payments
+SELECT id, user_id, transaction_id, amount, status, payment_date, tax FROM payments
 ORDER BY payment_date DESC
 `
 
 // ListPayments
 //
-//	SELECT id, user_id, transaction_id, amount, status, payment_date FROM payments
+//	SELECT id, user_id, transaction_id, amount, status, payment_date, tax FROM payments
 //	ORDER BY payment_date DESC
 func (q *Queries) ListPayments(ctx context.Context) ([]Payment, error) {
 	rows, err := q.db.Query(ctx, listPayments)
@@ -262,6 +276,7 @@ func (q *Queries) ListPayments(ctx context.Context) ([]Payment, error) {
 			&i.Amount,
 			&i.Status,
 			&i.PaymentDate,
+			&i.Tax,
 		); err != nil {
 			return nil, err
 		}
@@ -274,14 +289,14 @@ func (q *Queries) ListPayments(ctx context.Context) ([]Payment, error) {
 }
 
 const listPaymentsByStatus = `-- name: ListPaymentsByStatus :many
-SELECT id, user_id, transaction_id, amount, status, payment_date FROM payments
+SELECT id, user_id, transaction_id, amount, status, payment_date, tax FROM payments
 WHERE status = $1
 ORDER BY payment_date DESC
 `
 
 // ListPaymentsByStatus
 //
-//	SELECT id, user_id, transaction_id, amount, status, payment_date FROM payments
+//	SELECT id, user_id, transaction_id, amount, status, payment_date, tax FROM payments
 //	WHERE status = $1
 //	ORDER BY payment_date DESC
 func (q *Queries) ListPaymentsByStatus(ctx context.Context, status string) ([]Payment, error) {
@@ -300,6 +315,7 @@ func (q *Queries) ListPaymentsByStatus(ctx context.Context, status string) ([]Pa
 			&i.Amount,
 			&i.Status,
 			&i.PaymentDate,
+			&i.Tax,
 		); err != nil {
 			return nil, err
 		}
@@ -312,14 +328,14 @@ func (q *Queries) ListPaymentsByStatus(ctx context.Context, status string) ([]Pa
 }
 
 const listPaymentsByUser = `-- name: ListPaymentsByUser :many
-SELECT id, user_id, transaction_id, amount, status, payment_date FROM payments
+SELECT id, user_id, transaction_id, amount, status, payment_date, tax FROM payments
 WHERE user_id = $1
 ORDER BY payment_date DESC
 `
 
 // ListPaymentsByUser
 //
-//	SELECT id, user_id, transaction_id, amount, status, payment_date FROM payments
+//	SELECT id, user_id, transaction_id, amount, status, payment_date, tax FROM payments
 //	WHERE user_id = $1
 //	ORDER BY payment_date DESC
 func (q *Queries) ListPaymentsByUser(ctx context.Context, userID int64) ([]Payment, error) {
@@ -338,6 +354,7 @@ func (q *Queries) ListPaymentsByUser(ctx context.Context, userID int64) ([]Payme
 			&i.Amount,
 			&i.Status,
 			&i.PaymentDate,
+			&i.Tax,
 		); err != nil {
 			return nil, err
 		}
@@ -350,7 +367,7 @@ func (q *Queries) ListPaymentsByUser(ctx context.Context, userID int64) ([]Payme
 }
 
 const listPaymentsWithUser = `-- name: ListPaymentsWithUser :many
-SELECT py.id, py.user_id, py.transaction_id, py.amount, py.status, py.payment_date, u.email, u.first_name, u.last_name
+SELECT py.id, py.user_id, py.transaction_id, py.amount, py.status, py.payment_date, py.tax, u.email, u.first_name, u.last_name
 FROM payments py
 INNER JOIN users u ON py.user_id = u.id
 ORDER BY py.payment_date DESC
@@ -363,6 +380,7 @@ type ListPaymentsWithUserRow struct {
 	Amount        int32            `json:"amount"`
 	Status        string           `json:"status"`
 	PaymentDate   pgtype.Timestamp `json:"paymentDate"`
+	Tax           int32            `json:"tax"`
 	Email         string           `json:"email"`
 	FirstName     string           `json:"firstName"`
 	LastName      string           `json:"lastName"`
@@ -370,7 +388,7 @@ type ListPaymentsWithUserRow struct {
 
 // ListPaymentsWithUser
 //
-//	SELECT py.id, py.user_id, py.transaction_id, py.amount, py.status, py.payment_date, u.email, u.first_name, u.last_name
+//	SELECT py.id, py.user_id, py.transaction_id, py.amount, py.status, py.payment_date, py.tax, u.email, u.first_name, u.last_name
 //	FROM payments py
 //	INNER JOIN users u ON py.user_id = u.id
 //	ORDER BY py.payment_date DESC
@@ -390,6 +408,7 @@ func (q *Queries) ListPaymentsWithUser(ctx context.Context) ([]ListPaymentsWithU
 			&i.Amount,
 			&i.Status,
 			&i.PaymentDate,
+			&i.Tax,
 			&i.Email,
 			&i.FirstName,
 			&i.LastName,

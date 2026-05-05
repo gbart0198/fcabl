@@ -197,6 +197,9 @@ func TestCreateCheckoutSession_Success(t *testing.T) {
 	if stripeClient.lastParams.CustomerEmail == nil || *stripeClient.lastParams.CustomerEmail != "player@example.com" {
 		t.Fatal("expected checkout session to prefill customer email")
 	}
+	if stripeClient.lastParams.AutomaticTax == nil || stripeClient.lastParams.AutomaticTax.Enabled == nil || !*stripeClient.lastParams.AutomaticTax.Enabled {
+		t.Fatal("expected checkout session automatic tax to be enabled")
+	}
 	if resp.Amount != 5000 {
 		t.Fatalf("expected response amount 5000, got %d", resp.Amount)
 	}
@@ -237,7 +240,9 @@ func TestHandleStripeWebhook_CompletedCreatesPaymentAndAppliesFee(t *testing.T) 
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_paid",
+		AmountSubtotal:    14000,
 		AmountTotal:       15000,
+		TotalDetails:      &stripe.CheckoutSessionTotalDetails{AmountTax: 1000},
 		ClientReferenceID: "44",
 		Metadata:          map[string]string{"userId": "44"},
 	}, stripe.EventTypeCheckoutSessionCompleted)
@@ -261,6 +266,12 @@ func TestHandleStripeWebhook_CompletedCreatesPaymentAndAppliesFee(t *testing.T) 
 	if repo.lastCreateCompletedReq.Status != "completed" {
 		t.Fatalf("expected completed status, got %q", repo.lastCreateCompletedReq.Status)
 	}
+	if repo.lastCreateCompletedReq.Amount != 14000 {
+		t.Fatalf("expected principal amount 14000, got %d", repo.lastCreateCompletedReq.Amount)
+	}
+	if repo.lastCreateCompletedReq.Tax != 1000 {
+		t.Fatalf("expected tax amount 1000, got %d", repo.lastCreateCompletedReq.Tax)
+	}
 }
 
 func TestHandleStripeWebhook_DuplicateTransactionIsIgnored(t *testing.T) {
@@ -271,7 +282,9 @@ func TestHandleStripeWebhook_DuplicateTransactionIsIgnored(t *testing.T) {
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_paid",
+		AmountSubtotal:    14000,
 		AmountTotal:       15000,
+		TotalDetails:      &stripe.CheckoutSessionTotalDetails{AmountTax: 1000},
 		ClientReferenceID: "44",
 		Metadata:          map[string]string{"userId": "44"},
 	}, stripe.EventTypeCheckoutSessionCompleted)
@@ -296,7 +309,9 @@ func TestHandleStripeWebhook_InvalidSignatureFails(t *testing.T) {
 
 	payload, _ := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_paid",
+		AmountSubtotal:    14000,
 		AmountTotal:       15000,
+		TotalDetails:      &stripe.CheckoutSessionTotalDetails{AmountTax: 1000},
 		ClientReferenceID: "44",
 		Metadata:          map[string]string{"userId": "44"},
 	}, stripe.EventTypeCheckoutSessionCompleted)
@@ -319,7 +334,9 @@ func TestHandleStripeWebhook_FailedCreatesPaymentWithoutApplyingFee(t *testing.T
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_failed",
+		AmountSubtotal:    14000,
 		AmountTotal:       15000,
+		TotalDetails:      &stripe.CheckoutSessionTotalDetails{AmountTax: 1000},
 		ClientReferenceID: "44",
 		Metadata:          map[string]string{"userId": "44"},
 	}, stripe.EventTypeCheckoutSessionExpired)
@@ -336,6 +353,12 @@ func TestHandleStripeWebhook_FailedCreatesPaymentWithoutApplyingFee(t *testing.T
 	}
 	if repo.lastCreatePaymentReq.Status != "failed" {
 		t.Fatalf("expected failed status, got %q", repo.lastCreatePaymentReq.Status)
+	}
+	if repo.lastCreatePaymentReq.Amount != 14000 {
+		t.Fatalf("expected principal amount 14000, got %d", repo.lastCreatePaymentReq.Amount)
+	}
+	if repo.lastCreatePaymentReq.Tax != 1000 {
+		t.Fatalf("expected tax amount 1000, got %d", repo.lastCreatePaymentReq.Tax)
 	}
 }
 
@@ -485,6 +508,13 @@ func TestExtractStripeUserID_FallsBackToMetadata(t *testing.T) {
 	}
 	if userID != 12 {
 		t.Fatalf("expected user id 12, got %d", userID)
+	}
+}
+
+func TestExtractStripeTaxAmount_FallsBackToTotalDifference(t *testing.T) {
+	tax := extractStripeTaxAmount(stripe.CheckoutSession{AmountSubtotal: 12345, AmountTotal: 13345})
+	if tax != 1000 {
+		t.Fatalf("expected fallback tax 1000, got %d", tax)
 	}
 }
 
