@@ -33,6 +33,12 @@ export default function Footer() {
         </div>
         <div class="mb-3">
           <A
+            href="/bylaws"
+            style="color: rgba(255,255,255,0.65); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; margin-right: 1rem;"
+          >
+            Bylaws
+          </A>
+          <A
             href="/privacy-policy"
             style="color: rgba(255,255,255,0.65); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;"
           >

@@ -16,6 +16,7 @@ import PaymentSuccess from './pages/PaymentSuccess';
 import Support from './pages/Support';
 import Sponsors from './pages/Sponsors';
 import PrivacyPolicy from './pages/PrivacyPolicy';
+import Bylaws from './pages/Bylaws';
 import VerifyEmail from './pages/VerifyEmail';
 import { AuthProvider, useAuth } from './store/auth';
 import LoadingOverlay from './components/ui/LoadingOverlay';
@@ -234,6 +235,7 @@ const App: Component = () => {
                 <Route path="/support" component={Support} />
                 <Route path="/sponsors" component={Sponsors} />
                 <Route path="/privacy-policy" component={PrivacyPolicy} />
+                <Route path="/bylaws" component={Bylaws} />
                 <Route path="/profile" component={Profile} />
                 <Route path="/admin" component={AdminRoute} />
                 <Route path="/password-reset" component={PasswordReset} />
