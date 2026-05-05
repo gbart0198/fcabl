@@ -150,6 +150,9 @@ func (s *paymentService) CreateCheckoutSession(ctx context.Context, userID int64
 		CancelURL:         stripe.String(s.cfg.StripeCheckoutCancelURL),
 		ClientReferenceID: stripe.String(strconv.FormatInt(userID, 10)),
 		CustomerCreation:  stripe.String("always"),
+		AutomaticTax: &stripe.CheckoutSessionCreateAutomaticTaxParams{
+			Enabled: stripe.Bool(true),
+		},
 		LineItems: []*stripe.CheckoutSessionCreateLineItemParams{{
 			PriceData: &stripe.CheckoutSessionCreateLineItemPriceDataParams{
 				Currency:   stripe.String(strings.ToLower(s.cfg.StripeCurrency)),
@@ -289,7 +292,8 @@ func (s *paymentService) recordCheckoutSessionEvent(ctx context.Context, event s
 	req := models.CreatePaymentRequest{
 		UserID:   userID,
 		StripeID: session.ID,
-		Amount:   int32(session.AmountTotal),
+		Amount:   int32(session.AmountSubtotal),
+		Tax:      int32(extractStripeTaxAmount(session)),
 		Status:   status,
 	}
 
@@ -608,4 +612,14 @@ func extractStripeUserID(session stripe.CheckoutSession) (int64, error) {
 	}
 
 	return 0, errors.New("userId missing from stripe checkout session")
+}
+
+func extractStripeTaxAmount(session stripe.CheckoutSession) int64 {
+	if session.TotalDetails != nil && session.TotalDetails.AmountTax > 0 {
+		return session.TotalDetails.AmountTax
+	}
+	if session.AmountTotal > session.AmountSubtotal {
+		return session.AmountTotal - session.AmountSubtotal
+	}
+	return 0
 }

@@ -64,6 +64,7 @@ type PaymentResponse struct {
 	UserID        int64     `json:"userId"`
 	TransactionID string    `json:"transactionId"`
 	Amount        int32     `json:"amount"`
+	Tax           int32     `json:"tax"`
 	Status        string    `json:"status"`
 	PaymentDate   time.Time `json:"paymentDate"`
 	FirstName     *string   `json:"firstName,omitempty"`

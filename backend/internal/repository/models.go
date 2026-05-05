@@ -64,6 +64,7 @@ type Payment struct {
 	Amount        int32            `json:"amount"`
 	Status        string           `json:"status"`
 	PaymentDate   pgtype.Timestamp `json:"paymentDate"`
+	Tax           int32            `json:"tax"`
 }
 
 type RefreshToken struct {
