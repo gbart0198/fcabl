@@ -22,6 +22,7 @@ type Config struct {
 	GoogleRedirectURL          string
 	SecureCookies              bool
 	EmailApiKey                string
+	SupportEmail               string
 	StripeSecretKey            string
 	StripeWebhookSecret        string
 	StripeCheckoutSuccessURL   string
@@ -70,6 +71,7 @@ func Load() (*Config, error) {
 		GoogleRedirectURL:          getEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/api/auth/google/callback"),
 		SecureCookies:              getEnv("SECURE_COOKIES", "false") == "true",
 		EmailApiKey:                getEnv("EMAIL_API_KEY", ""),
+		SupportEmail:               getEnv("SUPPORT_EMAIL", "support@fcabl.com"),
 		StripeSecretKey:            getEnv("STRIPE_SECRET_KEY", ""),
 		StripeWebhookSecret:        getEnv("STRIPE_WEBHOOK_SECRET", ""),
 		StripeCheckoutSuccessURL:   getEnv("STRIPE_CHECKOUT_SUCCESS_URL", getEnv("FRONTEND_URL", "http://localhost:5173")+"/payment/success"),
