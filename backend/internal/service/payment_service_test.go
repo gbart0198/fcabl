@@ -194,11 +194,23 @@ func TestCreateCheckoutSession_Success(t *testing.T) {
 	if stripeClient.lastParams.LineItems[0].PriceData.UnitAmount == nil || *stripeClient.lastParams.LineItems[0].PriceData.UnitAmount != 5000 {
 		t.Fatal("expected requested amount to be sent to stripe")
 	}
+	if len(stripeClient.lastParams.LineItems) != 2 {
+		t.Fatalf("expected 2 line items, got %d", len(stripeClient.lastParams.LineItems))
+	}
+	if stripeClient.lastParams.LineItems[1].PriceData.UnitAmount == nil || *stripeClient.lastParams.LineItems[1].PriceData.UnitAmount != 181 {
+		t.Fatalf("expected processing fee line item amount 181, got %v", stripeClient.lastParams.LineItems[1].PriceData.UnitAmount)
+	}
 	if stripeClient.lastParams.CustomerEmail == nil || *stripeClient.lastParams.CustomerEmail != "player@example.com" {
 		t.Fatal("expected checkout session to prefill customer email")
 	}
-	if stripeClient.lastParams.AutomaticTax == nil || stripeClient.lastParams.AutomaticTax.Enabled == nil || !*stripeClient.lastParams.AutomaticTax.Enabled {
-		t.Fatal("expected checkout session automatic tax to be enabled")
+	if stripeClient.lastParams.Metadata["principalAmount"] != "5000" {
+		t.Fatal("expected metadata principalAmount to contain requested amount")
+	}
+	if stripeClient.lastParams.Metadata["processingFeeAmount"] != "181" {
+		t.Fatal("expected metadata processingFeeAmount to contain calculated fee")
+	}
+	if stripeClient.lastParams.Metadata["totalChargeAmount"] != "5181" {
+		t.Fatal("expected metadata totalChargeAmount to contain gross charge")
 	}
 	if resp.Amount != 5000 {
 		t.Fatalf("expected response amount 5000, got %d", resp.Amount)
@@ -240,11 +252,9 @@ func TestHandleStripeWebhook_CompletedCreatesPaymentAndAppliesFee(t *testing.T) 
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_paid",
-		AmountSubtotal:    14000,
 		AmountTotal:       15000,
-		TotalDetails:      &stripe.CheckoutSessionTotalDetails{AmountTax: 1000},
 		ClientReferenceID: "44",
-		Metadata:          map[string]string{"userId": "44"},
+		Metadata:          map[string]string{"userId": "44", "principalAmount": "14000"},
 	}, stripe.EventTypeCheckoutSessionCompleted)
 
 	err := svc.HandleStripeWebhook(context.Background(), payload, sig)
@@ -269,8 +279,8 @@ func TestHandleStripeWebhook_CompletedCreatesPaymentAndAppliesFee(t *testing.T) 
 	if repo.lastCreateCompletedReq.Amount != 14000 {
 		t.Fatalf("expected principal amount 14000, got %d", repo.lastCreateCompletedReq.Amount)
 	}
-	if repo.lastCreateCompletedReq.Tax != 1000 {
-		t.Fatalf("expected tax amount 1000, got %d", repo.lastCreateCompletedReq.Tax)
+	if repo.lastCreateCompletedReq.Tax != 0 {
+		t.Fatalf("expected tax amount 0, got %d", repo.lastCreateCompletedReq.Tax)
 	}
 }
 
@@ -282,11 +292,9 @@ func TestHandleStripeWebhook_DuplicateTransactionIsIgnored(t *testing.T) {
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_paid",
-		AmountSubtotal:    14000,
 		AmountTotal:       15000,
-		TotalDetails:      &stripe.CheckoutSessionTotalDetails{AmountTax: 1000},
 		ClientReferenceID: "44",
-		Metadata:          map[string]string{"userId": "44"},
+		Metadata:          map[string]string{"userId": "44", "principalAmount": "14000"},
 	}, stripe.EventTypeCheckoutSessionCompleted)
 
 	err := svc.HandleStripeWebhook(context.Background(), payload, sig)
@@ -309,11 +317,9 @@ func TestHandleStripeWebhook_InvalidSignatureFails(t *testing.T) {
 
 	payload, _ := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_paid",
-		AmountSubtotal:    14000,
 		AmountTotal:       15000,
-		TotalDetails:      &stripe.CheckoutSessionTotalDetails{AmountTax: 1000},
 		ClientReferenceID: "44",
-		Metadata:          map[string]string{"userId": "44"},
+		Metadata:          map[string]string{"userId": "44", "principalAmount": "14000"},
 	}, stripe.EventTypeCheckoutSessionCompleted)
 
 	err := svc.HandleStripeWebhook(context.Background(), payload, "t=1,v1=bad")
@@ -334,11 +340,9 @@ func TestHandleStripeWebhook_FailedCreatesPaymentWithoutApplyingFee(t *testing.T
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_failed",
-		AmountSubtotal:    14000,
 		AmountTotal:       15000,
-		TotalDetails:      &stripe.CheckoutSessionTotalDetails{AmountTax: 1000},
 		ClientReferenceID: "44",
-		Metadata:          map[string]string{"userId": "44"},
+		Metadata:          map[string]string{"userId": "44", "principalAmount": "14000"},
 	}, stripe.EventTypeCheckoutSessionExpired)
 
 	err := svc.HandleStripeWebhook(context.Background(), payload, sig)
@@ -357,8 +361,8 @@ func TestHandleStripeWebhook_FailedCreatesPaymentWithoutApplyingFee(t *testing.T
 	if repo.lastCreatePaymentReq.Amount != 14000 {
 		t.Fatalf("expected principal amount 14000, got %d", repo.lastCreatePaymentReq.Amount)
 	}
-	if repo.lastCreatePaymentReq.Tax != 1000 {
-		t.Fatalf("expected tax amount 1000, got %d", repo.lastCreatePaymentReq.Tax)
+	if repo.lastCreatePaymentReq.Tax != 0 {
+		t.Fatalf("expected tax amount 0, got %d", repo.lastCreatePaymentReq.Tax)
 	}
 }
 
@@ -370,9 +374,10 @@ func TestHandleStripeWebhook_CompletedSendsReceiptEmail(t *testing.T) {
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_paid",
+		AmountSubtotal:    15000,
 		AmountTotal:       15000,
 		ClientReferenceID: "44",
-		Metadata:          map[string]string{"userId": "44"},
+		Metadata:          map[string]string{"userId": "44", "principalAmount": "14000"},
 	}, stripe.EventTypeCheckoutSessionCompleted)
 
 	err := svc.HandleStripeWebhook(context.Background(), payload, sig)
@@ -407,9 +412,10 @@ func TestHandleStripeWebhook_FailedSendsSupportAlertEmail(t *testing.T) {
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_failed",
+		AmountSubtotal:    15000,
 		AmountTotal:       15000,
 		ClientReferenceID: "44",
-		Metadata:          map[string]string{"userId": "44"},
+		Metadata:          map[string]string{"userId": "44", "principalAmount": "14000"},
 	}, stripe.EventTypeCheckoutSessionExpired)
 
 	err := svc.HandleStripeWebhook(context.Background(), payload, sig)
@@ -444,9 +450,10 @@ func TestHandleStripeWebhook_DuplicateDoesNotSendEmail(t *testing.T) {
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_paid",
+		AmountSubtotal:    15000,
 		AmountTotal:       15000,
 		ClientReferenceID: "44",
-		Metadata:          map[string]string{"userId": "44"},
+		Metadata:          map[string]string{"userId": "44", "principalAmount": "14000"},
 	}, stripe.EventTypeCheckoutSessionCompleted)
 
 	err := svc.HandleStripeWebhook(context.Background(), payload, sig)
@@ -465,9 +472,10 @@ func TestHandleStripeWebhook_InvalidSignatureDoesNotSendEmail(t *testing.T) {
 
 	payload, _ := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_paid",
+		AmountSubtotal:    15000,
 		AmountTotal:       15000,
 		ClientReferenceID: "44",
-		Metadata:          map[string]string{"userId": "44"},
+		Metadata:          map[string]string{"userId": "44", "principalAmount": "14000"},
 	}, stripe.EventTypeCheckoutSessionCompleted)
 
 	err := svc.HandleStripeWebhook(context.Background(), payload, "t=1,v1=bad")
@@ -487,9 +495,10 @@ func TestHandleStripeWebhook_EmailFailureIsNonFatal(t *testing.T) {
 
 	payload, sig := signedStripeEventPayload(t, svc.cfg.StripeWebhookSecret, stripe.CheckoutSession{
 		ID:                "cs_test_paid",
+		AmountSubtotal:    15000,
 		AmountTotal:       15000,
 		ClientReferenceID: "44",
-		Metadata:          map[string]string{"userId": "44"},
+		Metadata:          map[string]string{"userId": "44", "principalAmount": "14000"},
 	}, stripe.EventTypeCheckoutSessionCompleted)
 
 	err := svc.HandleStripeWebhook(context.Background(), payload, sig)
@@ -511,10 +520,26 @@ func TestExtractStripeUserID_FallsBackToMetadata(t *testing.T) {
 	}
 }
 
-func TestExtractStripeTaxAmount_FallsBackToTotalDifference(t *testing.T) {
-	tax := extractStripeTaxAmount(stripe.CheckoutSession{AmountSubtotal: 12345, AmountTotal: 13345})
-	if tax != 1000 {
-		t.Fatalf("expected fallback tax 1000, got %d", tax)
+func TestExtractStripePrincipalAmount_FromMetadata(t *testing.T) {
+	amount, err := extractStripePrincipalAmount(stripe.CheckoutSession{Metadata: map[string]string{"principalAmount": "12345"}})
+	if err != nil {
+		t.Fatalf("expected metadata principal amount to parse, got %v", err)
+	}
+	if amount != 12345 {
+		t.Fatalf("expected principal amount 12345, got %d", amount)
+	}
+}
+
+func TestCalculateStripeChargeAmounts_UsesNetToGrossFormula(t *testing.T) {
+	totalChargeAmount, processingFeeAmount, err := calculateStripeChargeAmounts(10000)
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if totalChargeAmount != 10330 {
+		t.Fatalf("expected total charge amount 10330, got %d", totalChargeAmount)
+	}
+	if processingFeeAmount != 330 {
+		t.Fatalf("expected processing fee amount 330, got %d", processingFeeAmount)
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -146,28 +147,54 @@ func (s *paymentService) CreateCheckoutSession(ctx context.Context, userID int64
 		return models.CheckoutSessionResponse{}, errors.New("amount exceeds fee remainder")
 	}
 
+	totalChargeAmount, processingFeeAmount, err := calculateStripeChargeAmounts(amount)
+	if err != nil {
+		slog.ErrorContext(ctx, "Checkout session failed: unable to calculate processing fee",
+			observability.AppendContextFields(ctx,
+				"user_id", userID,
+				"amount", amount,
+				"error", err,
+			)...,
+		)
+		return models.CheckoutSessionResponse{}, err
+	}
+
+	lineItems := []*stripe.CheckoutSessionCreateLineItemParams{{
+		PriceData: &stripe.CheckoutSessionCreateLineItemPriceDataParams{
+			Currency:   stripe.String(strings.ToLower(s.cfg.StripeCurrency)),
+			UnitAmount: stripe.Int64(int64(amount)),
+			ProductData: &stripe.CheckoutSessionCreateLineItemPriceDataProductDataParams{
+				Name: stripe.String("FCABL Payment"),
+			},
+		},
+		Quantity: stripe.Int64(1),
+	}}
+	if processingFeeAmount > 0 {
+		lineItems = append(lineItems, &stripe.CheckoutSessionCreateLineItemParams{
+			PriceData: &stripe.CheckoutSessionCreateLineItemPriceDataParams{
+				Currency:   stripe.String(strings.ToLower(s.cfg.StripeCurrency)),
+				UnitAmount: stripe.Int64(int64(processingFeeAmount)),
+				ProductData: &stripe.CheckoutSessionCreateLineItemPriceDataProductDataParams{
+					Name: stripe.String("Processing Fee"),
+				},
+			},
+			Quantity: stripe.Int64(1),
+		})
+	}
+
 	params := &stripe.CheckoutSessionCreateParams{
 		CancelURL:         stripe.String(s.cfg.StripeCheckoutCancelURL),
 		ClientReferenceID: stripe.String(strconv.FormatInt(userID, 10)),
 		CustomerCreation:  stripe.String("always"),
-		AutomaticTax: &stripe.CheckoutSessionCreateAutomaticTaxParams{
-			Enabled: stripe.Bool(true),
-		},
-		LineItems: []*stripe.CheckoutSessionCreateLineItemParams{{
-			PriceData: &stripe.CheckoutSessionCreateLineItemPriceDataParams{
-				Currency:   stripe.String(strings.ToLower(s.cfg.StripeCurrency)),
-				UnitAmount: stripe.Int64(int64(amount)),
-				ProductData: &stripe.CheckoutSessionCreateLineItemPriceDataProductDataParams{
-					Name: stripe.String("FCABL Payment"),
-				},
-			},
-			Quantity: stripe.Int64(1),
-		}},
-		Mode:       stripe.String(string(stripe.CheckoutSessionModePayment)),
-		SuccessURL: stripe.String(s.cfg.StripeCheckoutSuccessURL),
+		LineItems:         lineItems,
+		Mode:              stripe.String(string(stripe.CheckoutSessionModePayment)),
+		SuccessURL:        stripe.String(s.cfg.StripeCheckoutSuccessURL),
 	}
 	params.SetIdempotencyKey(idempotencyKey)
 	params.AddMetadata("userId", strconv.FormatInt(userID, 10))
+	params.AddMetadata("principalAmount", strconv.FormatInt(int64(amount), 10))
+	params.AddMetadata("processingFeeAmount", strconv.FormatInt(int64(processingFeeAmount), 10))
+	params.AddMetadata("totalChargeAmount", strconv.FormatInt(int64(totalChargeAmount), 10))
 	if user.Email != "" {
 		params.CustomerEmail = stripe.String(user.Email)
 	}
@@ -289,12 +316,29 @@ func (s *paymentService) recordCheckoutSessionEvent(ctx context.Context, event s
 		return err
 	}
 
+	principalAmount, err := extractStripePrincipalAmount(session)
+	if err != nil {
+		slog.WarnContext(ctx, "Failed to extract principal amount from Stripe checkout session",
+			observability.AppendContextFields(ctx,
+				"event_type", string(event.Type),
+				"event_id", event.ID,
+				"checkout_session_id", session.ID,
+				"error", err,
+			)...,
+		)
+		return err
+	}
+
 	req := models.CreatePaymentRequest{
 		UserID:   userID,
 		StripeID: session.ID,
-		Amount:   int32(session.AmountSubtotal),
-		Tax:      int32(extractStripeTaxAmount(session)),
+		Amount:   principalAmount,
+		Tax:      0,
 		Status:   status,
+	}
+	chargedAmount := extractStripeChargedAmount(session)
+	if chargedAmount <= 0 {
+		chargedAmount = req.Amount
 	}
 
 	if status == "completed" {
@@ -337,9 +381,9 @@ func (s *paymentService) recordCheckoutSessionEvent(ctx context.Context, event s
 		)...,
 	)
 	if status == "completed" {
-		s.sendUserPaymentReceiptEmail(ctx, userID, session.ID, req.Amount)
+		s.sendUserPaymentReceiptEmail(ctx, userID, session.ID, chargedAmount)
 	} else if status == "failed" {
-		s.sendSupportPaymentFailureEmail(ctx, event, userID, session.ID, req.Amount)
+		s.sendSupportPaymentFailureEmail(ctx, event, userID, session.ID, chargedAmount)
 	}
 	return err
 }
@@ -614,12 +658,48 @@ func extractStripeUserID(session stripe.CheckoutSession) (int64, error) {
 	return 0, errors.New("userId missing from stripe checkout session")
 }
 
-func extractStripeTaxAmount(session stripe.CheckoutSession) int64 {
-	if session.TotalDetails != nil && session.TotalDetails.AmountTax > 0 {
-		return session.TotalDetails.AmountTax
+func extractStripePrincipalAmount(session stripe.CheckoutSession) (int32, error) {
+	if principalAmountValue, ok := session.Metadata["principalAmount"]; ok {
+		principalAmount, err := strconv.ParseInt(principalAmountValue, 10, 32)
+		if err == nil && principalAmount > 0 {
+			return int32(principalAmount), nil
+		}
 	}
-	if session.AmountTotal > session.AmountSubtotal {
-		return session.AmountTotal - session.AmountSubtotal
+	if session.AmountSubtotal > 0 && session.AmountSubtotal <= math.MaxInt32 {
+		return int32(session.AmountSubtotal), nil
+	}
+	return 0, errors.New("principal amount missing from stripe checkout session")
+}
+
+func extractStripeChargedAmount(session stripe.CheckoutSession) int32 {
+	if session.AmountTotal > 0 && session.AmountTotal <= math.MaxInt32 {
+		return int32(session.AmountTotal)
+	}
+	if session.AmountSubtotal > 0 && session.AmountSubtotal <= math.MaxInt32 {
+		return int32(session.AmountSubtotal)
 	}
 	return 0
+}
+
+func calculateStripeChargeAmounts(amount int32) (int32, int32, error) {
+	if amount <= 0 {
+		return 0, 0, errors.New("amount must be greater than 0")
+	}
+
+	const fixedFeeCents int64 = 30
+	const grossRateNumerator int64 = 971
+	const grossRateDenominator int64 = 1000
+
+	numerator := grossRateDenominator*(int64(amount)+fixedFeeCents) + (grossRateNumerator - 1)
+	totalChargeAmount := numerator / grossRateNumerator
+	if totalChargeAmount > math.MaxInt32 {
+		return 0, 0, errors.New("amount exceeds supported limit")
+	}
+
+	processingFeeAmount := totalChargeAmount - int64(amount)
+	if processingFeeAmount < 0 || processingFeeAmount > math.MaxInt32 {
+		return 0, 0, errors.New("processing fee exceeds supported limit")
+	}
+
+	return int32(totalChargeAmount), int32(processingFeeAmount), nil
 }
