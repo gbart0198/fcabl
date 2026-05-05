@@ -5,6 +5,8 @@ import highlight2 from "/assets/2_highlight2025.jpg";
 import highlight3 from "/assets/3_highlight2025.jpg";
 import highlight4 from "/assets/4_highlight2025.jpg";
 import highlight5 from "/assets/5_highlight2025.jpg";
+import highlight6 from "/assets/6_highlight2025.jpg";
+import highlight7 from "/assets/7_highlight2025.jpg";
 
 export interface CarouselImage {
     id: number;
@@ -18,6 +20,8 @@ const carouselImages: CarouselImage[] = [
     { id: 3, src: highlight3, alt: "Team huddle before tip-off" },
     { id: 4, src: highlight4, alt: "Exciting playoff moment" },
     { id: 5, src: highlight5, alt: "Community basketball event" },
+    { id: 6, src: highlight6, alt: "Season highlight photo 6" },
+    { id: 7, src: highlight7, alt: "Season highlight photo 7" },
 ];
 
 export default function ImageCarousel() {
