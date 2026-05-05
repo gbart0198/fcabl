@@ -1153,7 +1153,7 @@ const Profile: Component = () => {
 
             <Modal isOpen={isPaymentModalOpen()} onClose={closePaymentModal} title="Make a Payment">
                 <p class="profile-payment-modal-copy">
-                    Enter the amount you would like to pay. All payments are processed by Stripe.
+                    Enter the amount you would like to pay. All payments are processed by Stripe, and card transactions include a 2.9% surcharge. Fees may also be paid by cash or check if the full amount is paid by the league start date.
                 </p>
 
                 <div>
