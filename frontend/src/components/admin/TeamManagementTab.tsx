@@ -1127,6 +1127,15 @@ export default function TeamManagementTab(): JSX.Element {
           border-color: rgba(212, 185, 63, 0.45);
           box-shadow: 0 0 10px rgba(212, 185, 63, 0.15);
         }
+
+        .tmt-empty-state {
+          padding: 1rem;
+          border-radius: 10px;
+          border: 1px dashed rgba(255, 255, 255, 0.14);
+          background: rgba(255, 255, 255, 0.02);
+          color: rgba(255, 255, 255, 0.55);
+          font-size: 0.85rem;
+        }
       `}</style>
 
             <div class="tmt-container">
@@ -1147,35 +1156,44 @@ export default function TeamManagementTab(): JSX.Element {
                             </div>
                         }
                     >
-                        <For each={teams()}>
-                            {(team) => {
-                                const initials = team.name
-                                    .split(" ")
-                                    .map((w) => w[0])
-                                    .join("")
-                                    .slice(0, 2)
-                                    .toUpperCase();
-                                const count = team.players?.length ?? 0;
-                                return (
-                                    <div class="tmt-team-row">
-                                        <div class="tmt-team-avatar">{initials}</div>
-                                        <div style="flex:1; min-width:0;">
-                                            <div class="tmt-team-name">{team.name}</div>
-                                            <div class="tmt-team-meta">
-                                                {count} player{count !== 1 ? "s" : ""}
+                        <Show
+                            when={(teams()?.length ?? 0) > 0}
+                            fallback={
+                                <div class="tmt-empty-state">
+                                    There are no teams currently registered in the admin panel
+                                </div>
+                            }
+                        >
+                            <For each={teams()}>
+                                {(team) => {
+                                    const initials = team.name
+                                        .split(" ")
+                                        .map((w) => w[0])
+                                        .join("")
+                                        .slice(0, 2)
+                                        .toUpperCase();
+                                    const count = team.players?.length ?? 0;
+                                    return (
+                                        <div class="tmt-team-row">
+                                            <div class="tmt-team-avatar">{initials}</div>
+                                            <div style="flex:1; min-width:0;">
+                                                <div class="tmt-team-name">{team.name}</div>
+                                                <div class="tmt-team-meta">
+                                                    {count} player{count !== 1 ? "s" : ""}
+                                                </div>
                                             </div>
+                                            <button
+                                                class="tmt-edit-btn"
+                                                onClick={() => setEditingTeam(team)}
+                                            >
+                                                <IconPencil />
+                                                Edit
+                                            </button>
                                         </div>
-                                        <button
-                                            class="tmt-edit-btn"
-                                            onClick={() => setEditingTeam(team)}
-                                        >
-                                            <IconPencil />
-                                            Edit
-                                        </button>
-                                    </div>
-                                );
-                            }}
-                        </For>
+                                    );
+                                }}
+                            </For>
+                        </Show>
                     </Show>
                 </Show>
             </div>
