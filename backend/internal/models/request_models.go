@@ -21,7 +21,7 @@ type PartialUpdateUserRequest struct {
 	FirstName    *string         `json:"firstName,omitempty" binding:"omitempty,min=1" example:"John"`
 	LastName     *string         `json:"lastName,omitempty" binding:"omitempty,min=1" example:"Doe"`
 	TeamID       Nullable[int64] `json:"teamId"`
-	JerseyNumber *int32          `json:"jerseyNumber,omitempty" binding:"omitempty,gt=0" example:"10"`
+	JerseyNumber *int32          `json:"jerseyNumber,omitempty" binding:"omitempty,gte=0" example:"10"`
 }
 
 type UpdateUserRequest struct {
@@ -31,7 +31,7 @@ type UpdateUserRequest struct {
 	LastName     string `json:"lastName" binding:"required,min=1" example:"Doe"`
 	Role         string `json:"role" binding:"required,oneofci=admin user" example:"user"`
 	TeamID       *int64 `json:"teamId,omitempty" binding:"omitempty,gt=0" example:"1"`
-	JerseyNumber *int32 `json:"jerseyNumber,omitempty" binding:"omitempty,gt=0" example:"10"`
+	JerseyNumber *int32 `json:"jerseyNumber,omitempty" binding:"omitempty,gte=0" example:"10"`
 	FeeRemainder *int32 `json:"feeRemainder,omitempty" binding:"omitempty,gte=0" example:"50"`
 }
 
