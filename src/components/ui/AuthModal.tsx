@@ -5,6 +5,7 @@ import PhoneInput from './PhoneInput';
 import { useAuth } from '@/store/auth';
 import { requestPasswordReset } from '@/api/auth';
 import { ApiError } from '@/api/client';
+import { REGISTRATION_OPEN } from '@/config';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -218,10 +219,12 @@ export default function AuthModal(props: AuthModalProps) {
           Login
         </button>
         <button
-          style={tab() === 'register'
-            ? 'flex: 1; padding: 0.6rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 2px solid #d4b93f; color: #d4b93f; background: transparent; transition: all 0.2s; margin-bottom: -1px;'
-            : 'flex: 1; padding: 0.6rem; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.35); background: transparent; transition: all 0.2s; border-bottom: 2px solid transparent; margin-bottom: -1px;'}
-          onClick={() => switchTab('register')}
+          style={REGISTRATION_OPEN
+            ? (tab() === 'register'
+              ? 'flex: 1; padding: 0.6rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 2px solid #d4b93f; color: #d4b93f; background: transparent; transition: all 0.2s; margin-bottom: -1px;'
+              : 'flex: 1; padding: 0.6rem; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.35); background: transparent; transition: all 0.2s; border-bottom: 2px solid transparent; margin-bottom: -1px;')
+            : 'flex: 1; padding: 0.6rem; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.25); background: transparent; transition: all 0.2s; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: not-allowed;'}
+          onClick={() => REGISTRATION_OPEN ? switchTab('register') : setMessage("Registration has now closed. Please contact support@fcabl.com with any issues.")}
         >
           Register
         </button>
@@ -500,7 +503,7 @@ export default function AuthModal(props: AuthModalProps) {
               </button>
             </div>
           </div>
-          <Button type="submit" variant="primary" class="w-full" disabled={!regPhoneValid()}>
+          <Button type="submit" variant="primary" class="w-full" disabled={!REGISTRATION_OPEN || !regPhoneValid()} title={!REGISTRATION_OPEN ? "Registration has now closed. Please contact support@fcabl.com with any issues." : undefined}>
             Create Account
           </Button>
         </form>
