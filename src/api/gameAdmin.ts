@@ -39,6 +39,18 @@ export async function fetchGameById(id: number): Promise<AdminGame> {
 }
 
 /**
+ * Creates a single scheduled game (no score).
+ * POST /game — admin only.
+ */
+export async function createGame(payload: CreateGamePayload): Promise<number> {
+  const res = await apiClient<DataWrapper<number>>("/game", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+/**
  * Full-replace update for a game.
  * PUT /game/:id — admin only.
  */

@@ -15,6 +15,8 @@ import { fetchTeams } from "@/api/teams";
 import { useAuth } from "@/store/auth";
 import type { AdminUser, Team } from "@/types";
 
+type TeamFilterValue = "all" | "unassigned" | number;
+
 const IconX = (): JSX.Element => (
     <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -606,23 +608,40 @@ export default function UserManagementTab(): JSX.Element {
     );
     const [selectedUser, setSelectedUser] = createSignal<AdminUser | null>(null);
     const [search, setSearch] = createSignal("");
+    const [teamFilter, setTeamFilter] = createSignal<TeamFilterValue>("all");
     const [currentPage, setCurrentPage] = createSignal(1);
 
     const [users] = createResource(
         () => (canAccessAdmin() ? true : undefined),
         fetchAllUsers,
     );
+    const [teamsRes] = createResource(
+        () => (canAccessAdmin() ? true : undefined),
+        fetchTeams,
+    );
+    const teams = createMemo<Team[]>(() => teamsRes()?.data ?? []);
+    const teamMap = createMemo<Map<number, Team>>(() => {
+        const map = new Map<number, Team>();
+        for (const t of teams()) map.set(t.id, t);
+        return map;
+    });
 
     const filteredUsers = createMemo(() => {
         const all = users() ?? [];
         const q = search().trim().toLowerCase();
-        if (!q) return all;
-        return all.filter(
-            (u) =>
+        const team = teamFilter();
+        return all.filter((u) => {
+            if (team === "unassigned" && u.teamId != null) return false;
+            if (team !== "all" && team !== "unassigned" && u.teamId !== team) {
+                return false;
+            }
+            if (!q) return true;
+            return (
                 `${u.firstName} ${u.lastName}`.toLowerCase().includes(q) ||
                 u.email.toLowerCase().includes(q) ||
-                (u.phoneNumber ?? "").toLowerCase().includes(q),
-        );
+                (u.phoneNumber ?? "").toLowerCase().includes(q)
+            );
+        });
     });
 
     const totalPages = createMemo(() =>
@@ -633,9 +652,10 @@ export default function UserManagementTab(): JSX.Element {
         return filteredUsers().slice(start, start + PAGE_SIZE);
     });
 
-    // Reset to page 1 whenever search changes
+    // Reset to page 1 whenever search or team filter changes
     createEffect(() => {
         search();
+        teamFilter();
         setCurrentPage(1);
     });
 
@@ -692,7 +712,11 @@ export default function UserManagementTab(): JSX.Element {
     return (
         <>
             <style>{`
-        .umt-search-wrap { position: relative; margin-bottom: 1rem; }
+        .umt-filters-row {
+          display: flex; flex-wrap: wrap; align-items: flex-end;
+          gap: 0.75rem; margin-bottom: 1rem;
+        }
+        .umt-search-wrap { position: relative; flex: 1 1 220px; min-width: 200px; }
         .umt-search-icon {
           position: absolute; left: 0.85rem; top: 50%;
           transform: translateY(-50%); color: rgba(255,255,255,0.3);
@@ -707,6 +731,19 @@ export default function UserManagementTab(): JSX.Element {
         }
         .umt-search-input::placeholder { color: rgba(255,255,255,0.25); }
         .umt-search-input:focus { border-color: rgba(212,185,63,0.45); background: rgba(255,255,255,0.06); }
+        .umt-filter-group { display: flex; flex-direction: column; gap: 0.35rem; }
+        .umt-filter-label {
+          font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+          letter-spacing: 0.08em; color: rgba(255,255,255,0.4);
+        }
+        .umt-filter-select {
+          background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+          border-radius: 10px; padding: 0.6rem 0.75rem; font-size: 0.85rem;
+          color: #fff; outline: none; transition: border-color 0.15s ease;
+          min-width: 160px; font-family: 'DM Sans', system-ui, sans-serif;
+        }
+        .umt-filter-select:focus { border-color: rgba(212,185,63,0.45); }
+        .umt-filter-select option { background: #0d1b2e; }
         .umt-result-count { font-size: 0.73rem; color: rgba(255,255,255,0.25); margin-bottom: 0.6rem; padding-left: 0.1rem; }
 
         .umt-full-loading {
@@ -745,6 +782,11 @@ export default function UserManagementTab(): JSX.Element {
         .umt-role-admin { background: rgba(212,185,63,0.12); border: 1px solid rgba(212,185,63,0.3); color: #d4b93f; }
         .umt-role-verified {background: rgba(111,207,151,0.1); border: 1px solid rgba(111,207,151,0.25); color: #6fcf97;}
         .umt-role-player { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); }
+        .umt-paid-badge {
+          font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+          text-transform: uppercase; border-radius: 4px; padding: 0.15rem 0.45rem; flex-shrink: 0;
+          background: rgba(111,207,151,0.1); border: 1px solid rgba(111,207,151,0.25); color: #6fcf97;
+        }
         .umt-row-chevron { color: rgba(255,255,255,0.18); margin-left: auto; flex-shrink: 0; }
         .umt-empty { text-align: center; color: rgba(255,255,255,0.25); font-size: 0.84rem; padding: 2.5rem 0; }
         .umt-banner-error {
@@ -788,19 +830,44 @@ export default function UserManagementTab(): JSX.Element {
                         </div>
                     }
                 >
-                    <div class="umt-search-wrap">
-                        <span class="umt-search-icon">
-                            <IconSearch />
-                        </span>
-                        <input
-                            class="umt-search-input"
-                            type="text"
-                            placeholder="Search by name, email, or phone…"
-                            value={search()}
-                            onInput={(e) => setSearch(e.currentTarget.value)}
-                        />
+                    <div class="umt-filters-row">
+                        <div class="umt-search-wrap">
+                            <span class="umt-search-icon">
+                                <IconSearch />
+                            </span>
+                            <input
+                                class="umt-search-input"
+                                type="text"
+                                placeholder="Search by name, email, or phone…"
+                                value={search()}
+                                onInput={(e) => setSearch(e.currentTarget.value)}
+                            />
+                        </div>
+                        <div class="umt-filter-group">
+                            <span class="umt-filter-label">Team</span>
+                            <select
+                                class="umt-filter-select"
+                                value={String(teamFilter())}
+                                onChange={(e) => {
+                                    const val = e.currentTarget.value;
+                                    if (val === "all" || val === "unassigned") {
+                                        setTeamFilter(val);
+                                    } else {
+                                        setTeamFilter(parseInt(val, 10));
+                                    }
+                                }}
+                            >
+                                <option value="all">All Teams</option>
+                                <option value="unassigned">Unassigned</option>
+                                <For each={teams()}>
+                                    {(team) => (
+                                        <option value={team.id}>{team.name}</option>
+                                    )}
+                                </For>
+                            </select>
+                        </div>
                     </div>
-                    <Show when={search().trim()}>
+                    <Show when={search().trim() || teamFilter() !== "all"}>
                         <div class="umt-result-count">
                             {filteredUsers().length} result
                             {filteredUsers().length !== 1 ? "s" : ""}
@@ -810,7 +877,7 @@ export default function UserManagementTab(): JSX.Element {
                         <Show
                             when={filteredUsers().length > 0}
                             fallback={
-                                <div class="umt-empty">No users match your search.</div>
+                                <div class="umt-empty">No users match your filters.</div>
                             }
                         >
                             <PaginationBar />
@@ -825,8 +892,21 @@ export default function UserManagementTab(): JSX.Element {
                                             <div class="umt-user-name">
                                                 {user.firstName} {user.lastName}
                                             </div>
-                                            <div class="umt-user-meta">{user.email}</div>
+                                            <div class="umt-user-meta">
+                                                {user.email}
+                                                {user.teamId != null
+                                                    ? ` • ${teamMap().get(user.teamId)?.name ?? `Team #${user.teamId}`}`
+                                                    : ""}
+                                            </div>
                                         </div>
+                                        <Show
+                                            when={
+                                                user.feeRemainder != null &&
+                                                user.feeRemainder <= 0
+                                            }
+                                        >
+                                            <span class="umt-paid-badge">Paid</span>
+                                        </Show>
                                         <Show when={user.emailVerified}>
                                             <span class="umt-role-badge umt-role-verified">Verified</span>
                                         </Show>
