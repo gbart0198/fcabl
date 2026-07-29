@@ -14,6 +14,7 @@ import { useAuth } from "@/store/auth";
 import {
   fetchAllGames,
   fetchGameById,
+  createGame,
   updateGame,
   deleteGame,
   createGameDetail,
@@ -22,7 +23,7 @@ import {
   fetchTeamRoster,
 } from "@/api/gameAdmin";
 import { fetchTeamsWithPlayers } from "@/api/admin";
-import type { AdminGame, GameStatus } from "@/types";
+import type { AdminGame, GameStatus, TeamWithPlayers } from "@/types";
 import {
   IconX,
   IconSearch,
@@ -30,6 +31,8 @@ import {
   IconCheck,
   IconAlertTriangle,
   IconRefresh,
+  IconCalendar,
+  IconPlus,
 } from "@/icons";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -192,15 +195,9 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
     score: number,
   ) => {
     const setter = team === "home" ? setHomePlayerScores : setAwayPlayerScores;
-    setter(
-      produce((players) => {
-        const p = players.find((p) => p.userId === userId);
-        if (p) {
-          p.score = score;
-          p.dirty = true;
-        }
-      }),
-    );
+    const isMatch = (p: LocalPlayerScore) => p.userId === userId;
+    setter(isMatch, "score", score);
+    setter(isMatch, "dirty", true);
   };
 
   const handleSave = async () => {
@@ -855,6 +852,330 @@ function GameDetailModal(props: GameDetailModalProps): JSX.Element {
   );
 }
 
+// ─── Add Game Modal ───────────────────────────────────────────────────────────
+
+const TIME_SLOTS: { value: string; label: string }[] = [
+  { value: "17:00", label: "5:00 PM" },
+  { value: "18:00", label: "6:00 PM" },
+  { value: "19:00", label: "7:00 PM" },
+  { value: "20:00", label: "8:00 PM" },
+];
+
+interface AddGameModalProps {
+  teams: TeamWithPlayers[];
+  onClose: () => void;
+  onCreated: () => void;
+}
+
+function AddGameModal(props: AddGameModalProps): JSX.Element {
+  const [homeTeamId, setHomeTeamId] = createSignal<number | "">("");
+  const [awayTeamId, setAwayTeamId] = createSignal<number | "">("");
+  const [date, setDate] = createSignal("");
+  const [time, setTime] = createSignal("");
+  const [createAnother, setCreateAnother] = createSignal(false);
+  const [submitting, setSubmitting] = createSignal(false);
+  const [error, setError] = createSignal("");
+  const [justCreated, setJustCreated] = createSignal(false);
+
+  const sameTeamSelected = createMemo(
+    () => homeTeamId() !== "" && homeTeamId() === awayTeamId(),
+  );
+  const canSubmit = createMemo(
+    () =>
+      homeTeamId() !== "" &&
+      awayTeamId() !== "" &&
+      !sameTeamSelected() &&
+      date() !== "" &&
+      time() !== "" &&
+      !submitting(),
+  );
+
+  const handleSubmit = async (e: Event) => {
+    e.preventDefault();
+    if (!canSubmit()) return;
+    setSubmitting(true);
+    setError("");
+    setJustCreated(false);
+    try {
+      const gameTime = new Date(`${date()}T${time()}:00`).toISOString();
+      await createGame({
+        homeTeamId: homeTeamId() as number,
+        awayTeamId: awayTeamId() as number,
+        gameTime,
+      });
+      props.onCreated();
+      if (createAnother()) {
+        // Keep date and time, clear the team selections for the next game.
+        setHomeTeamId("");
+        setAwayTeamId("");
+        setJustCreated(true);
+      } else {
+        props.onClose();
+      }
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : "Failed to create game.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Portal>
+      <style>{`
+        .agm-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.75);
+          backdrop-filter: blur(4px);
+          z-index: 1000;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 1rem;
+          animation: agmFadeIn 0.2s ease-out;
+        }
+        @keyframes agmFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .agm-modal {
+          background: linear-gradient(165deg, #0f2133 0%, #0a1628 100%);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 20px;
+          width: 100%;
+          max-width: 460px;
+          max-height: 90vh;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05) inset;
+          animation: agmSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes agmSlideUp {
+          from { opacity: 0; transform: translateY(20px) scale(0.98); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .agm-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 1.25rem 1.5rem;
+          border-bottom: 1px solid rgba(255,255,255,0.08);
+          background: rgba(0,0,0,0.2);
+          flex-shrink: 0;
+        }
+        .agm-title {
+          font-family: 'Barlow Condensed', sans-serif;
+          font-size: 1.25rem;
+          font-weight: 700;
+          color: #fff;
+          letter-spacing: 0.03em;
+          text-transform: uppercase;
+        }
+        .agm-close-btn {
+          display: flex; align-items: center; justify-content: center;
+          width: 36px; height: 36px;
+          border-radius: 10px; background: transparent; border: none;
+          color: rgba(255,255,255,0.4); cursor: pointer;
+          transition: all 0.15s ease;
+        }
+        .agm-close-btn:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.9); }
+
+        .agm-body {
+          flex: 1; overflow-y: auto; padding: 1.5rem;
+          display: flex; flex-direction: column; gap: 1rem;
+        }
+        .agm-body::-webkit-scrollbar { width: 4px; }
+        .agm-body::-webkit-scrollbar-track { background: transparent; }
+        .agm-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+        .agm-error-banner, .agm-success-banner {
+          display: flex; align-items: center; gap: 0.5rem;
+          padding: 0.75rem 1rem;
+          border-radius: 8px;
+          font-size: 0.85rem;
+        }
+        .agm-error-banner {
+          background: rgba(235,87,87,0.1); border: 1px solid rgba(235,87,87,0.2);
+          color: #eb5757;
+        }
+        .agm-success-banner {
+          background: rgba(111,207,151,0.1); border: 1px solid rgba(111,207,151,0.25);
+          color: #6fcf97;
+        }
+
+        .agm-field { display: flex; flex-direction: column; gap: 0.4rem; }
+        .agm-field-row { display: flex; gap: 1rem; }
+        .agm-field-row .agm-field { flex: 1; min-width: 0; }
+        .agm-label {
+          font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+          letter-spacing: 0.08em; color: rgba(255,255,255,0.4);
+        }
+        .agm-select, .agm-input {
+          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+          border-radius: 8px; padding: 0.6rem 0.75rem; font-size: 0.88rem;
+          color: #fff; outline: none; transition: border-color 0.15s ease;
+          font-family: 'DM Sans', system-ui, sans-serif; width: 100%; box-sizing: border-box;
+        }
+        .agm-select:focus, .agm-input:focus { border-color: rgba(212,185,63,0.5); }
+        .agm-select option { background: #0f2133; }
+        .agm-inline-error { font-size: 0.78rem; color: #eb5757; margin-top: -0.4rem; }
+
+        .agm-checkbox-row {
+          display: flex; align-items: center; gap: 0.55rem;
+          font-size: 0.85rem; color: rgba(255,255,255,0.7);
+          cursor: pointer; user-select: none;
+        }
+        .agm-checkbox-row input[type="checkbox"] {
+          width: 16px; height: 16px; accent-color: #d4b93f; cursor: pointer;
+        }
+
+        .agm-footer {
+          display: flex; align-items: center; justify-content: flex-end;
+          gap: 0.75rem; padding-top: 0.5rem;
+        }
+        .agm-cancel-btn {
+          padding: 0.6rem 1.1rem; border-radius: 8px;
+          background: transparent; border: 1px solid rgba(255,255,255,0.15);
+          color: rgba(255,255,255,0.7); font-size: 0.85rem; font-weight: 600;
+          cursor: pointer; transition: all 0.15s ease;
+        }
+        .agm-cancel-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .agm-save-btn {
+          display: flex; align-items: center; gap: 0.4rem;
+          padding: 0.6rem 1.25rem; border-radius: 8px;
+          background: #d4b93f; border: none; color: #000;
+          font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+        }
+        .agm-save-btn:hover:not(:disabled) { background: #e5ca50; }
+        .agm-save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+      `}</style>
+
+      <div
+        class="agm-overlay"
+        onClick={(e) => e.target === e.currentTarget && props.onClose()}
+      >
+        <div class="agm-modal">
+          <div class="agm-header">
+            <span class="agm-title">Add Game</span>
+            <button class="agm-close-btn" onClick={props.onClose}>
+              <IconX />
+            </button>
+          </div>
+
+          <form class="agm-body" onSubmit={handleSubmit}>
+            <Show when={error()}>
+              <div class="agm-error-banner">
+                <IconAlertTriangle />
+                {error()}
+              </div>
+            </Show>
+            <Show when={justCreated()}>
+              <div class="agm-success-banner">
+                <IconCheck />
+                Game created — select teams for the next game.
+              </div>
+            </Show>
+
+            <div class="agm-field">
+              <label class="agm-label">Home Team</label>
+              <select
+                class="agm-select"
+                value={homeTeamId()}
+                onChange={(e) => {
+                  const val = e.currentTarget.value;
+                  setHomeTeamId(val === "" ? "" : parseInt(val, 10));
+                  setJustCreated(false);
+                }}
+              >
+                <option value="">Select team…</option>
+                <For each={props.teams}>
+                  {(team) => <option value={team.id}>{team.name}</option>}
+                </For>
+              </select>
+            </div>
+
+            <div class="agm-field">
+              <label class="agm-label">Away Team</label>
+              <select
+                class="agm-select"
+                value={awayTeamId()}
+                onChange={(e) => {
+                  const val = e.currentTarget.value;
+                  setAwayTeamId(val === "" ? "" : parseInt(val, 10));
+                  setJustCreated(false);
+                }}
+              >
+                <option value="">Select team…</option>
+                <For each={props.teams}>
+                  {(team) => <option value={team.id}>{team.name}</option>}
+                </For>
+              </select>
+            </div>
+            <Show when={sameTeamSelected()}>
+              <div class="agm-inline-error">
+                Home and away teams must be different.
+              </div>
+            </Show>
+
+            <div class="agm-field-row">
+              <div class="agm-field">
+                <label class="agm-label">Date</label>
+                <input
+                  type="date"
+                  class="agm-input"
+                  value={date()}
+                  onInput={(e) => setDate(e.currentTarget.value)}
+                />
+              </div>
+              <div class="agm-field">
+                <label class="agm-label">Time</label>
+                <select
+                  class="agm-select"
+                  value={time()}
+                  onChange={(e) => setTime(e.currentTarget.value)}
+                >
+                  <option value="">Select time…</option>
+                  <For each={TIME_SLOTS}>
+                    {(slot) => <option value={slot.value}>{slot.label}</option>}
+                  </For>
+                </select>
+              </div>
+            </div>
+
+            <label class="agm-checkbox-row">
+              <input
+                type="checkbox"
+                checked={createAnother()}
+                onChange={(e) => setCreateAnother(e.currentTarget.checked)}
+              />
+              Create another (keeps date &amp; time, clears teams)
+            </label>
+
+            <div class="agm-footer">
+              <button
+                type="button"
+                class="agm-cancel-btn"
+                onClick={props.onClose}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                class="agm-save-btn"
+                disabled={!canSubmit()}
+              >
+                {submitting() ? "Creating…" : "Create Game"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </Portal>
+  );
+}
+
 // ─── Game Management Tab ──────────────────────────────────────────────────────
 
 const PAGE_SIZE = 10;
@@ -870,6 +1191,7 @@ export default function GameManagementTab(): JSX.Element {
   const [teamFilter, setTeamFilter] = createSignal<number | "all">("all");
   const [searchQuery, setSearchQuery] = createSignal("");
   const [selectedGameId, setSelectedGameId] = createSignal<number | null>(null);
+  const [showAddGameModal, setShowAddGameModal] = createSignal(false);
   const [currentPage, setCurrentPage] = createSignal(1);
 
   const [games, { refetch: refetchGames }] = createResource(
@@ -1001,6 +1323,14 @@ export default function GameManagementTab(): JSX.Element {
           cursor: pointer; transition: all 0.15s ease;
         }
         .gmt-refresh-btn:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.9); }
+        .gmt-add-game-btn {
+          display: flex; align-items: center; gap: 0.4rem;
+          padding: 0.4rem 0.85rem; border-radius: 6px;
+          background: #d4b93f; border: none;
+          color: #000; font-size: 0.75rem; font-weight: 700;
+          cursor: pointer; transition: all 0.15s ease;
+        }
+        .gmt-add-game-btn:hover { background: #e5ca50; }
 
         .gmt-games-list { display: flex; flex-direction: column; gap: 0.5rem; }
         .gmt-game-card {
@@ -1113,10 +1443,19 @@ export default function GameManagementTab(): JSX.Element {
           style="margin-left: auto; justify-content: flex-end;"
         >
           <span class="gmt-filter-label">&nbsp;</span>
-          <button class="gmt-refresh-btn" onClick={() => refetchGames()}>
-            <IconRefresh />
-            Refresh
-          </button>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="gmt-refresh-btn" onClick={() => refetchGames()}>
+              <IconRefresh />
+              Refresh
+            </button>
+            <button
+              class="gmt-add-game-btn"
+              onClick={() => setShowAddGameModal(true)}
+            >
+              <IconPlus />
+              Add Game
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1209,6 +1548,14 @@ export default function GameManagementTab(): JSX.Element {
             setSelectedGameId(null);
             refetchGames();
           }}
+        />
+      </Show>
+
+      <Show when={showAddGameModal()}>
+        <AddGameModal
+          teams={teams() ?? []}
+          onClose={() => setShowAddGameModal(false)}
+          onCreated={() => refetchGames()}
         />
       </Show>
     </>
