@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log/slog"
 	"net/http"
 	"strings"
 
@@ -66,9 +67,10 @@ func (h *GameHandler) GetGame(c *gin.Context) {
 
 func (h *GameHandler) CreateGame(c *gin.Context) {
 	var gameWithScore models.CreateGameWithScoreRequest
-	if err := c.ShouldBindJSON(&gameWithScore); err == nil {
+	if err := c.ShouldBindBodyWithJSON(&gameWithScore); err == nil {
 		newGameID, err := h.service.CreateGameWithScore(c.Request.Context(), gameWithScore)
 		if err != nil {
+			slog.Error("Error creating game with score", "error", err.Error())
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create game"})
 			return
 		}
@@ -77,7 +79,8 @@ func (h *GameHandler) CreateGame(c *gin.Context) {
 	}
 
 	var gameWithoutScore models.CreateGameWithoutScoreRequest
-	if err := c.ShouldBindJSON(&gameWithoutScore); err != nil {
+	if err := c.ShouldBindBodyWithJSON(&gameWithoutScore); err != nil {
+		slog.Error("Error creating game without score", "error", err.Error())
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid game data"})
 		return
 	}
