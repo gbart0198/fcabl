@@ -1,14 +1,29 @@
 import type { Game, Team, TeamMap } from '../types';
 
 /**
- * Groups games by their date (YYYY-MM-DD format)
+ * Converts a game's UTC timestamp into a local YYYY-MM-DD date key.
+ * Games are grouped by the calendar day they fall on in the viewer's
+ * local timezone, not the UTC day of the raw timestamp. This matters
+ * because a game at, say, 8pm Eastern is already past midnight UTC and
+ * would otherwise be misfiled into the following UTC day.
+ */
+export function getLocalDateKey(gameTime: string): string {
+  const date = new Date(gameTime);
+  const year = date.getFullYear();
+  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  const day = date.getDate().toString().padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Groups games by their local date (YYYY-MM-DD format)
  * Returns a Map with date strings as keys and arrays of games as values
  */
 export function groupGamesByDate(games: Game[]): Map<string, Game[]> {
   const grouped = new Map<string, Game[]>();
 
   for (const game of games) {
-    const dateKey = game.gameTime.split('T')[0];
+    const dateKey = getLocalDateKey(game.gameTime);
     const existing = grouped.get(dateKey) ?? [];
     existing.push(game);
     grouped.set(dateKey, existing);

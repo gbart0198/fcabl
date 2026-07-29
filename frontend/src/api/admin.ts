@@ -1,7 +1,6 @@
 import { apiClient } from "./client";
 import type {
   Team,
-  AdminPlayer,
   AdminUser,
   AdminPayment,
   UpdatePlayerPayload,
@@ -39,19 +38,24 @@ export async function updateTeam(
 }
 
 /**
- * Full-replace update for a player record.
- * PUT /player/:id — any authenticated user.
- * Used to assign/unassign team and update jersey number.
+ * Partial update for a user's player fields (team assignment, jersey number).
+ * PATCH /user/:id — self or admin; admin bypasses the ownership check.
+ * There is no `/player` resource in the backend — players are just `User`
+ * records, so team/jersey assignment goes through the user endpoint. The
+ * backend responds 204 No Content, and `registrationFeeDue`/`id` are not
+ * used by this endpoint (fee amounts are set at account creation time).
  */
 export async function updatePlayer(
   id: number,
   payload: UpdatePlayerPayload,
-): Promise<AdminPlayer> {
-  const res = await apiClient<DataWrapper<AdminPlayer>>(`/player/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(payload),
+): Promise<void> {
+  await apiClient<void>(`/user/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({
+      teamId: payload.teamId,
+      jerseyNumber: payload.jerseyNumber,
+    }),
   });
-  return res.data;
 }
 
 /**

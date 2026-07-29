@@ -76,7 +76,7 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
         const rosterIds = new Set(roster.map((p) => p.id));
         const q = playerSearch().toLowerCase().trim();
         return players
-            .filter((p) => p.teamId === null && !rosterIds.has(p.id))
+            .filter((p) => p.teamId == null && !rosterIds.has(p.id))
             .filter((p) => {
                 if (!q) return true;
                 return (
