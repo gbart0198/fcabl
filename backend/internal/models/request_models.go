@@ -144,7 +144,7 @@ type CreateGameDetailRequest struct {
 type UpdateGameDetailScoreRequest struct {
 	GameID int64  `json:"gameId" binding:"required,gt=0"`
 	UserID int64  `json:"userId" binding:"required,gt=0"`
-	Score  *int32 `json:"score" binding:"required,gt-0"` // making a pointer because 0 is a valid value.
+	Score  *int32 `json:"score" binding:"required,gt=0"` // making a pointer because 0 is a valid value.
 }
 
 // Auth request models
