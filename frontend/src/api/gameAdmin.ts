@@ -57,12 +57,12 @@ export async function createGame(payload: CreateGamePayload): Promise<number> {
 export async function updateGame(
   id: number,
   payload: UpdateGamePayload,
-): Promise<AdminGame> {
+): Promise<AdminGame | undefined> {
   const res = await apiClient<DataWrapper<AdminGame>>(`/game/${id}`, {
     method: "PUT",
     body: JSON.stringify(payload),
   });
-  return res.data;
+  return res?.data;
 }
 
 /**
