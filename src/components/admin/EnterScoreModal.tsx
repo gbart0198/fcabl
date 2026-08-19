@@ -2,6 +2,7 @@ import {
   createMemo,
   createSignal,
   For,
+  Index,
   onMount,
   Show,
   type JSX,
@@ -37,6 +38,12 @@ interface ScoreEntry {
   isFillIn: boolean;
   originalScore: number;
 }
+
+const toScoreFromInput = (raw: string): number => {
+  const digitsOnly = raw.replace(/[^0-9]/g, "");
+  if (digitsOnly === "") return 0;
+  return parseInt(digitsOnly, 10);
+};
 
 const formatName = (firstName?: string, lastName?: string): string => {
   const full = `${firstName ?? ""} ${lastName ?? ""}`.trim();
@@ -436,29 +443,36 @@ export default function EnterScoreModal(props: Props): JSX.Element {
                     </button>
                   </div>
                   <div class="esm-player-list">
-                    <For each={homeEntries()}>
+                    <Index each={homeEntries()}>
                       {(entry) => (
                         <div class="esm-player">
                           <div class="esm-player-name">
-                            {entry.displayName}
-                            <Show when={entry.isFillIn}>
+                            {entry().displayName}
+                            <Show when={entry().isFillIn}>
                               <span class="esm-fill-in">fill-in</span>
                             </Show>
                           </div>
                           <div class="esm-score-controls">
-                            <button class="esm-step" onClick={() => updateScore("home", entry.key, entry.score - 1)}>−</button>
+                            <button class="esm-step" onClick={() => updateScore("home", entry().key, entry().score - 1)}>−</button>
                             <input
-                              type="number"
-                              min="0"
+                              type="text"
+                              inputmode="numeric"
+                              pattern="[0-9]*"
                               class="esm-input"
-                              value={entry.score}
-                              onInput={(e) => updateScore("home", entry.key, parseInt(e.currentTarget.value, 10) || 0)}
+                              value={String(entry().score)}
+                              onInput={(e) =>
+                                updateScore(
+                                  "home",
+                                  entry().key,
+                                  toScoreFromInput(e.currentTarget.value),
+                                )
+                              }
                             />
-                            <button class="esm-step" onClick={() => updateScore("home", entry.key, entry.score + 1)}>+</button>
+                            <button class="esm-step" onClick={() => updateScore("home", entry().key, entry().score + 1)}>+</button>
                           </div>
                         </div>
                       )}
-                    </For>
+                    </Index>
                   </div>
                 </div>
 
@@ -487,29 +501,36 @@ export default function EnterScoreModal(props: Props): JSX.Element {
                     </button>
                   </div>
                   <div class="esm-player-list">
-                    <For each={awayEntries()}>
+                    <Index each={awayEntries()}>
                       {(entry) => (
                         <div class="esm-player">
                           <div class="esm-player-name">
-                            {entry.displayName}
-                            <Show when={entry.isFillIn}>
+                            {entry().displayName}
+                            <Show when={entry().isFillIn}>
                               <span class="esm-fill-in">fill-in</span>
                             </Show>
                           </div>
                           <div class="esm-score-controls">
-                            <button class="esm-step" onClick={() => updateScore("away", entry.key, entry.score - 1)}>−</button>
+                            <button class="esm-step" onClick={() => updateScore("away", entry().key, entry().score - 1)}>−</button>
                             <input
-                              type="number"
-                              min="0"
+                              type="text"
+                              inputmode="numeric"
+                              pattern="[0-9]*"
                               class="esm-input"
-                              value={entry.score}
-                              onInput={(e) => updateScore("away", entry.key, parseInt(e.currentTarget.value, 10) || 0)}
+                              value={String(entry().score)}
+                              onInput={(e) =>
+                                updateScore(
+                                  "away",
+                                  entry().key,
+                                  toScoreFromInput(e.currentTarget.value),
+                                )
+                              }
                             />
-                            <button class="esm-step" onClick={() => updateScore("away", entry.key, entry.score + 1)}>+</button>
+                            <button class="esm-step" onClick={() => updateScore("away", entry().key, entry().score + 1)}>+</button>
                           </div>
                         </div>
                       )}
-                    </For>
+                    </Index>
                   </div>
                 </div>
               </div>
