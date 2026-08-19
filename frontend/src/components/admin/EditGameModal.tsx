@@ -1,30 +1,19 @@
-import {
-  createSignal,
-  createMemo,
-  onMount,
-  Index,
-  Show,
-  type JSX,
-} from "solid-js";
+import { createMemo, createSignal, onMount, Show, For, type JSX } from "solid-js";
 import { Portal } from "solid-js/web";
 import { ApiError } from "@/api/client";
 import {
   fetchGameById,
   updateGame,
   deleteGame,
-  createGameDetail,
-  updateGameDetail,
-  deleteGameDetail,
-  fetchTeamRoster,
 } from "@/api/gameAdmin";
+import { fetchTeamsWithPlayers } from "@/api/admin";
 import { enqueueToast } from "@/store/toast";
-import type { AdminGame, GameDetail, GameStatus } from "@/types";
+import type { AdminGame, GameStatus, TeamWithPlayers } from "@/types";
 import {
   IconX,
   IconTrash,
   IconAlertTriangle,
   IconCalendar,
-  IconArrowLeft,
 } from "@/icons";
 
 const toLocalDateTimeInput = (iso: string): string => {
@@ -33,26 +22,18 @@ const toLocalDateTimeInput = (iso: string): string => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-interface PlayerMeta {
-  userId: number;
-  firstName: string;
-  lastName: string;
-  jerseyNumber?: number;
-  detailId?: number;
-}
-
 interface Props {
   gameId: number;
   onClose: () => void;
+  onSaved: () => void;
   onDeleted: () => void;
 }
 
 export default function EditGameModal(props: Props): JSX.Element {
-  const [step, setStep] = createSignal<1 | 2>(1);
   const [game, setGame] = createSignal<AdminGame | null>(null);
+  const [teams, setTeams] = createSignal<TeamWithPlayers[]>([]);
   const [loading, setLoading] = createSignal(true);
-  const [savingGame, setSavingGame] = createSignal(false);
-  const [savingDetails, setSavingDetails] = createSignal(false);
+  const [saving, setSaving] = createSignal(false);
   const [deleting, setDeleting] = createSignal(false);
   const [saveError, setSaveError] = createSignal("");
   const [deleteConfirm, setDeleteConfirm] = createSignal(false);
@@ -61,65 +42,31 @@ export default function EditGameModal(props: Props): JSX.Element {
   const [awayScore, setAwayScore] = createSignal(0);
   const [status, setStatus] = createSignal<GameStatus>("scheduled");
   const [gameTime, setGameTime] = createSignal("");
+  const [homeTeamId, setHomeTeamId] = createSignal<number | "">("");
+  const [awayTeamId, setAwayTeamId] = createSignal<number | "">("");
 
-  const [homePlayers, setHomePlayers] = createSignal<PlayerMeta[]>([]);
-  const [awayPlayers, setAwayPlayers] = createSignal<PlayerMeta[]>([]);
-  const [homeScores, setHomeScores] = createSignal<number[]>([]);
-  const [awayScores, setAwayScores] = createSignal<number[]>([]);
-  const [homeDirty, setHomeDirty] = createSignal<Set<number>>(new Set());
-  const [awayDirty, setAwayDirty] = createSignal<Set<number>>(new Set());
-
-  const homeSum = createMemo(() => homeScores().reduce((s, v) => s + v, 0));
-  const awaySum = createMemo(() => awayScores().reduce((s, v) => s + v, 0));
-  const homeValid = createMemo(() => homeSum() === homeScore());
-  const awayValid = createMemo(() => awaySum() === awayScore());
-  const canSaveDetails = createMemo(() => homeValid() && awayValid() && !savingDetails());
+  const editableScore = createMemo(() => game()?.status === "completed");
+  const invalidTeams = createMemo(() =>
+    homeTeamId() === "" || awayTeamId() === "" || homeTeamId() === awayTeamId(),
+  );
+  const canSave = createMemo(
+    () => !saving() && gameTime().trim() !== "" && !invalidTeams(),
+  );
 
   onMount(async () => {
     try {
-      const g = await fetchGameById(props.gameId);
+      const [g, allTeams] = await Promise.all([
+        fetchGameById(props.gameId),
+        fetchTeamsWithPlayers(),
+      ]);
       setGame(g);
+      setTeams(allTeams);
       setHomeScore(g.homeScore);
       setAwayScore(g.awayScore);
       setStatus(g.status);
       setGameTime(toLocalDateTimeInput(g.gameTime));
-
-      const [homeRoster, awayRoster] = await Promise.all([
-        fetchTeamRoster(g.homeTeamId),
-        fetchTeamRoster(g.awayTeamId),
-      ]);
-
-      const existingHome = new Map((g.homeStats ?? []).map((s) => [s.userId, s]));
-      const existingAway = new Map((g.awayStats ?? []).map((s) => [s.userId, s]));
-
-      const sortByJersey = <T extends { jerseyNumber?: number; lastName?: string; firstName?: string }>(a: T, b: T) => {
-        if (a.jerseyNumber != null && b.jerseyNumber != null) return a.jerseyNumber - b.jerseyNumber;
-        if (a.jerseyNumber != null) return -1;
-        if (b.jerseyNumber != null) return 1;
-        return `${a.lastName ?? ""}${a.firstName ?? ""}`.localeCompare(`${b.lastName ?? ""}${b.firstName ?? ""}`);
-      };
-
-      const buildRoster = (roster: { id: number; firstName: string; lastName: string; jerseyNumber?: number }[], stats: Map<number, { id: number; score: number }>) => {
-        const sorted = roster.map((p) => ({
-          userId: p.id,
-          firstName: p.firstName,
-          lastName: p.lastName,
-          jerseyNumber: p.jerseyNumber,
-          detailId: stats.get(p.id)?.id,
-        })).sort(sortByJersey);
-        return {
-          players: sorted,
-          scores: sorted.map((p) => stats.get(p.id)?.score ?? 0),
-        };
-      };
-
-      const homeResult = buildRoster(homeRoster, existingHome);
-      const awayResult = buildRoster(awayRoster, existingAway);
-
-      setHomePlayers(homeResult.players);
-      setHomeScores(homeResult.scores);
-      setAwayPlayers(awayResult.players);
-      setAwayScores(awayResult.scores);
+      setHomeTeamId(g.homeTeamId);
+      setAwayTeamId(g.awayTeamId);
     } catch (err) {
       setSaveError(err instanceof ApiError ? err.message : "Failed to load game");
     } finally {
@@ -127,138 +74,26 @@ export default function EditGameModal(props: Props): JSX.Element {
     }
   });
 
-  const updateHomeScore = (idx: number, val: number) => {
-    const clamped = Math.max(0, val);
-    setHomeScores((prev) => prev.map((s, i) => (i === idx ? clamped : s)));
-    setHomeDirty((prev) => new Set(prev).add(idx));
-  };
-
-  const updateAwayScore = (idx: number, val: number) => {
-    const clamped = Math.max(0, val);
-    setAwayScores((prev) => prev.map((s, i) => (i === idx ? clamped : s)));
-    setAwayDirty((prev) => new Set(prev).add(idx));
-  };
-
-  const handleNext = async () => {
+  const handleSave = async () => {
     const g = game();
-    if (!g) return;
-    setSavingGame(true);
+    if (!g || !canSave()) return;
+    setSaving(true);
     setSaveError("");
     try {
-      const scoreChanged = homeScore() !== g.homeScore || awayScore() !== g.awayScore;
-      const effectiveStatus: GameStatus = scoreChanged ? "completed" : status();
       await updateGame(g.id, {
-        homeTeamId: g.homeTeamId,
-        awayTeamId: g.awayTeamId,
-        homeScore: homeScore(),
-        awayScore: awayScore(),
-        status: effectiveStatus,
+        homeTeamId: homeTeamId() as number,
+        awayTeamId: awayTeamId() as number,
+        homeScore: editableScore() ? homeScore() : g.homeScore,
+        awayScore: editableScore() ? awayScore() : g.awayScore,
+        status: status(),
         gameTime: new Date(gameTime()).toISOString(),
       });
-      setStatus(effectiveStatus);
-      setStep(2);
+      props.onSaved();
+      enqueueToast({ message: "Game updated successfully!", durationMs: 2500 });
     } catch (err) {
       setSaveError(err instanceof ApiError ? err.message : "Failed to save game");
     } finally {
-      setSavingGame(false);
-    }
-  };
-
-  const handleBack = async () => {
-    setSaveError("");
-    try {
-      const fresh = await fetchGameById(props.gameId);
-      setGame(fresh);
-      setHomeScore(fresh.homeScore);
-      setAwayScore(fresh.awayScore);
-      setStatus(fresh.status);
-      setGameTime(toLocalDateTimeInput(fresh.gameTime));
-    } catch (err) {
-      setSaveError(err instanceof ApiError ? err.message : "Failed to reload game");
-    }
-    setStep(1);
-  };
-
-  const handleSaveDetails = async () => {
-    const g = game();
-    if (!g || !canSaveDetails()) return;
-    setSavingDetails(true);
-    setSaveError("");
-    try {
-      const gameId = g.id;
-      const promises: Promise<unknown>[] = [];
-      const hCreates: [number, Promise<GameDetail>][] = [];
-      const hClearDetail: number[] = [];
-      const aCreates: [number, Promise<GameDetail>][] = [];
-      const aClearDetail: number[] = [];
-
-      const hPlayers = homePlayers();
-      const hScores = homeScores();
-      for (const idx of homeDirty()) {
-        const p = hPlayers[idx];
-        const score = hScores[idx];
-        if (score > 0) {
-          if (p.detailId) {
-            promises.push(updateGameDetail(p.detailId, { gameId, userId: p.userId, score }));
-          } else {
-            const p$ = createGameDetail({ gameId, userId: p.userId, score });
-            hCreates.push([idx, p$]);
-            promises.push(p$);
-          }
-        } else if (p.detailId) {
-          promises.push(deleteGameDetail(p.detailId));
-          hClearDetail.push(idx);
-        }
-      }
-
-      const aPlayers = awayPlayers();
-      const aScores = awayScores();
-      for (const idx of awayDirty()) {
-        const p = aPlayers[idx];
-        const score = aScores[idx];
-        if (score > 0) {
-          if (p.detailId) {
-            promises.push(updateGameDetail(p.detailId, { gameId, userId: p.userId, score }));
-          } else {
-            const p$ = createGameDetail({ gameId, userId: p.userId, score });
-            aCreates.push([idx, p$]);
-            promises.push(p$);
-          }
-        } else if (p.detailId) {
-          promises.push(deleteGameDetail(p.detailId));
-          aClearDetail.push(idx);
-        }
-      }
-
-      await Promise.all(promises);
-
-      for (const [idx, p$] of hCreates) {
-        const created = await p$;
-        setHomePlayers((prev) => prev.map((pl, i) => i === idx ? { ...pl, detailId: created.id } : pl));
-      }
-      for (const idx of hClearDetail) {
-        setHomePlayers((prev) => prev.map((pl, i) => i === idx ? { ...pl, detailId: undefined } : pl));
-      }
-      for (const [idx, p$] of aCreates) {
-        const created = await p$;
-        setAwayPlayers((prev) => prev.map((pl, i) => i === idx ? { ...pl, detailId: created.id } : pl));
-      }
-      for (const idx of aClearDetail) {
-        setAwayPlayers((prev) => prev.map((pl, i) => i === idx ? { ...pl, detailId: undefined } : pl));
-      }
-
-      setHomeDirty(new Set());
-      setAwayDirty(new Set());
-      props.onClose();
-      enqueueToast({
-        message: "Game updated successfully!",
-        durationMs: 3000,
-        onDismiss: () => props.onDeleted(),
-      });
-    } catch (err) {
-      setSaveError(err instanceof ApiError ? err.message : "Failed to save player scores");
-    } finally {
-      setSavingDetails(false);
+      setSaving(false);
     }
   };
 
@@ -311,7 +146,7 @@ export default function EditGameModal(props: Props): JSX.Element {
           padding: 1.25rem 1.75rem; border-bottom: 1px solid rgba(255,255,255,0.06);
           flex-shrink: 0;
         }
-        .egm-header-left { display: flex; flex-direction: column; gap: 0.75rem; }
+        .egm-header-left { display: flex; flex-direction: column; gap: 0.35rem; }
         .egm-title-wrap { display: flex; flex-direction: column; }
         .egm-title {
           font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem;
@@ -330,31 +165,6 @@ export default function EditGameModal(props: Props): JSX.Element {
           transition: all 0.15s ease;
         }
         .egm-close-btn:hover { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.9); }
-
-        .egm-steps {
-          display: flex; align-items: center; gap: 0.5rem;
-        }
-        .egm-step-pill {
-          font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
-          letter-spacing: 0.06em; padding: 0.3rem 0.75rem; border-radius: 6px;
-          transition: all 0.2s ease;
-        }
-        .egm-step-pill.active {
-          background: rgba(212,185,63,0.12); border: 1px solid rgba(212,185,63,0.3);
-          color: #d4b93f;
-        }
-        .egm-step-pill.inactive {
-          background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
-          color: rgba(255,255,255,0.2);
-        }
-        .egm-step-pill.done {
-          background: rgba(111,207,151,0.08); border: 1px solid rgba(111,207,151,0.2);
-          color: #6fcf97;
-        }
-        .egm-step-line {
-          width: 20px; height: 1px; background: rgba(255,255,255,0.1);
-          flex-shrink: 0;
-        }
 
         .egm-body {
           flex: 1; overflow-y: auto; padding: 1.75rem;
@@ -398,11 +208,20 @@ export default function EditGameModal(props: Props): JSX.Element {
           font-family: 'DM Sans', system-ui, sans-serif;
         }
         .egm-date-input:focus { border-color: rgba(212,185,63,0.5); }
+        .egm-status-toggle, .egm-team-select {
+          min-width: 140px;
+        }
         .egm-status-toggle {
           display: flex; background: rgba(255,255,255,0.03);
           border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);
           overflow: hidden;
         }
+        .egm-team-select {
+          background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+          border-radius: 8px; padding: 0.45rem 0.65rem; font-size: 0.84rem;
+          color: #fff; outline: none; font-family: 'DM Sans', system-ui, sans-serif;
+        }
+        .egm-team-select option { background: #0f2133; }
         .egm-status-opt {
           font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
           letter-spacing: 0.06em; padding: 0.4rem 0.9rem;
@@ -413,7 +232,7 @@ export default function EditGameModal(props: Props): JSX.Element {
         .egm-status-opt.scheduled.active { color: #5b9bd5; }
         .egm-status-opt.completed.active { color: #6fcf97; }
 
-        .egm-cards { display: flex; flex-direction: column; gap: 1.5rem; }
+        .egm-cards { display: flex; flex-direction: column; gap: 1rem; }
 
         .egm-card {
           border: 1px solid rgba(255,255,255,0.06);
@@ -449,6 +268,10 @@ export default function EditGameModal(props: Props): JSX.Element {
           font-family: 'Barlow Condensed', sans-serif; font-size: 2.5rem; font-weight: 700;
           color: #fff; min-width: 72px; text-align: center;
         }
+        .egm-vs {
+          font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
+          color: rgba(255,255,255,0.35); font-weight: 700;
+        }
 
         .egm-step {
           width: 34px; height: 34px; border-radius: 10px;
@@ -459,60 +282,10 @@ export default function EditGameModal(props: Props): JSX.Element {
         }
         .egm-step:hover { background: rgba(255,255,255,0.12); color: #fff; }
 
-        .egm-card-body { padding: 0.5rem 0; }
-        .egm-card-summary {
-          display: flex; align-items: center; gap: 0.75rem;
-          padding: 0.7rem 1.5rem; font-size: 0.8rem; font-weight: 600;
-          border-bottom: 1px solid rgba(255,255,255,0.04);
-        }
-        .egm-card-summary label {
-          text-transform: uppercase; letter-spacing: 0.06em;
-          color: rgba(255,255,255,0.35);
-        }
-        .egm-card-summary .val { margin-left: auto; font-variant-numeric: tabular-nums; }
-        .egm-card-summary.ok { background: rgba(111,207,151,0.04); color: #6fcf97; }
-        .egm-card-summary.ok label { color: inherit; }
-        .egm-card-summary.bad { background: rgba(235,87,87,0.04); color: #eb5757; }
-        .egm-card-summary.bad label { color: inherit; }
-        .egm-card-summary .hint { font-size: 0.7rem; opacity: 0.6; margin-left: 0.3rem; }
-
-        .egm-players {
-          max-height: 240px; overflow-y: auto;
-        }
-        .egm-player {
-          display: flex; align-items: center; gap: 0.75rem;
-          padding: 0.5rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.03);
-        }
-        .egm-player:last-child { border-bottom: none; }
-        .egm-jersey {
-          width: 30px; height: 30px; border-radius: 8px;
-          background: rgba(212,185,63,0.08); border: 1px solid rgba(212,185,63,0.15);
-          display: flex; align-items: center; justify-content: center;
-          font-size: 0.72rem; font-weight: 700; color: #d4b93f; flex-shrink: 0;
-        }
-        .egm-jersey.no-num {
-          background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.06);
-          color: rgba(255,255,255,0.2);
-        }
-        .egm-player-name {
-          flex: 1; font-size: 0.87rem; color: rgba(255,255,255,0.75);
-          overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
-        .egm-player-score-wrap {
-          display: flex; align-items: center; gap: 0.3rem; flex-shrink: 0;
-        }
-        .egm-player-input {
-          width: 46px; text-align: center; font-size: 0.9rem; font-weight: 600;
-          color: #fff; background: rgba(255,255,255,0.04);
-          border: 1px solid rgba(255,255,255,0.08); border-radius: 6px;
-          padding: 0.3rem; outline: none;
-        }
-        .egm-player-input:focus { border-color: rgba(212,185,63,0.5); background: rgba(255,255,255,0.07); }
-        .egm-player-input::-webkit-inner-spin-button,
-        .egm-player-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-        .egm-no-players {
-          text-align: center; padding: 2rem 1rem; color: rgba(255,255,255,0.3);
-          font-size: 0.85rem;
+        .egm-note {
+          font-size: 0.82rem; color: rgba(255,255,255,0.55);
+          padding: 0.8rem 1rem; border-radius: 10px;
+          border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02);
         }
 
         .egm-footer {
@@ -552,15 +325,6 @@ export default function EditGameModal(props: Props): JSX.Element {
         }
         .egm-del-no:hover { color: #fff; }
 
-        .egm-back-btn {
-          display: flex; align-items: center; gap: 0.4rem;
-          padding: 0.45rem 0.85rem; border-radius: 8px;
-          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-          color: rgba(255,255,255,0.5); font-size: 0.8rem; font-weight: 600;
-          cursor: pointer; transition: all 0.12s ease;
-        }
-        .egm-back-btn:hover { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.85); }
-
         .egm-save {
           display: flex; align-items: center; gap: 0.4rem;
           padding: 0.55rem 1.3rem; border-radius: 10px;
@@ -570,7 +334,13 @@ export default function EditGameModal(props: Props): JSX.Element {
         }
         .egm-save:hover:not(:disabled) { background: #e5ca50; transform: translateY(-1px); }
         .egm-save:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-        .egm-save.ok { background: #6fcf97; }
+        .egm-inline-error { color: #eb5757; font-size: 0.78rem; }
+
+        @media (max-width: 640px) {
+          .egm-header, .egm-body, .egm-footer { padding-left: 1rem; padding-right: 1rem; }
+          .egm-card-top { padding: 0.9rem 1rem; }
+          .egm-score-num, .egm-score-readonly { font-size: 2rem; min-width: 56px; width: 56px; }
+        }
       `}</style>
 
       <div class="egm-overlay" onClick={(e) => e.target === e.currentTarget && props.onClose()}>
@@ -588,15 +358,6 @@ export default function EditGameModal(props: Props): JSX.Element {
                     </span>
                   )}
                 </Show>
-              </div>
-              <div class="egm-steps">
-                <div class={`egm-step-pill ${step() === 1 ? "active" : "done"}`}>
-                  1 · Game Info
-                </div>
-                <div class="egm-step-line" />
-                <div class={`egm-step-pill ${step() === 1 ? "inactive" : "active"}`}>
-                  2 · Player Scores
-                </div>
               </div>
             </div>
             <button class="egm-close-btn" onClick={props.onClose}>
@@ -622,37 +383,86 @@ export default function EditGameModal(props: Props): JSX.Element {
               </Show>
 
               <Show when={game()}>
-                <Show when={step() === 1}>
-                  <div class="egm-meta">
-                    <div class="egm-date-wrap">
-                      <IconCalendar />
-                      <input
-                        type="datetime-local"
-                        class="egm-date-input"
-                        value={gameTime()}
-                        onInput={(e) => setGameTime(e.currentTarget.value)}
-                      />
-                    </div>
-                    <div class="egm-status-toggle">
-                      <button
-                        class={`egm-status-opt scheduled ${status() === "scheduled" ? "active" : ""}`}
-                        onClick={() => setStatus("scheduled")}
+                <div class="egm-meta">
+                  <div class="egm-date-wrap">
+                    <IconCalendar />
+                    <input
+                      type="datetime-local"
+                      class="egm-date-input"
+                      value={gameTime()}
+                      onInput={(e) => setGameTime(e.currentTarget.value)}
+                    />
+                  </div>
+                  <div class="egm-status-toggle">
+                    <button
+                      class={`egm-status-opt scheduled ${status() === "scheduled" ? "active" : ""}`}
+                      onClick={() => setStatus("scheduled")}
+                    >
+                      Scheduled
+                    </button>
+                    <button
+                      class={`egm-status-opt completed ${status() === "completed" ? "active" : ""}`}
+                      onClick={() => setStatus("completed")}
+                    >
+                      Completed
+                    </button>
+                  </div>
+                </div>
+
+                <div class="egm-cards">
+                  <div class="egm-card">
+                    <div class="egm-card-top">
+                      <span class="egm-card-team">Home Team</span>
+                      <select
+                        class="egm-team-select"
+                        value={homeTeamId()}
+                        onChange={(e) => {
+                          const val = e.currentTarget.value;
+                          setHomeTeamId(val === "" ? "" : parseInt(val, 10));
+                        }}
                       >
-                        Scheduled
-                      </button>
-                      <button
-                        class={`egm-status-opt completed ${status() === "completed" ? "active" : ""}`}
-                        onClick={() => setStatus("completed")}
-                      >
-                        Completed
-                      </button>
+                        <option value="">Select team…</option>
+                        <For each={teams()}>
+                          {(team) => <option value={team.id}>{team.name}</option>}
+                        </For>
+                      </select>
                     </div>
                   </div>
 
-                  <div class="egm-cards">
+                  <div class="egm-card">
+                    <div class="egm-card-top">
+                      <span class="egm-card-team">Away Team</span>
+                      <select
+                        class="egm-team-select"
+                        value={awayTeamId()}
+                        onChange={(e) => {
+                          const val = e.currentTarget.value;
+                          setAwayTeamId(val === "" ? "" : parseInt(val, 10));
+                        }}
+                      >
+                        <option value="">Select team…</option>
+                        <For each={teams()}>
+                          {(team) => <option value={team.id}>{team.name}</option>}
+                        </For>
+                      </select>
+                    </div>
+                  </div>
+
+                  <Show when={invalidTeams()}>
+                    <div class="egm-inline-error">Home and away teams must be different.</div>
+                  </Show>
+
+                  <Show
+                    when={editableScore()}
+                    fallback={
+                      <div class="egm-note">
+                        Final score editing is only available for games that were already completed.
+                      </div>
+                    }
+                  >
                     <div class="egm-card">
                       <div class="egm-card-top">
-                        <span class="egm-card-team">{game()!.homeTeamName ?? "Home"}</span>
+                        <span class="egm-card-team">Final Score</span>
                         <div class="egm-card-score">
                           <button class="egm-step" onClick={() => setHomeScore(Math.max(0, homeScore() - 1))}>−</button>
                           <input
@@ -660,216 +470,58 @@ export default function EditGameModal(props: Props): JSX.Element {
                             class="egm-score-num"
                             min="0"
                             value={homeScore()}
-                            onInput={(e) => setHomeScore(Math.max(0, parseInt(e.currentTarget.value) || 0))}
+                            onInput={(e) => setHomeScore(Math.max(0, parseInt(e.currentTarget.value, 10) || 0))}
                           />
-                          <button class="egm-step" onClick={() => setHomeScore(homeScore() + 1)}>+</button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="egm-card">
-                      <div class="egm-card-top">
-                        <span class="egm-card-team">{game()!.awayTeamName ?? "Away"}</span>
-                        <div class="egm-card-score">
-                          <button class="egm-step" onClick={() => setAwayScore(Math.max(0, awayScore() - 1))}>−</button>
+                          <span class="egm-vs">vs</span>
                           <input
                             type="number"
                             class="egm-score-num"
                             min="0"
                             value={awayScore()}
-                            onInput={(e) => setAwayScore(Math.max(0, parseInt(e.currentTarget.value) || 0))}
+                            onInput={(e) => setAwayScore(Math.max(0, parseInt(e.currentTarget.value, 10) || 0))}
                           />
-                          <button class="egm-step" onClick={() => setAwayScore(awayScore() + 1)}>+</button>
+                          <button class="egm-step" onClick={() => setAwayScore(Math.max(0, awayScore() + 1))}>+</button>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </Show>
-
-                <Show when={step() === 2}>
-                  <div class="egm-cards">
-                    <div class="egm-card">
-                      <div class="egm-card-top">
-                        <span class="egm-card-team">{game()!.homeTeamName ?? "Home"}</span>
-                        <span class="egm-score-readonly">{homeScore()}</span>
-                      </div>
-                      <div class="egm-card-body">
-                        <div class={`egm-card-summary ${homeValid() ? "ok" : "bad"}`}>
-                          <label>{homeValid() ? "Totals match" : "Mismatch"}</label>
-                          <span class="val">{homeSum()} / {homeScore()}</span>
-                          <Show when={!homeValid()}>
-                            <span class="hint">{homeSum() > homeScore() ? "over" : "under"}</span>
-                          </Show>
-                        </div>
-                        <div class="egm-players">
-                          <Show
-                            when={homePlayers().length > 0}
-                            fallback={<div class="egm-no-players">No players on roster</div>}
-                          >
-                            <Index each={homePlayers()}>
-                              {(player, idx) => {
-                                const score = () => homeScores()[idx];
-                                return (
-                                  <div class="egm-player">
-                                    <div class={`egm-jersey ${player().jerseyNumber == null ? "no-num" : ""}`}>
-                                      {player().jerseyNumber ?? "—"}
-                                    </div>
-                                    <span class="egm-player-name">{player().firstName} {player().lastName}</span>
-                                    <div class="egm-player-score-wrap">
-                                      <button
-                                        class="egm-step"
-                                        style="width:28px;height:28px;font-size:1rem;"
-                                        onClick={() => updateHomeScore(idx, score() - 1)}
-                                      >−</button>
-                                      <input
-                                        type="number"
-                                        class="egm-player-input"
-                                        min="0"
-                                        value={score()}
-                                        onInput={(e) => updateHomeScore(idx, Math.max(0, parseInt(e.currentTarget.value) || 0))}
-                                      />
-                                      <button
-                                        class="egm-step"
-                                        style="width:28px;height:28px;font-size:1rem;"
-                                        onClick={() => updateHomeScore(idx, score() + 1)}
-                                      >+</button>
-                                    </div>
-                                  </div>
-                                );
-                              }}
-                            </Index>
-                          </Show>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="egm-card">
-                      <div class="egm-card-top">
-                        <span class="egm-card-team">{game()!.awayTeamName ?? "Away"}</span>
-                        <span class="egm-score-readonly">{awayScore()}</span>
-                      </div>
-                      <div class="egm-card-body">
-                        <div class={`egm-card-summary ${awayValid() ? "ok" : "bad"}`}>
-                          <label>{awayValid() ? "Totals match" : "Mismatch"}</label>
-                          <span class="val">{awaySum()} / {awayScore()}</span>
-                          <Show when={!awayValid()}>
-                            <span class="hint">{awaySum() > awayScore() ? "over" : "under"}</span>
-                          </Show>
-                        </div>
-                        <div class="egm-players">
-                          <Show
-                            when={awayPlayers().length > 0}
-                            fallback={<div class="egm-no-players">No players on roster</div>}
-                          >
-                            <Index each={awayPlayers()}>
-                              {(player, idx) => {
-                                const score = () => awayScores()[idx];
-                                return (
-                                  <div class="egm-player">
-                                    <div class={`egm-jersey ${player().jerseyNumber == null ? "no-num" : ""}`}>
-                                      {player().jerseyNumber ?? "—"}
-                                    </div>
-                                    <span class="egm-player-name">{player().firstName} {player().lastName}</span>
-                                    <div class="egm-player-score-wrap">
-                                      <button
-                                        class="egm-step"
-                                        style="width:28px;height:28px;font-size:1rem;"
-                                        onClick={() => updateAwayScore(idx, score() - 1)}
-                                      >−</button>
-                                      <input
-                                        type="number"
-                                        class="egm-player-input"
-                                        min="0"
-                                        value={score()}
-                                        onInput={(e) => updateAwayScore(idx, Math.max(0, parseInt(e.currentTarget.value) || 0))}
-                                      />
-                                      <button
-                                        class="egm-step"
-                                        style="width:28px;height:28px;font-size:1rem;"
-                                        onClick={() => updateAwayScore(idx, score() + 1)}
-                                      >+</button>
-                                    </div>
-                                  </div>
-                                );
-                              }}
-                            </Index>
-                          </Show>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </Show>
+                  </Show>
+                </div>
               </Show>
             </Show>
           </div>
 
           <Show when={!loading() && game()}>
-            <Show when={step() === 1}>
-              <div class="egm-footer">
-                <div class="egm-footer-left">
-                  <Show
-                    when={!deleteConfirm()}
-                    fallback={
-                      <div class="egm-del-confirm">
-                        <span class="egm-del-text">Delete this game?</span>
-                        <button class="egm-del-yes" onClick={handleDelete} disabled={deleting()}>
-                          {deleting() ? "Deleting…" : "Yes, Delete"}
-                        </button>
-                        <button class="egm-del-no" onClick={() => setDeleteConfirm(false)}>
-                          Cancel
-                        </button>
-                      </div>
-                    }
-                  >
-                    <button class="egm-del-btn" onClick={() => setDeleteConfirm(true)}>
-                      <IconTrash />
-                      Delete Game
-                    </button>
-                  </Show>
-                </div>
-                <div class="egm-footer-right">
-                  <button
-                    class="egm-save"
-                    onClick={handleNext}
-                    disabled={savingGame()}
-                  >
-                    <Show when={savingGame()} fallback="Next">
-                      <div class="egm-spinner" style="width:14px;height:14px;border-width:1.5px;" />
-                      Saving…
-                    </Show>
-                  </button>
-                </div>
-              </div>
-            </Show>
-
-            <Show when={step() === 2}>
-              <div class="egm-footer">
-                <div class="egm-footer-left">
-                  <button class="egm-back-btn" onClick={handleBack}>
-                    <IconArrowLeft />
-                    Back
-                  </button>
-                </div>
-                <div class="egm-footer-right">
-                  <Show when={!canSaveDetails() && !savingDetails()}>
-                    <div class="egm-validation">
-                      <IconAlertTriangle />
-                      Player scores must match team totals
+            <div class="egm-footer">
+              <div class="egm-footer-left">
+                <Show
+                  when={!deleteConfirm()}
+                  fallback={
+                    <div class="egm-del-confirm">
+                      <span class="egm-del-text">Delete this game?</span>
+                      <button class="egm-del-yes" onClick={handleDelete} disabled={deleting()}>
+                        {deleting() ? "Deleting…" : "Yes, Delete"}
+                      </button>
+                      <button class="egm-del-no" onClick={() => setDeleteConfirm(false)}>
+                        Cancel
+                      </button>
                     </div>
-                  </Show>
-                  <button
-                    class="egm-save"
-                    onClick={handleSaveDetails}
-                    disabled={!canSaveDetails()}
-                  >
-                    <Show when={savingDetails()} fallback="Save Details">
-                      <div class="egm-spinner" style="width:14px;height:14px;border-width:1.5px;" />
-                      Saving…
-                    </Show>
+                  }
+                >
+                  <button class="egm-del-btn" onClick={() => setDeleteConfirm(true)}>
+                    <IconTrash />
+                    Delete Game
                   </button>
-                </div>
+                </Show>
               </div>
-            </Show>
+              <div class="egm-footer-right">
+                <button class="egm-save" onClick={handleSave} disabled={!canSave()}>
+                  <Show when={saving()} fallback="Save">
+                    <div class="egm-spinner" style="width:14px;height:14px;border-width:1.5px;" />
+                    Saving…
+                  </Show>
+                </button>
+              </div>
+            </div>
           </Show>
         </div>
       </div>
