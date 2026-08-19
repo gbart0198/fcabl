@@ -72,12 +72,12 @@ export async function updateGame(
 export async function patchGame(
   id: number,
   payload: PatchGamePayload,
-): Promise<AdminGame> {
+): Promise<AdminGame | undefined> {
   const res = await apiClient<DataWrapper<AdminGame>>(`/game/${id}`, {
     method: "PATCH",
     body: JSON.stringify(payload),
   });
-  return res.data;
+  return res?.data;
 }
 
 /**
@@ -109,12 +109,12 @@ export async function fetchGameDetails(gameId: number): Promise<GameDetail[]> {
  */
 export async function createGameDetail(
   payload: CreateGameDetailPayload,
-): Promise<GameDetail> {
+): Promise<GameDetail | undefined> {
   const res = await apiClient<DataWrapper<GameDetail>>("/game-detail", {
     method: "POST",
     body: JSON.stringify(payload),
   });
-  return res.data;
+  return res?.data;
 }
 
 /**
@@ -124,12 +124,12 @@ export async function createGameDetail(
 export async function updateGameDetail(
   id: number,
   payload: UpdateGameDetailPayload,
-): Promise<GameDetail> {
+): Promise<GameDetail | undefined> {
   const res = await apiClient<DataWrapper<GameDetail>>(`/game-detail/${id}`, {
     method: "PATCH",
     body: JSON.stringify(payload),
   });
-  return res.data;
+  return res?.data;
 }
 
 /**

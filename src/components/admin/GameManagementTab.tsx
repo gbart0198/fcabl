@@ -23,8 +23,11 @@ import {
   IconAlertTriangle,
   IconRefresh,
   IconPlus,
+  IconPencil,
+  IconGamepad,
 } from "@/icons";
 import EditGameModal from "@/components/admin/EditGameModal";
+import EnterScoreModal from "@/components/admin/EnterScoreModal";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -394,7 +397,8 @@ export default function GameManagementTab(): JSX.Element {
   );
   const [teamFilter, setTeamFilter] = createSignal<number | "all">("all");
   const [searchQuery, setSearchQuery] = createSignal("");
-  const [selectedGameId, setSelectedGameId] = createSignal<number | null>(null);
+  const [selectedEditGameId, setSelectedEditGameId] = createSignal<number | null>(null);
+  const [selectedScoreGameId, setSelectedScoreGameId] = createSignal<number | null>(null);
   const [showAddGameModal, setShowAddGameModal] = createSignal(false);
   const [currentPage, setCurrentPage] = createSignal(1);
 
@@ -541,7 +545,7 @@ export default function GameManagementTab(): JSX.Element {
           background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
           border-radius: 12px; padding: 1rem 1.25rem;
           display: flex; align-items: center; gap: 1rem;
-          cursor: pointer; transition: all 0.15s ease;
+          transition: all 0.15s ease;
         }
         .gmt-game-card:hover {
           background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12);
@@ -561,6 +565,19 @@ export default function GameManagementTab(): JSX.Element {
           font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
           letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 4px; white-space: nowrap;
         }
+        .gmt-game-actions {
+          display: flex; align-items: center; gap: 0.45rem; margin-left: auto;
+          flex-wrap: wrap; justify-content: flex-end;
+        }
+        .gmt-action-btn {
+          display: inline-flex; align-items: center; gap: 0.35rem;
+          border-radius: 8px; border: 1px solid rgba(255,255,255,0.16);
+          background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.85);
+          font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+          padding: 0.45rem 0.65rem; cursor: pointer;
+        }
+        .gmt-action-btn svg { width: 14px; height: 14px; }
+        .gmt-action-btn:hover { border-color: rgba(212,185,63,0.5); color: #d4b93f; }
         .gmt-empty { text-align: center; padding: 3rem 1rem; color: rgba(255,255,255,0.4); }
         .gmt-loading { display: flex; align-items: center; justify-content: center; padding: 3rem; color: rgba(255,255,255,0.5); gap: 0.75rem; }
         .gmt-spinner {
@@ -571,10 +588,15 @@ export default function GameManagementTab(): JSX.Element {
         @keyframes gmtSpin { to { transform: rotate(360deg); } }
 
         @media (max-width: 640px) {
-          .gmt-game-card { flex-wrap: wrap; gap: 0.5rem; }
+          .gmt-game-card { flex-wrap: wrap; gap: 0.6rem; }
           .gmt-game-date { min-width: 70px; }
-          .gmt-game-matchup { min-width: 0; }
+          .gmt-game-matchup { min-width: 0; width: 100%; order: 2; }
           .gmt-game-status { width: 100%; text-align: center; }
+          .gmt-game-actions {
+            width: 100%; margin-left: 0; order: 3; justify-content: stretch;
+            gap: 0.5rem;
+          }
+          .gmt-action-btn { flex: 1; justify-content: center; min-height: 34px; }
         }
 
         .gmt-pagination {
@@ -690,10 +712,7 @@ export default function GameManagementTab(): JSX.Element {
                   game.status === "completed" &&
                   game.awayScore > game.homeScore;
                 return (
-                  <div
-                    class="gmt-game-card"
-                    onClick={() => setSelectedGameId(game.id)}
-                  >
+                  <div class="gmt-game-card">
                     <div class="gmt-game-date">
                       <div class="gmt-game-date-day">
                         {date.toLocaleDateString("en-US", { weekday: "short" })}
@@ -735,6 +754,16 @@ export default function GameManagementTab(): JSX.Element {
                     >
                       {statusLabel(game.status)}
                     </div>
+                    <div class="gmt-game-actions">
+                      <button class="gmt-action-btn" onClick={() => setSelectedEditGameId(game.id)}>
+                        <IconPencil />
+                        Edit
+                      </button>
+                      <button class="gmt-action-btn" onClick={() => setSelectedScoreGameId(game.id)}>
+                        <IconGamepad />
+                        Enter Score
+                      </button>
+                    </div>
                   </div>
                 );
               }}
@@ -744,12 +773,28 @@ export default function GameManagementTab(): JSX.Element {
         </Show>
       </Show>
 
-      <Show when={selectedGameId() !== null}>
+      <Show when={selectedEditGameId() !== null}>
         <EditGameModal
-          gameId={selectedGameId()!}
-          onClose={() => setSelectedGameId(null)}
+          gameId={selectedEditGameId()!}
+          onClose={() => setSelectedEditGameId(null)}
+          onSaved={() => {
+            setSelectedEditGameId(null);
+            refetchGames();
+          }}
           onDeleted={() => {
-            setSelectedGameId(null);
+            setSelectedEditGameId(null);
+            setSelectedScoreGameId(null);
+            refetchGames();
+          }}
+        />
+      </Show>
+
+      <Show when={selectedScoreGameId() !== null}>
+        <EnterScoreModal
+          gameId={selectedScoreGameId()!}
+          onClose={() => setSelectedScoreGameId(null)}
+          onSaved={() => {
+            setSelectedScoreGameId(null);
             refetchGames();
           }}
         />

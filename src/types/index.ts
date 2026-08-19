@@ -251,6 +251,7 @@ export interface CreateGameDetailPayload {
     gameId: number;
     userId: number;
     score: number;
+    teamId?: number;
 }
 
 /**
@@ -260,4 +261,5 @@ export interface UpdateGameDetailPayload {
     gameId: number;
     userId: number;
     score: number;
+    teamId?: number;
 }
