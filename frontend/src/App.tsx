@@ -1,4 +1,4 @@
-import { Component, For, ParentProps, Show, createEffect, createSignal, onCleanup, type JSX } from 'solid-js';
+import { Component, For, ParentProps, Show, createEffect, createSignal, type JSX } from "solid-js";
 import { Router, Route, Navigate, useNavigate } from '@solidjs/router';
 import { ApiError } from '@/api/client';
 import Navbar from './components/layout/Navbar';
@@ -19,17 +19,10 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import Bylaws from './pages/Bylaws';
 import VerifyEmail from './pages/VerifyEmail';
 import { AuthProvider, useAuth } from './store/auth';
+import { getToasts, enqueueToast, dismissToast, dismissToastsByKey } from '@/store/toast';
 import LoadingOverlay from './components/ui/LoadingOverlay';
 import Toast from './components/ui/Toast';
 import Modal from './components/ui/Modal';
-
-interface ToastItem {
-    id: number;
-    key?: string;
-    message: string | JSX.Element;
-    durationMs?: number;
-    onDismiss?: () => void;
-}
 
 const Layout: Component<ParentProps> = (props) => {
     const auth = useAuth();
@@ -37,54 +30,7 @@ const Layout: Component<ParentProps> = (props) => {
     const [isResendingVerification, setIsResendingVerification] = createSignal(false);
     const [resendVerificationError, setResendVerificationError] = createSignal('');
     const [isVerificationSentModalOpen, setIsVerificationSentModalOpen] = createSignal(false);
-    const [toasts, setToasts] = createSignal<ToastItem[]>([]);
-    let nextToastId = 1;
-    const toastTimers = new Map<number, number>();
-
-    const dismissToast = (toastId: number) => {
-        let dismissed: ToastItem | undefined;
-        setToasts((prev) => {
-            const index = prev.findIndex((toast) => toast.id === toastId);
-            if (index === -1) return prev;
-
-            dismissed = prev[index];
-            const next = [...prev];
-            next.splice(index, 1);
-            return next;
-        });
-
-        const timerId = toastTimers.get(toastId);
-        if (timerId != null) {
-            window.clearTimeout(timerId);
-            toastTimers.delete(toastId);
-        }
-
-        dismissed?.onDismiss?.();
-    };
-
-    const dismissToastsByKey = (key: string) => {
-        const ids = toasts()
-            .filter((toast) => toast.key === key)
-            .map((toast) => toast.id);
-        for (const id of ids) dismissToast(id);
-    };
-
-    const enqueueToast = (toast: Omit<ToastItem, 'id'>) => {
-        if (toast.key && toasts().some((existingToast) => existingToast.key === toast.key)) {
-            return;
-        }
-
-        const id = nextToastId++;
-        const item: ToastItem = { id, ...toast };
-        setToasts((prev) => [...prev, item]);
-
-        if (item.durationMs != null && item.durationMs > 0) {
-            const timeoutId = window.setTimeout(() => {
-                dismissToast(id);
-            }, item.durationMs);
-            toastTimers.set(id, timeoutId);
-        }
-    };
+    const toasts = getToasts();
 
     const openCompleteProfileModalFromToast = () => {
         auth.requestOpenCompleteProfileModal();
@@ -161,13 +107,6 @@ const Layout: Component<ParentProps> = (props) => {
         });
 
         auth.dismissIncompleteProfileToast();
-    });
-
-    onCleanup(() => {
-        for (const timerId of toastTimers.values()) {
-            window.clearTimeout(timerId);
-        }
-        toastTimers.clear();
     });
 
     return (
