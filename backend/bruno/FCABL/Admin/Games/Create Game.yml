@@ -1,0 +1,23 @@
+info:
+  name: Create Game
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{env-url}}{{path}}"
+  body:
+    type: json
+    data: |-
+      {
+        "homeTeamId": 1,
+        "awayTeamId": 2,
+        "gameTime": "2026-06-15T19:00:00Z"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

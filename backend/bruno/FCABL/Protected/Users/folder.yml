@@ -1,0 +1,10 @@
+info:
+  name: Users
+  type: folder
+  seq: 1
+
+request:
+  auth: inherit
+  variables:
+    - name: path
+      value: /api/user

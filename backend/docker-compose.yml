@@ -1,0 +1,69 @@
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    container_name: fcabl-caddy
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-http://www.fcabl.com}
+    ports:
+      - "127.0.0.1:80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/dist:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - fcabl-network
+
+  db:
+    build:
+      context: .
+      dockerfile: Dockerfile.db
+    container_name: fcabl-db
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-fcabl_db}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - fcabl_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB:-fcabl_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fcabl-network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fcabl-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-fcabl_db}?sslmode=disable
+      PORT: "8080"
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - fcabl-network
+
+volumes:
+  fcabl_pgdata:
+  caddy_data:
+  caddy_config:
+
+networks:
+  fcabl-network:
+    driver: bridge

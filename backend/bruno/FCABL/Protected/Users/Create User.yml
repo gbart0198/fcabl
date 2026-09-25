@@ -1,0 +1,26 @@
+info:
+  name: Create User
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{env-url}}{{path}}"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "john.doe@example.com",
+        "phoneNumber": "+12345678901",
+        "firstName": "John",
+        "lastName": "Doe",
+        "role": "user",
+        "password": "password123"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
