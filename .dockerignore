@@ -1,0 +1,10 @@
+# Applies to the root build context (the Caddy/frontend image).
+# backend/.dockerignore continues to apply to the db and api builds.
+.git
+**/node_modules
+**/dist
+.env
+backend/.env
+backend/bruno
+backend/bin
+backend/main

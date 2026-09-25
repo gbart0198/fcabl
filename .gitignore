@@ -1,0 +1,6 @@
+# Environment files (docker compose reads .env from the repo root)
+.env
+backend/.env
+
+# OS junk
+.DS_Store
