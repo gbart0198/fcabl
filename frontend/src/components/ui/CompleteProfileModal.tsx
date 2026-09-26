@@ -7,6 +7,7 @@ import { useAuth } from '@/store/auth';
 import { partialUpdateProfile } from '@/api/profile';
 import { fetchTeams, createTeam, fetchTeamRoster } from '@/api/teams';
 import { ApiError } from '@/api/client';
+import { enqueueToast } from '@/store/toast';
 import type { Team, User } from '@/types';
 
 interface CompleteProfileModalProps {
@@ -16,7 +17,6 @@ interface CompleteProfileModalProps {
 
 export default function CompleteProfileModal(props: CompleteProfileModalProps) {
     const auth = useAuth();
-    const [error, setError] = createSignal('');
     const [loading, setLoading] = createSignal(false);
 
     const u = () => auth.user()!;
@@ -37,7 +37,6 @@ export default function CompleteProfileModal(props: CompleteProfileModalProps) {
 
     createEffect(on(() => props.isOpen, (isOpen) => {
         if (!isOpen) return;
-        setError('');
         setLoading(false);
         setFirstName(u().firstName ?? '');
         setLastName(u().lastName ?? '');
@@ -126,7 +125,6 @@ export default function CompleteProfileModal(props: CompleteProfileModalProps) {
 
         setCreatingTeamLoading(true);
         setSelectedTeamId(null); // Clear selection while creating
-        setError('');
         try {
             const newTeam: Team = await createTeam(name);
             // Add the new team to the local list and auto-select it
@@ -135,7 +133,10 @@ export default function CompleteProfileModal(props: CompleteProfileModalProps) {
             setNewTeamName('');
             setIsCreatingTeam(false);
         } catch (err) {
-            setError(err instanceof ApiError ? err.message : 'Failed to create team. Please try again.');
+            enqueueToast({
+                message: err instanceof ApiError ? err.message : 'Failed to create team. Please try again.',
+                variant: 'error',
+            });
         } finally {
             setCreatingTeamLoading(false);
         }
@@ -144,25 +145,24 @@ export default function CompleteProfileModal(props: CompleteProfileModalProps) {
     // ─── Submit handler ────────────────────────────────────────────────────────
     const handleSubmit = async (e: Event) => {
         e.preventDefault();
-        setError('');
 
         if (needsPhone() && !phoneValid()) {
-            setError('Please enter a valid phone number.');
+            enqueueToast({ message: 'Please enter a valid phone number.', variant: 'error' });
             return;
         }
 
         if (needsTeam() && selectedTeamId() == null) {
-            setError('Please select or create a team.');
+            enqueueToast({ message: 'Please select or create a team.', variant: 'error' });
             return;
         }
 
         if (needsTeam() && !jerseyNumber().trim()) {
-            setError('Please enter a jersey number.');
+            enqueueToast({ message: 'Please enter a jersey number.', variant: 'error' });
             return;
         }
 
         if (jerseyError()) {
-            setError(jerseyError());
+            enqueueToast({ message: jerseyError(), variant: 'error' });
             return;
         }
 
@@ -181,7 +181,10 @@ export default function CompleteProfileModal(props: CompleteProfileModalProps) {
             auth.updateUser({ ...u(), ...payload } as User);
             props.onClose();
         } catch (err) {
-            setError(err instanceof ApiError ? err.message : 'Failed to save profile. Please try again.');
+            enqueueToast({
+                message: err instanceof ApiError ? err.message : 'Failed to save profile. Please try again.',
+                variant: 'error',
+            });
         } finally {
             setLoading(false);
         }
@@ -198,17 +201,6 @@ export default function CompleteProfileModal(props: CompleteProfileModalProps) {
                         Please complete your profile information before continuing.
                     </p>
                 </div>
-
-                <Show when={error()}>
-                    <div style="background: rgba(239,68,68,0.10); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; padding: 0.6rem 0.85rem; font-size: 0.82rem; color: #fca5a5; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem;">
-                        <svg style="width: 0.9rem; height: 0.9rem; flex-shrink: 0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="10" stroke-width="2" />
-                            <line x1="12" y1="8" x2="12" y2="12" stroke-width="2" stroke-linecap="round" />
-                            <line x1="12" y1="16" x2="12.01" y2="16" stroke-width="2" stroke-linecap="round" />
-                        </svg>
-                        {error()}
-                    </div>
-                </Show>
 
                 <form onSubmit={handleSubmit} class="space-y-4">
                     <div>

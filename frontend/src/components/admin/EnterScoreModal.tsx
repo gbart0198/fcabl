@@ -12,15 +12,15 @@ import { ApiError } from "@/api/client";
 import {
   createGameDetail,
   deleteGameDetail,
-  fetchGameById,
   fetchTeamRoster,
   updateGame,
   updateGameDetail,
 } from "@/api/gameAdmin";
+import { fetchGameById } from "@/api/games";
 import { fetchAllUsers } from "@/api/admin";
 import { enqueueToast } from "@/store/toast";
-import type { AdminGame, AdminUser, GameStatus, Player } from "@/types";
-import { IconAlertTriangle, IconPlus, IconX } from "@/icons";
+import type { Game, AdminUser, GameStatus, Player } from "@/types";
+import { IconPlus, IconX } from "@/icons";
 
 interface Props {
   gameId: number;
@@ -58,7 +58,7 @@ const sortByJerseyAndName = (a: ScoreEntry, b: ScoreEntry): number => {
 };
 
 export default function EnterScoreModal(props: Props): JSX.Element {
-  const [game, setGame] = createSignal<AdminGame | null>(null);
+  const [game, setGame] = createSignal<Game | null>(null);
   const [allUsers, setAllUsers] = createSignal<AdminUser[]>([]);
   const [homeEntries, setHomeEntries] = createSignal<ScoreEntry[]>([]);
   const [awayEntries, setAwayEntries] = createSignal<ScoreEntry[]>([]);
@@ -66,7 +66,6 @@ export default function EnterScoreModal(props: Props): JSX.Element {
   const [awayAddUserId, setAwayAddUserId] = createSignal<number | "">("");
   const [loading, setLoading] = createSignal(true);
   const [saving, setSaving] = createSignal(false);
-  const [error, setError] = createSignal("");
 
   const homeTotal = createMemo(() =>
     homeEntries().reduce((sum, entry) => sum + entry.score, 0),
@@ -95,7 +94,7 @@ export default function EnterScoreModal(props: Props): JSX.Element {
 
   const applyRosterAndStats = (
     roster: Player[],
-    stats: NonNullable<AdminGame["homeStats"]>,
+    stats: NonNullable<Game["homeStats"]>,
   ): ScoreEntry[] => {
     const byUserId = new Map<number, ScoreEntry>();
     const statMap = new Map(stats.map((s) => [s.userId, s]));
@@ -151,7 +150,10 @@ export default function EnterScoreModal(props: Props): JSX.Element {
       setHomeEntries(applyRosterAndStats(homeRoster, homeStats));
       setAwayEntries(applyRosterAndStats(awayRoster, awayStats));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Failed to load score entry data");
+      enqueueToast({
+        message: err instanceof ApiError ? err.message : "Failed to load score entry data",
+        variant: "error",
+      });
     } finally {
       setLoading(false);
     }
@@ -205,7 +207,6 @@ export default function EnterScoreModal(props: Props): JSX.Element {
     const g = game();
     if (!g || saving()) return;
     setSaving(true);
-    setError("");
 
     try {
       const detailPromises: Promise<unknown>[] = [];
@@ -268,7 +269,10 @@ export default function EnterScoreModal(props: Props): JSX.Element {
         durationMs: 2500,
       });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Failed to save scores");
+      enqueueToast({
+        message: err instanceof ApiError ? err.message : "Failed to save scores",
+        variant: "error",
+      });
     } finally {
       setSaving(false);
     }
@@ -304,11 +308,6 @@ export default function EnterScoreModal(props: Props): JSX.Element {
         .esm-scroll {
           flex: 1; overflow-y: auto; padding: 1rem 1.25rem 1.25rem;
           display: flex; flex-direction: column; gap: 0.9rem;
-        }
-        .esm-error {
-          display: flex; align-items: center; gap: 0.45rem;
-          color: #eb5757; background: rgba(235,87,87,0.08); border: 1px solid rgba(235,87,87,0.2);
-          border-radius: 8px; padding: 0.55rem 0.7rem; font-size: 0.82rem;
         }
         .esm-sticky-score {
           position: sticky; top: -1rem; z-index: 5;
@@ -401,13 +400,6 @@ export default function EnterScoreModal(props: Props): JSX.Element {
           </div>
 
           <div class="esm-scroll">
-            <Show when={error()}>
-              <div class="esm-error">
-                <IconAlertTriangle />
-                {error()}
-              </div>
-            </Show>
-
             <Show when={!loading()} fallback={<div class="esm-subtitle">Loading game details...</div>}>
               <div class="esm-sticky-score">
                 <span class="esm-sticky-team">{game()?.homeTeamName ?? "Home"}</span>

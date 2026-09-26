@@ -1,7 +1,5 @@
 import { Component, Show, createResource } from "solid-js";
 import { fetchGames } from "../api/games";
-import { fetchTeams } from "../api/teams";
-import { createTeamMap } from "../utils/schedule";
 import { ScheduleList } from "../components/schedule";
 import { LoadingState } from "@/components/ui/Loading";
 
@@ -37,15 +35,13 @@ const EmptyState: Component = () => (
 
 const Schedule: Component = () => {
     const [gamesData] = createResource(fetchGames);
-    const [teamsData] = createResource(fetchTeams);
 
-    const isLoading = () => gamesData.loading || teamsData.loading;
-    const hasError = () => gamesData.error || teamsData.error;
+    const isLoading = () => gamesData.loading;
+    const hasError = () => gamesData.error;
     const errorMessage = () =>
-        gamesData.error?.message ?? teamsData.error?.message ?? "Unknown error";
+        gamesData.error?.message ?? "Unknown error";
 
     const games = () => gamesData()?.data ?? [];
-    const teamMap = () => createTeamMap(teamsData()?.data ?? []);
     const hasGames = () => games().length > 0;
 
     return (
@@ -69,7 +65,7 @@ const Schedule: Component = () => {
                 </Show>
 
                 <Show when={!isLoading() && !hasError() && hasGames()}>
-                    <ScheduleList games={games()} teamMap={teamMap()} />
+                    <ScheduleList games={games()} />
                 </Show>
             </div>
         </div>

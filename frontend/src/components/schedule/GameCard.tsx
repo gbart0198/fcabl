@@ -1,13 +1,10 @@
 import { Component, Show, createSignal } from "solid-js";
-import { A } from "@solidjs/router";
-import type { Game, TeamMap } from "../../types";
-import { formatGameTime, getWinner, getTeamName } from "../../utils/schedule";
-import GameStats from "./GameStats";
-import { ChevronDown } from "@/icons";
+import type { Game } from "../../types";
+import { formatGameTime, getWinner } from "../../utils/schedule";
+import GameStatsModal from "./GameStatsModal";
 
 interface GameCardProps {
     game: Game;
-    teamMap: TeamMap;
 }
 
 interface TeamRowProps {
@@ -64,22 +61,21 @@ const TeamRow: Component<TeamRowProps> = (props) => {
 };
 
 const GameCard: Component<GameCardProps> = (props) => {
-    const [expanded, setExpanded] = createSignal(false);
+    const [statsOpen, setStatsOpen] = createSignal(false);
 
     const winner = () => getWinner(props.game);
     const isCompleted = () => props.game.status === "completed";
-    const homeTeamName = () => getTeamName(props.teamMap, props.game.homeTeamId);
-    const awayTeamName = () => getTeamName(props.teamMap, props.game.awayTeamId);
+    const homeTeamName = () =>
+        props.game.homeTeamName ?? `Team ${props.game.homeTeamId}`;
+    const awayTeamName = () =>
+        props.game.awayTeamName ?? `Team ${props.game.awayTeamId}`;
 
-    const hasStats = () =>
-        (props.game.homeStats?.length ?? 0) > 0 ||
-        (props.game.awayStats?.length ?? 0) > 0;
+    const handleClick = () => setStatsOpen(true);
 
-    const canExpand = () => isCompleted() && hasStats();
-
-    const handleToggle = () => {
-        if (canExpand()) {
-            setExpanded(!expanded());
+    const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setStatsOpen(true);
         }
     };
 
@@ -93,10 +89,14 @@ const GameCard: Component<GameCardProps> = (props) => {
                 e.currentTarget.style.background = "transparent";
             }}
         >
-            {/* Game row */}
+            {/* Game row — clickable, opens the stats modal */}
             <div
-                style={`padding: 0.85rem 1.25rem; ${canExpand() ? "cursor: pointer;" : ""}`}
-                onClick={handleToggle}
+                style="padding: 0.85rem 1.25rem; cursor: pointer;"
+                role="button"
+                tabindex={0}
+                aria-label={`View details for ${homeTeamName()} vs ${awayTeamName()}`}
+                onClick={handleClick}
+                onKeyDown={handleKeyDown}
             >
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
                     <span style="font-size: 0.72rem; color: rgba(255,255,255,0.3); letter-spacing: 0.04em;">
@@ -136,30 +136,19 @@ const GameCard: Component<GameCardProps> = (props) => {
                     />
                 </div>
 
-                <Show when={canExpand()}>
-                    <div style="display: flex; justify-content: center; padding-top: 0.5rem;">
-                        <ChevronDown
-                            expanded={expanded()}
-                            style={{
-                                width: "1rem",
-                                height: "1rem",
-                                color: "rgba(255,255,255,0.3)",
-                            }}
-                        />
-                    </div>
-                </Show>
+                <div style="display: flex; justify-content: center; padding-top: 0.35rem;">
+                    <span style="font-size: 0.62rem; color: rgba(255,255,255,0.28); text-transform: uppercase; letter-spacing: 0.08em;">
+                        {isCompleted() ? "View Stats" : "Details"}
+                    </span>
+                </div>
             </div>
 
-            {/* Expandable Stats */}
-            <Show when={expanded()}>
-                <div style="border-top: 1px solid rgba(255,255,255,0.07); background: rgba(0,0,0,0.15); padding: 1rem 1.25rem;">
-                    <GameStats
-                        homeStats={props.game.homeStats ?? []}
-                        awayStats={props.game.awayStats ?? []}
-                        homeTeamName={homeTeamName()}
-                        awayTeamName={awayTeamName()}
-                    />
-                </div>
+            {/* Stats modal — lazily fetches stats when opened */}
+            <Show when={statsOpen()}>
+                <GameStatsModal
+                    game={props.game}
+                    onClose={() => setStatsOpen(false)}
+                />
             </Show>
         </div>
     );

@@ -6,6 +6,7 @@ import { useAuth } from '@/store/auth';
 import { requestPasswordReset } from '@/api/auth';
 import { ApiError } from '@/api/client';
 import { REGISTRATION_OPEN } from '@/config';
+import { enqueueToast } from '@/store/toast';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -29,7 +30,6 @@ const labelStyle = 'display: block; font-size: 0.75rem; font-weight: 600; text-t
 export default function AuthModal(props: AuthModalProps) {
   const auth = useAuth();
   const [tab, setTab] = createSignal<Tab>('login');
-  const [error, setError] = createSignal('');
   const [message, setMessage] = createSignal('');
   const [isForgotPassword, setIsForgotPassword] = createSignal(false);
   const [isRequestingPasswordReset, setIsRequestingPasswordReset] = createSignal(false);
@@ -63,7 +63,6 @@ export default function AuthModal(props: AuthModalProps) {
 
   const switchTab = (t: Tab) => {
     setTab(t);
-    setError('');
     setMessage('');
     setIsForgotPassword(false);
     setShowLoginPassword(false);
@@ -72,7 +71,6 @@ export default function AuthModal(props: AuthModalProps) {
   };
 
   const resetFeedback = () => {
-    setError('');
     setMessage('');
   };
 
@@ -98,7 +96,10 @@ export default function AuthModal(props: AuthModalProps) {
       await auth.login({ email: loginEmail(), password: loginPassword() });
       props.onClose();
     } catch (err) {
-      setError(err instanceof ApiError ? capitalizeFirstLetter(err.message) : 'Login failed. Please try again.');
+      enqueueToast({
+        message: err instanceof ApiError ? capitalizeFirstLetter(err.message) : 'Login failed. Please try again.',
+        variant: 'error',
+      });
     }
   };
 
@@ -107,12 +108,12 @@ export default function AuthModal(props: AuthModalProps) {
     resetFeedback();
 
     if (!regPhoneValid()) {
-      setError('Please enter a valid phone number.');
+      enqueueToast({ message: 'Please enter a valid phone number.', variant: 'error' });
       return;
     }
 
     if (regPassword() !== regConfirmPassword()) {
-      setError('Password confirmation is incorrect. Please make sure both passwords match.');
+      enqueueToast({ message: 'Password confirmation is incorrect. Please make sure both passwords match.', variant: 'error' });
       return;
     }
 
@@ -126,7 +127,10 @@ export default function AuthModal(props: AuthModalProps) {
       });
       props.onClose();
     } catch (err) {
-      setError(err instanceof ApiError ? capitalizeFirstLetter(err.message) : 'Registration failed. Please try again.');
+      enqueueToast({
+        message: err instanceof ApiError ? capitalizeFirstLetter(err.message) : 'Registration failed. Please try again.',
+        variant: 'error',
+      });
     }
   };
 
@@ -143,9 +147,12 @@ export default function AuthModal(props: AuthModalProps) {
       setMessage(PASSWORD_RESET_SUCCESS_MESSAGE);
     } catch (err) {
       if (err instanceof ApiError && (err.status === 400 || err.status >= 500)) {
-        setError(PASSWORD_RESET_ERROR_MESSAGE);
+        enqueueToast({ message: PASSWORD_RESET_ERROR_MESSAGE, variant: 'error' });
       } else {
-        setError(err instanceof ApiError ? capitalizeFirstLetter(err.message) : PASSWORD_RESET_ERROR_MESSAGE);
+        enqueueToast({
+          message: err instanceof ApiError ? capitalizeFirstLetter(err.message) : PASSWORD_RESET_ERROR_MESSAGE,
+          variant: 'error',
+        });
       }
     } finally {
       setIsRequestingPasswordReset(false);
@@ -253,18 +260,6 @@ export default function AuthModal(props: AuthModalProps) {
           <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.08);" />
           <span style="font-size: 0.7rem; color: rgba(255,255,255,0.25); text-transform: uppercase; letter-spacing: 0.06em;">or</span>
           <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.08);" />
-        </div>
-      </Show>
-
-      {/* Error banner */}
-      <Show when={error()}>
-        <div style="background: rgba(239,68,68,0.10); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; padding: 0.6rem 0.85rem; font-size: 0.82rem; color: #fca5a5; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem;">
-          <svg style="width: 0.9rem; height: 0.9rem; flex-shrink: 0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="10" stroke-width="2" />
-            <line x1="12" y1="8" x2="12" y2="12" stroke-width="2" stroke-linecap="round" />
-            <line x1="12" y1="16" x2="12.01" y2="16" stroke-width="2" stroke-linecap="round" />
-          </svg>
-          {error()}
         </div>
       </Show>
 

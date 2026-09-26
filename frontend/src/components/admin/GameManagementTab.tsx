@@ -10,23 +10,24 @@ import {
 import { Portal } from "solid-js/web";
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/store/auth";
+import { enqueueToast } from "@/store/toast";
 import {
     fetchAllGames,
     createGame,
 } from "@/api/gameAdmin";
 import { fetchTeamsWithPlayers } from "@/api/admin";
-import type { GameStatus, TeamWithPlayers } from "@/types";
+import type { Game, GameStatus, TeamWithPlayers } from "@/types";
 import {
     IconX,
     IconSearch,
   IconCheck,
-  IconAlertTriangle,
   IconPlus,
   IconPencil,
   IconGamepad,
 } from "@/icons";
 import EditGameModal from "@/components/admin/EditGameModal";
 import EnterScoreModal from "@/components/admin/EnterScoreModal";
+import GameStatsModal from "@/components/schedule/GameStatsModal";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -80,7 +81,6 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
     const [time, setTime] = createSignal("");
     const [createAnother, setCreateAnother] = createSignal(false);
     const [submitting, setSubmitting] = createSignal(false);
-    const [error, setError] = createSignal("");
     const [justCreated, setJustCreated] = createSignal(false);
 
     const sameTeamSelected = createMemo(
@@ -100,7 +100,6 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
         e.preventDefault();
         if (!canSubmit()) return;
         setSubmitting(true);
-        setError("");
         setJustCreated(false);
         try {
             const gameTime = new Date(`${date()}T${time()}:00`).toISOString();
@@ -119,9 +118,10 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
                 props.onClose();
             }
         } catch (err) {
-            setError(
-                err instanceof ApiError ? err.message : "Failed to create game.",
-            );
+            enqueueToast({
+                message: err instanceof ApiError ? err.message : "Failed to create game.",
+                variant: "error",
+            });
         } finally {
             setSubmitting(false);
         }
@@ -196,17 +196,11 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
         .agm-body::-webkit-scrollbar-track { background: transparent; }
         .agm-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
 
-        .agm-error-banner, .agm-success-banner {
+        .agm-success-banner {
           display: flex; align-items: center; gap: 0.5rem;
           padding: 0.75rem 1rem;
           border-radius: 8px;
           font-size: 0.85rem;
-        }
-        .agm-error-banner {
-          background: rgba(235,87,87,0.1); border: 1px solid rgba(235,87,87,0.2);
-          color: #eb5757;
-        }
-        .agm-success-banner {
           background: rgba(111,207,151,0.1); border: 1px solid rgba(111,207,151,0.25);
           color: #6fcf97;
         }
@@ -271,12 +265,6 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
                     </div>
 
                     <form class="agm-body" onSubmit={handleSubmit}>
-                        <Show when={error()}>
-                            <div class="agm-error-banner">
-                                <IconAlertTriangle />
-                                {error()}
-                            </div>
-                        </Show>
                         <Show when={justCreated()}>
                             <div class="agm-success-banner">
                                 <IconCheck />
@@ -400,6 +388,7 @@ export default function GameManagementTab(): JSX.Element {
     const [mobileFiltersOpen, setMobileFiltersOpen] = createSignal(false);
     const [selectedEditGameId, setSelectedEditGameId] = createSignal<number | null>(null);
     const [selectedScoreGameId, setSelectedScoreGameId] = createSignal<number | null>(null);
+    const [statsGame, setStatsGame] = createSignal<Game | null>(null);
     const [showAddGameModal, setShowAddGameModal] = createSignal(false);
     const [currentPage, setCurrentPage] = createSignal(1);
 
@@ -567,7 +556,7 @@ export default function GameManagementTab(): JSX.Element {
           background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
           border-radius: 12px; padding: 1rem 1.25rem;
           display: flex; align-items: center; gap: 1rem;
-          transition: all 0.15s ease;
+          transition: all 0.15s ease; cursor: pointer;
         }
         .gmt-game-card:hover {
           background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12);
@@ -803,7 +792,10 @@ export default function GameManagementTab(): JSX.Element {
                                     game.status === "completed" &&
                                     game.awayScore > game.homeScore;
                                 return (
-                                    <div class="gmt-game-card">
+                                    <div
+                                        class="gmt-game-card"
+                                        onClick={() => setStatsGame(game)}
+                                    >
                     <div class="gmt-game-date">
                       <div class="gmt-game-date-day">
                         {date.toLocaleDateString("en-US", { weekday: "short" })}
@@ -847,11 +839,23 @@ export default function GameManagementTab(): JSX.Element {
                                             {statusLabel(game.status)}
                                         </div>
                                         <div class="gmt-game-actions">
-                                            <button class="gmt-action-btn" onClick={() => setSelectedEditGameId(game.id)}>
+                                            <button
+                                                class="gmt-action-btn"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setSelectedEditGameId(game.id);
+                                                }}
+                                            >
                                                 <IconPencil />
                                                 Edit
                                             </button>
-                                            <button class="gmt-action-btn" onClick={() => setSelectedScoreGameId(game.id)}>
+                                            <button
+                                                class="gmt-action-btn"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setSelectedScoreGameId(game.id);
+                                                }}
+                                            >
                                                 <IconGamepad />
                                                 Enter Score
                                             </button>
@@ -863,6 +867,13 @@ export default function GameManagementTab(): JSX.Element {
                     </div>
                     <PaginationBar />
                 </Show>
+            </Show>
+
+            <Show when={statsGame()}>
+                <GameStatsModal
+                    game={statsGame()!}
+                    onClose={() => setStatsGame(null)}
+                />
             </Show>
 
             <Show when={selectedEditGameId() !== null}>

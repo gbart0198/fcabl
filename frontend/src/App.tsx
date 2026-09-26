@@ -125,6 +125,9 @@ const Layout: Component<ParentProps> = (props) => {
                         {(toast) => (
                             <Toast
                                 message={toast.message}
+                                variant={toast.variant}
+                                exiting={toast.exiting}
+                                driftPx={toast.driftPx}
                                 onDismiss={() => dismissToast(toast.id)}
                             />
                         )}
