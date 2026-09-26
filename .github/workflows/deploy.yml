@@ -22,7 +22,13 @@ name: Build & Deploy
 on:
   push:
     branches: [monorepo]
-  workflow_dispatch: # manual re-run from the Actions tab (e.g. after adding secrets)
+  workflow_dispatch: # manual re-run from the Actions tab (e.g. after adding secrets,
+                     # or to roll back: enter an older commit SHA as image_tag)
+    inputs:
+      image_tag:
+        description: "Image tag to deploy (commit SHA). Defaults to the latest monorepo commit."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -86,7 +92,7 @@ jobs:
             cd "${{ secrets.HOSTINGER_PROJECT_DIR }}"
             git fetch origin monorepo
             git reset --hard origin/monorepo
-            export IMAGE_TAG="${{ github.sha }}"
+            export IMAGE_TAG="${{ inputs.image_tag || github.sha }}"
             docker compose pull api caddy
             docker compose up -d --wait --wait-timeout 90
             docker image prune -f --filter "until=72h"
