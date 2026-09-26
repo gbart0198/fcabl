@@ -3,7 +3,9 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
-    image: fcabl-caddy
+    # Registry image for pull-based deploys (CI pushes this on every monorepo push).
+    # Local dev still uses `docker compose up -d --build`, which builds as before.
+    image: ghcr.io/gbart0198/fcabl-caddy:${IMAGE_TAG:-latest}
     container_name: fcabl-caddy
     restart: unless-stopped
     depends_on:
@@ -45,6 +47,8 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    # See caddy service: registry image for pull-based deploys.
+    image: ghcr.io/gbart0198/fcabl-api:${IMAGE_TAG:-latest}
     container_name: fcabl-api
     restart: unless-stopped
     env_file:
