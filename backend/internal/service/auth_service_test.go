@@ -329,8 +329,8 @@ func TestRegister_DuplicateEmail(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error for duplicate email, got nil")
 	}
-	if err.Error() != "email already registered" {
-		t.Errorf("expected 'email already registered', got %q", err.Error())
+	if err.Error() != "Email already registered" {
+		t.Errorf("expected 'Email already registered', got %q", err.Error())
 	}
 	if customRepo.createUserCalled {
 		t.Error("CreateUser must not be called when email is already taken")
@@ -378,8 +378,8 @@ func TestRegister_DBCheckError(t *testing.T) {
 	}
 	_, err := svc.Register(context.Background(), req)
 
-	if err == nil || err.Error() != "registration failed" {
-		t.Errorf("expected 'registration failed', got %v", err)
+	if err == nil || err.Error() != "Registration failed. Please contact support." {
+		t.Errorf("expected 'Registration failed. Please contact support.', got %v", err)
 	}
 	if customRepo.createUserCalled {
 		t.Error("CreateUser must not be called after DB check error")
@@ -398,8 +398,8 @@ func TestRegister_HashError(t *testing.T) {
 	}
 	_, err := svc.Register(context.Background(), req)
 
-	if err == nil || err.Error() != "registration failed" {
-		t.Errorf("expected 'registration failed', got %v", err)
+	if err == nil || err.Error() != "Registration failed. Please contact support." {
+		t.Errorf("expected 'Registration failed. Please contact support.', got %v", err)
 	}
 	if customRepo.createUserCalled {
 		t.Error("CreateUser must not be called after hash error")
@@ -421,8 +421,8 @@ func TestRegister_CreateUserDBError(t *testing.T) {
 	}
 	_, err := svc.Register(context.Background(), req)
 
-	if err == nil || err.Error() != "registration failed" {
-		t.Errorf("expected 'registration failed', got %v", err)
+	if err == nil || err.Error() != "Registration failed. Please contact support." {
+		t.Errorf("expected 'Registration failed. Please contact support.', got %v", err)
 	}
 }
 
@@ -442,8 +442,8 @@ func TestRegister_JWTGenerationError(t *testing.T) {
 	}
 	_, err := svc.Register(context.Background(), req)
 
-	if err == nil || err.Error() != "registration failed" {
-		t.Errorf("expected 'registration failed', got %v", err)
+	if err == nil || err.Error() != "Registration failed. Please contact support." {
+		t.Errorf("expected 'Registration failed. Please contact support.', got %v", err)
 	}
 }
 
@@ -829,8 +829,8 @@ func TestGenerateAccessToken_JWTError(t *testing.T) {
 	svc := NewAuthService(&mockUserRepoWithCallControl{}, &MockRefreshTokenRepo{}, &MockAuthPasswordService{}, jwt)
 	_, err := svc.GenerateAccessToken(context.Background(), user)
 
-	if err == nil || err.Error() != "failed to generate access token" {
-		t.Errorf("expected 'failed to generate access token', got %v", err)
+	if err == nil || err.Error() != "Failed to generate access token" {
+		t.Errorf("expected 'Failed to generate access token', got %v", err)
 	}
 }
 
