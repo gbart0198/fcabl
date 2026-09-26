@@ -1,5 +1,5 @@
 import { Component, For, createSignal } from 'solid-js';
-import type { Game, TeamMap } from '../../types';
+import type { Game } from '../../types';
 import {
     groupGamesByDate,
     sortGamesChronologically,
@@ -11,7 +11,6 @@ import GameCard from './GameCard';
 
 interface ScheduleListProps {
     games: Game[];
-    teamMap: TeamMap;
 }
 
 const ScheduleList: Component<ScheduleListProps> = (props) => {
@@ -71,7 +70,7 @@ const ScheduleList: Component<ScheduleListProps> = (props) => {
                                     : 'overflow: hidden; height: 0; opacity: 0; pointer-events: none;'}
                             >
                                 <For each={gamesForDate()}>
-                                    {(game) => <GameCard game={game} teamMap={props.teamMap} />}
+                                    {(game) => <GameCard game={game} />}
                                 </For>
                             </div>
                         </section>

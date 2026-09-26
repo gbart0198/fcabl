@@ -1,18 +1,14 @@
 import { createMemo, createSignal, onMount, Show, For, type JSX } from "solid-js";
 import { Portal } from "solid-js/web";
 import { ApiError } from "@/api/client";
-import {
-  fetchGameById,
-  updateGame,
-  deleteGame,
-} from "@/api/gameAdmin";
+import { updateGame, deleteGame } from "@/api/gameAdmin";
+import { fetchGameById } from "@/api/games";
 import { fetchTeamsWithPlayers } from "@/api/admin";
 import { enqueueToast } from "@/store/toast";
-import type { AdminGame, GameStatus, TeamWithPlayers } from "@/types";
+import type { Game, GameStatus, TeamWithPlayers } from "@/types";
 import {
   IconX,
   IconTrash,
-  IconAlertTriangle,
   IconCalendar,
 } from "@/icons";
 
@@ -30,12 +26,11 @@ interface Props {
 }
 
 export default function EditGameModal(props: Props): JSX.Element {
-  const [game, setGame] = createSignal<AdminGame | null>(null);
+  const [game, setGame] = createSignal<Game | null>(null);
   const [teams, setTeams] = createSignal<TeamWithPlayers[]>([]);
   const [loading, setLoading] = createSignal(true);
   const [saving, setSaving] = createSignal(false);
   const [deleting, setDeleting] = createSignal(false);
-  const [saveError, setSaveError] = createSignal("");
   const [deleteConfirm, setDeleteConfirm] = createSignal(false);
 
   const [homeScore, setHomeScore] = createSignal(0);
@@ -68,7 +63,10 @@ export default function EditGameModal(props: Props): JSX.Element {
       setHomeTeamId(g.homeTeamId);
       setAwayTeamId(g.awayTeamId);
     } catch (err) {
-      setSaveError(err instanceof ApiError ? err.message : "Failed to load game");
+      enqueueToast({
+        message: err instanceof ApiError ? err.message : "Failed to load game",
+        variant: "error",
+      });
     } finally {
       setLoading(false);
     }
@@ -78,7 +76,6 @@ export default function EditGameModal(props: Props): JSX.Element {
     const g = game();
     if (!g || !canSave()) return;
     setSaving(true);
-    setSaveError("");
     try {
       await updateGame(g.id, {
         homeTeamId: homeTeamId() as number,
@@ -91,7 +88,10 @@ export default function EditGameModal(props: Props): JSX.Element {
       props.onSaved();
       enqueueToast({ message: "Game updated successfully!", durationMs: 2500 });
     } catch (err) {
-      setSaveError(err instanceof ApiError ? err.message : "Failed to save game");
+      enqueueToast({
+        message: err instanceof ApiError ? err.message : "Failed to save game",
+        variant: "error",
+      });
     } finally {
       setSaving(false);
     }
@@ -101,12 +101,14 @@ export default function EditGameModal(props: Props): JSX.Element {
     const g = game();
     if (!g) return;
     setDeleting(true);
-    setSaveError("");
     try {
       await deleteGame(g.id);
       props.onDeleted();
     } catch (err) {
-      setSaveError(err instanceof ApiError ? err.message : "Failed to delete");
+      enqueueToast({
+        message: err instanceof ApiError ? err.message : "Failed to delete",
+        variant: "error",
+      });
     } finally {
       setDeleting(false);
       setDeleteConfirm(false);
@@ -183,13 +185,6 @@ export default function EditGameModal(props: Props): JSX.Element {
           animation: egmSpin 0.7s linear infinite;
         }
         @keyframes egmSpin { to { transform: rotate(360deg); } }
-
-        .egm-error {
-          display: flex; align-items: center; gap: 0.4rem;
-          padding: 0.45rem 0.75rem; margin-bottom: 1rem;
-          background: rgba(235,87,87,0.06); border: 1px solid rgba(235,87,87,0.1);
-          border-radius: 8px; color: #eb5757; font-size: 0.78rem;
-        }
 
         .egm-meta {
           display: flex; align-items: center; justify-content: space-between;
@@ -375,13 +370,6 @@ export default function EditGameModal(props: Props): JSX.Element {
                 </div>
               }
             >
-              <Show when={saveError()}>
-                <div class="egm-error">
-                  <IconAlertTriangle />
-                  {saveError()}
-                </div>
-              </Show>
-
               <Show when={game()}>
                 <div class="egm-meta">
                   <div class="egm-date-wrap">

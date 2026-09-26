@@ -18,6 +18,11 @@ export interface PlayerStat {
     jerseyNumber?: number;
 }
 
+/**
+ * Unified game record used everywhere games are displayed.
+ * Team names and player stats are embedded when requested via
+ * `include=teams,stats` on the game endpoints.
+ */
 export interface Game {
     id: number;
     homeTeamId: number;
@@ -26,8 +31,12 @@ export interface Game {
     awayScore: number;
     gameTime: string;
     status: GameStatus;
+    homeTeamName?: string;
+    awayTeamName?: string;
     homeStats?: PlayerStat[];
     awayStats?: PlayerStat[];
+    createdAt?: string;
+    updatedAt?: string;
 }
 
 export interface CreateGamePayload {
@@ -191,17 +200,6 @@ export interface AdminPayment {
 }
 
 // ─── Game Admin Types ─────────────────────────────────────────────────────────
-
-/**
- * Extended game record with team names for admin display.
- * Returned by GET /game?include=teams,stats
- */
-export interface AdminGame extends Game {
-    homeTeamName?: string;
-    awayTeamName?: string;
-    createdAt?: string;
-    updatedAt?: string;
-}
 
 /**
  * Payload for updating a game (PUT /game/:id).

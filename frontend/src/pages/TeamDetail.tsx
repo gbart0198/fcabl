@@ -251,7 +251,7 @@ const TeamDetail: Component = () => {
                                 </div>
                             }
                         >
-                            <ScheduleList games={games()} teamMap={teamMap()} />
+                            <ScheduleList games={games()} />
                         </Show>
                     </div>
                 </Show>

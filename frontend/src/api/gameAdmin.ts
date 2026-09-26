@@ -1,6 +1,6 @@
 import { apiClient } from "./client";
 import type {
-  AdminGame,
+  Game,
   UpdateGamePayload,
   PatchGamePayload,
   GameDetail,
@@ -20,20 +20,9 @@ interface DataWrapper<T> {
  * Fetches all games with team names and player stats embedded.
  * GET /game?include=teams,stats
  */
-export async function fetchAllGames(): Promise<AdminGame[]> {
-  const res = await apiClient<DataWrapper<AdminGame[]>>(
+export async function fetchAllGames(): Promise<Game[]> {
+  const res = await apiClient<DataWrapper<Game[]>>(
     "/game?include=teams,stats",
-  );
-  return res.data;
-}
-
-/**
- * Fetches a single game by ID with team names and player stats.
- * GET /game/:id?include=teams,stats
- */
-export async function fetchGameById(id: number): Promise<AdminGame> {
-  const res = await apiClient<DataWrapper<AdminGame>>(
-    `/game/${id}?include=teams,stats`,
   );
   return res.data;
 }
@@ -57,8 +46,8 @@ export async function createGame(payload: CreateGamePayload): Promise<number> {
 export async function updateGame(
   id: number,
   payload: UpdateGamePayload,
-): Promise<AdminGame | undefined> {
-  const res = await apiClient<DataWrapper<AdminGame>>(`/game/${id}`, {
+): Promise<Game | undefined> {
+  const res = await apiClient<DataWrapper<Game>>(`/game/${id}`, {
     method: "PUT",
     body: JSON.stringify(payload),
   });
@@ -72,8 +61,8 @@ export async function updateGame(
 export async function patchGame(
   id: number,
   payload: PatchGamePayload,
-): Promise<AdminGame | undefined> {
-  const res = await apiClient<DataWrapper<AdminGame>>(`/game/${id}`, {
+): Promise<Game | undefined> {
+  const res = await apiClient<DataWrapper<Game>>(`/game/${id}`, {
     method: "PATCH",
     body: JSON.stringify(payload),
   });
