@@ -48,6 +48,10 @@ func main() {
 
 	fmt.Println("Database connection established")
 
+	if err := db.Migrate(context.Background(), pg); err != nil {
+		log.Fatalf("Failed to apply database migrations: %v", err)
+	}
+
 	jwtService := auth.NewJWTService(cfg.JWTSecret, cfg.JWTExpirationMinutes)
 
 	queries := repository.New(pg.DB)

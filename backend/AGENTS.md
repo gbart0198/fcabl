@@ -24,6 +24,7 @@
 - Fresh DB initialization comes from `Dockerfile.db`, which copies every schema file from `internal/sqlc/schema/` plus `seed_data.sql` into `/docker-entrypoint-initdb.d`.
 - Those init scripts only run on first volume creation. After schema or seed changes, reset with `docker-compose down -v && docker-compose up -d db`.
 - New schema files must be added to both `Dockerfile.db` and `Dockerfile.db.template`; they are copied one-by-one, not via a glob.
+- Ongoing schema changes go in `migrations/` as goose migrations (chain starts at `010`; see `migrations/README.md`), not in the initdb snapshot. The API applies them on boot via `internal/db/migrate.go`.
 
 ## SQLC
 - SQL source of truth lives in `internal/sqlc/queries/` and `internal/sqlc/schema/`.
