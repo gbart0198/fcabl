@@ -1,35 +1,18 @@
-name: CI
+name: CI - Frontend
 
 on:
   push:
     branches: [monorepo]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/ci-frontend.yml'
   pull_request:
     branches: [monorepo]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/ci-frontend.yml'
 
 jobs:
-  backend:
-    name: Backend (Go)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: backend/go.mod
-          cache: true
-
-      - name: Vet
-        run: go vet ./...
-
-      - name: Test
-        run: go test ./...
-
-      - name: Build
-        run: go build ./cmd/api
-
   frontend:
     name: Frontend (SolidJS)
     runs-on: ubuntu-latest
