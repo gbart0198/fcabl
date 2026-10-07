@@ -79,6 +79,7 @@ function calculateStandings(teams: Team[], games: Game[]): TeamStanding[] {
 
     standings.sort((a, b) => {
         if (b.wins !== a.wins) return b.wins - a.wins;
+        // TODO: check the head to heads here 
         if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
         return a.totalPointsAgainst - b.totalPointsAgainst;
     });
