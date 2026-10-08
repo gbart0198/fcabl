@@ -65,6 +65,31 @@ function calculateTeamStats(games: Game[], teamId: number): {
 }
 
 /**
+ * Calculate the head-to-head win differential between two teams across
+ * all completed games they played against each other. Positive means
+ * teamAId won more meetings, negative means teamBId won more.
+ */
+function getHeadToHeadDifferential(games: Game[], teamAId: number, teamBId: number): number {
+    let differential = 0;
+
+    for (const game of games) {
+        if (game.status !== 'completed') continue;
+
+        const isMatchup = (game.homeTeamId === teamAId && game.awayTeamId === teamBId)
+            || (game.homeTeamId === teamBId && game.awayTeamId === teamAId);
+        if (!isMatchup) continue;
+
+        const aScore = game.homeTeamId === teamAId ? game.homeScore : game.awayScore;
+        const bScore = game.homeTeamId === teamAId ? game.awayScore : game.homeScore;
+
+        if (aScore > bScore) differential++;
+        else if (aScore < bScore) differential--;
+    }
+
+    return differential;
+}
+
+/**
  * Calculate standings with rankings for all teams
  */
 function calculateStandings(teams: Team[], games: Game[]): TeamStanding[] {
@@ -79,7 +104,10 @@ function calculateStandings(teams: Team[], games: Game[]): TeamStanding[] {
 
     standings.sort((a, b) => {
         if (b.wins !== a.wins) return b.wins - a.wins;
-        // TODO: check the head to heads here 
+        // Head-to-head: the team that won their meetings gets the nod,
+        // before falling back to points comparisons.
+        const headToHead = getHeadToHeadDifferential(games, a.team.id, b.team.id);
+        if (headToHead !== 0) return -headToHead;
         if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
         return a.totalPointsAgainst - b.totalPointsAgainst;
     });
