@@ -15,7 +15,7 @@ export default function Sponsors() {
                             sponsors for the upcoming season.
                         </p>
                     </div>
-                    <A href="/sponsors" class="btn btn-inverse btn-lg">
+                    <A href="/sponsors" class="btn btn-inverse">
                         Sponsorship details
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M5 12h14M13 6l6 6-6 6" />
@@ -57,7 +57,14 @@ export default function Sponsors() {
                     line-height: 1.65;
                 }
 
-                .sponsor-card .btn { flex-shrink: 0; }
+                .sponsor-card .btn {
+                    flex-shrink: 0;
+                    align-self: flex-start;
+                }
+
+                @media (min-width: 768px) {
+                    .sponsor-card .btn { align-self: center; }
+                }
             `}</style>
         </section>
     );

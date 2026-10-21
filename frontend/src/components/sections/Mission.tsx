@@ -12,11 +12,6 @@ export default function Mission() {
                     </h2>
                     <div class="prose-fcabl" style="margin-top: 16px; font-size: 15.5px;">
                         <p>
-                            The Fairfield County Adult Basketball League is an open, community league in
-                            Lancaster, Ohio. Our mission is to provide a fun, competitive, and inclusive
-                            environment for adult players of all skill levels.
-                        </p>
-                        <p>
                             We are dedicated to fostering camaraderie, promoting physical fitness, and
                             creating lasting friendships through the love of the game.
                         </p>

@@ -6,13 +6,13 @@ export default function Hero() {
         <section class="home-hero">
             <div class="app-container hero-grid">
                 <div class="hero-copy">
-                    <div class="hero-eyebrow">Lancaster, Ohio · Est. 2024</div>
-                    <h1 class="display-xl hero-title">
-                        Adult basketball,<br class="hero-break" /> played right.
+                    <h1 class="display-lg hero-title">
+                        Fairfield County Adult Basketball League
                     </h1>
                     <p class="hero-lede">
-                        A competitive, inclusive league for players of every level. Wednesday nights,
-                        good runs, and a community that shows up.
+                        An open, community league in Lancaster, Ohio. Our mission is to provide a
+                        fun, competitive, and inclusive environment for adult players of all skill
+                        levels.
                     </p>
 
                     <div class="hero-actions">
@@ -33,10 +33,6 @@ export default function Hero() {
                             <dt>Season</dt>
                             <dd>Aug – Oct</dd>
                         </div>
-                        <div>
-                            <dt>Format</dt>
-                            <dd>5-on-5</dd>
-                        </div>
                     </dl>
                 </div>
 
@@ -46,10 +42,6 @@ export default function Hero() {
                         alt="Players competing during an FCABL game"
                         loading="eager"
                     />
-                    <div class="hero-media-caption">
-                        <span class="chip chip-accent">2025 season</span>
-                        <p>Real games. Real community.</p>
-                    </div>
                 </div>
             </div>
 
@@ -89,24 +81,10 @@ export default function Hero() {
                     }
                 }
 
-                .hero-eyebrow {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 8px;
-                    padding: 6px 10px;
-                    border-radius: 999px;
-                    border: 1px solid rgba(255, 255, 255, 0.14);
-                    background: rgba(255, 255, 255, 0.06);
-                    color: rgba(255, 255, 255, 0.78);
-                    font-size: 11px;
-                    font-weight: 600;
-                    letter-spacing: 0.08em;
-                    text-transform: uppercase;
-                }
-
                 .hero-title {
-                    margin: 16px 0 0;
+                    margin: 0;
                     color: #fff;
+                    max-width: 640px;
                 }
 
                 .hero-lede {
@@ -140,8 +118,9 @@ export default function Hero() {
 
                 .hero-stats {
                     display: grid;
-                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
                     gap: 12px;
+                    max-width: 360px;
                     margin: 32px 0 0;
                     padding-top: 20px;
                     border-top: 1px solid rgba(255, 255, 255, 0.1);
@@ -183,31 +162,7 @@ export default function Hero() {
                     display: block;
                 }
 
-                .hero-media-caption {
-                    position: absolute;
-                    left: 12px;
-                    right: 12px;
-                    bottom: 12px;
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                    padding: 8px 10px;
-                    border-radius: 10px;
-                    background: rgba(11, 18, 32, 0.72);
-                    backdrop-filter: blur(10px);
-                    -webkit-backdrop-filter: blur(10px);
-                    border: 1px solid rgba(255, 255, 255, 0.1);
-                }
-
-                .hero-media-caption p {
-                    margin: 0;
-                    font-size: 12px;
-                    font-weight: 500;
-                    color: rgba(255, 255, 255, 0.86);
-                }
-
                 @media (max-width: 480px) {
-                    .hero-break { display: none; }
                     .hero-stats { gap: 8px; }
                     .hero-stats dd { font-size: 12px; }
                 }
