@@ -1,6 +1,7 @@
 import { Component, createEffect, createResource, createSignal, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { useAuth } from '@/store/auth';
+import { dismissToastsByKey } from '@/store/toast';
 import { partialUpdateProfile } from '@/api/profile';
 import { createCheckoutSession } from '@/api/payment';
 import { fetchTeam } from '@/api/teams';
@@ -101,6 +102,7 @@ const Profile: Component = () => {
 
     const openCompleteProfileModal = () => {
         if (isProfileComplete()) return;
+        dismissToastsByKey('incomplete-profile');
         setIsCompleteProfileModalOpen(true);
     };
 

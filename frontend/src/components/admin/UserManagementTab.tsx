@@ -262,7 +262,7 @@ function UserDetailModal(props: UserDetailModalProps): JSX.Element {
         .udm-body {
           flex: 1; overflow-y: auto; padding: 1.25rem 1.5rem 1.5rem;
           background: var(--surface);
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
         }
         .udm-body::-webkit-scrollbar { width: 4px; }
         .udm-body::-webkit-scrollbar-track { background: transparent; }
@@ -743,20 +743,20 @@ export default function UserManagementTab(): JSX.Element {
           background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
           border-radius: 10px; padding: 0.6rem 0.75rem; font-size: 0.85rem;
           color: #fff; outline: none; transition: border-color 0.15s ease;
-          min-width: 160px; font-family: 'DM Sans', system-ui, sans-serif;
+          min-width: 160px; font-family: inherit;
         }
-        .umt-filter-select:focus { border-color: rgba(212,185,63,0.45); }
-        .umt-filter-select option { background: #0d1b2e; }
-        .umt-result-count { font-size: 0.73rem; color: rgba(255,255,255,0.25); margin-bottom: 0.6rem; padding-left: 0.1rem; }
+        .umt-filter-select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12); }
+        .umt-filter-select option { background: var(--surface); color: var(--ink); }
+        .umt-result-count { font-size: 0.73rem; color: var(--ink-3); margin-bottom: 0.6rem; padding-left: 0.1rem; }
 
         .umt-full-loading {
           display: flex; align-items: center; justify-content: center;
           gap: 0.75rem; min-height: 180px;
-          color: rgba(255,255,255,0.3); font-size: 0.88rem;
+          color: var(--ink-3); font-size: 0.88rem;
         }
         .umt-spinner {
           width: 20px; height: 20px;
-          border: 2px solid rgba(212,185,63,0.2); border-top-color: #d4b93f;
+          border: 2px solid var(--brand-soft); border-top-color: var(--brand);
           border-radius: 50%; animation: umtSpin 0.7s linear infinite; flex-shrink: 0;
         }
         @keyframes umtSpin { to { transform: rotate(360deg); } }
@@ -768,7 +768,7 @@ export default function UserManagementTab(): JSX.Element {
           border-radius: 12px; padding: 0.85rem 1rem;
           cursor: pointer; transition: background 0.15s, border-color 0.15s;
         }
-        .umt-user-row:hover { background: rgba(255,255,255,0.06); border-color: rgba(212,185,63,0.2); }
+        .umt-user-row:hover { background: var(--surface-2); border-color: var(--line); }
         .umt-user-avatar {
           width: 38px; height: 38px; min-width: 38px; border-radius: 50%;
           background: var(--brand-soft); border: 1px solid #c7d7fe;
@@ -794,7 +794,7 @@ export default function UserManagementTab(): JSX.Element {
           font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
           text-transform: uppercase; border-radius: 4px; padding: 0.15rem 0.45rem; flex-shrink: 0;
         }
-        .umt-role-admin { background: rgba(212,185,63,0.12); border: 1px solid rgba(212,185,63,0.3); color: #d4b93f; }
+        .umt-role-admin { background: var(--brand-soft); border: 1px solid #c7d7fe; color: var(--brand); }
         .umt-role-verified {background: rgba(111,207,151,0.1); border: 1px solid rgba(111,207,151,0.25); color: #6fcf97;}
         .umt-role-player { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); }
         .umt-paid-badge {
@@ -816,15 +816,16 @@ export default function UserManagementTab(): JSX.Element {
         .umt-page-btn {
           display: flex; align-items: center; justify-content: center;
           width: 32px; height: 32px; border-radius: 8px;
-          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-          color: rgba(255,255,255,0.7); cursor: pointer; transition: all 0.15s ease;
+          background: var(--surface); border: 1px solid var(--line-strong);
+          color: var(--ink-2); cursor: pointer; transition: all 0.15s ease;
           flex-shrink: 0;
         }
-        .umt-page-btn:hover:not(:disabled) { background: rgba(212,185,63,0.12); border-color: rgba(212,185,63,0.35); color: #d4b93f; }
-        .umt-page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .umt-page-btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--line-strong); color: var(--ink); }
+        .umt-page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
         .umt-page-info {
-          font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.45);
-          letter-spacing: 0.03em; min-width: 100px; text-align: center;
+          font-size: 0.8rem; font-weight: 500; color: var(--ink-3);
+          letter-spacing: 0; min-width: 100px; text-align: center;
+          font-variant-numeric: tabular-nums;
         }
       `}</style>
 

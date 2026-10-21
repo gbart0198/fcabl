@@ -758,7 +758,7 @@ export default function ScheduleManagementTab(): JSX.Element {
         .smt-confirm-content { flex: 1; }
 
         .smt-confirm-title {
-          font-family: 'Barlow Condensed', sans-serif;
+          font-family: 'Inter Tight', sans-serif;
           font-size: 1.05rem;
           font-weight: 700;
           text-transform: uppercase;
@@ -792,7 +792,7 @@ export default function ScheduleManagementTab(): JSX.Element {
           border: 1px solid rgba(255, 255, 255, 0.12);
           border-radius: 8px;
           cursor: pointer;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
           transition: background 0.15s, color 0.15s;
         }
 
@@ -810,7 +810,7 @@ export default function ScheduleManagementTab(): JSX.Element {
           border: none;
           border-radius: 8px;
           cursor: pointer;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
           transition: opacity 0.15s, box-shadow 0.15s;
         }
 
@@ -846,7 +846,7 @@ export default function ScheduleManagementTab(): JSX.Element {
           border: 1px solid rgba(255, 255, 255, 0.10);
           border-radius: 9px;
           cursor: pointer;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
           transition: background 0.15s, color 0.15s;
         }
 

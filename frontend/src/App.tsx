@@ -33,6 +33,7 @@ const Layout: Component<ParentProps> = (props) => {
     const toasts = getToasts();
 
     const openCompleteProfileModalFromToast = () => {
+        dismissToastsByKey('incomplete-profile');
         auth.requestOpenCompleteProfileModal();
         navigate('/profile');
     };
@@ -91,6 +92,7 @@ const Layout: Component<ParentProps> = (props) => {
         if (!auth.showIncompleteProfileToast()) return;
 
         enqueueToast({
+            key: 'incomplete-profile',
             message: (
                 <span>
                     Your profile is not complete.{' '}
