@@ -31,7 +31,7 @@ export interface Game {
     awayScore: number;
     gameTime: string;
     status: GameStatus;
-    isPlayoff?: boolean;
+    isPlayoff: boolean;
     homeTeamName?: string;
     awayTeamName?: string;
     homeStats?: PlayerStat[];
