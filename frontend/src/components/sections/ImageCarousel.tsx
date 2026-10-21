@@ -58,11 +58,10 @@ export default function ImageCarousel() {
             <div class="max-w-4xl mx-auto">
                 <h2
                     style="font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #ffffff;"
-                    class="text-center mb-2"
+                    class="text-center mb-8"
                 >
                     Last Season Highlights
                 </h2>
-                <div style="width: 2rem; height: 2px; background: linear-gradient(90deg, #d4b93f, #b4992f); margin: 0 auto 2rem; border-radius: 2px;" />
 
                 <div class="relative">
                     {/* Carousel Container */}
