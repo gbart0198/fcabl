@@ -12,15 +12,15 @@ import (
 )
 
 const backupGamesToHistory = `-- name: BackupGamesToHistory :exec
-INSERT INTO games_history (home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status)
-SELECT home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status
+INSERT INTO games_history (home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status, is_playoff)
+SELECT home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status, is_playoff
 FROM games
 `
 
 // BackupGamesToHistory
 //
-//	INSERT INTO games_history (home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status)
-//	SELECT home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status
+//	INSERT INTO games_history (home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status, is_playoff)
+//	SELECT home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status, is_playoff
 //	FROM games
 func (q *Queries) BackupGamesToHistory(ctx context.Context) error {
 	_, err := q.db.Exec(ctx, backupGamesToHistory)
@@ -28,8 +28,8 @@ func (q *Queries) BackupGamesToHistory(ctx context.Context) error {
 }
 
 const createGameWithScore = `-- name: CreateGameWithScore :one
-INSERT INTO games (home_team_id, away_team_id, game_time, home_score, away_score, created_at, updated_at)
-VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
+INSERT INTO games (home_team_id, away_team_id, game_time, home_score, away_score, is_playoff, created_at, updated_at)
+VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())
 RETURNING id
 `
 
@@ -39,12 +39,13 @@ type CreateGameWithScoreParams struct {
 	GameTime   pgtype.Timestamp `json:"gameTime"`
 	HomeScore  int32            `json:"homeScore"`
 	AwayScore  int32            `json:"awayScore"`
+	IsPlayoff  bool             `json:"isPlayoff"`
 }
 
 // CreateGameWithScore
 //
-//	INSERT INTO games (home_team_id, away_team_id, game_time, home_score, away_score, created_at, updated_at)
-//	VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
+//	INSERT INTO games (home_team_id, away_team_id, game_time, home_score, away_score, is_playoff, created_at, updated_at)
+//	VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())
 //	RETURNING id
 func (q *Queries) CreateGameWithScore(ctx context.Context, arg CreateGameWithScoreParams) (int64, error) {
 	row := q.db.QueryRow(ctx, createGameWithScore,
@@ -53,6 +54,7 @@ func (q *Queries) CreateGameWithScore(ctx context.Context, arg CreateGameWithSco
 		arg.GameTime,
 		arg.HomeScore,
 		arg.AwayScore,
+		arg.IsPlayoff,
 	)
 	var id int64
 	err := row.Scan(&id)
@@ -60,8 +62,8 @@ func (q *Queries) CreateGameWithScore(ctx context.Context, arg CreateGameWithSco
 }
 
 const createGameWithoutScore = `-- name: CreateGameWithoutScore :one
-INSERT INTO games (home_team_id, away_team_id, game_time, created_at, updated_at)
-VALUES ($1, $2, $3, NOW(), NOW())
+INSERT INTO games (home_team_id, away_team_id, game_time, is_playoff, created_at, updated_at)
+VALUES ($1, $2, $3, $4, NOW(), NOW())
 RETURNING id
 `
 
@@ -69,15 +71,21 @@ type CreateGameWithoutScoreParams struct {
 	HomeTeamID int64            `json:"homeTeamId"`
 	AwayTeamID int64            `json:"awayTeamId"`
 	GameTime   pgtype.Timestamp `json:"gameTime"`
+	IsPlayoff  bool             `json:"isPlayoff"`
 }
 
 // CreateGameWithoutScore
 //
-//	INSERT INTO games (home_team_id, away_team_id, game_time, created_at, updated_at)
-//	VALUES ($1, $2, $3, NOW(), NOW())
+//	INSERT INTO games (home_team_id, away_team_id, game_time, is_playoff, created_at, updated_at)
+//	VALUES ($1, $2, $3, $4, NOW(), NOW())
 //	RETURNING id
 func (q *Queries) CreateGameWithoutScore(ctx context.Context, arg CreateGameWithoutScoreParams) (int64, error) {
-	row := q.db.QueryRow(ctx, createGameWithoutScore, arg.HomeTeamID, arg.AwayTeamID, arg.GameTime)
+	row := q.db.QueryRow(ctx, createGameWithoutScore,
+		arg.HomeTeamID,
+		arg.AwayTeamID,
+		arg.GameTime,
+		arg.IsPlayoff,
+	)
 	var id int64
 	err := row.Scan(&id)
 	return id, err
@@ -110,12 +118,12 @@ func (q *Queries) DeleteGame(ctx context.Context, id int64) error {
 }
 
 const getGameById = `-- name: GetGameById :one
-SELECT id, home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status FROM games WHERE id = $1
+SELECT id, home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status, is_playoff FROM games WHERE id = $1
 `
 
 // GetGameById
 //
-//	SELECT id, home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status FROM games WHERE id = $1
+//	SELECT id, home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status, is_playoff FROM games WHERE id = $1
 func (q *Queries) GetGameById(ctx context.Context, id int64) (Game, error) {
 	row := q.db.QueryRow(ctx, getGameById, id)
 	var i Game
@@ -129,12 +137,13 @@ func (q *Queries) GetGameById(ctx context.Context, id int64) (Game, error) {
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.Status,
+		&i.IsPlayoff,
 	)
 	return i, err
 }
 
 const getGameWithTeams = `-- name: GetGameWithTeams :one
-SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, g.game_time, g.created_at, g.updated_at, g.status, ht.name as home_team_name, at.name as away_team_name
+SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, g.game_time, g.created_at, g.updated_at, g.status, g.is_playoff, ht.name as home_team_name, at.name as away_team_name
 FROM games g
 INNER JOIN teams ht ON g.home_team_id = ht.id
 INNER JOIN teams at ON g.away_team_id = at.id
@@ -151,13 +160,14 @@ type GetGameWithTeamsRow struct {
 	CreatedAt    pgtype.Timestamp `json:"createdAt"`
 	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
 	Status       string           `json:"status"`
+	IsPlayoff    bool             `json:"isPlayoff"`
 	HomeTeamName string           `json:"homeTeamName"`
 	AwayTeamName string           `json:"awayTeamName"`
 }
 
 // GetGameWithTeams
 //
-//	SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, g.game_time, g.created_at, g.updated_at, g.status, ht.name as home_team_name, at.name as away_team_name
+//	SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, g.game_time, g.created_at, g.updated_at, g.status, g.is_playoff, ht.name as home_team_name, at.name as away_team_name
 //	FROM games g
 //	INNER JOIN teams ht ON g.home_team_id = ht.id
 //	INNER JOIN teams at ON g.away_team_id = at.id
@@ -175,6 +185,7 @@ func (q *Queries) GetGameWithTeams(ctx context.Context, id int64) (GetGameWithTe
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.Status,
+		&i.IsPlayoff,
 		&i.HomeTeamName,
 		&i.AwayTeamName,
 	)
@@ -182,13 +193,13 @@ func (q *Queries) GetGameWithTeams(ctx context.Context, id int64) (GetGameWithTe
 }
 
 const listGames = `-- name: ListGames :many
-SELECT id, home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status FROM games
+SELECT id, home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status, is_playoff FROM games
 ORDER BY game_time
 `
 
 // ListGames
 //
-//	SELECT id, home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status FROM games
+//	SELECT id, home_team_id, away_team_id, home_score, away_score, game_time, created_at, updated_at, status, is_playoff FROM games
 //	ORDER BY game_time
 func (q *Queries) ListGames(ctx context.Context) ([]Game, error) {
 	rows, err := q.db.Query(ctx, listGames)
@@ -209,6 +220,7 @@ func (q *Queries) ListGames(ctx context.Context) ([]Game, error) {
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.Status,
+			&i.IsPlayoff,
 		); err != nil {
 			return nil, err
 		}
@@ -221,7 +233,7 @@ func (q *Queries) ListGames(ctx context.Context) ([]Game, error) {
 }
 
 const listGamesByTeam = `-- name: ListGamesByTeam :many
-SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, g.game_time, g.created_at, g.updated_at, g.status,
+SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, g.game_time, g.created_at, g.updated_at, g.status, g.is_playoff,
 t_home.name home_name, t_away.name away_name
 FROM games g
 INNER JOIN teams t_home on t_home.id = g.home_team_id
@@ -240,13 +252,14 @@ type ListGamesByTeamRow struct {
 	CreatedAt  pgtype.Timestamp `json:"createdAt"`
 	UpdatedAt  pgtype.Timestamp `json:"updatedAt"`
 	Status     string           `json:"status"`
+	IsPlayoff  bool             `json:"isPlayoff"`
 	HomeName   string           `json:"homeName"`
 	AwayName   string           `json:"awayName"`
 }
 
 // ListGamesByTeam
 //
-//	SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, g.game_time, g.created_at, g.updated_at, g.status,
+//	SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score, g.game_time, g.created_at, g.updated_at, g.status, g.is_playoff,
 //	t_home.name home_name, t_away.name away_name
 //	FROM games g
 //	INNER JOIN teams t_home on t_home.id = g.home_team_id
@@ -272,6 +285,7 @@ func (q *Queries) ListGamesByTeam(ctx context.Context, homeTeamID int64) ([]List
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.Status,
+			&i.IsPlayoff,
 			&i.HomeName,
 			&i.AwayName,
 		); err != nil {
@@ -287,7 +301,7 @@ func (q *Queries) ListGamesByTeam(ctx context.Context, homeTeamID int64) ([]List
 
 const listGamesWithTeams = `-- name: ListGamesWithTeams :many
 SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score,
-       g.game_time, g.created_at, g.updated_at, g.status,
+       g.game_time, g.created_at, g.updated_at, g.status, g.is_playoff,
        ht.name as home_team_name,
        at.name as away_team_name
 FROM games g
@@ -306,6 +320,7 @@ type ListGamesWithTeamsRow struct {
 	CreatedAt    pgtype.Timestamp `json:"createdAt"`
 	UpdatedAt    pgtype.Timestamp `json:"updatedAt"`
 	Status       string           `json:"status"`
+	IsPlayoff    bool             `json:"isPlayoff"`
 	HomeTeamName string           `json:"homeTeamName"`
 	AwayTeamName string           `json:"awayTeamName"`
 }
@@ -313,7 +328,7 @@ type ListGamesWithTeamsRow struct {
 // ListGamesWithTeams
 //
 //	SELECT g.id, g.home_team_id, g.away_team_id, g.home_score, g.away_score,
-//	       g.game_time, g.created_at, g.updated_at, g.status,
+//	       g.game_time, g.created_at, g.updated_at, g.status, g.is_playoff,
 //	       ht.name as home_team_name,
 //	       at.name as away_team_name
 //	FROM games g
@@ -339,6 +354,7 @@ func (q *Queries) ListGamesWithTeams(ctx context.Context) ([]ListGamesWithTeamsR
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.Status,
+			&i.IsPlayoff,
 			&i.HomeTeamName,
 			&i.AwayTeamName,
 		); err != nil {
@@ -354,7 +370,8 @@ func (q *Queries) ListGamesWithTeams(ctx context.Context) ([]ListGamesWithTeamsR
 
 const updateGame = `-- name: UpdateGame :exec
 UPDATE games
-SET home_team_id = $1, away_team_id = $2, game_time = $3, home_score = $4, away_score = $5, status = $6, updated_at = NOW()
+SET home_team_id = $1, away_team_id = $2, game_time = $3, home_score = $4, away_score = $5, status = $6,
+    is_playoff = COALESCE($8, is_playoff), updated_at = NOW()
 WHERE id = $7
 `
 
@@ -366,12 +383,14 @@ type UpdateGameParams struct {
 	AwayScore  int32            `json:"awayScore"`
 	Status     string           `json:"status"`
 	ID         int64            `json:"id"`
+	IsPlayoff  pgtype.Bool      `json:"isPlayoff"`
 }
 
 // UpdateGame
 //
 //	UPDATE games
-//	SET home_team_id = $1, away_team_id = $2, game_time = $3, home_score = $4, away_score = $5, status = $6, updated_at = NOW()
+//	SET home_team_id = $1, away_team_id = $2, game_time = $3, home_score = $4, away_score = $5, status = $6,
+//	    is_playoff = COALESCE($8, is_playoff), updated_at = NOW()
 //	WHERE id = $7
 func (q *Queries) UpdateGame(ctx context.Context, arg UpdateGameParams) error {
 	_, err := q.db.Exec(ctx, updateGame,
@@ -382,6 +401,7 @@ func (q *Queries) UpdateGame(ctx context.Context, arg UpdateGameParams) error {
 		arg.AwayScore,
 		arg.Status,
 		arg.ID,
+		arg.IsPlayoff,
 	)
 	return err
 }
@@ -395,8 +415,9 @@ SET
     home_score = COALESCE($4, home_score),
     away_score = COALESCE($5, away_score),
     status = COALESCE($6, status),
+    is_playoff = COALESCE($7, is_playoff),
     updated_at = NOW()
-WHERE id = $7
+WHERE id = $8
 `
 
 type UpdateGameDynamicParams struct {
@@ -406,6 +427,7 @@ type UpdateGameDynamicParams struct {
 	HomeScore  pgtype.Int4      `json:"homeScore"`
 	AwayScore  pgtype.Int4      `json:"awayScore"`
 	Status     pgtype.Text      `json:"status"`
+	IsPlayoff  pgtype.Bool      `json:"isPlayoff"`
 	ID         int64            `json:"id"`
 }
 
@@ -419,8 +441,9 @@ type UpdateGameDynamicParams struct {
 //	    home_score = COALESCE($4, home_score),
 //	    away_score = COALESCE($5, away_score),
 //	    status = COALESCE($6, status),
+//	    is_playoff = COALESCE($7, is_playoff),
 //	    updated_at = NOW()
-//	WHERE id = $7
+//	WHERE id = $8
 func (q *Queries) UpdateGameDynamic(ctx context.Context, arg UpdateGameDynamicParams) error {
 	_, err := q.db.Exec(ctx, updateGameDynamic,
 		arg.HomeTeamID,
@@ -429,6 +452,7 @@ func (q *Queries) UpdateGameDynamic(ctx context.Context, arg UpdateGameDynamicPa
 		arg.HomeScore,
 		arg.AwayScore,
 		arg.Status,
+		arg.IsPlayoff,
 		arg.ID,
 	)
 	return err

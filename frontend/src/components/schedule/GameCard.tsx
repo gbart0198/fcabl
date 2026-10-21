@@ -1,6 +1,7 @@
 import { Component, Show, createSignal } from "solid-js";
 import type { Game } from "../../types";
 import { formatGameTime, getWinner } from "../../utils/schedule";
+import { IconTrophy } from "../../icons";
 import GameStatsModal from "./GameStatsModal";
 
 interface GameCardProps {
@@ -103,6 +104,15 @@ const GameCard: Component<GameCardProps> = (props) => {
                         {formatGameTime(props.game.gameTime)}
                     </span>
                     <div style="display: flex; align-items: center; gap: 0.4rem;">
+                        <Show when={props.game.isPlayoff}>
+                            <span
+                                title="Playoff game"
+                                style="display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.15rem 0.55rem; border-radius: 20px; background: rgba(212,185,63,0.15); border: 1px solid rgba(212,185,63,0.35); color: #d4b93f;"
+                            >
+                                <IconTrophy />
+                                Playoff
+                            </span>
+                        </Show>
                         <Show when={!isCompleted()}>
                             <span style="font-size: 0.68rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 20px; background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; letter-spacing: 0.04em;">
                                 Scheduled

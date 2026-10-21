@@ -31,6 +31,7 @@ export interface Game {
     awayScore: number;
     gameTime: string;
     status: GameStatus;
+    isPlayoff: boolean;
     homeTeamName?: string;
     awayTeamName?: string;
     homeStats?: PlayerStat[];
@@ -43,6 +44,7 @@ export interface CreateGamePayload {
     homeTeamId: number;
     awayTeamId: number;
     gameTime: string;
+    isPlayoff?: boolean;
 }
 
 export interface GamesResponse {
@@ -212,6 +214,7 @@ export interface UpdateGamePayload {
     homeScore: number;
     awayScore: number;
     status: GameStatus;
+    isPlayoff?: boolean;
 }
 
 /**
@@ -225,6 +228,7 @@ export interface PatchGamePayload {
     homeScore?: number;
     awayScore?: number;
     status?: GameStatus;
+    isPlayoff?: boolean;
 }
 
 /**
