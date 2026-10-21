@@ -25,7 +25,10 @@ const PasswordReset: Component = () => {
   const [successMessage, setSuccessMessage] = createSignal('');
   const [isSubmitting, setIsSubmitting] = createSignal(false);
 
-  const token = createMemo(() => searchParams.token?.trim() ?? '');
+  const token = createMemo(() => {
+    const raw = searchParams.token;
+    return typeof raw === 'string' ? raw.trim() : '';
+  });
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
@@ -66,7 +69,7 @@ const PasswordReset: Component = () => {
           style={`position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 16px; overflow: hidden; padding: 2rem; ${successMessage() ? 'text-align: center;' : ''}`}
         >
           <div
-            style={`position: absolute; top: 0; left: 0; right: 0; height: 2px; background: ${errorMessage() ? 'linear-gradient(90deg, #ef4444, #dc2626)' : 'linear-gradient(90deg, #d4b93f, #b4992f)'};`}
+            style={`position: absolute; top: 0; left: 0; right: 0; height: 2px; background: ${errorMessage() ? 'linear-gradient(90deg, #ef4444, #dc2626)' : 'transparent'};`}
           />
 
           <Show
