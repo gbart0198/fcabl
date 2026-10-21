@@ -56,8 +56,11 @@ goose -dir backend/migrations postgres "$DATABASE_URL" up
 
 ## Notes
 
-- Applied versions are tracked in the `goose_db_version` table; goose takes a
-  Postgres advisory lock while migrating, so concurrent instances are safe.
+- Applied versions are tracked in the `goose_db_version` table. There is no
+  advisory lock: this runs a single API instance and the deploy workflow
+  serializes runs (`concurrency: production`). If you ever run more than one
+  instance, pass `goose.WithSessionLocker(lock.NewPostgresSessionLocker())` to
+  `NewProvider` in `internal/db/migrate.go` first.
 - A failed migration is a hard error in both paths. Through the deploy step it
   aborts before the container swap; if the step is bypassed, the API
   crash-loops rather than serving a half-migrated schema.
