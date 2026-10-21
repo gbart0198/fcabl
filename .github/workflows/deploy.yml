@@ -5,6 +5,7 @@ name: Build & Deploy
 #
 # Required repository secrets (Settings -> Secrets and variables -> Actions):
 #   HOSTINGER_HOST         - VPS hostname or IP (e.g. 203.0.113.10)
+#   HOSTINGER_PORT         - SSH port of the VPS (e.g. 22)
 #   HOSTINGER_USER         - SSH user on the VPS
 #   HOSTINGER_SSH_KEY      - private SSH key for that user (the matching public
 #                            key must be in ~/.ssh/authorized_keys on the VPS)
@@ -15,9 +16,8 @@ name: Build & Deploy
 # (deploy key or stored credential). The read-only deploy key already added to
 # the repo works for this.
 #
-# GHCR packages must be visible to the server: either make the
-# fcabl-api / fcabl-caddy packages public, or `docker login ghcr.io` on the VPS
-# with a personal access token that has read:packages scope.
+# GHCR packages must be visible to the server. The deploy job logs in with the
+# job token, so the packages can stay private.
 
 on:
   push:
@@ -82,17 +82,25 @@ jobs:
     steps:
       - name: Pull & restart on the VPS
         uses: appleboy/ssh-action@v1
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
         with:
           host: ${{ secrets.HOSTINGER_HOST }}
           username: ${{ secrets.HOSTINGER_USER }}
           key: ${{ secrets.HOSTINGER_SSH_KEY }}
-          port: 22
+          port: ${{ secrets.HOSTINGER_PORT || '22' }}
+          envs: GHCR_TOKEN,GHCR_USER
           script: |
             set -e
             cd "${{ secrets.HOSTINGER_PROJECT_DIR }}"
             git fetch origin monorepo
             git reset --hard origin/monorepo
             export IMAGE_TAG="${{ inputs.image_tag || github.sha }}"
+            # The packages are private, so the server logs in before it pulls
+            # the new image. The job token can read the packages of this repo.
+            echo "$GHCR_TOKEN" | \
+              docker login ghcr.io -u "$GHCR_USER" --password-stdin
             docker compose pull api caddy
             docker compose up -d --wait --wait-timeout 90
             docker image prune -f --filter "until=72h"
