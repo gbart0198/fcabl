@@ -28,15 +28,6 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql STABLE;
 
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1
-        FROM pg_constraint
-        WHERE conname = 'user_team_must_play_in_game'
-    ) THEN
-        ALTER TABLE game_details
-            ADD CONSTRAINT user_team_must_play_in_game
-            CHECK (validate_user_team_in_game(user_id, game_id));
-    END IF;
-END $$;
+ALTER TABLE game_details 
+ADD CONSTRAINT user_team_must_play_in_game 
+CHECK (validate_user_team_in_game(user_id, game_id));

@@ -102,18 +102,6 @@ jobs:
             echo "$GHCR_TOKEN" | \
               docker login ghcr.io -u "$GHCR_USER" --password-stdin
             docker compose pull api caddy
-            # Apply the schema files before the new API starts. The db
-            # image seeds a fresh database on first start, so the step only
-            # runs when the db is already up. The files are idempotent, so an
-            # applied file changes nothing. A failed migration aborts the
-            # deploy and leaves the running API on the old code.
-            Q='psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
-            if docker compose ps --services --status running | grep -qx db; then
-              for f in backend/internal/sqlc/schema/*.sql; do
-                echo "Applying $f"
-                docker compose exec -T db sh -c "$Q" < "$f"
-              done
-            fi
             docker compose up -d --wait --wait-timeout 90
             docker image prune -f --filter "until=72h"
             docker compose ps

@@ -8,6 +8,6 @@
 --      preserved for non-null phone numbers without any extra partial index.
 
 ALTER TABLE users
-  ADD COLUMN IF NOT EXISTS google_id TEXT UNIQUE,
+  ADD COLUMN google_id TEXT UNIQUE,
   ALTER COLUMN password_hash DROP NOT NULL,
   ALTER COLUMN phone_number DROP NOT NULL;
