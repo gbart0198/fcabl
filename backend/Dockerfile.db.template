@@ -9,9 +9,11 @@ COPY internal/sqlc/schema/006_games_historical.sql /docker-entrypoint-initdb.d/0
 COPY internal/sqlc/schema/007_email_verification.sql /docker-entrypoint-initdb.d/07-email-verification.sql
 COPY internal/sqlc/schema/008_fix_refresh_token_next_token_id.sql /docker-entrypoint-initdb.d/08-refresh-token-fix.sql
 COPY internal/sqlc/schema/009_payments_tax.sql /docker-entrypoint-initdb.d/09-payments-tax.sql
-COPY seed-if-dev.sh /docker-entrypoint-initdb.d/10-seed-if-dev.sh
+COPY internal/sqlc/schema/010_allow_fill_in_game_details.sql /docker-entrypoint-initdb.d/10-allow-fill-in-game-details.sql
+COPY internal/sqlc/schema/011_game_is_playoff.sql /docker-entrypoint-initdb.d/11-game-is-playoff.sql
+COPY seed-if-dev.sh /docker-entrypoint-initdb.d/12-seed-if-dev.sh
 COPY seed_data.sql /seed_data.sql
 
-RUN chmod +x /docker-entrypoint-initdb.d/10-seed-if-dev.sh
+RUN chmod +x /docker-entrypoint-initdb.d/12-seed-if-dev.sh
 
 EXPOSE 5432

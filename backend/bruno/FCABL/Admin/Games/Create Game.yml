@@ -12,7 +12,8 @@ http:
       {
         "homeTeamId": 1,
         "awayTeamId": 2,
-        "gameTime": "2026-06-15T19:00:00Z"
+        "gameTime": "2026-06-15T19:00:00Z",
+        "isPlayoff": false
       }
   auth: inherit
 

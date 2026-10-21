@@ -51,6 +51,7 @@ type GameResponse struct {
 	AwayScore    int32                `json:"awayScore"`
 	GameTime     time.Time            `json:"gameTime"`
 	Status       string               `json:"status"`
+	IsPlayoff    bool                 `json:"isPlayoff"`
 	HomeTeamName *string              `json:"homeTeamName,omitempty"`
 	AwayTeamName *string              `json:"awayTeamName,omitempty"`
 	CreatedAt    *time.Time           `json:"createdAt,omitempty"`

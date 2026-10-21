@@ -2,6 +2,7 @@ import { Component, Show, createSignal, onMount } from 'solid-js';
 import type { Game } from '../../types';
 import { fetchGameById } from '@/api/games';
 import { formatGameTime } from '../../utils/schedule';
+import { IconTrophy } from '../../icons';
 import GameStats from './GameStats';
 import Modal from '@/components/ui/Modal';
 
@@ -57,11 +58,22 @@ const GameStatsModal: Component<GameStatsModalProps> = (props) => {
             <div
                 style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 0.85rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08);"
             >
-                <span
-                    style="font-size: 0.78rem; color: rgba(255,255,255,0.45); letter-spacing: 0.04em; white-space: nowrap;"
-                >
-                    {gameDate()} &middot; {formatGameTime(props.game.gameTime)}
-                </span>
+                <div style="display: flex; align-items: center; gap: 0.5rem; min-width: 0;">
+                    <Show when={props.game.isPlayoff}>
+                        <span
+                            title="Playoff game"
+                            style="display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.15rem 0.55rem; border-radius: 20px; background: rgba(212,185,63,0.15); border: 1px solid rgba(212,185,63,0.35); color: #d4b93f; white-space: nowrap;"
+                        >
+                            <IconTrophy />
+                            Playoff
+                        </span>
+                    </Show>
+                    <span
+                        style="font-size: 0.78rem; color: rgba(255,255,255,0.45); letter-spacing: 0.04em; white-space: nowrap;"
+                    >
+                        {gameDate()} &middot; {formatGameTime(props.game.gameTime)}
+                    </span>
+                </div>
                 <Show when={isCompleted()}>
                     <span
                         style="font-family: 'Barlow Condensed', sans-serif; font-size: 1.5rem; font-weight: 700; color: #ffffff; font-variant-numeric: tabular-nums; white-space: nowrap;"
