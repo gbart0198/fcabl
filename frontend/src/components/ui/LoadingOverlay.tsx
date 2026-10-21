@@ -1,12 +1,19 @@
 export default function LoadingOverlay() {
   return (
     <div
-      style="position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(10, 22, 40, 0.75); backdrop-filter: blur(2px);"
+      style="position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(246, 247, 249, 0.72); backdrop-filter: blur(3px);"
+      role="status"
+      aria-label="Loading"
     >
-      <style>{`@keyframes auth-spin { to { transform: rotate(360deg); } }`}</style>
-      <div
-        style="width: 3rem; height: 3rem; border-radius: 50%; border: 3px solid rgba(212,185,63,0.2); border-top-color: #d4b93f; animation: auth-spin 0.8s linear infinite;"
-      />
+      <style>{`
+        .fcabl-overlay-spinner {
+          width: 32px; height: 32px; border-radius: 50%;
+          border: 2.5px solid var(--line); border-top-color: var(--brand);
+          animation: fcablOverlaySpin 0.75s linear infinite;
+        }
+        @keyframes fcablOverlaySpin { to { transform: rotate(360deg); } }
+      `}</style>
+      <div class="fcabl-overlay-spinner" />
     </div>
   );
 }

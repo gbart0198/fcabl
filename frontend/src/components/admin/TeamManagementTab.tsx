@@ -220,9 +220,9 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
         .tem-backdrop {
           position: fixed;
           inset: 0;
-          background: rgba(5, 12, 25, 0.85);
-          backdrop-filter: blur(8px);
-          -webkit-backdrop-filter: blur(8px);
+          background: rgba(16, 24, 40, 0.48);
+          backdrop-filter: blur(2px);
+          -webkit-backdrop-filter: blur(2px);
           z-index: 60;
           display: flex;
           align-items: flex-start;
@@ -240,13 +240,10 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
         .tem-panel {
           width: 100%;
           max-width: 680px;
-          background: linear-gradient(160deg, #0e1e35 0%, #0a1628 100%);
-          border: 1px solid rgba(255, 255, 255, 0.10);
+          background: var(--surface);
+          border: 1px solid var(--line);
           border-radius: 20px;
-          box-shadow:
-            0 0 0 1px rgba(212, 185, 63, 0.07),
-            0 32px 80px rgba(0, 0, 0, 0.65),
-            0 12px 32px rgba(0, 0, 0, 0.4);
+          box-shadow: var(--shadow-lg);
           overflow: hidden;
           animation: temPanelIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
           font-family: 'DM Sans', system-ui, sans-serif;
@@ -262,16 +259,16 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           align-items: center;
           gap: 0.75rem;
           padding: 1.25rem 1.5rem;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+          border-bottom: 1px solid var(--line);
+          background: var(--surface);
         }
 
         .tem-header-title {
-          font-family: 'Barlow Condensed', sans-serif;
-          font-size: 1.2rem;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          color: #ffffff;
+          font-family: 'Inter Tight', 'Inter', sans-serif;
+          font-size: 1.15rem;
+          font-weight: 600;
+          letter-spacing: -0.01em;
+          color: var(--ink);
           flex: 1;
         }
 
@@ -281,31 +278,34 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           display: flex;
           align-items: center;
           justify-content: center;
-          color: rgba(255, 255, 255, 0.4);
+          color: var(--ink-3);
           border-radius: 8px;
-          border: 1px solid transparent;
-          background: transparent;
+          border: 1px solid var(--line);
+          background: var(--surface-2);
           cursor: pointer;
           transition: color 0.15s, background 0.15s, border-color 0.15s;
           flex-shrink: 0;
         }
 
         .tem-close-btn:hover {
-          color: rgba(255, 255, 255, 0.85);
-          background: rgba(255, 255, 255, 0.07);
-          border-color: rgba(255, 255, 255, 0.12);
+          color: var(--ink);
+          background: var(--line);
+          border-color: var(--line-strong);
         }
+
+        .tem-close-btn svg { width: 16px; height: 16px; }
 
         .tem-body {
           padding: 1.5rem;
+          background: var(--surface);
         }
 
         .tem-section-label {
           font-size: 0.7rem;
-          font-weight: 700;
+          font-weight: 600;
           text-transform: uppercase;
-          letter-spacing: 0.1em;
-          color: rgba(255, 255, 255, 0.28);
+          letter-spacing: 0.08em;
+          color: var(--ink-3);
           margin-bottom: 0.65rem;
           margin-top: 1.5rem;
         }
@@ -320,10 +320,11 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
 
         .tem-input {
           flex: 1;
-          background: rgba(255, 255, 255, 0.07);
-          border: 1px solid rgba(255, 255, 255, 0.12);
+          min-width: 0;
+          background: var(--surface);
+          border: 1px solid var(--line-strong);
           border-radius: 9px;
-          color: #ffffff;
+          color: var(--ink);
           font-size: 0.9rem;
           font-family: 'DM Sans', system-ui, sans-serif;
           padding: 0.6rem 0.875rem;
@@ -331,12 +332,12 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
         }
 
-        .tem-input::placeholder { color: rgba(255, 255, 255, 0.22); }
+        .tem-input::placeholder { color: var(--ink-4); }
 
         .tem-input:focus {
-          background: rgba(255, 255, 255, 0.10);
-          border-color: rgba(212, 185, 63, 0.55);
-          box-shadow: 0 0 0 3px rgba(212, 185, 63, 0.10);
+          background: var(--surface);
+          border-color: var(--brand);
+          box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12);
         }
 
         .tem-save-btn {
@@ -345,26 +346,28 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           gap: 0.35rem;
           padding: 0.6rem 1.1rem;
           font-size: 0.8rem;
-          font-weight: 700;
-          letter-spacing: 0.05em;
-          text-transform: uppercase;
-          color: #0d1f33;
-          background: linear-gradient(135deg, #d4b93f 0%, #b4992f 100%);
-          border: none;
+          font-weight: 600;
+          letter-spacing: 0;
+          color: #fff;
+          background: var(--brand);
+          border: 1px solid var(--brand);
           border-radius: 9px;
           cursor: pointer;
-          transition: opacity 0.15s, box-shadow 0.15s, transform 0.15s;
+          transition: background 0.15s, border-color 0.15s, transform 0.15s;
           flex-shrink: 0;
           font-family: 'DM Sans', system-ui, sans-serif;
           white-space: nowrap;
         }
 
         .tem-save-btn:hover:not(:disabled) {
-          box-shadow: 0 4px 14px rgba(212, 185, 63, 0.35);
+          background: var(--brand-dark);
+          border-color: var(--brand-dark);
           transform: translateY(-1px);
         }
 
         .tem-save-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        .tem-save-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
 
         .tem-banner {
           display: flex;
@@ -393,15 +396,15 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
         }
 
         .tem-banner-success {
-          background: rgba(111, 207, 151, 0.08);
-          border: 1px solid rgba(111, 207, 151, 0.22);
-          color: #6fcf97;
+          background: var(--success-soft);
+          border: 1px solid #abefc6;
+          color: var(--success);
         }
 
         .tem-banner-error {
-          background: rgba(239, 68, 68, 0.10);
-          border: 1px solid rgba(239, 68, 68, 0.25);
-          color: #fca5a5;
+          background: var(--danger-soft);
+          border: 1px solid #fecdca;
+          color: var(--danger);
         }
 
         .tem-roster {
@@ -414,9 +417,9 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           padding: 1.25rem;
           text-align: center;
           font-size: 0.82rem;
-          color: rgba(255, 255, 255, 0.25);
-          background: rgba(255, 255, 255, 0.02);
-          border: 1px dashed rgba(255, 255, 255, 0.08);
+          color: var(--ink-3);
+          background: var(--surface-2);
+          border: 1px dashed var(--line-strong);
           border-radius: 10px;
         }
 
@@ -425,35 +428,36 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           align-items: center;
           gap: 0.75rem;
           padding: 0.65rem 0.875rem;
-          background: rgba(255, 255, 255, 0.03);
-          border: 1px solid rgba(255, 255, 255, 0.07);
+          background: var(--surface);
+          border: 1px solid var(--line);
           border-radius: 10px;
           transition: background 0.15s;
         }
 
-        .tem-player-row:hover { background: rgba(255, 255, 255, 0.05); }
+        .tem-player-row:hover { background: var(--surface-2); }
 
         .tem-player-initials {
           width: 32px;
           height: 32px;
           min-width: 32px;
-          background: rgba(255, 255, 255, 0.07);
+          background: var(--surface-2);
+          border: 1px solid var(--line);
           border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
-          font-family: 'Barlow Condensed', sans-serif;
-          font-size: 0.85rem;
-          font-weight: 700;
-          color: rgba(255, 255, 255, 0.55);
-          letter-spacing: 0.02em;
+          font-family: 'Inter Tight', 'Inter', sans-serif;
+          font-size: 0.8rem;
+          font-weight: 600;
+          color: var(--ink-2);
+          letter-spacing: 0.01em;
         }
 
         .tem-player-name {
           flex: 1;
           font-size: 0.88rem;
           font-weight: 500;
-          color: rgba(255, 255, 255, 0.85);
+          color: var(--ink);
           min-width: 0;
           white-space: nowrap;
           overflow: hidden;
@@ -470,32 +474,33 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
         .tem-jersey-label {
           font-size: 0.68rem;
           font-weight: 600;
-          letter-spacing: 0.06em;
+          letter-spacing: 0.04em;
           text-transform: uppercase;
-          color: rgba(255, 255, 255, 0.25);
+          color: var(--ink-3);
         }
 
         .tem-jersey-input {
           width: 52px;
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.10);
+          background: var(--surface);
+          border: 1px solid var(--line-strong);
           border-radius: 6px;
-          color: rgba(255, 255, 255, 0.75);
+          color: var(--ink);
           font-size: 0.82rem;
-          font-family: 'Barlow Condensed', sans-serif;
+          font-family: 'Inter Tight', 'Inter', sans-serif;
           font-weight: 600;
-          letter-spacing: 0.04em;
+          letter-spacing: 0.02em;
           text-align: center;
           padding: 0.3rem 0.4rem;
           outline: none;
           transition: border-color 0.15s, background 0.15s;
         }
 
-        .tem-jersey-input::placeholder { color: rgba(255, 255, 255, 0.18); }
+        .tem-jersey-input::placeholder { color: var(--ink-4); }
 
         .tem-jersey-input:focus {
-          background: rgba(255, 255, 255, 0.09);
-          border-color: rgba(212, 185, 63, 0.5);
+          background: var(--surface);
+          border-color: var(--brand);
+          box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12);
         }
 
         .tem-jersey-save-btn {
@@ -504,21 +509,23 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           display: flex;
           align-items: center;
           justify-content: center;
-          background: rgba(212, 185, 63, 0.15);
-          border: 1px solid rgba(212, 185, 63, 0.3);
+          background: var(--brand);
+          border: 1px solid var(--brand);
           border-radius: 6px;
-          color: #d4b93f;
+          color: #fff;
           cursor: pointer;
-          transition: background 0.15s, box-shadow 0.15s;
+          transition: background 0.15s, border-color 0.15s;
           flex-shrink: 0;
         }
 
         .tem-jersey-save-btn:hover:not(:disabled) {
-          background: rgba(212, 185, 63, 0.28);
-          box-shadow: 0 0 8px rgba(212, 185, 63, 0.2);
+          background: var(--brand-dark);
+          border-color: var(--brand-dark);
         }
 
         .tem-jersey-save-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        .tem-jersey-save-btn svg { width: 13px; height: 13px; }
 
         .tem-remove-btn {
           width: 28px;
@@ -526,28 +533,30 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           display: flex;
           align-items: center;
           justify-content: center;
-          background: rgba(239, 68, 68, 0.08);
-          border: 1px solid rgba(239, 68, 68, 0.18);
+          background: var(--danger-soft);
+          border: 1px solid #fecdca;
           border-radius: 7px;
-          color: rgba(239, 68, 68, 0.7);
+          color: var(--danger);
           cursor: pointer;
           transition: background 0.15s, color 0.15s, border-color 0.15s;
           flex-shrink: 0;
         }
 
         .tem-remove-btn:hover:not(:disabled) {
-          background: rgba(239, 68, 68, 0.16);
-          color: #fca5a5;
-          border-color: rgba(239, 68, 68, 0.35);
+          background: #fee4e2;
+          color: #912018;
+          border-color: #fda29b;
         }
 
         .tem-remove-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
+        .tem-remove-btn svg { width: 14px; height: 14px; }
+
         .tem-player-error {
           font-size: 0.72rem;
-          color: #fca5a5;
+          color: var(--danger);
           padding: 0.2rem 0.5rem;
-          background: rgba(239, 68, 68, 0.08);
+          background: var(--danger-soft);
           border-radius: 5px;
           margin-top: 0.15rem;
         }
@@ -559,16 +568,16 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           left: 0.75rem;
           top: 50%;
           transform: translateY(-50%);
-          color: rgba(255, 255, 255, 0.28);
+          color: var(--ink-3);
           pointer-events: none;
         }
 
         .tem-search-input {
           width: 100%;
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.10);
+          background: var(--surface);
+          border: 1px solid var(--line-strong);
           border-radius: 9px;
-          color: #ffffff;
+          color: var(--ink);
           font-size: 0.875rem;
           font-family: 'DM Sans', system-ui, sans-serif;
           padding: 0.6rem 0.875rem 0.6rem 2.25rem;
@@ -576,12 +585,12 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
         }
 
-        .tem-search-input::placeholder { color: rgba(255, 255, 255, 0.22); }
+        .tem-search-input::placeholder { color: var(--ink-4); }
 
         .tem-search-input:focus {
-          background: rgba(255, 255, 255, 0.09);
-          border-color: rgba(212, 185, 63, 0.45);
-          box-shadow: 0 0 0 3px rgba(212, 185, 63, 0.08);
+          background: var(--surface);
+          border-color: var(--brand);
+          box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12);
         }
 
         .tem-available-list {
@@ -592,33 +601,33 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           max-height: 220px;
           overflow-y: auto;
           scrollbar-width: thin;
-          scrollbar-color: rgba(255,255,255,0.1) transparent;
+          scrollbar-color: var(--line-strong) transparent;
         }
 
         .tem-available-list::-webkit-scrollbar { width: 4px; }
         .tem-available-list::-webkit-scrollbar-track { background: transparent; }
-        .tem-available-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        .tem-available-list::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
 
         .tem-available-row {
           display: flex;
           align-items: center;
           gap: 0.75rem;
           padding: 0.55rem 0.875rem;
-          background: rgba(255, 255, 255, 0.025);
-          border: 1px solid rgba(255, 255, 255, 0.06);
+          background: var(--surface);
+          border: 1px solid var(--line);
           border-radius: 9px;
           transition: background 0.12s, border-color 0.12s;
         }
 
         .tem-available-row:hover {
-          background: rgba(255, 255, 255, 0.05);
-          border-color: rgba(255, 255, 255, 0.10);
+          background: var(--surface-2);
+          border-color: var(--line-strong);
         }
 
         .tem-available-name {
           flex: 1;
           font-size: 0.85rem;
-          color: rgba(255, 255, 255, 0.75);
+          color: var(--ink-2);
         }
 
         .tem-add-btn {
@@ -627,12 +636,11 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           gap: 0.3rem;
           padding: 0.3rem 0.7rem;
           font-size: 0.72rem;
-          font-weight: 700;
-          letter-spacing: 0.05em;
-          text-transform: uppercase;
-          color: #6fcf97;
-          background: rgba(111, 207, 151, 0.10);
-          border: 1px solid rgba(111, 207, 151, 0.22);
+          font-weight: 600;
+          letter-spacing: 0;
+          color: #fff;
+          background: var(--brand);
+          border: 1px solid var(--brand);
           border-radius: 6px;
           cursor: pointer;
           transition: background 0.15s, border-color 0.15s;
@@ -641,24 +649,26 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
         }
 
         .tem-add-btn:hover:not(:disabled) {
-          background: rgba(111, 207, 151, 0.18);
-          border-color: rgba(111, 207, 151, 0.38);
+          background: var(--brand-dark);
+          border-color: var(--brand-dark);
         }
 
         .tem-add-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .tem-add-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
 
         .tem-available-none {
           padding: 1rem;
           text-align: center;
           font-size: 0.8rem;
-          color: rgba(255, 255, 255, 0.22);
+          color: var(--ink-3);
         }
 
         .tem-spinner {
           width: 18px;
           height: 18px;
-          border: 2px solid rgba(255,255,255,0.15);
-          border-top-color: #d4b93f;
+          border: 2px solid var(--line);
+          border-top-color: var(--brand);
           border-radius: 50%;
           animation: tem-spin 0.6s linear infinite;
           display: inline-block;
@@ -669,16 +679,23 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
         .tem-op-spinner {
           width: 14px;
           height: 14px;
-          border: 1.5px solid rgba(255,255,255,0.12);
-          border-top-color: rgba(255,255,255,0.5);
+          border: 1.5px solid var(--line-strong);
+          border-top-color: var(--brand);
           border-radius: 50%;
           animation: tem-spin 0.6s linear infinite;
           flex-shrink: 0;
         }
 
+        .tem-save-btn .tem-op-spinner,
+        .tem-jersey-save-btn .tem-op-spinner,
+        .tem-add-btn .tem-op-spinner {
+          border-color: rgba(255, 255, 255, 0.4);
+          border-top-color: #fff;
+        }
+
         .tem-divider {
           border: none;
-          border-top: 1px solid rgba(255,255,255,0.06);
+          border-top: 1px solid var(--line);
           margin: 1.5rem 0;
         }
       `}</style>
@@ -981,7 +998,7 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
                                                     >
                                                         <span
                                                             class="tem-op-spinner"
-                                                            style="border-top-color:#6fcf97;"
+                                                            style="border-color:rgba(255,255,255,0.4);border-top-color:#fff;"
                                                         />
                                                         Adding…
                                                     </Show>
@@ -1078,17 +1095,17 @@ export default function TeamManagementTab(): JSX.Element {
           width: 40px;
           height: 40px;
           min-width: 40px;
-          background: linear-gradient(135deg, rgba(212,185,63,0.18) 0%, rgba(212,185,63,0.08) 100%);
-          border: 1px solid rgba(212, 185, 63, 0.25);
+          background: var(--brand-soft);
+          border: 1px solid #c7d7fe;
           border-radius: 10px;
           display: flex;
           align-items: center;
           justify-content: center;
-          font-family: 'Barlow Condensed', sans-serif;
-          font-size: 1.1rem;
+          font-family: 'Inter Tight', sans-serif;
+          font-size: 1rem;
           font-weight: 700;
-          color: #d4b93f;
-          letter-spacing: 0.02em;
+          color: var(--brand);
+          letter-spacing: 0.01em;
         }
 
         .tmt-team-name {
@@ -1111,21 +1128,21 @@ export default function TeamManagementTab(): JSX.Element {
           padding: 0.35rem 0.85rem;
           font-size: 0.75rem;
           font-weight: 600;
-          letter-spacing: 0.05em;
-          text-transform: uppercase;
-          color: #d4b93f;
-          background: rgba(212, 185, 63, 0.10);
-          border: 1px solid rgba(212, 185, 63, 0.25);
-          border-radius: 7px;
+          letter-spacing: 0;
+          text-transform: none;
+          color: var(--ink-2);
+          background: var(--surface);
+          border: 1px solid var(--line-strong);
+          border-radius: 8px;
           cursor: pointer;
-          transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+          transition: background 0.15s, border-color 0.15s, color 0.15s;
           flex-shrink: 0;
         }
 
         .tmt-edit-btn:hover {
-          background: rgba(212, 185, 63, 0.18);
-          border-color: rgba(212, 185, 63, 0.45);
-          box-shadow: 0 0 10px rgba(212, 185, 63, 0.15);
+          background: var(--surface-2);
+          border-color: var(--line-strong);
+          color: var(--ink);
         }
 
         .tmt-empty-state {

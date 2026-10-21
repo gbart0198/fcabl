@@ -7,8 +7,11 @@ import AuthModal from '@/components/ui/AuthModal';
 import { LoadingState } from '@/components/ui/Loading';
 import { useAuth } from '@/store/auth';
 
-const capitalizeMessage = (message: string) =>
-  message.replace(/\b\w+/g, (word) => word.charAt(0).toUpperCase() + word.slice(1));
+const capitalizeMessage = (message: string) => {
+  const trimmed = message.trim();
+  if (!trimmed) return trimmed;
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+};
 
 const VerifyEmail: Component = () => {
   const auth = useAuth();
@@ -34,9 +37,7 @@ const VerifyEmail: Component = () => {
     } catch (error) {
       setErrorMessage(
         capitalizeMessage(
-          error instanceof ApiError
-            ? error.message
-            : 'Unable to verify email.',
+          error instanceof ApiError ? error.message : 'Unable to verify email.',
         ),
       );
     } finally {
@@ -55,90 +56,103 @@ const VerifyEmail: Component = () => {
 
   return (
     <>
-      <div class="min-h-screen py-10 sm:py-16">
-        <div class="container mx-auto px-4 max-w-3xl">
-          <div
-            style="position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 16px; overflow: hidden; padding: 2rem; text-align: center;"
-          >
-            <div
-              style={`position: absolute; top: 0; left: 0; right: 0; height: 2px; background: ${errorMessage() ? 'linear-gradient(90deg, #ef4444, #dc2626)' : 'transparent'};`}
-            />
-
+      <div class="page">
+        <div class="app-container">
+          <div class="verify-card card">
             <Show when={isSubmitting()}>
-              <LoadingState message="Verifying your email..." />
+              <LoadingState message="Verifying your email…" />
             </Show>
 
             <Show when={!isSubmitting() && !!successMessage()}>
-              <div>
-                <div
-                  style="width: 4rem; height: 4rem; margin: 0 auto 1rem; background: linear-gradient(135deg, #d4b93f, #b4992f); border-radius: 50%; display: flex; align-items: center; justify-content: center;"
-                >
-                  <svg
-                    style="width: 2rem; height: 2rem; color: #0d1b2e;"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                </div>
-                <h1
-                  style="font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #ffffff; margin-bottom: 0.75rem;"
-                >
-                  Email Verified
-                </h1>
-                <p style="color: rgba(255,255,255,0.72); font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem;">
-                  Your email has been successfully verified.
-                </p>
-                <Show when={!auth.isAuthLoading() && auth.isAuthenticated()}>
-                  <A href="/">
-                    <Button variant="secondary">Return Home</Button>
-                  </A>
-                </Show>
-                <Show when={!auth.isAuthLoading() && !auth.isAuthenticated()}>
-                  <Button variant="secondary" onClick={() => setIsAuthOpen(true)}>
-                    Login
-                  </Button>
-                </Show>
+              <div class="verify-icon success" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m5 13 4 4L19 7" />
+                </svg>
               </div>
+              <div class="eyebrow">Email verified</div>
+              <h1 class="display-lg" style="margin: 6px 0 8px;">You're verified.</h1>
+              <p class="muted" style="margin: 0 auto 22px; max-width: 380px; font-size: 14.5px; line-height: 1.6;">
+                Your email has been successfully verified.
+                {successMessage()}
+              </p>
+              <Show when={!auth.isAuthLoading() && auth.isAuthenticated()}>
+                <A href="/">
+                  <Button variant="primary" class="btn-block">Return home</Button>
+                </A>
+              </Show>
+              <Show when={!auth.isAuthLoading() && !auth.isAuthenticated()}>
+                <Button variant="primary" class="btn-block" onClick={() => setIsAuthOpen(true)}>
+                  Sign in
+                </Button>
+              </Show>
             </Show>
 
             <Show when={!isSubmitting() && !!errorMessage()}>
-              <div>
-                <div
-                  style="width: 4rem; height: 4rem; margin: 0 auto 1rem; background: rgba(239,68,68,0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center;"
-                >
-                  <svg
-                    style="width: 2rem; height: 2rem; color: #f87171;"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M12 8v4m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"
-                    />
-                  </svg>
-                </div>
-                <h1
-                  style="font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #ffffff; margin-bottom: 0.75rem;"
-                >
-                  Verification Failed
-                </h1>
-                <p style="color: #fca5a5; font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem;">
-                  {errorMessage()}
-                </p>
+              <div class="verify-icon error" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 8v4m0 4h.01" />
+                  <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                </svg>
               </div>
+              <div class="eyebrow">Verification failed</div>
+              <h1 class="display-lg" style="margin: 6px 0 8px;">That link didn't work.</h1>
+              <p class="muted" style="margin: 0 auto 22px; max-width: 380px; font-size: 14.5px; line-height: 1.6;">
+                {errorMessage()}
+              </p>
+              <A href="/support">
+                <Button variant="primary" class="btn-block">Contact support</Button>
+              </A>
+              <A href="/" class="back-link" style="margin-top: 12px;">Back to home</A>
             </Show>
           </div>
         </div>
+
+        <style>{`
+          .verify-card {
+            max-width: 480px;
+            margin: 24px auto;
+            padding: 36px 24px;
+            text-align: center;
+          }
+
+          @media (min-width: 640px) {
+            .verify-card { margin: 48px auto; padding: 44px 36px; }
+          }
+
+          .verify-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 18px;
+            border-radius: 14px;
+            border: 1px solid transparent;
+          }
+
+          .verify-icon svg { width: 24px; height: 24px; }
+
+          .verify-icon.success {
+            background: var(--success-soft);
+            border-color: #abefc6;
+            color: var(--success);
+          }
+
+          .verify-icon.error {
+            background: var(--danger-soft);
+            border-color: #fecdca;
+            color: var(--danger);
+          }
+
+          .back-link {
+            display: inline-flex;
+            color: var(--ink-3);
+            font-size: 13px;
+            font-weight: 500;
+          }
+
+          .back-link:hover { color: var(--ink); }
+        `}</style>
       </div>
 
       <AuthModal isOpen={isAuthOpen()} onClose={() => setIsAuthOpen(false)} />
