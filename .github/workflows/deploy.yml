@@ -30,10 +30,6 @@ on:
         required: false
         default: ""
 
-permissions:
-  contents: read
-  packages: write
-
 concurrency:
   group: production
   cancel-in-progress: false
@@ -42,6 +38,11 @@ jobs:
   build-and-push:
     name: Build & push images
     runs-on: ubuntu-latest
+    # The build job is the only one that pushes images, so this is the
+    # only job granted packages:write on the GITHUB_TOKEN.
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
 
@@ -79,6 +80,11 @@ jobs:
     name: Deploy to Hostinger
     needs: build-and-push
     runs-on: ubuntu-latest
+    # The server only pulls images, so this token is read-only. Never
+    # grant packages:write here: the token is handed to the VPS.
+    permissions:
+      contents: read
+      packages: read
     steps:
       - name: Pull & restart on the VPS
         uses: appleboy/ssh-action@v1
