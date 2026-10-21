@@ -15,7 +15,8 @@ http:
         "gameTime": "2026-06-15T19:00:00Z",
         "homeScore": 3,
         "awayScore": 1,
-        "status": "completed"
+        "status": "completed",
+        "isPlayoff": false
       }
   auth: inherit
 

@@ -259,6 +259,7 @@ export default function EnterScoreModal(props: Props): JSX.Element {
         awayScore: awayTotal(),
         status,
         gameTime: g.gameTime,
+        isPlayoff: g.isPlayoff ?? false,
       });
 
       await Promise.all([gamePromise, Promise.all(detailPromises)]);
