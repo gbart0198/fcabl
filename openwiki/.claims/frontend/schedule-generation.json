@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:0d3592691321c438fef0c54eda6274eb20c89591a3ff5040d8dd0d7b1b99594d",
+  "claims": [
+    {
+      "id": "claim_788cec01e312422c8a7d0eb66a922867",
+      "statement": "The generator rejects fewer than two teams, a games-per-team value below the number of teams minus one, a daily maximum below one, a daily maximum above the floor of the number of teams divided by two, and a team names list whose length does not match the team count.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/utils/round-robin.ts#L1-L46",
+          "version": "repo-lines-v1:sha256:ec634a0d0ccb59b46cf44992ac45e59232a5053bf40901de4997aac39c9910e2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MzI3NzVlZWU3NzAwMThkYjdkNzlkMDM1YTAxNjMwMTVhMDE2ZGUxN2ViYmY4ODg0OTAyZWM2ZDFkOWZjZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlMjVmMDg2MmZjNDViYWEyMGE4ZmQ1ZWM1Yzg3MGRmNWZkODVkYjUwMTNlOTIwZmZlMmZmMGZkOWZkNzEyYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlOWNiOGM2ZjZmM2I2OGQ1NTJmZWU3M2U2NTA5ZGM3ZmYyNTI4NTVkNWFjMTczZTZmZjFjZjQ2ZDBjZjE2MWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8b400fb03ea34a2dae78c3a339cf90ee",
+      "statement": "The generator builds the rounds with the circle method. It adds a bye placeholder for an odd team count, and it pairs the first team with the last one in each round and moves the last team to the second position after each round.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/utils/round-robin.ts#L90-L120",
+          "version": "repo-lines-v1:sha256:7a4cd5719c175c505c80c26bbcfeeaa43f59d3fb76a83e91d8b25b7f20ef84c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NWNjNmM0MThkNGQwNTc4MmRiYTNjZDgyN2I1ZTEyMjJhZmYyODYxNGZlYjYzODk3MzI2MDU3NWQ0NzYyNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNmE4ODYzMTgyMDBlODgzMjU4OGRmZWE3YTg5YTA2NjFmZWRkZWFlYTY1NWNmZjM4M2E4ZmMyZTkyNTQxZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2OGI0YzgxYTUxYzg2YTQwOTcxZmVmNmQ3NGQyYjJhNzdhNTk4OGRhOWM5Y2ExYTVhYTQxNjI1MzIwYTYyOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExNjRlNDA2YmY3NzgzODk0NDk4Y2YwNjBiM2VmMTI5MWNhNjI4YWU3NDBlMTU1ZTE0YjUwMzVkZTI1ZWZjNWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_381f192ff7094061a958a290b7ea356f",
+      "statement": "The generator repeats the rounds as cycles until every team reaches the requested game count, and it skips a matchup when that pair is ahead of the smallest number of plays over all pairs. That comparison keeps the schedule balanced across the league.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/utils/round-robin.ts#L128-L167",
+          "version": "repo-lines-v1:sha256:be6ad697d038f058dd2e8afa8f19128c6f6715900b4bbd3db195be381a487e4a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzOGNlMzk2NDM1OGEyYWY0MTkyM2Q0NDljZWQ2MDJlYzhhNmMwYTc5NWU4NTVmZmYxN2Q4N2IwN2U3ZGE4Y2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiZWU0YjZiZjQ4N2ZjZmNiNzgzODk0OTVjYTI5OTkwZjJhODE4ZWQ4NGYyNjlkZjhiZjNjZGM3ODc0NmU4MzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxZTBkOWQ4ZWM1NzNlN2FjMWNhYzI1OTg1ZGFkNDcwZTZmNDk5MzU0MTUyZWJiODQ4NDNlZjk1ZGY4Y2VkOGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_271d806e32c5486cbd996cba753434a6",
+      "statement": "The day assignment walks the game queue and packs up to the daily maximum of matchups into each day, skipping a matchup when one of its teams already plays that day.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/utils/round-robin.ts#L175-L200",
+          "version": "repo-lines-v1:sha256:0028d33c84ed6593110739dc40e4012c0140f12d19af4b5624cfb3b2c6a8ffcc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2ZjY2NWRlYmM4NTYwMDUxYzc4ZmY0ZTY4NWE4MThiNjVjYzljOWExNWMyZmUzNWRhODMxODJmMzU4NWY1N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzZTM3YjU0YjA0YjFlM2Q3MmIxOWUyMDZkMjMwNzQ3MTdiNGU2MTE1M2I4MTEzZGI0OWE2ZjdiYjFhZDI0OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyOGUzYmRlMjU3Y2Q0OWEwNmVhZjhmMGMzNzA4ZTI5N2VhZmEwMDIxMDUyZjE2ODU1OGIzNzg2NzJiZmI4MmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_27b05fd9abaa42b2ae6302bd31a9ecd2",
+      "statement": "The admin tab splits the matchup strings on the separator, maps the team names to ids, spaces the days one week apart, and adds one hour to the start time for each game slot on the day.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/admin/ScheduleManagementTab.tsx#L160-L205",
+          "version": "repo-lines-v1:sha256:dbfb23e147d217a56d33ec0524cfc4796e6be5e11c681f955c921d9b30ab49db:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYjA1OTc4OTYyMWM0YjJhYTk2NTk3ZGJkNTQ0MWY1MjEwNmU0OWY1YmZiN2FiZjVlNzdjODlhNDQ0M2VjMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4ZDVlMjc4YTU3MzBkNmU3YWVhMDE5NWFmYTYzZWU2NjI5OGU5OWZiODk5ZWI1ODc5NGJkMTU3ZDk2MzYyNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmNmViOTA4NmY5M2I2YTRkNmUwMzRkNzdiZTkxNzUzOGFkNWE3NjBiZmQzOWNmODRlMTE0NDAzYjRlNWZlM2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1NzZkN2NiNzczNTQyOWVlOGI2NTlhZTFhN2M5ZjgzMDI0OWY4Yzc3MmFhYTJkNDQyMzQ0ODA2MDBkZDMwNDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_16db6442b5d94c3990e3110ac905a552",
+      "statement": "The save sequence backs up and clears the current schedule first and then creates the new games in bulk, so a failure in the bulk call leaves the schedule empty with the old season only in the history table.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/admin/ScheduleManagementTab.tsx#L205-L240",
+          "version": "repo-lines-v1:sha256:a586816ef2083fb0ea319b52d51095aa9c65931e4220af51e292511f37de5600:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4ZDVlMjc4YTU3MzBkNmU3YWVhMDE5NWFmYTYzZWU2NjI5OGU5OWZiODk5ZWI1ODc5NGJkMTU3ZDk2MzYyNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkMzcyZjVjOWQ3YzcxYWQwMTFlOThjMTU1NzExZTI3NDY5YWZhODlhMDBiZWZkY2YyZmQyZTUzMjExYWUzNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkM2NhOTZhZmIwZDcyZTRkYzg1NDQ0ZDgyMDk2NzlkYzhiMGJmZGJhNWRhNWQwNTNlNWM1MmEwYzQ5YTk2ZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1Mzk3YzUwYjZmYzc4OTQ4ZTM4ZTgxMDA3N2E4MDFlODhjNjk4NmNmYTQ2ZDg3MzVhZGQ1YWFjYTM1ODk5MmYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

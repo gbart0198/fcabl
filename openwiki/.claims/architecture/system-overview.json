@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:bc2d7259bfc4a34e9b3c94c56a2eb48a1629b419a5b4859240caafb2ee2e771c",
+  "claims": [
+    {
+      "id": "claim_0a236da633f14defbecaffbb619de17a",
+      "statement": "The Go composition root loads the config, refuses to start when a required secret is missing, creates and pings the database pool, creates the JWT service, builds the sqlc query object and the service container, then sets up the router and runs it on the configured port.",
+      "evidence": [
+        {
+          "resource": "repo://backend/cmd/api/main.go#L16-L62",
+          "version": "repo-lines-v1:sha256:ca7b8853626b5f9ce4665221f9c18d2fa75943e131b40ed6aed82d8ac34347bc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNWQ2NGY5NzFiMjRmNzAxZDM0Yzc3ZjEyNWFkOTNkNzBiN2I0MGEwMmMwMjM2YjA0NTM5M2UyNGJmNmI1ZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5ZTI5MDgxOTFiZWUzMjE5MjBiODA4NTQ4OWI3ZmJkODIyYTJmMjVlODM0ZDVkOTMzZDFiMWFhYTc3ZmFkNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyMmVkYTlmZjI0ODEwMjNiNDA1ZDY0NGQwY2U0ZDA0YjVjZWJlZDJiYmU1OGI4ZDZlMmFmMmE0OGE3YTNkYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmZWNhYTgzMWJlZGU5YzU1NjYxYWEzY2FhNzYzODE2M2YxNjc0NGViYjQwMmE5YTE4Y2E0YjE1NmFjMDEyM2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9bda8ae967644ed7b71c6a77c1cd956d",
+      "statement": "Startup fails hard when the JWT secret, the database URL, the email API key, the Stripe secret key, or the Stripe webhook secret is empty.",
+      "evidence": [
+        {
+          "resource": "repo://backend/cmd/api/main.go#L24-L38",
+          "version": "repo-lines-v1:sha256:c8ad6c35b9eca1b6d51127e453668f48437e3e47581911db9ab67e15ffec1f99:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2OWY5YzY3NTg5ZTJmZjFjYzlmMmVkYjJhZWU5ZDRmNTQxOWNhODg2M2M5MjY1ODQxMWRkODJlYjg1MjNiYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYzQ2NmEyNmVhMTQ3MzkzYWMzYjkwZjE3YTcwNjgyOGMwNzY5ODkyMzdhZTIxNGJkMzcxOWViYmVhMmZhNTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhMjI0NmQ0MmQ0NzIwMzExYzI4NzZjMGZiYzhjNDA1ZmVlNjhiNjA3NzZhZmVlMGYzOTQ5YmJmOWNlZmM1ZTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4c94c4c375d24735b44705420a2631ea",
+      "statement": "The service container is the single wiring point for the business layer. It creates the password service, creates every repository from the sqlc query object, creates the email service, and constructs each service with its dependencies.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/container.go#L20-L37",
+          "version": "repo-lines-v1:sha256:f10a215e8e09b243f5c49e975c06d43f0894c6e14bf39a0c6c1c657a8405676b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0MjIzMzk1ZjcyNWMxY2ViYTYxNzEzOThiNzk5YjQ5YjNhYjAxN2RhNzZmYzYzMjQ5Mzg0ZTI5YThjMjRlNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0MmZkMDI3MDkxNDYzYTdhNGRiNzA2NzBmYWFlZDVmYzE5MzIwNGFkYjEzODYzMmRhN2U4ZWFmYzRiYTdjYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6276d0731a045b19734e88b5f320448",
+      "statement": "The database pool is a process-wide singleton guarded by `sync.Once`, so a later call to `NewPG` returns the first pool and ignores its own connection string.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/db/db.go#L16-L38",
+          "version": "repo-lines-v1:sha256:b220d3e06028f8aee3813bc64b2f3a6fc5c30b3b9eb4039bbd2e242ff699cad6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNDU2ZDM5ZjZmYWExMjhmZGQ5NzU3NWY0ZDEwMjk2MWExZDYyNTY2NjczZGE0ZTNiZTk4MGMwM2E3ZTlkMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiNGQ4YTk2NzJiNWQ3NTg5ODU0ZWVmNTNiODdkYTM1YTBjNmUwMjE3ODFjYjFlYTJjYjBjMGNjMzBkNjAxODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyMTY3OThhZGJkN2Q1NmE0YWY2Njc2ZjFlNmEzMDI3NjVlMTM0N2Y1YTFlY2RlYTFjNTJlMzdlY2E0ZTIzNjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_94d0b9494a444110a01c85f4b7ecd5b5",
+      "statement": "The router enables recovery, adds the request context middleware, allows the frontend URL from the config as the only CORS origin, and constructs one handler per service.",
+      "evidence": [
+        {
+          "resource": "repo://backend/router/router.go#L19-L38",
+          "version": "repo-lines-v1:sha256:5300a4b1b85f2062c4865c1d8f28e20224db9a56c40ccbbc0222fcd7e26e35d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMzU5MmYwNjI0NDQ0M2Q0NmQ0YTZjZmVkM2QxNjkyNTIxYjViM2Y3NTczZDNmN2Y3NTIwMjRiM2ZmMjgwMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjN2Q5OTIyNTc2NGZmZWEzOGIzNjYyMmY1NGVlYjE2ZGNmOTNlNDI1ZjVhNjAzNjE2NDgwMjIwZGE5NjdiZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1OWUxM2FiOTFlMjk1ZDg3NWEyNjY5ZmZmZDcxNDRmZGVjNTg4MDBlOTJlZmYyYTJkZmE4ZGQ0ZWM5MDJhMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5ZWUzMjdiODA3NGI2NjQyZDYyYzkxZDdlNzg2NTZmMDE5ZThmNmU1Y2VlMGVhZjFlZjgzOTFlYjczYWY4NGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_189aaeaea10940f5936099c7411f218c",
+      "statement": "Every backend route lives under the `/api` prefix, and the router divides the routes into public, protected, authorized-user, and admin groups.",
+      "evidence": [
+        {
+          "resource": "repo://backend/router/router.go#L53-L152",
+          "version": "repo-lines-v1:sha256:54d32461e5c33ecb38c969bc59291d5e196ce1379affefa4fe4f268741e1b8f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3N2E5YjVlOTAxOWM4ZGI4NzgzZWM5YzNmZWJiMGEyYzk4NjJmNjFhMDVjMzA4ZmU4OTVlNGE5YmVkMDNlZGIzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2Q2NWYwMzg2NzVkOTZhMzVmYTY2MGNiYzBiMWFiM2JlNDY1Zjg5OGY2Y2I5ZmJiN2JiOTBjYTg5YjVjMzExIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzMWEzOTJlZjNmYzUxNzRhYmFkYzQ0YTRlMzU4ZDNjOTE5OGE0OTEzY2NmNDJiOGJkNGI3MDkyNzA5ZWVlNjE2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNTQ2YWI4MTNhNTM3ZGQ5MWI1MmZmYmM3NjRkNzg4NTIzNjU1NDlhODE3NTdlZjFjZTg3YzM0OWNiNjY3ODBkIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_c5c4e794ef594f07866ace2f9a897e2c",
+      "statement": "The compose file defines three services on a shared bridge network: the database, the API, and Caddy. The API service reads the root `.env` file and waits for the database health check before it starts.",
+      "evidence": [
+        {
+          "resource": "repo://backend/Dockerfile#L1-L28",
+          "version": "repo-lines-v1:sha256:7b46840b79f8adbcefe736d362332c9882f4c1bfcd6d2a1ca756edc98fc8e546:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MmY1OWYyNWQzN2Y4ZjgzNmNjOTU0NGEyOWMzNmFiMDM2YzBiMDZlNzBiZTllYTJlMTI2ZmJhYWJhMjkwZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxYjMzN2VlNWJlMjI0ZGM0ZmI4N2ZiZmE0YTNlY2Q1NTBlOTU5MDMzMmNkY2YyMDE2OTIzMzRlZDRmOWJiZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5YTdjMWY5ZTgyODMxZTU5NzA3MGM1MjFhNjQ4YTIzOGE4ZThjMDA0MTZmNGU2ZTdjNmEwNGQ3ZmYyOTBhZTUifQ"
+        },
+        {
+          "resource": "repo://docker-compose.yml#L46-L65",
+          "version": "repo-lines-v1:sha256:a50a54af1e06d4023b03ed8f039548999ac35637e3b8f00537f039201007e205:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MWY0ZTI1ZGNhNDg2ZTlkMzFjY2Y1Yjc2M2M2Yzg1MzMyOTc5ODk3OWI1NzVjNGYxOThkMTQ5ZTI0MzUzZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NWUwM2I2YThmMGMzNTE1YjNhMDVjZDk4YjlmZDBkZTYwYTI4N2RkMDg4N2JkNjBhMmZmNDEzZTE5MGY5YmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhNjQzMzQwNzRmMzE1NzE1YmQxZjUzMmM3MWUzMDI3ZmUwODRhODAzZDM5MTc5MmIxNjI0MTdmNTIzZWFlMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1NjllNjg5Nzc3NGZiMzg2NjkxOTk2NmQ2NTBhYjE2ZmE5N2FhMjQ2YTcwNWNlOTZiOWIyODhkZWIwZTM2NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e47e28c24fa4acca8041db35c2fbb9e",
+      "statement": "The Caddy image builds the frontend, serves the static output, and reverse-proxies the `/api` path to the API service, with a fallback to `index.html` so the client-side router handles deep links.",
+      "evidence": [
+        {
+          "resource": "repo://backend/Caddyfile#L1-L14",
+          "version": "repo-lines-v1:sha256:06bff56b2a6a9ca7f4fd28c0acd0965bfd177f83b386599d57f97150b7883fef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZGRmMmI1NzczOGM2M2E0MDJkYjk0ZDIyODM5YjI0YTE0Y2M1YjQ0MGQwYmUyY2ZjNGEyOTRmZTE5MDQ4ZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://frontend/Dockerfile#L1-L17",
+          "version": "repo-lines-v1:sha256:f48d5d48d7b50ca186ceb167ec563f48c01aa93378d597b8b691fa3795b77c45:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzQ0NTdiZjllZGNlMzBiMjIyNjIwM2M4NWVmN2Q2OTZiNmI0NjBhODQ3Y2NkYjUzOTYwOWJmMTFkZDdkMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NTczNGVlMDQwNzk1Y2UzYTM1Y2I0ZGNmZjcyOGI1ZTAwMjc3ZGJhYmNjMDI0MGY1ZWUyMTk5ZWQ5YTA1NWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

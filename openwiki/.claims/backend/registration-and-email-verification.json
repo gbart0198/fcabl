@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c9a07c58847c39df624f53587f4db1f06a441a1ec9a37345b2bae2a3f4807d40",
+  "claims": [
+    {
+      "id": "claim_b5aa6a69eb1346bba3275ddcb0e3364a",
+      "statement": "The registration service normalizes the email, rejects a duplicate address, checks the password strength, hashes the password, creates the user with the role player and the configured player fee, and then mints the access token.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/auth_service.go#L85-L148",
+          "version": "repo-lines-v1:sha256:516f0a2e5da053d7d3c9f80c9f18eebe72c73da41d46d3edbc38345975bcf42f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmMjYwNDE5YTdhOTQzMmNlYzhkNzQyYzRlOTgyYWI1NDhjNjMzNjA3MGI3MGU1ZThjY2M4ZTdkNzhjZDQyZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMWJlNGZhYTZlZjgwMGZkMWFmNDZjNWMxZmViNjY2YjgzYzYzM2Y1NjQxYjFiNDkzZmFiZGU4MjBkNWM2ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyOTY0MDc5YzNjNWM4MTUyMGVmMzNhMmI5ZDJlMTVhMWI4NGQ3MjgwZGI4NTkwZGNkNjU3NDdlM2UwMTJhNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkM2U1NmY0M2YxYjA4NjAyZjhhNDYzOGM1YmUyMjkyYmVjMTY5ZWFhNGQxM2IwNjZkYWQxYTBjZTIwM2ViYWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f61a813c5caf4a33ab966a8f2e2f07f0",
+      "statement": "The registration handler creates the refresh token, sets both cookies, and fires the verification email in a goroutine that carries the request id and the user id, so the response does not wait for the mail.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/auth_handler.go#L61-L112",
+          "version": "repo-lines-v1:sha256:ba7f35d322fff41b414063fd9c02fa0f71d97d859e7ca2130e93630e831afd34:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmNTE5ZGI0N2EwYmMwYWNjNGY3NjJiYTY4NDYzZTFjNjM2OTFhYmMwNTE2MjQyZmEzOTE2NzU0NjRmNmVhODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1MWRjYTYyZWZiNGI4MTMxZDcwYmExM2I4OGMwOGE4OGYzOGU2NjYwMDM0MWQ3MTFiNDQ3MjlmNTc2NTE1YjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4OGViNGEzODMyMDExMzUzODQ2YWNiOTNlYTQzZGU3ZTQzNzI0ZDIyMmI0ODA4OWZmMGQ3NTQ5ZTczYjM5ODkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3bbd054e5d0f44669f01837bd9a0fe01",
+      "statement": "All outgoing mail goes through the EmailService interface, which has one method that takes a sender, recipients, a subject, and an HTML body. The implementation sends through the Resend client, and the service package builds the HTML bodies.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/email_service.go#L1-L50",
+          "version": "repo-lines-v1:sha256:d72e45b9a5c65817b4af99deb6b23423771cfb7049184be43453cef6dcba15f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxYzM3NGVkNjExOTUzN2UwMWFjNzliNDU2MTkyMzljZmY3ZDUzYjNhNGZhODI4ZjgyZmYxZDRmOTNmYTA0ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_326291d52a2241418a2510a3c423feaa",
+      "statement": "The email verification token is 64 random bytes encoded as hex, only its SHA-256 digest is stored, the link points to the frontend verify-email path, and the token expires after 24 hours.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/email_verification_service.go#L50-L57",
+          "version": "repo-lines-v1:sha256:83f52445ca021a90316803fadb29d9cc167fbf26d33704de35b812016345e56f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZkN2EzOTNhYmM0OTE3NDQ5M2YyNDNjZmQ4YzlhZTI3NzRmYTg5ZDc1OTQ3ZjI3ZWE5MTdlNTJmNDhhMjliZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTgxYTJmYzY3ZmViZTI3ZGEzOTdhYTk5NTA1OWRkMDAwNWQ2ZTE0NWU4YmMyMTAyZmY3ZGEzN2VjOGVjMzI2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGRjNTM1NzNlODRiZDJmNzNhOTYxYWEzNzIyMjlkZTk3YTQxYWE4ODgwNDVjOWFiZWEyODQyNDI0MzJjZjFmZCJ9"
+        },
+        {
+          "resource": "repo://backend/internal/service/email_verification_service.go#L95-L130",
+          "version": "repo-lines-v1:sha256:c1b560f3dd1b2578684bc532402b9b420fffa9edc64c1c99ed81fd0f27af4d89:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiY2QxYWI4OWI1N2JmZWQ4YTY3YTU2ZWE3NTcyNzA1NzIyZDQ4NDYzMzkzZGIyNzFiMWQ5ODJlODhiYjdmYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYWI3ZGZkOTExMTU5OTVkYmRjMzk5YTI0ZDRlYzZlOGJhM2JlMjVhOWM5MzlmMTgxZTRlNzhiZTkyYmI4MTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkZGU5YzUzNjk0ZDkzMDVhNWY0OWMwYmZkOTNmMWJlNTQ2NGE4MDBhMzU4M2MzZDAwZWY1OTQ0MDI1YTIwZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwZjhkN2UzMzRkYzFjYzkyMDY4ZjY5OGRlNzg3NGE0MmNkYWQ3Nzg5YmMxMWY0MmZhOGFjZDcxZWNiYWIzNjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cb1cf7bc62554e31ad982229003cf1f4",
+      "statement": "An expired verification token is invalidated in the database so it cannot be retried, and a successful verification marks the user as verified and then invalidates the token.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/email_verification_service.go#L143-L195",
+          "version": "repo-lines-v1:sha256:31de2661429c85caf8a0f5f166bb164e51d4e7ea0df7cfa4cc6088ba80931731:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YTk4YjQzOTE0MWVlOTRiNzNhODU4OGViYjUzMGEzNDgzNjQ1M2JkMDcxYjM0YzUwMGVjODA1MGY1ZmEyZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmYWMxOGEzYjU0OTg2OTA0YzI3NzhhNDBjZjVkZWM0ZmViYzU2MmNlNWRhOThlNTY3MmMxZWM2NzY5YWI2MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MzFiNmUyY2EwN2Q4YmFmMGViNDRlNzQ5ZGJmNDkwYjM5MmUzYTUzNGVmNjEwMjI3NzExNDZjZGY5YWYxYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2MzFiNmUyY2EwN2Q4YmFmMGViNDRlNzQ5ZGJmNDkwYjM5MmUzYTUzNGVmNjEwMjI3NzExNDZjZGY5YWYxYTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_14aeea2374e0454cb100fb36e7a91b13",
+      "statement": "The resend verification path enforces a cooldown of one minute and returns a typed error that the handler maps to 429. A resend for an already verified user answers 409.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/email_verification_service.go#L63-L94",
+          "version": "repo-lines-v1:sha256:9e1a4f27370e1141788ebba87fed714173e65e440557fcfffb6183713d0d8764:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkN2EwNWE4OTNhNTYxOThjOTVkOGRhOTZiZjc0MmE1NThlNWU5MDQ1M2ZkODcwMTI5YzdkMTljNGRkNmNlNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkZGU5YzUzNjk0ZDkzMDVhNWY0OWMwYmZkOTNmMWJlNTQ2NGE4MDBhMzU4M2MzZDAwZWY1OTQ0MDI1YTIwZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhOWY4ODVmMzM2MjJiMmY0MjI5MmRiZDU2ZDBjMDU0MzcwZjdhYjQ4ZjkzNzU5NzhiZjljYjA3OGM4NWQ1OWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5be2d61c21d4006bd5e0e436d065332",
+      "statement": "The password reset request path returns success without any side effect for an unknown email, invalidates the previous reset tokens for a known user, stores the new token digest, and sends a link that carries the raw token.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/auth_service.go#L309-L385",
+          "version": "repo-lines-v1:sha256:19f737bc08343b7ea6a16fdf0d882449761efc22e3eadfac90027394b04477e3:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5YzMxYjVlMWI0NDM4MmEzNTRlMzRhYzk5ZmFhZDZjNjY0ZTc0NTk4MGQxNTYzMDk1N2Y5Yjc4MDVlYjk2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNDg4MWRhZWQ3ZmY1OTkzYmYzNWM0OGY2MDVlMGJlZTA1YjJmMGEwODUzMjllNjgyNDBhZjFhNjczNzQ5YzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1M2I0MWQzNzNkYWNkNjdjZmUwYTA5ZDM1MDMwYTI3NmNmYzNjMjUwMTUyOTk2MmM0MTMxZTZkZWM5N2UyM2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_594d6ba6bf85431aa1ea96de09cc8b89",
+      "statement": "The password reset confirmation path checks the password strength, looks the token up by its digest, hashes and stores the new password, revokes every refresh token for that user, and marks the reset token as used.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/auth_service.go#L386-L455",
+          "version": "repo-lines-v1:sha256:a6f03b875245156a8bbfa9e1e7422b947b27fecc9c8a0582f320b4180e66d84a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MmRlMTk3NjBmYWM2YTNlMzc0ZDgwODMzYzg0ZmJlOWY2OTQ3NjhhYTgyMTAxMDU3MTg5YTM5ZmJiYTFlY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5M2Q5OTg2MTY4NGU5OWFlMzU1ZTg5Y2U3YWE3OGFiYzZhNWYzNjY4NTJkMTM4ZDkzZTdkNzgzZGEwZDMwYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2YmEwZDFiYWZmMDM4YjIyZmM2MzIzOThiMmFhOGU0YWQ3NDVhYjIxNWQ1OTUwMzM5ZDllZWI2YTNiNmFkMjQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

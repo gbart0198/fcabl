@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:9bbbc627aaeeddd4848ac2f8a7cb970194bc678b6d601aeb35f2ed183441dbab",
+  "claims": [
+    {
+      "id": "claim_098b13ccfd5a43dd8aee7d58001cfb84",
+      "statement": "The frontend entrypoint renders the App component into the `root` element and throws when that element is missing.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/index.tsx#L1-L13",
+          "version": "repo-lines-v1:sha256:5546bfb8f679c1b2daa1de4822d25a8d20a5aeca3016b7545f458210b6a44c24:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MDgyZTFlMWRlZDE5NzgxZTVkMDZlYzVkNzYzYTgyMjhhYTlkMzczOTg1NzY5MWFlOWZiOGFiY2NlMWYyNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzOTk3YzEzOGRhNjNhZWVjMzAwMjRhMmVlNjExYTQxYjdjNTYxZjdmOWI0MjE5MWU4YzZhZmM1YTEzZTE4MzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7273b4e826d84b3980e5a17491e3bbec",
+      "statement": "solid-devtools is added as a Vite plugin that runs only in development mode, so the devtools bundle does not reach a production build.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/vite.config.ts#L1-L34",
+          "version": "repo-lines-v1:sha256:403c2060ce1eafe2cd331e585c65e11436f35fc81199468a5f748c176817582c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxNzRlOWU5MDAzOGViM2EwZGQzNGQzMTMzZjg4OGZhMmVlNTEzZDIyN2NmOTkzZTM2ZTNjNTc1ZDVlOThkYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNzQxZDJjMDhlNmY1MTBiN2U5YTI2NGYzNzhmOWNlMDA0OWE1MDRlMGU3ZWY1ZDY3Y2QzZWE4MTNmODU0NzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_75636c9c1c8c42dc8c2e38003dc5c510",
+      "statement": "The Vite dev server runs on port 5173 and proxies the `/api` path to the Go API at `http://localhost:8080`.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/vite.config.ts#L17-L33",
+          "version": "repo-lines-v1:sha256:5d9ce5650185f26cfea2bd72dc077aafa9252de18e6986bc34f213e85e2b5e8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyY2Q3MjE5ZWQwY2YxZmZmYzRjZDk4ZGVkODIxYmQzYmM0M2IyYTQ1NGE1NTdhYjlhMmM2YTlkODBlMGMwZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExMDkxNzczN2M2ZTAxY2EyZjFmZGQ2NzhiOWNmMWFiOTNiOTBjZTY1Y2I4Y2MzMTI4ZDY2MzVkZjE1YmYyYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNzQxZDJjMDhlNmY1MTBiN2U5YTI2NGYzNzhmOWNlMDA0OWE1MDRlMGU3ZWY1ZDY3Y2QzZWE4MTNmODU0NzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4729b32b470d414dbe8d2ed6abc7b01a",
+      "statement": "The `@/*` path alias maps to `src/*` in both the TypeScript configuration and the Vite configuration, and the TypeScript compiler runs in strict mode with the SolidJS JSX import source.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/tsconfig.json#L1-L23",
+          "version": "repo-lines-v1:sha256:7451e8196696790bb9636131bb967fd154b9c2af0d065c3e1c6afdd6199c602a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://frontend/vite.config.ts#L20-L24",
+          "version": "repo-lines-v1:sha256:df10c2f9a4cc7b0534374de3eca3ee746ec2ff4fb8340158ea0139f398b2c214:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzZjY2U4OWExMTI3MTNkNDUwYjZjYThhNGNhZjRkYjRmMTY1Njc3ZDc3ODY1ODA1Zjg2ZjM3Yzc4MWU4ZGViNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGEwMGNlMjQ3OGYwZWU1MDA0YzQzN2Y3ODE5OGJjZDFjNTliOTg1N2VmM2I0NTcyM2FlNmQ3OWM5NDY1NzQ5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTc4NzRlMjA0ZDJmNjg2NTIxZTM1NWUyMmRhZGQ1ODQ4YjVmMzRmZjRlOTgzN2Q2MDg3NjQ3MTVkMmUxNjZjMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0edb4f23e6514631bd8d448e68636509",
+      "statement": "The real route declarations live inside the Router element in App.tsx, and the whole router is wrapped in the AuthProvider so pages can read the session state.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx#L169-L191",
+          "version": "repo-lines-v1:sha256:427d9d62b33e3ea015ce0cfbc6ab1f033226dabcd661ed60ed1ca65765786c30:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzN2ZjNmUxYzQ5Yjc5NTE2MzlhYjhjMmFmNzg2MDgzMzFkZjczZTNjNDQ3OTg5ZmE1Nzk2OGQxMzFkMzhmZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5YzA3YmFmOGNjMDQ1YTA3ZmQxM2MwMjYyMTZjZDA4MmYyZDM2OGNhZmNiZTM3YjMzZGNmOTIwZmI3ZTA4MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlOTU5NmY0YmE3N2QwZWFmMTIxMjY3ZTcxODk1MDY3ZWE4NTQ0YTc4YTY3YmVkMjIyODJhMzJlYjk0OGVkYTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6969bddcd8ae45dc9df0559987a27fc3",
+      "statement": "The `routes.ts` module only supplies navbar labels and hrefs. It is not the route table of the application.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/routes.ts#L1-L9",
+          "version": "repo-lines-v1:sha256:d4bd142c3e448f4b8fbc5424ad44b2ba67739f3bbaa76ac68609d864ec3a691b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDc4ODgzYjk3OWU0OTkyYTk0YWExNjY2NmUyOTYyZWJiY2FlZGE1NjIwMjJiMDk5NWM3YzI1NTBiNDYxNjhmNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAyZDJjMGQ2ZGM1ZTc0ZDkyZmExNGI5MWRiZWEyNjQwOTBiZWIzNWZkYjkxODhkOWIzNDExODFkY2U5ZjRjZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fc21aae1e2064126affb14379203b777",
+      "statement": "The admin route uses a wrapper that waits until the auth loading flag clears and redirects to the home path when the session is missing or the user is not an admin.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx#L158-L167",
+          "version": "repo-lines-v1:sha256:f03361963a660cbca59d5ff7fc44896f8d878b75bbb6aca49557cc79867295d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOGZhOWE5NGEyMGZmOGY0MWIyNDQyYmNlNGM3YjZiOTI4MzFmMjU5ZDA0NTkyYzdjZTBjYTJiMGMyY2QwMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyOTEyODNkM2U0MzEyYTEwMmUyMDBmMjU5NWMwYTc3NjE5N2FkYmU0MzgxOTdlZmM2ODFkMGUwNWMwMzMxMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4NmNhZTA4MDc1ODgzMWM3ODU0OWNhYzQ4MWI1OTM2NmQxY2YxNGE4OTA0NzdhZDk5ZjlkOWVmMzhiODBjYzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_abcfe56b4aec45a48fa4706cc95d6f44",
+      "statement": "The Layout component hosts the navbar, the footer, the loading overlay, the toast stack, and the verification-sent modal, and it owns the effect that shows the unverified-email toast.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx#L27-L160",
+          "version": "repo-lines-v1:sha256:78833d7eb362e5ac7282eecb0859b6ff721452ca3cd371a4022c24a6eb427e02:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MmNmYWM1MzRiMmIwOWI3MzAzOTI4NGRlMGE5ZDA5OTBjNWMwMWU5MTdjODRkOWZjZTU1MjAwYmQxNmRlOGJkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3Mzc2YmNmZTdjOGQ3ZWVjODU1ZTAxOTcyYzk1MGMyMmViZjA4OGI3NDMxOGQ0NTE0MGMxMGVkYzhmNDMwY2Y3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlNmQxNWU1MDhmODczYzFjN2E2ZjlkMTY0ZDk4MGMzOWZkOTQ2NmFkNDNmZTE4NTJhYmZiM2FiZTQzOWJjN2YyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNDUyYzgyMzIyNjllYjg4YTRiZDMwMmZlNTZjOThkMzg1OTA4OTM2MGI2ZTAxNzE2NzFjZmZiZmEzMGE3MDYzIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_73a945cfaa604898be1742f53992428b",
+      "statement": "The toast store uses a Solid store instead of a signal so that marking a toast as exiting keeps the same item reference and the fade-out transition still runs. It keeps at most two visible toasts and ignores a new toast whose key already exists.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/store/toast.ts#L1-L96",
+          "version": "repo-lines-v1:sha256:ee175cc31e8ae036b6c97911b21667762654d53f46e4e60c72137d6ad42eee57:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1NWI3OTQ4NDlmMDdiMDllZDA5OWJkYzViY2ZiZWUzZDE2M2ZjNmU2ODcxNjFkZmE3YzVlZWU1ZjgxYTk1ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

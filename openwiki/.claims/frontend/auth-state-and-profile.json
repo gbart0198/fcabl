@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3301b3daa5812558b98e45726cf4c10c3446c6475944242959ebd14b0d0850a2",
+  "claims": [
+    {
+      "id": "claim_04f7e75bbf7046d18e15402c2a511c7a",
+      "statement": "The auth provider restores the session on mount by calling the verify endpoint and stores the returned user, and it clears the loading flag in a finally block.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/store/auth.tsx#L32-L67",
+          "version": "repo-lines-v1:sha256:beb09c865d35428ba73512c9f24f48acb9e8c4c7f498d58aa2b71043bf4f904b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZjFlODQyMGVjOGU5Mzg2YWUzMWI1MmNmODdmNTJjNGE4ZWU2NjA0NTI1YTE5OTkzMGM4ZmJhNTM3ZGI4N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNzczZDVhOGE1MGI4NTE4MzExYTNkNThlYzQ4MzA2MGIwYWVmODAwNDIzZWYyNGU4NWE4ODc1ZGJkMTdjMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMmQyOGIzOTg4NzAzMDMyMjFlYWIxOTNlMDg5OGY5N2NkNWM1M2U4M2U1ZjhhNTAzMjJhMDMzYmVkMDdiMGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f3a194d8486a4ff8817c2309a4b78b7d",
+      "statement": "The completeness rule requires the first name, the last name, and the phone number to have text and the team id to be set. A user that is not logged in counts as complete, and the rule drives the unverified email and the incomplete profile warnings.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/store/auth.tsx#L39-L57",
+          "version": "repo-lines-v1:sha256:1b94d33fe419c83598ed39508c28a3aa3ddd7e6f67ca622667f5bf0dec1eda42:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiODg5YWE3MzVjZTJjOWM1ZTMwNGZlNDAwM2VlNmYzMWQ5MzM4ZWJjYjZkNjQwYzRjZmRmMWVjODExYzA5OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOWUxMjU0NjQyNTU3NmQzZGVhZThjOWI5ZGJmMTI4ZDVkNmRkYWY1ZDdmZTg1NzkzNDkyN2RlZmZhM2I5ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxODcxNjM0N2QxNjhkZTQ5YTlhOWUyMzM1OTQxMzE0MDE4ZTc1ZjgzOGQyOWFhNThhODhmYzg2NzQ1MTEzYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhMjdmYzBmZDZhNmM4NjdmZDc5MDdkNGI3YTJkNTRmNjg3NjAwOTBmOTkwZmZkMTA4MmQ0ZjNiYTk5NzkxYzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_602bbbb5156447ecb8637a81dd5ea860",
+      "statement": "The login and register handlers wait for the loading flag and resolve the user through the verify endpoint, and the logout handler clears the user and the warning flags even when the API call fails.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/store/auth.tsx#L69-L115",
+          "version": "repo-lines-v1:sha256:c9a0889930e1adabf9e5129d2145051649d3b4819d338c8c612d06c524f2371d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlYmY1YjJkYjIyOTRiMTEwNWZjMmU1ZTdlMmU5MjU0YjY4MjI3ZjEyYjc5Njc5YjIzNmZhZTNjZWYyN2QyZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNmJhNjE3YzMxN2QwYmEyMTNkODUzMGMyNDMzMDY3M2QwY2ZhNjAxNTc0M2Y1YTdlYTE4OTU2Y2JlYTA5Y2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2NmQzYTI2ZDhmYzVjNThlNGUzYTdlMzVjYWRhN2JmODcyZmY0MGU0MDM3ZWFhNjFiNDU4YmU1MGRlNWIxMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkNmQ0MGFkOTFlNjRiZDAxMWU1MDVjZDRjOWIxMzhmYjMxM2YyYTUwOTRjMmYyMGNkNDA4ZTRiZWY3MjU4YWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bf3a267b5ad44d26a118136db064ff3f",
+      "statement": "The Layout renders the two warnings as toasts. The unverified email toast has a button that requests a new verification email, and the incomplete profile toast navigates to the profile page and asks the provider to open the complete profile modal.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx#L54-L130",
+          "version": "repo-lines-v1:sha256:552da278fead8f88fcd7f8d35ea5301ad295cfb305f0b61a7371810c86fb9dee:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYjA1OTc4OTYyMWM0YjJhYTk2NTk3ZGJkNTQ0MWY1MjEwNmU0OWY1YmZiN2FiZjVlNzdjODlhNDQ0M2VjMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NDQxNmZjZGNkZTM4M2E5MDZiZmMyMGQ0MzAyMDFmYWQ3YjdlOTkzNzU0YmU3ZTZkOTMxOWI5NDEwMmJkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiZDk5NDJmOGU0MjJhZDdlYjAzMTI0MzBkMWExN2EwNmM2ZTBhZjM5OWY2ZmUyNDhkZTdhM2NmYTMyNDQ5ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlNjBjYmU2NDA5ZTM0ZGE0NzU2MzNlNDRjY2Y1Y2Y1NmQ3YmQ1ZjAyZTEzOGVmZjU5YzBjMDFmYTY3M2EyYjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ab62eab11df4890ba2f9ed58d7202e5",
+      "statement": "The profile screen has a read mode and an edit mode. The edit mode uses the phone input component, keeps the submit button disabled until both names have text and the phone number is valid, and saves through the profile partial update.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Profile.tsx#L120-L175",
+          "version": "repo-lines-v1:sha256:8b6877bff897d7100a7b02f6500d98101e487ef0e07d6ff1694b2a200df0c340:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNTg4MzcyYTk4MmU4NDViNWIwZGUwNDQ4OGM4M2FkOThiZTg1MmM5NTY2N2E1ODNhN2QwNjU3NjNiNTU5ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkOWU3NDc5Y2JkODU3ZjMzZmQ2ZWMxMDgyZDAxNmUxOGFkODQxYzUzODQ5MTE3NDM3MTA3MDEyMDM3MDBkN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzN2U3NGE3NDZmM2U0ZmE5OGQ3Y2I5OGRiMDdkMzBiZmY2NWNlZjY3NmYxN2FiMWVhNDkzYWM0ODQ5MDY4MTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_01e9b890cd074f458f528eba10204bc6",
+      "statement": "The payment amount parsing removes the currency symbol, the commas, and the spaces, accepts at most two decimal places, and converts the value to cents. The validation rejects an empty amount, an amount below 100 cents, and an amount above the remaining fee balance.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Profile.tsx#L193-L217",
+          "version": "repo-lines-v1:sha256:3d9fd3dc5b9d9e95eed69424016488996aceab567f1bc2692bbe878bdfc9c6ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmNzdkYTVmNzkzNzNhZTU5YzNkODA0Y2UzNjEyODNmM2JhMTM1ZDU3MGM0OTY1N2JkMzE1ODU4MWUyYTJlNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOWUxMjU0NjQyNTU3NmQzZGVhZThjOWI5ZGJmMTI4ZDVkNmRkYWY1ZDdmZTg1NzkzNDkyN2RlZmZhM2I5ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiYzgzYjNmNmEwYzQ0N2Y0NjRhNWM3NmJkMTVjYzk1NmYzZjM2ODQ1MzMzZGE0NzEzZTUxNDQwYjE0ZWM5YTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwMmY5ZDg3ZDgzNTcwOTFjYTZmNTAxNDZiNzI5ZGY1ZGNhOTdlYmRjNmI5YzY5ODQ2MWRlNTVkNTU4ZDcwZTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_050af4d7a6ad458c92d37c3bfdd87a0e",
+      "statement": "The checkout request carries a random idempotency key from crypto.randomUUID and the amount in cents, and the browser navigates to the checkout URL from the response. A missing URL raises an error.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Profile.tsx#L221-L255",
+          "version": "repo-lines-v1:sha256:2f849c001f6c7307766d6557808e242d15fa2d7eefc2a51eea4c9c1f6c1ee3f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYzEwMDA3NTJjMzMyZDkwODM3NTliODdhMDUyODQzY2Y2OTEzMzQxMmMyYzZjNjEzNjFiMDlmZTMwMDUwNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NTQ3MGVkNWMwNTZiMzMzOWMxNjJkY2YxMGM3YTE0NTFkNTNmYWEwZWJiNzllZDZjN2NkZGY1MzVlYjYwYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwMmY5ZDg3ZDgzNTcwOTFjYTZmNTAxNDZiNzI5ZGY1ZGNhOTdlYmRjNmI5YzY5ODQ2MWRlNTVkNTU4ZDcwZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NjIxYTgyNTA4OGQzNGIyYTY2MzNmNjE5YjA3NzY2MjY0NWIzOGQwMzhlNzBhYzhiM2U1ZjI2YjJlZWQxNzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_130ac84342174817a35148481ee4b121",
+      "statement": "The payment success screen shows a confirmation and says that the remaining fees will be updated shortly. It reads no payment data and confirms nothing with the server, because the backend records the payment from the Stripe webhook.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/PaymentSuccess.tsx#L1-L49",
+          "version": "repo-lines-v1:sha256:295838991ed64b2e425a41687a9a634a16aeaf9b0cd3158ef82f9effca5f5827:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYTc5YWUxMjg0OTVhOWEyMTQ5NGU3ZjZjNGUyNDMwOTYwNTQxMWQxZjI5MTEzNzI2ZTZiZDM5Y2RkN2UzMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MmNkMWFiYzFkYTAxMzkxY2ViZmU0NmQwOTk0ZGEyZDdhN2M5NmNhMjYwN2YwYWQ0YTRmMjMxMGVmODE3OWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c921fc5eb70849628a77bb17d3460dce",
+      "statement": "The verify email screen reads the token from the query string on mount, posts it to the verification endpoint, and then updates the stored user and dismisses the unverified email toast.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/VerifyEmail.tsx#L21-L66",
+          "version": "repo-lines-v1:sha256:444d0e3599d8643923b46b45ec2b5198276f047cc428ee0ee8d91bd7e642a690:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5YThmNGI0YzkxOTljZWEzNTE1Zjc5Njc1OGZhZDYwODBlYThhZGVkN2UyODdhMDEzMzY2ZThlMDQ4NjFiNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YTViZDE0OWQxNjg1MGFkODU0ZmUyYzFhZjEzMDE3ZWI2ZTU3MWIwNmY1ZDdmNjcwNzA1YTFkMjliZDkxZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmZGYxY2RlZTcyZDI2Y2IxMTVkNWY1MjRlZTk0MTdmOWM3YzRlN2JhZGUzYjBmZTA1MzBlZDc1NGZlZjFmNzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f3e6ae0bf5554dfb8d76f6aefa0d7ccc",
+      "statement": "The password reset screen reads the token from the query string and blocks the submit when the token is missing or when the two passwords differ.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/PasswordReset.tsx#L22-L67",
+          "version": "repo-lines-v1:sha256:75f225317c6c71f4323f641108e346ead2dae44171ab4607488a102165df45ba:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ODNkODc3ODU5NDJlZjNhYWVhZWNjMzc1NjRmOGE3ZTQxMDI4OGM3YmJjMjE5OWViNjNiZGI1MzI4YWNlODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwMzdkMDBiM2EzZWRlYmY4Y2Q3NDNlOGQ3YjM5NjFjNDU2NjAyYjNkNTE1ZmEwNDc3ZDQ2NmMzZjIzMjg4ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhMjE0NTAxMjQ1MWFlZGM1OWMyOTBhYmM0OTJlMjQ5Yzc1Nzc4MDNjYzBhZjY5YmY1YWNiMDg3N2EyZjQxMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmZGRlNzIyOGNiYjU2ZmQxNTAwYzk2NDZhZTE3YjE3ZDhjYjQ3ZmIxNzVhYmVmZGI3MWI3Yzg2ZDEyYzk1NWIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

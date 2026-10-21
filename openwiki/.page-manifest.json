@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "/openwiki/architecture/backend-layering.md": {
+      "pageVersion": "sha256:24daf8ec43016d8a38de20fa39379fd04f4ab4062dd4f2f8d718e32c34c546d6",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/architecture/frontend-application-structure.md": {
+      "pageVersion": "sha256:9bbbc627aaeeddd4848ac2f8a7cb970194bc678b6d601aeb35f2ed183441dbab",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/architecture/system-overview.md": {
+      "pageVersion": "sha256:bc2d7259bfc4a34e9b3c94c56a2eb48a1629b419a5b4859240caafb2ee2e771c",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/backend/api-surface.md": {
+      "pageVersion": "sha256:e1d31d1856c47f711b3f275831f10b743d41ba6e173ae5d2f6765f8ae4cc27cb",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/backend/authentication-and-sessions.md": {
+      "pageVersion": "sha256:daaa6caf2a15fd76ca1728a93931cc816bcf44347e2c606f4ac5deffb9415aa3",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/backend/authorization-model.md": {
+      "pageVersion": "sha256:3144833bd231d8293ad829d04c24d25301ef575da647f161346623bae688afde",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/backend/payments-and-fees.md": {
+      "pageVersion": "sha256:447b83a9210e994d9dee2cb9ca200dded1c699b6e85ab5d431c5587315501106",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/backend/registration-and-email-verification.md": {
+      "pageVersion": "sha256:c9a07c58847c39df624f53587f4db1f06a441a1ec9a37345b2bae2a3f4807d40",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/backend/schedule-and-games.md": {
+      "pageVersion": "sha256:56fc25c2cbf7d32ce4adb15ac6dbe137086a4a1f0c0126137182eb300da99886",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/backend/teams-and-rosters.md": {
+      "pageVersion": "sha256:de64f255fa9458ddcb49fa0969732a0a362aab4c531be5d87fb2da2fd9f4e482",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/data/database-schema.md": {
+      "pageVersion": "sha256:47019ee5317e89398be8b64633075c36cb3f6f77aa623bc9fdfdf05bc02ecf8e",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/data/sqlc-workflow.md": {
+      "pageVersion": "sha256:b2655e82da549fb7817c602d1f87fe098e857584a730e7ad07340adced46aad7",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/frontend/admin-console.md": {
+      "pageVersion": "sha256:d703d1d74585996ba7c6c2e222012a7df0ace1b21977b6fc18d2ae322226aefc",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/frontend/api-client-and-refresh.md": {
+      "pageVersion": "sha256:e6fc82482dec5bd0986615254b2c65884e1c21114a81d9e9b8abd01f86394aad",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/frontend/auth-state-and-profile.md": {
+      "pageVersion": "sha256:3301b3daa5812558b98e45726cf4c10c3446c6475944242959ebd14b0d0850a2",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/frontend/schedule-generation.md": {
+      "pageVersion": "sha256:0d3592691321c438fef0c54eda6274eb20c89591a3ff5040d8dd0d7b1b99594d",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/operations/deployment-and-configuration.md": {
+      "pageVersion": "sha256:a8ad2f39c15d7b2fb9b928cc98e0838d648a7632a41f98bfc0928dbe41ef6441",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/operations/observability-and-rate-limiting.md": {
+      "pageVersion": "sha256:79353b7dca3bef206220309f66221953010638d546132c239aa2ef6059612fce",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/quickstart.md": {
+      "pageVersion": "sha256:abc1443db751f3ecc1bbd151c7354cd43fb86739bbb7ea0180cefea886dca76d",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    },
+    "/openwiki/testing/test-strategy.md": {
+      "pageVersion": "sha256:d6258fd290498e5551f86a1afd87551422a4eadbd5e34e3f0a2ef8793607fdd5",
+      "completedBy": "pi",
+      "completedRunId": "f0b0aaaf-d214-479c-bfe3-13823785e5e1",
+      "gitHead": "0fbbc7fac4224fa558af95d7d5228859b4445e83",
+      "sourceFingerprint": "sha256:0240786a4249da912fb7838e816c11247204c2d3fbfd329beef85df97300cab9"
+    }
+  }
+}
