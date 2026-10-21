@@ -14,6 +14,11 @@ interface ScheduleListProps {
     games: Game[];
     /** Date-group order. `asc` (default) = oldest first, `desc` = newest first. */
     sortOrder?: GameSortOrder;
+    /**
+     * When set, the winning row in each game is colored by that team's
+     * result: light green for a win, light red for a loss.
+     */
+    highlightTeamId?: number;
 }
 
 const ScheduleList: Component<ScheduleListProps> = (props) => {
@@ -73,7 +78,12 @@ const ScheduleList: Component<ScheduleListProps> = (props) => {
                                     : 'overflow: hidden; height: 0; opacity: 0; pointer-events: none;'}
                             >
                                 <For each={gamesForDate()}>
-                                    {(game) => <GameCard game={game} />}
+                                    {(game) => (
+                                        <GameCard
+                                            game={game}
+                                            highlightTeamId={props.highlightTeamId}
+                                        />
+                                    )}
                                 </For>
                             </div>
                         </section>
