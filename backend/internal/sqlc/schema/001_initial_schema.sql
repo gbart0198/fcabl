@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS payments (
     payment_date TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX ON payments (user_id);
+CREATE INDEX IF NOT EXISTS payments_user_id_idx ON payments (user_id);
 
 CREATE TABLE IF NOT EXISTS games (
     id BIGSERIAL PRIMARY KEY,
