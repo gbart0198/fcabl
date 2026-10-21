@@ -15,7 +15,7 @@
 # Verification
 
 - Usual focused verification is `npm run test` for API/client changes and `npm run build` for UI/routing changes.
-- `npx tsc --noEmit` is not clean on the current mainline: it fails in `src/pages/PasswordReset.tsx` and `src/pages/VerifyEmail.tsx` because `useSearchParams()` values are typed as `string | string[]`.
+- `npx tsc --noEmit` is clean on the current mainline.
 
 # Architecture
 
