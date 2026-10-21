@@ -169,7 +169,9 @@ const Schedule: Component = () => {
                         <button
                             class={`sched-mobile-filter-toggle ${hasActiveFilters() ? "active" : ""}`}
                             type="button"
+                            aria-label="Filters"
                             aria-expanded={mobileFiltersOpen()}
+                            title="Filters"
                             onClick={() => setMobileFiltersOpen((prev) => !prev)}
                         >
                             <svg
@@ -186,26 +188,11 @@ const Schedule: Component = () => {
                                     d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
                                 />
                             </svg>
-                            <span>Filters</span>
                             <Show when={activeFilterCount() > 0}>
                                 <span class="sched-filter-count">
                                     {activeFilterCount()}
                                 </span>
                             </Show>
-                            <svg
-                                class={`sched-filter-chevron ${mobileFiltersOpen() ? "open" : ""}`}
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2.5"
-                                    d="M19 9l-7 7-7-7"
-                                />
-                            </svg>
                         </button>
 
                         <div class="sched-filter-group sched-filter-collapsible sched-status-group">
@@ -318,12 +305,11 @@ const Schedule: Component = () => {
         .sched-select:focus { border-color: rgba(212,185,63,0.5); }
         .sched-select option { background: #0f2133; color: #ffffff; }
         .sched-mobile-filter-toggle {
-          display: none; align-items: center; gap: 0.4rem;
-          padding: 0.5rem 0.85rem; border-radius: 8px;
+          display: none; align-items: center; justify-content: center; gap: 0.4rem;
+          min-width: 36px; padding: 0.5rem 0.6rem; border-radius: 8px;
           border: 1px solid rgba(255,255,255,0.14);
           background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.8);
-          font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
-          letter-spacing: 0.06em; cursor: pointer; white-space: nowrap;
+          cursor: pointer; white-space: nowrap;
           font-family: 'DM Sans', system-ui, sans-serif;
           transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
@@ -333,12 +319,7 @@ const Schedule: Component = () => {
           background: rgba(212,185,63,0.1);
           color: #d4b93f;
         }
-        .sched-filter-icon { width: 14px; height: 14px; flex-shrink: 0; }
-        .sched-filter-chevron {
-          width: 12px; height: 12px; flex-shrink: 0;
-          transition: transform 0.2s ease;
-        }
-        .sched-filter-chevron.open { transform: rotate(180deg); }
+        .sched-filter-icon { width: 15px; height: 15px; flex-shrink: 0; }
         .sched-filter-count {
           display: inline-flex; align-items: center; justify-content: center;
           min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
