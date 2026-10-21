@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:47019ee5317e89398be8b64633075c36cb3f6f77aa623bc9fdfdf05bc02ecf8e",
+  "claims": [
+    {
+      "id": "claim_05fb5198e20d45c5af219a0a2879f032",
+      "statement": "The users table holds the accounts and the players in one table, with a unique email, a unique phone number, a role restricted to player or admin, a fee remainder with a default of 10000, and a nullable team id foreign key that sets null on team delete.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/schema/001_initial_schema.sql#L3-L23",
+          "version": "repo-lines-v1:sha256:07f5578bb5be5600c2ad710d6336e1d9fb796c385bb6c33272cf4695119ad78b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1NDE3MjU0Y2Y0ZjFkZmZiNjU0NzBiMjdlZmI4ZTZjMWIwZjA2YzcyZDY0NTFjMzdlZGU5N2RiY2U4M2IxZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OTY3ZWMxZWQzODM2ZjhlYjE3YWZmMTcyYjViZmVmN2RlNjA0ODVhNDM5YzZjYTExYzU5MWUxNzU1NzM5YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhZTY0NjlkZWU2MjhiMmI2NGI3ZDE0NThhZjMyMGE0ZjUzOGM5MDk2N2YyOTFjYTRhZGZkNThmM2YxOWRiMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5MGU4MGU0Y2VlYzk2YTI4Nzg4ODY4Y2Y1MWViYTQwOGI0ODY5ZTk4ZGExNGNhYzI1Zjc1MWEyNWE4YWZmODEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0f5adcddd6d046bda75dc8b0581389f1",
+      "statement": "The Google OAuth migration makes the password hash and the phone number nullable and adds a nullable unique Google id column, because Postgres treats null values as distinct in a unique constraint.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/schema/004_google_oauth.sql#L1-L13",
+          "version": "repo-lines-v1:sha256:85a0af0caffe2b4e3374f44cdb5cdc39309cb0f6afb076e635eb0b689ad57855:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyOGRiYmM4ODk4MmJhYjNkMWM3MDYyMTMyMDEzNGIzZDVhYWIwZDg1MmM0OTQ4ODYxNWE5NjNlZmZmMGY4YmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwY2U4MTNhZmJkYjM1NDk3M2EzNjI3YTg4OWRmOGJkN2QzNTVlM2YyOTIwYmQ5YTZjNzZkZTQyNjJiODA3YzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a96e868edca4ff481594353ca1007b3",
+      "statement": "The payments table holds a unique transaction id, the amount, a status restricted to completed, pending, or failed, and the payment date. A later migration adds the tax column with a default of zero.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/schema/001_initial_schema.sql#L25-L33",
+          "version": "repo-lines-v1:sha256:75243a0d8690e1f55552d0d79e1255fa79a6341c89a6785d121e6707645fe1b4:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVkNzIxYmNkZTk2NDk2YTQ4NzMwYzk3NTMzOWJhMGM5YzEyNzcyMzIxNWUxMzg1NDRkZGMyMTkwYzE0MTVmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTM4NjQzMTQ3ZWQ3MDQzYjY1ZWJmYTcxYTI4NzMzOGVmNDQ4MjZlZjM4NDYxYzE4NjQyOTVkNDMzYTc3YTg0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWIzMWZlMTgyYTMyMDA5NTllZjk1ODRlMWFiZmQ2NzVhY2QxOWQ3ZjVlOTkwY2IxZDhhMjA5YjM1NzVlMTFkMiJ9"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/schema/009_payments_tax.sql#L1-L2",
+          "version": "repo-lines-v1:sha256:5441f65f591f087033f87cc19ce938817d6e4f9c10786bfa59d38b9cf58b28ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDBiMDVlNjZjNmMyYTU1NzE3NzI0YjJlMmQ4OTIzODhkZjQzODk0ZTUzZjdiOTE0NTkwNzgxY2Q1YWZiOWI4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmFlYmU5N2QzNjljODY2YWU5ZTkwMjA0Yjk1Yzk0MzE3YWY3MzcyMGNkMWQyY2NlZTFlOTgwMDExNzk3MWFiYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8916a6269a6e4495a002a4418f4b7f17",
+      "statement": "The game details table has a unique constraint on the pair of game id and user id that uses the UNIQUE NULLS NOT DISTINCT form. A later migration drops the check constraint that required the player's roster team to be one of the two teams in the game.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/schema/001_initial_schema.sql#L49-L55",
+          "version": "repo-lines-v1:sha256:f8636b5905779a02b6e227d911a4738fcef9c463babab78752a58ee8bdac81d2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTliZmFlZTliNjcyMGEzMzBkZThjOTRkMGFhOTllYWMyZDg1YzVhZjU5OWI0OGY3ZjFkNmY3ZDczYjg3MTc5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDk5NjdlYzFlZDM4MzZmOGViMTdhZmYxNzJiNWJmZWY3ZGU2MDQ4NWE0MzljNmNhMTFjNTkxZTE3NTU3MzlhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjlkMWE2M2I4Y2NlMGM1MjJiMjQyNzFjYWYyNzc4YjI5MTljZmQzMzk5YjRiZmM2Njk0MWM3YmQxYWQyNzgzOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/schema/010_allow_fill_in_game_details.sql#L1-L7",
+          "version": "repo-lines-v1:sha256:ee562903c446d686358d67c875576c537c007cc42da4874a55a753769179783a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRlYzVkODkwYmRhY2FhNGJlMWM1M2MwN2Q0MDlmMzI3ODAzYjc2NDRiNzFkNTgzZjAwYzI2Yzc0MjAxODEyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWRmYTUzZmJmYTFjZTQ3YmUzY2MzM2FlY2RjMmQxNGI4ZmExOGJlN2I3NDg3ZDE1NGI1NGJlMWQzYzU4NjJiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_381ef8ca1a9f42359a78488d2b57c3a0",
+      "statement": "The refresh token table holds the token hash, a valid flag, and a self-referencing next token id that sets null on delete. A later migration drops the default on that column, clears the rows where it pointed at itself, and adds the foreign key only when it is missing.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/schema/005_refresh_token.sql#L1-L12",
+          "version": "repo-lines-v1:sha256:5128b152406e065292754a8caf3283a99c32a5fca558bbf0cc3a846995f66c4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMDExZDFiZTYxYjg5ZTc5NzdiNTcxMjEzOTU0YWE1ODc4MGQyNTliOTYzZDFiZmExMmE5ZDY1ZThlMDBkMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYWY2NDY4YTkxNGE0MTFjY2I1MDU2ZmFjNzNiYTIwZjhjZjFlYThhNDYzOGY1MjgzMjkwNjVhOGU2ZDMyMGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/schema/008_fix_refresh_token_next_token_id.sql#L1-L20",
+          "version": "repo-lines-v1:sha256:24e97a5a0ca72f8a0cb880226255db140598926e5f7591372f2edc1c5d005a06:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllZmVlMTIzNzE2YjU1Yjc3MzAwMjlhNWMzZjUyZDE4ZGY0NmVmNWZhZDg0MTY4MWZlMTExYzMzY2MxMmRhY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NjJkZjg1ODFiZmM2MjUwMTk5YTQ1NDhhMGZmYTUxZmYyZTE0NzJlMDBhZjk0ZWUwY2I2YTZmZWViN2ZjNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_51111e2f95864d019bb724f5f4c9668b",
+      "statement": "The email verification migration adds the email_verified column to the users table and creates the email verification token table with a unique token hash and a valid flag.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/schema/007_email_verification.sql#L1-L11",
+          "version": "repo-lines-v1:sha256:b7fd56ce401ff69730a9311bd0d93c610b81b7295e12b0db11e29f7fa2d17163:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1NDllNWMxMjVjOTVmMmZlNzFiMjUwMDA5ODgyMTNhZmMyODMxYmU0NmJiNjNhY2IzMjY5M2ZjNGQ2NTMzM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OTY3ZWMxZWQzODM2ZjhlYjE3YWZmMTcyYjViZmVmN2RlNjA0ODVhNDM5YzZjYTExYzU5MWUxNzU1NzM5YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_50109d94b8b14deca51172d379d019f6",
+      "statement": "The games history table is the season archive. It has the same shape as the games table, but its team ids are plain columns without foreign keys and its status column has no check constraint.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/schema/006_games_historical.sql#L1-L13",
+          "version": "repo-lines-v1:sha256:57d93d83ea9de45e9141f7858a6127c8f9d66a26070f19b6be5fffb9c877a9a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMTM4MGFjMTFhZjgyNzM5ZGY0MWNhZjUyM2Y0MWIxZDM5MWYxZDNmOGYzMzZkMWI3ZWMzYmQ3ZjQ5ZTk3ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d7ca333127a4307acfcbae4fb528609",
+      "statement": "The database image copies each schema file by name into the Postgres init directory, so a new schema file must be added to both the Dockerfile and its template by hand because there is no glob.",
+      "evidence": [
+        {
+          "resource": "repo://backend/Dockerfile.db#L1-L19",
+          "version": "repo-lines-v1:sha256:3677f25cfb5dfa699cb5397d35ed5803b9840ce1eb967e83defddf7719f6637e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjNDU1NjViOWM0NmMyMzViOWFiMWU3N2E0MDBlMjY3N2MzNWNjZWI1MTYyMGQ2M2NjMWI1ZGUxMjBlY2E2YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2NTk2ZjczMjY1NTdlNTU1YjUyZGEyOTJjODc5MWEwMDU3YzI0YzU4MzRhMTdhNzRkOTc0NjhhOGYxNmI4OTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://backend/Dockerfile.db.template#L1-L19",
+          "version": "repo-lines-v1:sha256:737105073b255ef1e628a9347a4e6f85c63b7c32b3b08c9fcd5082f34092a984:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjNDU1NjViOWM0NmMyMzViOWFiMWU3N2E0MDBlMjY3N2MzNWNjZWI1MTYyMGQ2M2NjMWI1ZGUxMjBlY2E2YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2NTk2ZjczMjY1NTdlNTU1YjUyZGEyOTJjODc5MWEwMDU3YzI0YzU4MzRhMTdhNzRkOTc0NjhhOGYxNmI4OTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ab18b1df8d384ed3b7e0f1fff90500f2",
+      "statement": "The development seed script loads the seed data only when the APP_ENV value is dev, and it exits without loading anything in every other environment.",
+      "evidence": [
+        {
+          "resource": "repo://backend/seed-if-dev.sh#L1-L10",
+          "version": "repo-lines-v1:sha256:d21c0a603028bdbcae7f4faaf3bebdcc68f3acf5f60d37fe344e2478c364ae5c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MDc2ZDNkMjhkMjFlMDIwMTJiMjBlYWY3ZGJmNzU0MDlhNjI3NzEzNDQzOTAyNWYyODJlMzY4ZTMzMDVhYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlNGE3OGViMjJmYTJkYWY3YWQ4NDExMDAwYTliNmRhYjI5ODY3NTA3NzU1OGRiNmUzM2JjNzVhZWUwOGJhMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

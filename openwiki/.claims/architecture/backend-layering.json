@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:24daf8ec43016d8a38de20fa39379fd04f4ab4062dd4f2f8d718e32c34c546d6",
+  "claims": [
+    {
+      "id": "claim_a39cd72d9eae4e0885df156c38bd4bba",
+      "statement": "The backend is organized in four layers with a single import direction: the router attaches handlers, handlers depend on service interfaces, services depend on repositories, and repositories call the sqlc-generated queries. The service container is the only place that constructs every repository and injects it into a service.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/game_handler.go#L14-L19",
+          "version": "repo-lines-v1:sha256:2a2a456906e73c6e34d8666f5d191c516d0370c825d1f13b16b09f1e896a3205:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGJmMmFkNTI1MGQwOTA0ZjRlMzNjYzQyNDk5MTA4NjJiYjZkOWIxMWQ0Y2JkYzc3MjNjNDBlN2ZhYWU2NzBiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDRkNTZkMzY3Y2E4ZDU0M2ZiYzFjZDcxMjU5NzI4ZGYwZjdmMjgwNTU3NzUzMzM2OTU2MzJiY2ZhM2E5ZWMwOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzIxMDY4Y2JmNGVmOTg0MWVkZGZiZjk3M2JkYjhjMjhkYTg0YjBlY2VhYzYwMWFkYjgyNzMyYTBiNjY4MWI1ZSJ9"
+        },
+        {
+          "resource": "repo://backend/internal/service/container.go#L20-L36",
+          "version": "repo-lines-v1:sha256:a9e57705b43cd42bba942ee763e853444c227d022c002b2b23ce4240946507f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0MjIzMzk1ZjcyNWMxY2ViYTYxNzEzOThiNzk5YjQ5YjNhYjAxN2RhNzZmYzYzMjQ5Mzg0ZTI5YThjMjRlNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2Y2QzMjc1ZDM4ZmQyZjI3NTg3NmI5ZDljN2FjMzIyMzcyMWNhODQ2YzYwZjVhNTNhYWU1ZDlkY2EyMThjZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0MmZkMDI3MDkxNDYzYTdhNGRiNzA2NzBmYWFlZDVmYzE5MzIwNGFkYjEzODYzMmRhN2U4ZWFmYzRiYTdjYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwMzk5NDVmNzEzY2VjY2MyYTJiZTk4MWFiNWM1ZWVhMzdmOTVmOTc2OWU1NzVjZDhlZDlhOWZjYmFmZGYwNmEifQ"
+        },
+        {
+          "resource": "repo://backend/router/router.go#L33-L38",
+          "version": "repo-lines-v1:sha256:786fded52fc598d99d193aaab98e08d37e656efc70d0090108858b4f2e1ad029:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmM1MmNjODA2MThiZWQ1MTU2MjY5MTYxYjNiOGJjYTViM2Q2OGU2MDEyODVlZDRlZTZkZDVhZjczZDExMDZmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM3ZDk5MjI1NzY0ZmZlYTM4YjM2NjIyZjU0ZWViMTZkY2Y5M2U0MjVmNWE2MDM2MTY0ODAyMjBkYTk2N2JmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTA2ZDI1MWRkZDM0OTllYTAzMTg3YmViMTk0MjNmMzVmMWQyYjJkMjI4NWM0YmY0NmE4ZDg3N2Q4ZDBiZWNmYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzllZTMyN2I4MDc0YjY2NDJkNjJjOTFkN2U3ODY1NmYwMTllOGY2ZTVjZWUwZWFmMWVmODM5MWViNzNhZjg0ZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9c32d40cf3014b769129759d1d2ef54a",
+      "statement": "Handlers own only HTTP concerns. They bind the request body, parse path and query parameters through shared helpers, choose the status code, and shape the response with a `data` envelope for success or an `error` envelope for failure.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/game_handler.go#L21-L48",
+          "version": "repo-lines-v1:sha256:f30c2cb2a76cbd7555a03835cc115aae73dc4578ff342d67655b66ea1980808e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3ZTRmOTg4NTM4NDIxNDlhNmMxNGJjMmNkMDdhM2YwMTVkNDZiMjRiMGIyMzA0YmNiNTRiODU2MWQ0N2M2OTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxMTk2ZTJhYTZhNGMyODA0NGE4NjQ3MDRjNDZkNjFiMmE1MGNhNTFmZTVjYTViZWE4M2ZkNjE2MWYwZGYxYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4N2FkMGQ0ODg3MTY2ZTAwNjkyMjdkYzgxMjk1YzhjZjE4YTJjZjFhNjY1MzkzYThmZjNhYzVlZDBhNDJhZTMifQ"
+        },
+        {
+          "resource": "repo://backend/internal/handlers/utils.go#L18-L47",
+          "version": "repo-lines-v1:sha256:0c74eb92ff9b1304646b563eb17982c6285c0b432dc4fac2ff628b39390dc981:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxYTIxZDU1YzZjODVlNDVhMDEwZWZjNmZiNjg3NzIzZGMzOWZlNDMyNmVlZTIzZDQyNTA2MWYwMTUyZTlkYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4ODQ2YzU0NmE2M2EyOWU1Njg4Y2MwMjk4ODI5MTgwNTE0NTI5NDE1YTZjMzRlYmIyMmFjNTU2ZWZiYjdhMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNjU0NjBkY2JkNWQ1ZjQ4YzU0MjI0MmJiODM5YzAxOTM1N2IyNDgzZDAwNWRhN2I0YzBkOTI5ZTc2NTY3YWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a0e5adf7cb48437aa613e030da0773ad",
+      "statement": "Shared parameter parsing in the handlers package returns wrapped sentinel errors that distinguish an empty parameter from a value that is not a valid integer.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/utils.go#L14-L31",
+          "version": "repo-lines-v1:sha256:0267e47823b36f7660f383c836d623be296fe2e16ee6a8c910a905cf0e8aa430:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYmNlY2Q3MjU1ZjczZGVlYTA1ODIwMGI2NWRiNmZjZjRhOGY4NTA1OTgyOGNjNDEzMDFkYjFjMWRkYTZlNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3Mzk2MGFmZThjZWNkMGJjMGQyYTYyNDllMTM4OThjMzIxZjYwZjcyN2YyY2YwZGIxNGI1MmJlMzA4YWZiMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2OGE2MjkyNmY3YTJkYmM0M2Y3ODNlMWYxYTM1MDk2YjM4MWRjMTgwMjVmNTE2MTY5MzEzMGE2YTRiYzRhMjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3a84aa3411fc4338a5e4991d92268faf",
+      "statement": "Repositories implement the `include=` composition feature by issuing a second query for the related rows and attaching them to the parent response. The game repository attaches each player stat row to the home side or the away side of the matching game by comparing the team id.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/repository/game_repository.go#L40-L88",
+          "version": "repo-lines-v1:sha256:7789992e0d1f7aa5e8d1d9bad84660e7fa22d469a2d2f9ee846f4ea6b384123c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NDk1MmRkM2RhZWM0ZTRkYzRmYTRkZmExMzlkMmM3Y2UxYzEwNDcyODhmMmFiN2U5YmE4NWRkYTM2ODQxYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1N2QzMTBlZTg3NWJiMGM2MDFkM2Y2YThhYjA5NDlkY2UwYTZjODZjMjI4YTMzNDhiNWE5ODhhMGEyYjcwZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5ZjJiYzhhMjgxZmRjNWYxNzY5ZjRmNWQ2ZmE0Zjk4NjZmZDUyOGVmMDc1OTgxMGUwMjg2N2UwYzBmZTlhYzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5ce0f67dbf9041a3b53ab258b733c82e",
+      "statement": "Partial updates distinguish three states for one field. The `Nullable` request model records whether the JSON key was present, and the repository helper maps that state onto a pgtype value so an absent key keeps the column, an explicit null clears it, and a concrete value writes it.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/models/nullable.go#L5-L26",
+          "version": "repo-lines-v1:sha256:55d72cbf4544afea8a51ea00bc77152bc909d1cf390880afcf1774dc273f66f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhYTY1Y2JhYzkwMDY5NTZkZGMxYjVmOGIwZGQwYWVjYWRkNzUzNjE0MzM3YTg0MzU3NTUyYTc1ZmNhMmQxMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllN2VkZDI5ZmQ4NjkyZmYwYWQ4NDliMzAzMTQyYzkzYTY5Mjg1ZTY1Yjg2MzY3ZTVkMGI1NjJjYjdlN2JiYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://backend/internal/repository/repo_utils.go#L10-L20",
+          "version": "repo-lines-v1:sha256:d03edf0793754c322f83e886b0da574fa163751f3a22bf2f8d084794eb5df2a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYjg5NTQ1YThhZGQ3NjBmZWExNDhkYzJmYjVlNjYxYjZlMWIxNjdjNmJiOTZhOGU5ZmY1YzViYjYxNjlkYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2NDA0Yjk2MTk1MmYwYjFkMjRmNzhhNWYxNWY3ODIxNmQ4YjVlYTE2ZGViOGRlMGRiMmMzMTZmMTljYzc4ODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1NWE1ZDI1NTk2ODAzZGFhNTY4NTI4ZjIzYzRhMjllM2Y5ZWYyZDM1YTIxOGQ1YzY5MTlhMmRiZTYwMzAyN2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_140bfc6d474c408eab8e3fe6c69747d1",
+      "statement": "Because the dynamic update query uses COALESCE, the user repository clears the team id with a dedicated `ClearUserTeamID` query when the request explicitly sets the team id to null.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/repository/user_repository.go#L123-L142",
+          "version": "repo-lines-v1:sha256:135e1d7dc4b4549e9ad9b81b50cdafb0f1ec4810f7c004dcb8205ad5e71ba664:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwZjIzNDRhMjE0NjBhOWU2OGU1YjYwNDU0YTk3OTc4YTY1NDVjMTQ4ZGYzY2RkNDk5YTIxN2U2OWVmZDM3NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzYzhjODdlNTc4NGY3YmM2ZDRhNTJkNTQ5YTdkZjQ3MGY5MmExNGNiYTdkNzkxNWI5ZWFjZWM5M2Y2NjUxNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyMGIzOWM5YTgzZGQ2MTVhNzU3Y2QyZjVjMTI3YTBmNzc1OTc4NDIxNTY5Yjg5YmM2NDhmOWM2NTZjYmZmNmYifQ"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/queries/user.sql#L47-L54",
+          "version": "repo-lines-v1:sha256:009e3c17577d3b40b9bbaca895ff63bd321a2d672cf573a08d073f692eb7ce01:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmMxM2FhNGI1NDk3ZjQzZGNiMjBjNTliZDk5ZWIwYWRhZmYyMzUwZDhjZmQ3Yzg1NjA2MGFhNzRhNDkxNGE5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmRlYTI3YWY2ZDY4ODM2Njc4ZjkyOGE4MzIwODI0NWI2ZGM0OTY2ZWU5MGYzOTQwZGQzNmFlMmZlZDM0YzRiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmRlNTg0ODYyYTA3NTE4MWVlNTM3MzdjZGRhYTYyMTc0ZDhlZjc5ZWIxN2YxNmMzZTM3NDRjZDEwMTY5MjVkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQyMDUxMjYyYmM2Y2JiY2FmMWE3NjM5YzA1OTIyYzEyYjljYWY4NjdkMGI2ZjAyY2UxOTIzNmYxZWIzZmFkOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3cd1dfd7d01146c091b749bbc58e09e4",
+      "statement": "Many service methods are thin pass-throughs to the repository, so the real logic for those paths sits in the repository or in the handler. For example the game service read methods forward the call directly, and the bulk create method loops over the payload and creates games one at a time.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/game_service.go#L32-L44",
+          "version": "repo-lines-v1:sha256:730be37da19040df346b90219b53f1d423f83e1f67e0e84bb26877e0e7c91c92:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5ODhiZTQwMTBlMmI2NGU4YjUwODdkZWViOTdhMWUzN2ZkODQ1YzUyY2NiN2U3NDAwNzFmYTAwZTI3ZDhkYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YzJhMDQ1YjMzZTAwMTcwNDVjYjE1NzJkNDE0ZjNlNjNlZDVlN2Q5OWNmMWY1MmZhZTQ1Zjk5YjljOWVhZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyMjJmZWYxZTg0NjBlOTQyOGJlMGY5MjY0NGIxZGRhNTRjZDAzZTg2MTNjM2U2NzU0MjNjOTMyZTVkNDRhNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxYmQyMGU4OTE2Yzc3ZTljZWYxNzc3ZmEyNWJjZTIyMTczY2E2YTc2MTg4MWJhZjdhOWUxMTEyMmRhZjJhMTMifQ"
+        },
+        {
+          "resource": "repo://backend/internal/service/game_service.go#L72-L79",
+          "version": "repo-lines-v1:sha256:3e17936972f7754a5efa1504457e139ef1321eb83656be16d0b135f80db68399:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTIwMTc2YTBhZTBhYmI2MThiZDdlMTU0MTliNjU0NmYwOGQ4ZWY1Y2FlNzE4NDk2ZDI4MDdkNjAwZWY3MmE3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTAxN2UwNDNlYTU2ZTQ1ZjdhNWRmZGVhYzBlN2Y3NzdkYzMwY2FiMzU3NjgzZDYxYTg2YzRmYTQwZTNjMDJmYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b26c1454c6ff4c3e845cc22b526ec9b0",
+      "statement": "Some services hold genuine business rules. The payment service validates the payment status against the allowed set completed, pending, and failed, and the checkout path rejects an amount above the user's remaining fee.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/payment_service.go#L136-L148",
+          "version": "repo-lines-v1:sha256:00191b72e43c388a437d8343d2735a63d16bdfee784bfe7bfc8c3e2baa4e56d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhOGUyNjhhMTA2YTNhMzZlMWZhNDQ0ZGIzMGQwMGQ4MTFlYzZmNjVmZDRjNzViYmJkZTRiYzE1Y2FkNjc5M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxYmQyNWRlNDZiMjI5ZTA3OWY4YTViZjFiOTM4ZTgzMjU5ZjkwZDA5NDQxN2RkYmQ4MGI4ZWFmNzhhMmY3MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhZTQ4NjcxOThiZDAzYTAwMGE5Y2JjMWNhYmM3MWE4Y2MyMWU0NzUyMDk3YzQzM2M1Mjc4ZDU4NDcxODY0Y2EifQ"
+        },
+        {
+          "resource": "repo://backend/internal/service/payment_service.go#L631-L641",
+          "version": "repo-lines-v1:sha256:29200ff6439066d302f1eddb581d8db8e8e579dd9011fec3530eec6ee0b541d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZDc4YjZjOGE1OWU3NzM5ZTBhNmUzMmRmMWQ2MDU1OTg1NTNiODJiMzE5NWYyZWFmYzRlMDllNDYzMTA2ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2MDFjOWVkYTRjZjFkZWY5NWQwNDk4ODRkOGM4MTk1YTQyMWY0NmVhMjM2MTA0MzQ0MjRlZWM3MDM4YTcxMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkZDgzYzQ5ZDAwYjUzMjY5NzQwNzA2NmViNzRhOWExZWQ3MmY1OWUxYTFjODQ0MmQ2OThhMmEzZjA1ZTg2YjUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

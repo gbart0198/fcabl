@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:447b83a9210e994d9dee2cb9ca200dded1c699b6e85ab5d431c5587315501106",
+  "claims": [
+    {
+      "id": "claim_e099174130564cca8d647ea442c16d2e",
+      "statement": "Each user account carries a fee remainder in cents. It is initialized from the FEE_REMAINDER configuration value, which defaults to 10000 cents.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/config/config.go#L56-L56",
+          "version": "repo-lines-v1:sha256:20a1aee0b4921114981a1563af82486e598e95110d978bdb1c8b875c5eacc5f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjBhMWFlZTBiNDkyMTExNDk4MWExNTYzYWY4MjQ4NmU1OThlOTUxMTBkOTc4YmRiMWM4Yjg3NWM1ZWFjYzVmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjBhMWFlZTBiNDkyMTExNDk4MWExNTYzYWY4MjQ4NmU1OThlOTUxMTBkOTc4YmRiMWM4Yjg3NWM1ZWFjYzVmNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg3MjU1NmI2OTM4ZTVmNjE5NzViNjY0MDNlNjY4MzIzZGUxMDNhOTBiMjVhYzljNWRkYzg3MmFkYTQzN2MyMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDdhOThkNjI4Y2IyMzYxYjdiYTZhNzIyMzZmZjc5Y2ZjMTdmYTIyNDI0NmI2MzhhZGVjODk0MjlkNGYzM2U5MSJ9"
+        },
+        {
+          "resource": "repo://backend/internal/repository/user_repository.go#L96-L108",
+          "version": "repo-lines-v1:sha256:b108e1f3008936319b17490e74f3863cf503109f16521b74ec293dc93f8b8c60:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlM2QxNjQ2N2NkNTA1YmQ4NzMzNjkxZDEyOGQ5MjI4MWI5NGE0MzU4NzAyNTBlZTNkOTE3ZWNjNWE3YTkwZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzZDU4OTZmODViMTA2Yzc5N2NlYjg5MTVjY2JkZTk3Yzc0ZjcyODZlM2YzYWEwODdlNGFkYmJiZmY5MDNmYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczMzRiNWVhMDI5YjNlN2ExMDU2ZDhiMDE3NWVjZGZhMGUzZmE5MjIxYmI5M2MxODJhYThkMTg0YmZjNGRjMjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8502badff0f64f91bf55d9443806788e",
+      "statement": "The checkout session request must carry a non-empty idempotency key and a positive amount, and the amount must not exceed the user's fee remainder.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/payment_service.go#L105-L160",
+          "version": "repo-lines-v1:sha256:6bc434f30a5c7687d96c01a13c0cccf0bbc57fa91c5ba90d16da750d9e8f6b40:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwZDBmNzQzYmRiZDkyMzBlZWQ5YTE1ODhmOTI1YWZjYmQ5YTU3ZjIzYjk5MDBiYTE2ODY1ZmUxYjJkYzdmMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyZGVlNDY0MzNjZDQ1NzhiZjM0N2I2MzdhYzIxZTc5NjQzNWY1ODhmNTIyOTNjNGE4NzU3Zjc3YTIyZjhiODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlMjliYmM5OWUwMWUxYWNjODQ4MmU0YjE5NGRkNTA1NGRkNGU4NzEzYzA1NTUyMzAxMmY3NDMxYjljZWIyOGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5018a1a19ff403ab03120989a89400d",
+      "statement": "The Stripe session carries the user id in ClientReferenceID, the four metadata values userId, principalAmount, processingFeeAmount, and totalChargeAmount, and the idempotency key on the request.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/payment_service.go#L162-L201",
+          "version": "repo-lines-v1:sha256:cd65245c06642592cd7d18edb9bd983901c3d63d85f3be5bf21b0b068638d79b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyOTA5N2I1ZWUzZGI2MGExMjExMzRiNDJlZGExMTdjOWI4NjI5MzUwNDcyYzlmM2RlNTA4NzZjYmY0NTVkZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5ZDQwZmI3MzhkYWU0YTI0MTg4YzMxZTVlODBjMTkwMjJhNmNjYmU2ODMzMjIyOGRmMjIxMjQwNmEzMjYxYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1OWJkZGY4ZmVkMzQ4YTAxNDRkNmMwYjg5NWRkM2RmYzgwZTNmYjY0ZmI4M2MxNWI0NDA5ZTViY2QyMDlhODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3606bdbee4394efa8e186df6469b409b",
+      "statement": "The surcharge math adds a fixed fee of 30 cents and grosses the amount up to 97.1 percent so the league nets the requested principal after the 2.9 percent card surcharge. The surcharge becomes a second line item named Processing Fee.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/payment_service.go#L684-L705",
+          "version": "repo-lines-v1:sha256:c91d03381e5b123cc7d870382721749e92e06cb54ea38fa42494b5eea65f7bbc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZmVjOWM5MzI2OGZlMmFiNWY1NDIwOTc0OTExMzEyNzc4Y2Y2ZDE5OGZiODhlNjMwMDdhMjJiZDgzNzA3ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3MDI4N2Y2YmIyZDY3YThhZGM2ZmE3MmUzNDY1MTU3YTQ0MjBjMzE5OWE0MDk1YjIzMzg1YmM2NGY4ZDJkZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4069e293db1f4550b13932d57531ad20",
+      "statement": "The webhook handler verifies the Stripe signature against the configured secret, ignores an API version mismatch, records the completed event with the status completed and the failed or expired events with the status failed, and ignores every other event type.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/payment_service.go#L230-L261",
+          "version": "repo-lines-v1:sha256:6b3e63749d070080f0d480c0bd6b861526ea6999df5fadbc1b3ce113b0fc1277:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkYjRjYzllMWRlYzA4OGJiNjYzZmUxNzAyYzRlODEyMDNjZDE0MjFkMzFmNzQ3NjM3NmVkOTZjNTg0MjVhMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNGU0MmY3MDQwMTdiZmYxMWViODYxODQ1ZDMyYTA0MjRhNjc4OGJhMWU3NDQyOGFiMTI2MDJjOGEzZmEyZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3NTVhZDNlNzlhNjg2NjZiNGQ1NWRhZDJjOWFkNDczMzQwOTYyYjBhNjE2N2E3ZTllMDRiMjc4MzdkYjJlMTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_04e5338c914441bd8d87ed60aa6ecc62",
+      "statement": "The recording path checks for an existing payment with the same transaction id and returns without a write when one exists, reads the user id from ClientReferenceID with a fallback to the userId metadata, and reads the principal amount from the principalAmount metadata with a fallback to the session subtotal.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/payment_service.go#L262-L390",
+          "version": "repo-lines-v1:sha256:835b4fe7188a00be90b18c0f59e7d8a674d1d3b77c6e63077e6d20c472e5b9b9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNjE0NmJmMDAzY2I3MWM4OWQ0ZGE2NWE1MmZiNWY5YThhZTFmYmM5OWEwM2Q5NjQ1NTIzZGZkNTFjNWIzNmY5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmMjk2NDA3OWMzYzVjODE1MjBlZjMzYTJiOWQyZTE1YTFiODRkNzI4MGRiODU5MGRjZDY1NzQ3ZTNlMDEyYTQwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNjVjYTIzODg5NDhkMzRkM2Q1YzhiZDVkMDMyOWZhN2JjNDJkNzYyZWY3OTJiZmEyMDk3MTJhOGVkMWFlMTk4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_63541c6f06554f04bd8a8d41a521e619",
+      "statement": "The completed payment query reduces the fee remainder with a GREATEST floor of zero and inserts the payment row in the same statement, so the balance reduction and the payment record cannot diverge.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/queries/payments.sql#L6-L17",
+          "version": "repo-lines-v1:sha256:e4c24087cd67ea78351141dc12f0d169bdfa656105d9623cf02bb5a84b3218d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzMjQ5MDFhZDRmZjk4Nzk2NjdiYTM1OWU2MjNlNmEwYzM1ZDZmMmYzY2JmYjYyMTU3NWQxZmIxZWNiZDE1NWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzN2RmYjZhNGFkMGEwNWY0MTUzNTdlYjJmM2Y0ODJiOGY0YWI0MzU5MWQ0OTFmODUyNmYxYWI3NzhlOTc5MjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzMDA3ZjcyZDE1MGEyN2U5OWQwYTM2MDkyZTMyNjIzMDg3YmUyNjlmMTZjZTEzNDQ3YjU0YTJiZTJkODJiNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkYWMxZGI5NjU5MGI4ZWNlZDUyMDdiZjEzM2JjMWJmZDVhNzc3MmQ1YjZmMTEwMDg1OThlYTNmOWQwZjMzZmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fcb06e74691642c8918b37f4b1892cca",
+      "statement": "A completed payment sends a receipt email to the player and a failed payment sends an alert email to the support address from the configuration.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/payment_service.go#L391-L446",
+          "version": "repo-lines-v1:sha256:d210c7c5db33d6b8d427ff063303aec783ea8008eb8117b61527cc72135a9ec5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyOTRlNDcxZjBiMDE0M2I1NzBkNzdiNzMyYTllYTdmYWEwNTA0YzU3ZTQzN2U3MzMxMzliYWZkNGE4ZTRhZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1N2QzMTBlZTg3NWJiMGM2MDFkM2Y2YThhYjA5NDlkY2UwYTZjODZjMjI4YTMzNDhiNWE5ODhhMGEyYjcwZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzZTAwOWIyOTAyYzRlNTJhZTUyMTk3YzM0N2Q5NjBkNjU5YTNlNjdhZTNhNTIwMDQ2NTAxODg3MWFjMDUyOGQifQ"
+        },
+        {
+          "resource": "repo://backend/internal/service/payment_service.go#L447-L501",
+          "version": "repo-lines-v1:sha256:f41f5447d90bad0529e0b3c1fd77460cf478dd9ac978753291303a7536dd7494:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyNzAwYjIxYmRlZTA4ODg0OGY3OGYzZjYzY2M5MWE0YjFkZmM3MzAwOWE2YTc2Mjc4ZmYzMDk4NTY5NDRmYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzYzhjODdlNTc4NGY3YmM2ZDRhNTJkNTQ5YTdkZjQ3MGY5MmExNGNiYTdkNzkxNWI5ZWFjZWM5M2Y2NjUxNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5ZjkzZjdhOTg5YzIzMTA3YWY1MDQ3MjY3NjQ0NTQ3YmM5ZGM5YWI2OTI4YTg4MGQ3ZjRlYjM4MTZkZTM1YTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_389bb330dd624d3fbec262365c5afc36",
+      "statement": "Both payment emails run in a background task that copies the request id and the user id into a fresh context, and a failure to send the email is logged and does not fail the payment.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/payment_service.go#L502-L520",
+          "version": "repo-lines-v1:sha256:1ade18093f5ba961e480252c0c82cffa20e0e9a1fbb5799dc16f413373fdbb18:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYmY1NTY5NmRlN2MwNmZhMzQzNDQ5MzA0NDg2YjBkM2E5ZDRjYWMwNDNmYmIxZWZmOGE1NDhjNTRlMThiYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MThkNzM0Njk5Zjk2NWM2MGE0MzlmYTE0OTIyZTMwZjI1YTk1NzBkODVjMWIxZmU4MjQ3NjYxZDlkYTQwZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzYzhjODdlNTc4NGY3YmM2ZDRhNTJkNTQ5YTdkZjQ3MGY5MmExNGNiYTdkNzkxNWI5ZWFjZWM5M2Y2NjUxNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxMjlkMzIwYjlmY2VmMDc5ZWFiNGFjZDY0NTI1NThhNmYxNGJhYTViMTdjMzE2MDdkNzIxNjU0MTI4MmUyNjgifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

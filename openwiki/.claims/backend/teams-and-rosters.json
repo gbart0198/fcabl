@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:de64f255fa9458ddcb49fa0969732a0a362aab4c531be5d87fb2da2fd9f4e482",
+  "claims": [
+    {
+      "id": "claim_fca63dc1a2a542a1a8824025e2a450bc",
+      "statement": "A team row holds only a unique name and the timestamps. Roster membership lives on the user row through a nullable team id foreign key that uses ON DELETE SET NULL, so a user without a team is a valid state.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/schema/001_initial_schema.sql#L19-L19",
+          "version": "repo-lines-v1:sha256:07d1428a3b535afffacc46de24397a65b35b15ad44c1de9bd24381e7f6c7de27:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdkMTQyOGEzYjUzNWFmZmZhY2M0NmRlMjQzOTdhNjViMzViMTVhZDQ0YzFkZTliZDI0MzgxZTdmNmM3ZGUyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdkMTQyOGEzYjUzNWFmZmZhY2M0NmRlMjQzOTdhNjViMzViMTVhZDQ0YzFkZTliZDI0MzgxZTdmNmM3ZGUyNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQ5Mjk4MDJiNjhjOTg2ZTE1NGE5MWMyMDE5ZTYwZWNmMGNlZDYzM2M2YzdmOTVkZmU3YTk3OTQ2MWZkNDYwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDI1ZmQ0NWNiYTAwMTUzYjA3NmZkMjVlMmJiYThhNzRiNjhmZjNjOTc2ZjRmNzAyZWJhYjAwZjRjMjEwOTljZCJ9"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/schema/001_initial_schema.sql#L3-L8",
+          "version": "repo-lines-v1:sha256:247518898a7d057fe016794ca30fee43873caa30e0c80f72cbe7d33a9fe016fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU0MTcyNTRjZjRmMWRmZmI2NTQ3MGIyN2VmYjhlNmMxYjBmMDZjNzJkNjQ1MWMzN2VkZTk3ZGJjZTgzYjFlMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDk5NjdlYzFlZDM4MzZmOGViMTdhZmYxNzJiNWJmZWY3ZGU2MDQ4NWE0MzljNmNhMTFjNTkxZTE3NTU3MzlhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmFlNjQ2OWRlZTYyOGIyYjY0YjdkMTQ1OGFmMzIwYTRmNTM4YzkwOTY3ZjI5MWNhNGFkZmQ1OGYzZjE5ZGIxZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTA0OTVjYmJhMmE4ZjcxMDA2YmE1YTZjNWQwZjk1NWExNjI0MDgwZTQyNDA4NDFjMmFkYzViOWExMDkyM2M0ZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_972976199e4a4a9992c9886c673ff68c",
+      "statement": "The team service receives two repositories, the team repository and the game detail repository. The stats read goes through the game detail repository and not through the team repository.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/team_service.go#L20-L62",
+          "version": "repo-lines-v1:sha256:1d96c3395bed12f7978a750c71f0741922db7a11fb142283e7d91ce5f945ae7d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmOWU1NTNiZDYwYTc1NTA3MTQ1ZTVhMWQ3YjAzMWU0YzNiNDUxMDhkNTc5MzMwYzY2NTkzYzdhMzE1OWZkNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiNDIwNjFmM2MxNWJiYjZkY2I2YzM2NTZmMGRlM2M0YWMxMWVjYzAzMWRmNjBlM2YxZDJiZTAyMDk2NWY4OTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3bef291e21164785a7f3bba293d3ba65",
+      "statement": "The roster query joins the users table and returns the user id, the first name, the last name, and the jersey number for the players in a team.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/queries/teams.sql#L30-L35",
+          "version": "repo-lines-v1:sha256:2e5584ef1ef8444902c974a530a3e7af1d3fba58f5675ba7dab0d006950e22e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU4MDgwNWNlMWI0YmVlMzdkNDNiMDBiMzA1MWViYTI1NGEyNTRhYzQ3NThhZGYwZGU2MjNkMzVlYmQ0N2RmOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzlmZDMyMWUzYTFmM2RmNWJiOTUzM2IyZWEwMWQ0MDM4ZjZkM2EwODNjOWRjNjgyNmRlNjFhOTAwNTdjYjBmYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWQ0ZTBhMTY3ZGQ4ZTA5ODdiZjNjZTRjYjViYTdjMTFjMzhkZDMzNWQwOTU2OWJiMDUwMTU2ZWU3ZDYzNWYyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTIxNjQ1M2NmZmE4MzgzZDQ2MDU0OWI3ZWRjZDU2MDNjMjA2NzY2MWI3MjNkMGQ3MWU3MDY2YjhhNmQxMWViYiJ9"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/queries/teams.sql#L50-L55",
+          "version": "repo-lines-v1:sha256:5945c6cb5a35a678c5112ef98d61087042ab95e63deafef448cf6d2e528c31cd:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWUzZjQ5MjllYzFlNDYwOTE4ZjIxNjhmZjZlNjY4ZGViODkyODE4ZGFjZGJjNjgxMDAzOGRmNDdhYTM2YWQzZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmI5OWQxMmNiYzEzNjY1NWY0YmYzNTVhN2E5NWEyMTg3MzMwMmM2MmQxM2E1MzI3YmM2ZTIxNjc1MDUyODE5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2EzN2QwMzM1YTI2YWU4NzYwNGE5MmQ3NTI1Y2E2OTA1NGM3MjkzODQxOTIzODQ4MGEzY2JjNmJiZTE4MjVmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTA0N2M2YmZlMGI1MzdhZTNkMWFlZGI5OGM3NTViZGIzOTAwMzNmMjU1NTNhZDllMTVlN2VmZmI3ZjczYjc5NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c35ce3bff1b43999434d8fe163898b4",
+      "statement": "The team schedule query joins the games table with the teams table twice for the home and away team names and keeps the games where the team plays at home or away.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/queries/teams.sql#L57-L66",
+          "version": "repo-lines-v1:sha256:2da551826f6c5a33fa868ed66d2d80f95d59f5268ebec3141cd552949e57667d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzZDRhN2ViYjUwYzZkOTVmMzRkYWQ2ZWVlNTU2YTY1MDIzN2ZiNzJhNGQwNzRjMDAwZmU1YjFhNzM1NWIzZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmYzdiNDQxYjUxYmQ5ODRjNmJjYjgzMWExYjVmZTcxYjI0ZDVhZDAxMTFmMWJiNTI3MmYyMTZiMDE5MWYyY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0YjRjZmY4ZjJjZDNlMTM2OTY1NTIzMWNkMDg3MGRlYzFmMzVmMzEyZWIzYzYxNTEzOTk0ZTI5YmE4M2EwMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6ab4cc7604ed4ec3a3b2a307d0bc4a79",
+      "statement": "The team list with the players flag rebuilds one team per row group from the joined rows, and a team with no players still appears in the result with an empty player list because the player is only appended when the user id is valid.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/repository/team_repository.go#L38-L79",
+          "version": "repo-lines-v1:sha256:a88daafaa11a4616e829dd8ea99783e7fd8c9b0ad1b6bb6f344a545c50baab97:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMTU0Y2RhZWY4MmJhMzM4NjZhZjgzYTBmYjQ2Mjc3MDlmZGUwYWRmNmIzNWVjZTE2MzU1ZjQ1N2Y1NWVkNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmODU2NGNkNzJiZDg1MDg4YTUzNDk3MmVhYzcxNjcyZTE1MDAzMTQ1NGNlMTdiMDQyODBhMWFjNDQ5OTA5MDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjZDRiMzgzYTkxY2ZmNmNmZTlkMzU2MzIxZDFmYWM0YzU3MmFmYzExZjA0N2M4Y2YzYTUyZGFlYjhjOTc0ODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiOWYyMzk5YWQ4OTZjZjVlMmYzYTA4NTY2Y2Q0NWYyZjBmMWMwNzU1ZGEyNGQwMzQ3ZWY0OGEwYjU2YWY1NDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0a2b58282a9f4117a974c8f66718f890",
+      "statement": "Any authenticated user may create a team, while renaming and deleting a team are admin-only routes.",
+      "evidence": [
+        {
+          "resource": "repo://backend/router/router.go#L105-L108",
+          "version": "repo-lines-v1:sha256:c9afada88a5b11794a7bc4fceb055bb0b6773b43442bc9fc1db7ae80892f41d4:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGVmMWRkZGQ5Zjg5NWNhNDEyMjM5YTQ5NzBkMzNiOGVmOWJhNjA4NTBhMDQ2MWQzOTgwMTI5MjlhOTE0Y2YyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdjZGE4MmRhNjA2MjM4ZTA1ZTYyMzk5NTY5YzVlZTAzOTkzNDE5NjQ4YWU1ZDQzYTJiZjhjZDYzNDdmODI2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzg1NTUxM2EzYTJkZmI5ZWZmZDQxM2QzZGQ2NTEzZDlkY2ZmMzE3OWMzMWRiNmIxOGIwOThlODE2M2QzZDdkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjlmMWNkMGFhZDlmMjU4MTE4OWZhNjU2NjE0OTZkMzEwZjVhYzc4OWYxZjBiYWVjM2E0Zjk1NjczN2E0ZDVmNyJ9"
+        },
+        {
+          "resource": "repo://backend/router/router.go#L136-L141",
+          "version": "repo-lines-v1:sha256:4a46e4bf13d561fecb87865228ab9083a9d3cb45bb75dfce9ff7a8be6d8c8b13:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDIwNWRhYzc1YjE4ODk0OTZkYTIzMjBhY2EyNjdkMTNhNjM4MmIwNTk4MzY1ZjA4ZGNkY2RkNGIyYjBkN2Y0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdjZGE4MmRhNjA2MjM4ZTA1ZTYyMzk5NTY5YzVlZTAzOTkzNDE5NjQ4YWU1ZDQzYTJiZjhjZDYzNDdmODI2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDFiMGVhYzkzZjg5YTM0MjU5ZTlmMDEyNzZjNThlNTIwNGRhNTdmZGJmNDM3MjQzYzQ0NjRjYjMzMDgwNDhkZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWMzOTRiNmQyMzZmY2E0YzYzM2IxM2UxZGY5ZDEzN2Y4ZTA5Y2UyZmFjYjc3MWNmODkzMDNhYzc4NjU5NjczYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae24e5c13f414ff08553dcd11f9553d2",
+      "statement": "The create team handler returns the new team record in the response envelope, and the delete team handler returns the deleted team id.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/team_handler.go#L55-L70",
+          "version": "repo-lines-v1:sha256:59725212d49dbb61075cc95176ca710dc4e414e59c3d56f4e956316b816f29dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5YjU2YTVhYjFjNGVkNjQ2NzYyOWRlODYxOTQ5MzNlNGI3Zjk5NWNmZDUyNzk4YjNkZTk0MGE2YWU3NTU4MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxZDIyZmE3ZTQxNmZlOGI4Y2RlZjg1MzMyZDllNGFlNzIwNTYwYjA5ODk1MjQ1N2I2N2FkMjM4YTQzZjM4ZGMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

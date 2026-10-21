@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:56fc25c2cbf7d32ce4adb15ac6dbe137086a4a1f0c0126137182eb300da99886",
+  "claims": [
+    {
+      "id": "claim_ad85b2c500364daaa9830b18870b405f",
+      "statement": "A game row holds the home and away team ids, both scores, the game time, the status, and the playoff flag. The status check constraint allows only scheduled, in_progress, and completed with a default of scheduled, and a second constraint forbids the same team on both sides.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/schema/001_initial_schema.sql#L37-L47",
+          "version": "repo-lines-v1:sha256:029cf3dd34a71fd8cc878306de7eb4c1bd2940e95ea7410a29bc7462ff4a5b40:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxMDBiNzRjYjFlZDA5OTkwMzRmMzM3NDNmMGNkNWRiZDdjNjM4ZmI3ODM2NmM2YzUwYWM4NDM5YjFkODg2MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OTY3ZWMxZWQzODM2ZjhlYjE3YWZmMTcyYjViZmVmN2RlNjA0ODVhNDM5YzZjYTExYzU5MWUxNzU1NzM5YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliMzFmZTE4MmEzMjAwOTU5ZWY5NTg0ZTFhYmZkNjc1YWNkMTlkN2Y1ZTk5MGNiMWQ4YTIwOWIzNTc1ZTExZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2NDA2YmE0ZTM0MmMzZDQxMTg2MTY4YWYxZmU0MjBlNDVmZjk5Y2Q2ZWQyYjlkNTk0Mzc0YWJmOWI3M2I4YjYifQ"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/schema/011_game_is_playoff.sql#L1-L10",
+          "version": "repo-lines-v1:sha256:68f1b941aae874dfd7fccdfafda82deea8f57cb65a0d5ee67fa80b3f94b5bf9f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyOTVmNTMzM2FjZmEwNGEwYzA3MjhlYmQzNjU1ODc2Nzk5ODEyYWRlOWNhZGFiN2JmOWIyM2ViMDYzOGExNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmYjlmZWIwMzk0YmE0MWRiN2NhOWE2YjYyMTkwNDFmZDdjYmViNTNmYmY5ZGI4OGU2NjkyZTNkMTdlODVlZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b30e129b8cb54b89a27fc8c3b88b704a",
+      "statement": "The include flag teams selects the joined query that reads the team names, and the include flag stats runs a second query and attaches each player stat row to the home side or the away side of the matching game by comparing the team id.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/repository/game_repository.go#L138-L175",
+          "version": "repo-lines-v1:sha256:699d3462caa18052824d8637773c8f023bd3dd6b1857ce9569c37cb6ef341215:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNDU4ZWFmYzgwM2NlYjVmZDVjZWMyMDQ4ZjJlOTQ0NTdiYjVkYjkwNTQxYjY2OGM1MmE2YTM5M2E1YmRjMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmYzVkOGVjN2Q1M2E5MTkzMzI1NjYzZGMwZTdjYmZiZDgzZTg3ZGY3N2UxYzk2NmI2NjU3ZmU2NTc4NDBlMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiYWRlZTY2MzEwNTdiY2Y1NTU4MTkxNTE0NDdiZWY0MWFhNjAyODJlYjNlY2I0NWM1ODY5MjgyZjZjNDMwNmIifQ"
+        },
+        {
+          "resource": "repo://backend/internal/repository/game_repository.go#L40-L88",
+          "version": "repo-lines-v1:sha256:7789992e0d1f7aa5e8d1d9bad84660e7fa22d469a2d2f9ee846f4ea6b384123c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NDk1MmRkM2RhZWM0ZTRkYzRmYTRkZmExMzlkMmM3Y2UxYzEwNDcyODhmMmFiN2U5YmE4NWRkYTM2ODQxYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1N2QzMTBlZTg3NWJiMGM2MDFkM2Y2YThhYjA5NDlkY2UwYTZjODZjMjI4YTMzNDhiNWE5ODhhMGEyYjcwZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5ZjJiYzhhMjgxZmRjNWYxNzY5ZjRmNWQ2ZmE0Zjk4NjZmZDUyOGVmMDc1OTgxMGUwMjg2N2UwYzBmZTlhYzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_377d84b08e884b0d974d1262a7b1890e",
+      "statement": "The verbose game detail query joins the users table so the response carries the player name, the jersey number, and the team id, while the plain query returns only the game id, the user id, and the score.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/queries/game_details.sql#L36-L40",
+          "version": "repo-lines-v1:sha256:487e6c704c82d9151a46eea4d1de372e3d4b4019d9d708ace6a9175b865fc87c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2E5NDVlMDAwNTgwYWE0Y2Q4OTQxNzg3YmJlYjQxOTg0ZmVjMGU4MGQwYjBiZDVkMzBiMmZkNTE3YjRiY2NhMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODgyYWIwN2YyNWE1N2Y5NzA2MWNjYmVmOGVjMmE0MWM1NjZiMWVlZGIxYzgzZWE5OWY3NmRlOWVmZDRmNTdjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODRlYWEzYzIxNDcyZTc3NTQxZTVmMWFjYzAzNGYxOTM4ZTUwY2M3YjJkYjdlN2I5MDkzODdhMGQ0NzJmZTUxYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzY5N2UwYWNjY2Y1MzBmNmY4MjBmYzI0OWI1MzJlZmY1YmNjMWZmMjg4MDBhYzM0NmVjYzI3ZTYxY2EzODdkZCJ9"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/queries/game_details.sql#L9-L14",
+          "version": "repo-lines-v1:sha256:5655b37e9a7ef0c4f6aa0b3b764dbee429c8ab10efd37fd2bc360c4e8853a08d:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU2MTdkMzU4MjJkNzJiMGQ2MjQ0NzllNzkwMWEwY2Q4YTVhYjAyMjA3YmRkM2IzZWViYzA5NTA4ZDZjYjA3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODgyYWIwN2YyNWE1N2Y5NzA2MWNjYmVmOGVjMmE0MWM1NjZiMWVlZGIxYzgzZWE5OWY3NmRlOWVmZDRmNTdjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDViN2VmZDIzN2Q3MmJjZmJmNmEwYzM3N2U2MGYyMTk5YWNkMjdkMzQ4ODI3N2FmYjY3OGRhMjM4ODljYWU0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjQ5ZGE4MzdlODlhYTIyMzRlZjZiNTFiYWVmZWIwMGRjYmQ3ZjMwZmQ4YjhiYWU1ODVhOGY0MzYzNWQwYTQ1NCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e943fd836cba4af484ac1f0d351d3d68",
+      "statement": "The game details table has a unique constraint on the pair of game id and user id. A later migration drops the constraint that required the player's roster team to be one of the two teams in the game, so a fill-in player from another team can receive a scoring row.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/schema/001_initial_schema.sql#L49-L55",
+          "version": "repo-lines-v1:sha256:f8636b5905779a02b6e227d911a4738fcef9c463babab78752a58ee8bdac81d2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTliZmFlZTliNjcyMGEzMzBkZThjOTRkMGFhOTllYWMyZDg1YzVhZjU5OWI0OGY3ZjFkNmY3ZDczYjg3MTc5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDk5NjdlYzFlZDM4MzZmOGViMTdhZmYxNzJiNWJmZWY3ZGU2MDQ4NWE0MzljNmNhMTFjNTkxZTE3NTU3MzlhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjlkMWE2M2I4Y2NlMGM1MjJiMjQyNzFjYWYyNzc4YjI5MTljZmQzMzk5YjRiZmM2Njk0MWM3YmQxYWQyNzgzOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/schema/010_allow_fill_in_game_details.sql#L1-L7",
+          "version": "repo-lines-v1:sha256:ee562903c446d686358d67c875576c537c007cc42da4874a55a753769179783a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRlYzVkODkwYmRhY2FhNGJlMWM1M2MwN2Q0MDlmMzI3ODAzYjc2NDRiNzFkNTgzZjAwYzI2Yzc0MjAxODEyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWRmYTUzZmJmYTFjZTQ3YmUzY2MzM2FlY2RjMmQxNGI4ZmExOGJlN2I3NDg3ZDE1NGI1NGJlMWQzYzU4NjJiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2ef74a5e42d049afada1cfde254f4da0",
+      "statement": "The full game update replaces every field from the request, and the partial update uses COALESCE on each nullable argument so a field that the request omitted keeps its previous value.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/queries/games.sql#L27-L31",
+          "version": "repo-lines-v1:sha256:8dadbec8baf4714a48d2a0b1996b751ff754ecd310cd51451319524de167aa03:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWIxYzFmZjRiZWMxM2VjOGUxMTc0MmQxZTlhZDkzNjI2ODMyZmUxMWUwMzEzNzY0NWZmNmUxMDJjYTBiNjk4YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGUyOTY2N2UzMDJkZDBlNTFlZjg1ZmNlMzI0MWU0NjM1ZmFjNzRlMzQxNDBjNGY5ZjYyMDkwODMxZjJhYjY0NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmViMDk2YzJhYjhjM2ZjZTU2NTM2MGQ5ZDAzNzMzNzQyYmY5NTFjMTc5YmIzYTVhNDczOTM0YzM0YmQzNDY2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTEzMmEwYTViMDFkNzY3Yjk0ZDczNThjZGRkNThjM2EwODI1N2IzYjgxZWNmY2RmZWI3YjdmYTBjYTZhNGI5YSJ9"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/queries/games.sql#L64-L75",
+          "version": "repo-lines-v1:sha256:1bd75640d610fba8dc14d80b5206a72b15088f5e4936dcfba8b0b6c91c041acc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwNzM5ZWYzNzhhNjAzNmUzYmU4ZWZiZDBlZWQ4MzhlNmQzZmE0ZDQyMjM4MGI0NDA5NDU0NjZhN2UyNzQyNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MDJmYTkzZjRkYmQxYzMxNDU5NWE3YWY2MmQzYzViZmU3NWM3YWIxNWQzYzllNGEwNmE2Y2JiNjlmNDlhYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViMDFhOWExNGRkNDdlN2NkMzhhM2VhZDlmNDJhZTEyMTNhOTlkMjgwM2ZjZGRmYjk3NDZlOWQ5NmM2MjFhOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliNDg0MTI2NTEwMDQ0ZmI4NzMxYjM3Njg5ZWJiMTIyZWVkNjdhZDk1ZDUxNTllNzg4NWJiZTY4ZTM4MjAyNWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0661497199ad480393fcb3a5b0fe8528",
+      "statement": "The bulk create path loops over the payload and creates one game per iteration without a transaction, so a failure in the middle of the list leaves the earlier games inserted.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/game_service.go#L72-L79",
+          "version": "repo-lines-v1:sha256:3e17936972f7754a5efa1504457e139ef1321eb83656be16d0b135f80db68399:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTIwMTc2YTBhZTBhYmI2MThiZDdlMTU0MTliNjU0NmYwOGQ4ZWY1Y2FlNzE4NDk2ZDI4MDdkNjAwZWY3MmE3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTAxN2UwNDNlYTU2ZTQ1ZjdhNWRmZGVhYzBlN2Y3NzdkYzMwY2FiMzU3NjgzZDYxYTg2YzRmYTQwZTNjMDJmYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_97b34b2442654b759ce5b0d42b4cb128",
+      "statement": "The backup query copies every game row into the games_history table, including the playoff flag, and the delete query clears the live games table.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/queries/games.sql#L77-L83",
+          "version": "repo-lines-v1:sha256:9dd4fb1001240eac04e1260bd87e90c5c02d3e0925274ab103844889b0b7633f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBlMzJmYWI4OWYwNGU1OTdiYmE5MGE2NDg3MTQxZDc5YzY5ODRhYjNlOGJlNzY2MThmMWNhN2M1MDhiNmFlMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZmYTVkMGQzNTA5ZTNlYTg3MzUxNTdiNDVmZmNmYjE3ODc1Y2I2YjAzZTcwNjcyMDhiZTcyOGEyNWE2NWE1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjgxZGY1YjgzNjY1NDA3OTE3OTBmOWJmNjY2MTIyNDRkNjlkMTUzNDVlOWEzYzUwNGM2ZDBkMTE0ZDEwYTU2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/schema/006_games_historical.sql#L1-L13",
+          "version": "repo-lines-v1:sha256:57d93d83ea9de45e9141f7858a6127c8f9d66a26070f19b6be5fffb9c877a9a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMTM4MGFjMTFhZjgyNzM5ZGY0MWNhZjUyM2Y0MWIxZDM5MWYxZDNmOGYzMzZkMWI3ZWMzYmQ3ZjQ5ZTk3ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d932accca58247dda85309cd1d225bcc",
+      "statement": "The reset handler calls the backup and the delete as two separate operations rather than in a transaction, and a comment says that the transaction would require a change in the repository layer.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/game_handler.go#L167-L181",
+          "version": "repo-lines-v1:sha256:a1ecb849f497bce421f5a374b227c159037251a438c984ff78888fca70ce8c3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlNGE3OTk2OTUwMGZkZmE5YTg2OTBhMjUxOTA3MWJjYjEwYTgwOGI0YWRmZGZiMzYyZmQ3OTRhM2E5NmYxNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3YTc0MWQzZjIyN2YyNmRiNzkwNzllMDI1ODNiODY0MGU5ODA1NWI3MmZiZmFjYTNhMTYzZTEzNDBmYjZhNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiYTA5MWE0YmFkYzRlYzE1Y2MzMWE2NDE5NDU3NDRhM2FiYWJhYTZmOWI5YzNkNjkxYmQwZmVjZDNhNTYzNjEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

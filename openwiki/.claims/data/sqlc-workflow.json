@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:b2655e82da549fb7817c602d1f87fe098e857584a730e7ad07340adced46aad7",
+  "claims": [
+    {
+      "id": "claim_5f53f7613ebf4b1d8fa8f7a4021ca730",
+      "statement": "The sqlc configuration points at the queries and schema directories, generates into the repository package with the pgx/v5 SQL package, and enables empty slices, JSON tags in camel case, and the SQL statement as a comment.",
+      "evidence": [
+        {
+          "resource": "repo://backend/sqlc.yaml#L1-L15",
+          "version": "repo-lines-v1:sha256:dad567fafa084dbfcf26c41ee5561847dbf30235153d23ba939af03b5f70c023:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZDE5ZTlhYTBkOWFkYTQ3MGQ3YmM3M2I4MzQ4Mzc1Y2E2NDM2YWVlYmI5MjgzMzdkZjM1MjZiZGU4ZWQxZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9f489317d5ec4c6eade2d6da6f77d7bf",
+      "statement": "Each query starts with a comment that carries its name and its result kind, and the name becomes the method name on the Queries struct. The query file name becomes the generated file name.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/queries/games.sql#L1-L16",
+          "version": "repo-lines-v1:sha256:3cb02874b02d43cba4ab451dea8b78d87992bf8f2b8e5bbf0adb7f3d12dd037e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViOTEzMDI4MzYxOTA3OGI5ZDdhN2EzNmQ3YmI3MTgyMzBhOTdmM2I4OTJmOWU0MDk3M2E0ZGEwNTk0OWFjMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhZmI0YjdmNGNkOGI0ZGZiNmI5NmEwYmY1YzgyZTQ4NGY1N2JlMTM1NjkyNzU0OTI5NjU4MWM1YjkwNzk3ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwMzk0NTBhNWIwZWI0ZTQ3NzUxOTlhOTgwZmVlZjlmNWRiODg1MTA0NzU0M2QxZWVkNjU0M2YzNjZjY2VhNWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e3cf514cb9142f4bde3cdb804fe5c96",
+      "statement": "The optional argument helper makes the generated field a pgtype wrapper, and the dynamic update queries use it with COALESCE on every field so a partial update keeps the existing value for a field that the request did not carry.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/queries/games.sql#L64-L76",
+          "version": "repo-lines-v1:sha256:ed59d6cf2c258edca18175fd015b74b1a977ceefbd1fdc6525718b3d13e999d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwNzM5ZWYzNzhhNjAzNmUzYmU4ZWZiZDBlZWQ4MzhlNmQzZmE0ZDQyMjM4MGI0NDA5NDU0NjZhN2UyNzQyNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViMDFhOWExNGRkNDdlN2NkMzhhM2VhZDlmNDJhZTEyMTNhOTlkMjgwM2ZjZGRmYjk3NDZlOWQ5NmM2MjFhOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkNjVmNjdkZjVkZTYxZDA0YWM1NTIzOTBmM2Y5OWExMWU1OTc5YmU4OWRiZWE3YTJkMDZkYmI2NWE0OTQwYjkifQ"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/queries/user.sql#L47-L55",
+          "version": "repo-lines-v1:sha256:cbf153522a0bd94f497fa1a1544bdeb224fd462ef2072e55ae9fcd47ffd79a19:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmMxM2FhNGI1NDk3ZjQzZGNiMjBjNTliZDk5ZWIwYWRhZmYyMzUwZDhjZmQ3Yzg1NjA2MGFhNzRhNDkxNGE5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODY0NTdmOTMzZmQ1NzQzYTRkNWVlZWI4ZTY5YTU1ZDZlZGMxODBjMGYyM2FkZDE2ODJhMjM4ZGVmZjQyN2QwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmRlNTg0ODYyYTA3NTE4MWVlNTM3MzdjZGRhYTYyMTc0ZDhlZjc5ZWIxN2YxNmMzZTM3NDRjZDEwMTY5MjVkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDE0MjZkYzU2ZTQzYjdmOTY0ZTBmMTIyNWI5ZjU5OTFhZWJhODIzOWI0ZjFkMmNkMTRjYmFmYTc0NDgzNWU3MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_370b691c28ac49b5a77b34dcd5403dd1",
+      "statement": "The generated database file holds the DBTX interface, the New constructor, the Queries struct, and a WithTx helper that returns a copy of the queries bound to a transaction.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/repository/db.go#L1-L32",
+          "version": "repo-lines-v1:sha256:8fac79e1a9e7d0bcf7ac61522e491eee5cb02e1d7e75b8c8460fab314404c293:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMmJkYjBiNTMxOGIwNGM3NjYzY2IyZjFiYjhkMzc1M2U4OTlkMDJiNDIxZDllMmQ3MTg1Y2JmYTRiMjZmMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ffeee7a409414eb0b1048eb64e971f5c",
+      "statement": "The generated models file holds one struct per table and one struct per joined row shape, with camel case JSON tags.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/repository/models.go#L1-L30",
+          "version": "repo-lines-v1:sha256:094083c7c15f1074b3539a4e244c866114d07e0d1a0df0eada39b2f173879bf4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMmJkYjBiNTMxOGIwNGM3NjYzY2IyZjFiYjhkMzc1M2U4OTlkMDJiNDIxZDllMmQ3MTg1Y2JmYTRiMjZmMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3OTUxNWFkMTU4MTQ0NjMzZTg2NWRhNzcxYTVjYTc4NGM2MmU0YTQ2NmZlY2RlMTdmYmY0MzdkMWJhYjVkMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhOTVlYjE0MjJhMmY5OTljOGQ1MjJjYWNiMjc5ZjQxZWVhNTgzMzJiZGMxZTgwOTkzOTZmY2Y3YTM5Yzg4MDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d4b15c05808d49ba862ee3b93353c325",
+      "statement": "Every generated file carries a header that says it was generated by sqlc and must not be edited, and it records the generator version.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/repository/games.sql.go#L1-L5",
+          "version": "repo-lines-v1:sha256:db3c8198a958daf9e74712a6948c234b8a391edb581d367fd0034ebd75f0e3a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTMyYmRiMGI1MzE4YjA0Yzc2NjNjYjJmMWJiOGQzNzUzZTg5OWQwMmI0MjFkOWUyZDcxODVjYmZhNGIyNmYyZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjU0NjM1OWRkNDU2MjkyM2U0ZWNmN2I1MmU2OTA2NTFiOTQ5OWI0MzRmODk2NTFkODY3MjYyNzJjYzVhYTE1YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3dd55439029c4228bc5b736708628daf",
+      "statement": "The manual repository wrappers live in the same package as the generated code. They hold the interface, the constructor, the row-to-model conversion, and the composition logic, and the generated code never references the API models.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/repository/game_repository.go#L1-L30",
+          "version": "repo-lines-v1:sha256:ed92f1806815d2f77e951b94a5468a394fc78a01e687e92d878c6f60ead947fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwNThjMzlkMDM2YjI0ZmUyNGI4NDQyMTNjYTJiMjU4MzE5MzRiNjA2ODE2ZTE4YjNmZGI1MmYwMTJjMGRiODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNGVjNmZhMDhmYjk0NjBhMWY1MTg5OTk5NjBkOTc3MzIwMTgwM2IyN2I1NzgyZmEyMGQ4OGVhNzBhZWMzMmEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

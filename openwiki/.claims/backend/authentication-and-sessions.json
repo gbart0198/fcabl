@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:daaa6caf2a15fd76ca1728a93931cc816bcf44347e2c606f4ac5deffb9415aa3",
+  "claims": [
+    {
+      "id": "claim_c6e9a8eb568e42979c60b8b82f329a42",
+      "statement": "The backend issues a short-lived JWT in the HTTP-only `auth_token` cookie scoped to `/` and an opaque refresh token in the HTTP-only `refresh_token` cookie scoped to `/api/auth`. Both cookies use the SameSite strict mode and a Secure flag driven by the SECURE_COOKIES configuration value.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/auth_handler.go#L797-L842",
+          "version": "repo-lines-v1:sha256:05c875b204ab85c0a384b9d388b1019699cf9624b99cf6debdbce71dd03d3bf2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYWQ5YzRjMDhmZTkyNDNmYjI0ODcxZDM4Y2U3MThlNzlhNWJhNTU3NzhhNzk4NTUzNzQ4ZTFmYTdjMDg3NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZTQzM2UwZDUxN2JjMDBlYmMwMWE1ZTEyNDQzYWEwZDM5YzI4NTMwYzgzZDdiZTM2OWJhNDkzMWJmMmZkNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkYzczNThhMWMyMWE2MDBhNDhjOTE1OTRiYzg2N2VkYmMwYTk5NTQ1NDE2N2I2OWE0ZjMyMmI5MTE3ZjNlYWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3b218e29463b46eca1b521c599e375c0",
+      "statement": "The access token is an HMAC SHA-256 JWT whose claims carry the user id, the email, and the role, and the validator rejects any token that was not signed with an HMAC method.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/auth/jwt.go#L40-L54",
+          "version": "repo-lines-v1:sha256:9c735c30a02e2217e076e389686ee41ffd495700d06fda348ce4b4c08bda9060:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhODliM2U1NWFmMTQ1NmRkODAxYmNiZDlmYzcyM2RmODJmMDEwY2E4NDU3NWMzNWJiMGMzZDdhNDlmYmFhZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2OTU5NDg4MGYzMTVmMmY0YTg5MTRlMmNlZDY1ZDU3ODYzYmFiZTIyOWYxMmRjNTExMmExMTc0OGUyODA1ODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlMDg3MmFhZDc4Nzg3MzdmZDE0NTZkN2ZmYWU0Y2QxOGJkOTQyMDgxNzQ2ZDNkYTE3M2Q2OTBkM2ZkOGU1MGEifQ"
+        },
+        {
+          "resource": "repo://backend/internal/auth/jwt.go#L56-L74",
+          "version": "repo-lines-v1:sha256:24450c39a520deec09701584a376bb6ff535019a69aff4b69cde07dcc486b2a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzYmMxMjVkNDFiZmM2YWYwNzJmZDA5YzAxMmZhMmE4YTllMzE4MmNmOGU2ZWY2YjRiMzAwYjc5YjYzNzJiOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmM2Y0NzZmZmIzYTU0MDVhZDQ4OGJkODNkOTdlYjFkYmZhNGMyNmVhYWIxZDY5ZDM2MTMwZWY1ZDJkMDU0ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjZjY5Y2NmZjhhZjM3ODA3Njk3ZDQzMTJmNGIwZDZjNTAzMGIyMDEzZTQ2NGQzOGIxNTc3MzgxYjFlZjgwYjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_28729795c8ec49fb961ebff077ae0abe",
+      "statement": "The auth middleware reads the `auth_token` cookie, validates it, copies the claims into the Gin context as `userID`, `userEmail`, and `userRole`, and adds the user id to the request context for logging.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/middleware/auth.go#L14-L52",
+          "version": "repo-lines-v1:sha256:7ff2c998f3b2500160061c08810a39cdc8fb97b992f019a2cec2518eb5772e11:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4MzE1M2JjZWYwZmYxYjcyY2IzMGQzODhiZjJmMzlmMDQ5YWM2OGVhNTAxNWIwMjU2MDM0MTRkZDA1NDFjYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3NzU0MDQ0NTczMTAzOTZjZDIwZjZkZWMyNGEzODVjNGNhNmY5NjZkNjRiY2QwMzY5ZWU2Mzc5NDFiOTlhYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZDlkMDM3NDAyNTA2YWU1YThlMDA5ODJlYTQ3ODY2YmNjODUwZWIzNzdlZDU2ODJjMzg3ODU1NDFiZWU4ZTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c436084f3f89414d8e04f90ca5cf3776",
+      "statement": "The raw refresh token never reaches the database. Only its SHA-256 hex digest is stored, and the lookup query matches on that digest.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/auth/jwt.go#L76-L79",
+          "version": "repo-lines-v1:sha256:0d537cc3fefbe98404f4b6d5db54416932bb2af3c67965ec6219613474b3fe7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWFmM2NkZjE3ZjY2YTNkMTg2N2MyM2IzYTI5YzExNzk2MzUwMTAyNDhhMzZmYWYxMGI2NzMxZGU1NmJhYmI3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGRhMzFkOTVhYmY4M2QyNWY2OGU3NGIzNzlkZGYwMTEwYTM0Zjc0ODM1NTMyMDRjNDk0YTAyMWEzYWExNjU3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/queries/refresh_token.sql#L4-L9",
+          "version": "repo-lines-v1:sha256:c08fdb240b1d371f8d0a2adc4ce7b2ad6a6ad438fb3bb56a74f3adabed4f70be:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRkMWM2NmM4OGJjZjQ2YzQ3NTVhYjQ4ODlhZGNmYWY5ZWNiODhhMzlhZjJlYWI0MDRmOGQxNTNlZGYyYWIzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzU1NTM4ZDM4OWJkNjIyZGIzNGM3NWE4YWJlYWE0MzhjODBhOTQyZGEzN2JmN2U1ZmY3MTJkOWM5ZjdjMWE2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmM4YzQ4ZDhhYzliMWViNjI3NzA5OThkNDVhNmI5YzgyZGFjNzg1N2IyZGE0ODVjMzEyNGVjNWM1NjA0NTM5NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTgxOGZjYmU5MTAxMDVjYmNiODI2ZGNjN2YxNGY5MDU1YjYwNGY5ZWY0MjlmYmE3MTBjMDhiYzA4NTFjOWU2ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f5ce045c45624044ab8763fc0836818e",
+      "statement": "Refresh rotation inserts the successor token and marks the predecessor invalid while linking the predecessor's `next_token_id` to the successor, and a recursive common table expression walks that chain to revoke every still-valid token in the family.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/queries/refresh_token.sql#L11-L27",
+          "version": "repo-lines-v1:sha256:9899b348540ecba01517a2bf90a8e680915d496e70cf5ef5b4a730d77090f5ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwZTk0ZjNhMDhiOTNmM2U1ZDBkNTZlYzdjMGI0ZGQyN2ViYjIxNzFmN2RjOTQzMTk0Njg0MDdjZjZjODc5NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlMzk2OTA0Mzg1ODJhY2E5MTViZmE5ZDMxMDM0YWI4MWVhOTM1MTQ1ZTk1ZTRiOTgwNGIzNjU4YzZhMzU5OTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1NjhkNjIwNzkzMmRkNGUyMjQ4NzQ1YWI3NjFkODZmYmFiYjk5MDYwMjY5ZGQ4MWJlMjc3ZTYwNGI5MGRmOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxMmVhY2FjZjFhZDgxNzcxZTY4YTQyMTIwNWZhMmRiNjBkNmVlYjY1N2E2NzA0ZDAzZjBlNzkxZTc3ZGNhNWIifQ"
+        },
+        {
+          "resource": "repo://backend/internal/sqlc/queries/refresh_token.sql#L29-L44",
+          "version": "repo-lines-v1:sha256:790c7beffacb83de786d02ebd949a90f4aa29729eaa1eb08e9e9fb1c522d34f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhZmMzYzJlYTRkZDBhOGQ1NTcwMmExZmE3ODFmZTcxMjEyNWU3ODhjN2RmODRjNWQ3MjI5MmQwY2ZjYjJhOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5YTI3MTcxZWNlYzM4MDk0ZGIzYTdjOWJlODJkZWQ3ZWRmMjc0OTA0ODU4MDA3Y2Y0Mjc5ZTA0ZjIyZmFhMTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2NTBkNDFmMjUzNmU3YTMwNTA2NDk3NTdlZTNhNjk3Nzc4MTZhODAyMjBmNDEwZWJiYWQyMGVmMWQ1NzhkOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjN2EwNjEyOTQxNmFkNzNiMTEyMjRlN2JiYTA2ZjE4NGNmN2U0ZGM1NTFjYjg5ZmEwY2QwNmM0YTIyZDU0ODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8359557b4bb443af90bd015874bf8994",
+      "statement": "The refresh handler rejects a missing cookie, an unknown token, and an expired or invalid token with 401, and it invalidates the whole token family when a client presents a token that is expired or already invalid. On success it sets both cookies again and answers with 204 No Content.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/auth_handler.go#L511-L600",
+          "version": "repo-lines-v1:sha256:3c1d006b59a1f852d6fb44cf8b181275c7b840f6d54aca05f5a0bf72287c6aaa:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2OWM2YjFiZjEzMjg4ZWJjYzYwMTVmYmExN2JjODE0ZmIwODUzNDUzYjVhZDc5MjgxMDZjYzZhYTcwOGRiYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMWI0OWRjNzJmNjMyNjNkYzRmODFkZDIxZGYzZWRiZmU2NWU5NjVlN2FmMjhjNDM4OGFmMjc0NThlZTYwY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNGFlMDBkZGJkZjUyM2RmMmJjMGRjZjY1ZmVjMThhM2VhYjI3MTNlZWRiZWQwZTA2OTVkZDlmOWVhM2RhNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1ZWYyODk1MzY5ZDcyOTIzMDZhMmYwZGJmNjAzZDIwODM4YzZmODQ4ZmNjZjkxOGY0NTdkOWMyZmViNDNkNjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_80c3fff8c4e14442b259b707171f9295",
+      "statement": "Both tokens reach the client through cookies only. The refresh response body carries no token.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/auth_handler.go#L797-L830",
+          "version": "repo-lines-v1:sha256:edf5d8ce7545a66ae4c33075be1ce5e16c4828e00b000b00446f7b4f6100bb55:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYWQ5YzRjMDhmZTkyNDNmYjI0ODcxZDM4Y2U3MThlNzlhNWJhNTU3NzhhNzk4NTUzNzQ4ZTFmYTdjMDg3NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZTQzM2UwZDUxN2JjMDBlYmMwMWE1ZTEyNDQzYWEwZDM5YzI4NTMwYzgzZDdiZTM2OWJhNDkzMWJmMmZkNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyZTMyMjYyYjdlMmI5YzFhYzYxMjAwY2QyN2YwNTAxOTgxYmQ2MDYxNDQ2MzJhOWZiNmQ0Y2I4MDdiYTVlMmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf65f34cd15c41ea931f85214ce6c341",
+      "statement": "Passwords are hashed with bcrypt at cost 12, and the strength check requires at least 60 bits of entropy before hashing.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/auth/password.go#L1-L55",
+          "version": "repo-lines-v1:sha256:28df4b6f5db762a7babc50fbe05585cf55b87ff61d1ecb2f73e2df0a7c1ca989:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZTZlMTBhMzY3ZWQzMWFiY2M5NWRiZmFkYTA3Mjg2MjFmODJkZjMwNTU5YTQyZjRmMDczMzRjODlmYTc4YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7af7f3714a504b4f93a059afcd84e10d",
+      "statement": "The Google OAuth redirect stores a random state in a short-lived `oauth_state` cookie, and the callback rejects the request with 400 when the cookie state does not match the state query parameter.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/auth_handler.go#L639-L700",
+          "version": "repo-lines-v1:sha256:f0cd2c6b287627f9e97b3873bd27ff4462f7b712ec76a085c35d5457d3f6cf56:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhZGM1NjJjNDM2ZTczNGYzZmMwMjY3ZDNiYTViN2FiZGZlNWZkMTkwODEzMTQ2Mzk1OWI2MDUxODEwYTZlOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNDEyMDg5MmU0NmQxYjZhYjQ1NjI2NjVmYjhkOThmZGJhN2I2ZmJkNjA0YzEwMjg0NGRjZWFkM2E1YWNkN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5NTIxOTQwMmFlYWIxZDZjZmIyNjQzNjE4ZjJhYmRjOTU2NDQ2M2M2YTkwODc3NjNjNzdjNTcwYzM1OTM2YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0OWE2MDBjMGJhOTM3MmEwYTMyZjZlYjlhNjgzNzI0OWY0NmVlOTc3NjJkNDA3MzExZGY1NDE2OWNmYjYyZTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c02bf9d6a5764d038923f89ea3a9b638",
+      "statement": "The Google sign-in looks the account up by the Google subject id. A match issues a token for that account, and a miss creates an OAuth user with the role player and the verified flag that Google reported.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/auth_service.go#L520-L587",
+          "version": "repo-lines-v1:sha256:bd7790a092048a714c27b62a68c89770a038684ae642360763e5a8fea6ee6aac:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZTBiYjU4YmFmNTg4Zjc3M2NlOTUyMDQ0NTY5NGE4ZjY3MWQ3YTdlZDc2NWQ0MmM1MWY3M2QxYTJiNzk4OTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjYmExYzYzY2Y5Mjc1MWM5YWNjMWJiZWRkMTRhNWI1NDQ5OWY3YTMyNGEyZDFlNTNhZTY1MjNiOTNjM2Q3MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

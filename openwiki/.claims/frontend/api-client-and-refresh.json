@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e6fc82482dec5bd0986615254b2c65884e1c21114a81d9e9b8abd01f86394aad",
+  "claims": [
+    {
+      "id": "claim_ce27d94ad1c24d5cad2c9e8998051ff6",
+      "statement": "Every API call goes through the shared client, which prefixes the `/api` base path, always sends the credentials, and sets the JSON content type by default.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/client.ts#L1-L45",
+          "version": "repo-lines-v1:sha256:f65ef8f48b71484d3744f075072e06ac741ddcb302b8a14960ca0f4e26d956fd:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2OGFmYjdkNjQ4YTczMDc0ZGNiMGY5NDA4YWUxNTM1OTMyMDRmYTBkMWViYzVlNWE5NzY5MDZkYjAxN2NiODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkODcyYjJmYjA4ZGRkZDdiNmIzZjMwNDhmOGRhMmQ0MjE2MjgyYjc2YTJkZmE1ZDI5YzI0MjhiNmFmNTFiMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0Njc2ODc1NTBiYzA5MjhjYWFlYjI1NDk5YzYzZjgzYTYwNzQyYzZjMTYwMGRmZTBiYmI4YmIxMjc0MjU1OTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_02686d7826e14a198ca50497aa41e9bb",
+      "statement": "On a 401 the client calls the refresh endpoint once, waits for it, and repeats the original request with the same options and body. The refresh endpoint itself never starts a refresh, and a failed refresh rethrows the error of the original response.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/client.ts#L47-L104",
+          "version": "repo-lines-v1:sha256:01cb62897dbc5a2f5fdaf6cd0cff4dd99875e47e47a927ecd7911cc4a2620a00:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0MjJiNjEwZTE2ZTNjYWQ3ZDY0M2M1ZGJhODM3N2I5OGQ1NjNjYzM2MjkyNTVlMWFmYmVmNDYyMGRkYjRmZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1d8bd4cc2769463081b3c3f4396a02c9",
+      "statement": "The module-level refresh flag and promise form a single-flight guard, so concurrent 401 responses share one refresh call instead of sending several.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/client.ts#L15-L25",
+          "version": "repo-lines-v1:sha256:726e8a9fb297ccf735709c86d6053ea166c1933d48922d7c69cb69ab5aaf5359:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZjU2ZGRiMGYxYTRjZDExMzhkZGVhNjM2MGE3YjE0OGIyZTk4NTUzMjdhZjc4NGQzMmEyZWRiNmJmMDg1ZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3MDg1NGMwZGI3ZmI5MzAzMmIzNjNjYThmMjA2MzQ2MGY0NDk3MGM1MWE0ODliZjk5ODkyYzYyZjlmMDJkZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmZTZjZDAwMGUxYjJmZWFjYTBiZTEwYWNkZjk4ODIxMGU5NTRmYWI0NmZmYWYxY2Q3NThiZmE0YmM3ZjEyYzEifQ"
+        },
+        {
+          "resource": "repo://frontend/src/api/client.ts#L47-L60",
+          "version": "repo-lines-v1:sha256:7bb14d425caeda4b32d01158fe774a0247915d47d2da7e8b8c95fe2bd2349233:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxMmNmMDFhYTQxMGE2MzYxOWNlYTdmYjFmYzI1NTMzYmMxNmRhNjMyZTA3ODgyZTM4MjFjZTMxYjRmNzY3MzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0MjJiNjEwZTE2ZTNjYWQ3ZDY0M2M1ZGJhODM3N2I5OGQ1NjNjYzM2MjkyNTVlMWFmYmVmNDYyMGRkYjRmZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1MDU3ODZmZjNhM2ZhMDUwMmI5NTA1NDRjNzY4NmVkYzg4M2Y5MzViY2E0NzY3YjE5ZGJkMGZlYmMwZTc5MDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b7f9e11085a54ba79b81b083670c551c",
+      "statement": "An empty body is detected through the 204 status or a zero content-length header, and the client returns undefined instead of parsing the body. The same check runs on the retry response.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/client.ts#L82-L104",
+          "version": "repo-lines-v1:sha256:1f0a7df9788ffb021e692223c106348bdd672a3cd0a595b9327028b1f1e85f14:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiZWI3ZmU0NTNmODQzZGMwYzFhZGIzZWZjMWY4YTc5MjA5NWQxYzFkMzkzZWE1YWEwNTFhZDY5NGU2MjY1ZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjZmZkNjViZmJjN2FjMTczOGYzMzRmMDU3ZDNlYTljMDkzMDU2MmJiOWZjMjhmOWIzZmM0ZmMzMTNlYzU3YTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f173a83ab95e490baeeb141337f4a11b",
+      "statement": "The ApiError carries the HTTP status and the message from the error field of the response body, with a fixed fallback message when the body carries none.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/client.ts#L3-L13",
+          "version": "repo-lines-v1:sha256:9ad7bdf4107767668bf1f6e7654905ce5023479b996b0d2ef5df7710b92c8503:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjNjY2YjMxZDg5YzBmMDJjMWRlZDRiYjUzOTRiZGUyODQxMGQ3ZWYxMmRhMzE2NmRkMjQ1OGY4ODM0OTFmMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZGUwOWZhZmY0YTYzZDExNDVjZTgyOWY0MjE4ZGQ0MThjZjIxYzY3Njc0MTNkMDNhYWFkOWFmMWRjZDUzOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3NmI1MjUxMTFjZDQ0Y2Q0MjYzOGMyNDc5ODZlMTc1MDQ1N2Q0ZDNmZjRhYWQwOWExNDI2ZTk0MjRhYjg0MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YmMwOTNjZmZhOGY5NDI4MzY0ZWE5NjU4NzY2YzdjZjdmYzAxNTZlYTBiODkxNTU3YTE4NWE3NjQzMWZmZTcifQ"
+        },
+        {
+          "resource": "repo://frontend/src/api/client.ts#L30-L36",
+          "version": "repo-lines-v1:sha256:5c89349445f228ea5ac326a7b8f7a6467cf416d4b5f8c815d8cbbd701788fb94:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFkNDFiZGUzZGU0YjJmZmUwNzFjYWQzOWJhMzMwNGYzMTJiZTY2YzA1NDJkNGZiYTk1ZjIxZmYwMjZjODg3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjllZGQyMzU2ZGZkZDhiYzlhMzZkY2NiYjE3MTlhZmNlY2FjNWM4YmZlYzJkOGFkODI3ZGE2NjRkZDI1NDM3OSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c0b61e9d2c6049a8874c8088288c0c91",
+      "statement": "The API modules unwrap the backend envelope by reading the data field, and the auth module reads one level deeper for the login and register responses. The teams module handles a team read that may answer with a wrapped team or a wrapped list.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/auth.ts#L44-L65",
+          "version": "repo-lines-v1:sha256:0e79cadee827b2f10b2af2f6911b15e4ab418b4545c57b0346867ab4e582dbc0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MGQzZmE3YWNlZGFmNWYzNGFhNTYyZGJiN2M3ODA5OTlmOGI5NDI3NTZkODg3ZTJlZmY0Mzg5NTZhNjEyYmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5MDNlMzYwN2UwNTc4Y2Y0ODYyNmVjODFmNDNmY2VlN2ZkNmY4ZGU2NDJkOWQyNmRiOWFhZjJjNTAxMjQ3ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        },
+        {
+          "resource": "repo://frontend/src/api/games.ts#L15-L26",
+          "version": "repo-lines-v1:sha256:072171f5623516e7636c5268d63c7ea3ed58dee10b04a4a4ad22059f8fcebc21:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlNDVmYmFkNmMzZjc4YWZhNzliODBhNThkNWUyMzliYjA5NjNkNjJlNzg0MGFhYjA2NjAwNTRkYzgxMzJkNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://frontend/src/api/teams.ts#L28-L45",
+          "version": "repo-lines-v1:sha256:aff6710570662b7d113eadeb2387c07e38b32d55001bf2b46b80c408f0974d92:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZjA5MjZhNzQ2MzIzY2ZmZjYwMmQwN2Y0MTE1MzU2NGIwOGUxNDU1YjAwNDRjMzMyNzY3OTI2YmUxMTYwOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyMWViNmM2OTVjMzc1NzI5MzhkZDAxMWM5MTU2MWM3ZmRiYmI3MDRiOGRlMGI2ZGYwZDIzYzc0OWM5M2JhZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4ZDMyM2UwMzZjOWQwMTYxMzg4NThlNDNlOGNkOGYwYWJiYTUzNWVjYWU4OGYzYjVlZjRmYWUwZWNlMzhlMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhMTQ0MDZkODIzODdhZjI2NWU4Mjc3YTBkOGU3ZTg5NWUyMmM0OWNjM2IzYzQ1N2Y4NmZhYjhiNWNjNWZlN2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_04c5911de1d94e57b5cd61615e407cbb",
+      "statement": "The client test suite re-imports the module before each test so the module-level refresh state resets, and it covers the refresh call, the retry, the failed refresh, the concurrent single-flight behaviour, the empty body handling, and the fallback message.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/client.test.ts#L1-L262",
+          "version": "repo-lines-v1:sha256:8d405a79d9cd3c8d37fa271cb649fee5b89708a3398abc3937c6cdf51cd7937a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiMzkyY2Y2OTkzNDk0NWRkZWZmN2QyMGRlMTg1ZDE1OTNmM2NiY2Y4YTcxNDAyNWM2ODBmNDFmNDg5M2YxYWNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

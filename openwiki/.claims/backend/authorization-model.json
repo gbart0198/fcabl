@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3144833bd231d8293ad829d04c24d25301ef575da647f161346623bae688afde",
+  "claims": [
+    {
+      "id": "claim_7b11e39ebe55480693960c98293262c4",
+      "statement": "The admin middleware compares the role from the context with the exact string `admin`, and answers 403 when the role is missing or has any other value.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/middleware/auth.go#L54-L78",
+          "version": "repo-lines-v1:sha256:55e699339a67c52f366721eabc4f4d47fdd7be8ccbe191d3d099cb7e720f32b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYTU2YjA5ZjQ2NTdhY2IzMDA3ZTg3NTJkMmFjNDVhYWMxOWRiODJhZjAzZTFmNDBmMjMzMjQ1M2E0MWM2ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2NzQ5NjdkYzQwNThiNjIwMmIwZGM0NDBlZmRmZTk1OWY1Y2M0ODA5MGEzYzNjYjA5MTMxZTk4MWFkZjNjMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyOTY0MDc5YzNjNWM4MTUyMGVmMzNhMmI5ZDJlMTVhMWI4NGQ3MjgwZGI4NTkwZGNkNjU3NDdlM2UwMTJhNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmOTRiN2IyNDJhNGU5ZDQ5MTNiOTMyNjM4ZTQxNzMyYWEyYWQxZDQxMTZkNmU1MzFjZmIxYjJhMjE4NjZkMGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ddf406e6eede420aafdcf627423ec437",
+      "statement": "The ownership middleware answers 403 when the caller id or role is missing, answers 500 when the caller id has the wrong type, answers 400 when the target id is not a valid integer, lets an admin pass for any target, lets a non-admin pass only for their own target id, and lets a route without an id parameter pass.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/middleware/auth.go#L80-L143",
+          "version": "repo-lines-v1:sha256:d0dc403c322bcfa4c9aa65697f72e2ddce6103a7a34fb27a4584a93f0ae1a853:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3MTk0NjQ1OTFmNjdiMzVhYWNiMWYxMjIzNGMxZThiZDM1NTc5Y2E2OTRkYjEzM2QyZDU3OWU5ZWQyY2QxOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkZGNkMTg3MmM0Nzg0MmI2NzFmMmUxZGUwNWUyMzFkMTIwMThmN2NjMjExYmU2Njc0YTE4NmJiMTIxMDUzMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee17d024f1884ab6bc1fe3b4105cba22",
+      "statement": "The router stacks the checks in a fixed order: the protected group adds the auth middleware, the authorized user group adds the ownership middleware on top of it, and the admin group adds the admin middleware without the ownership middleware.",
+      "evidence": [
+        {
+          "resource": "repo://backend/router/router.go#L93-L114",
+          "version": "repo-lines-v1:sha256:748dbac4db1c5f329e259e9d85aa689c0906017b316c58b3d6d195646660fb20:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViZmJiOGY2YmZiYzNiZDdiMzM0M2MzM2UyMDgwZjNlNjExMTE3YTJlOWZlMjVhZWU0ZTQ3YTU5MWU0NDlkOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0YjgzMzY4YTU4MGFkOGM0ZjQ5ODc0YWViMjczYTlmMmUyNTZiNDMzYmYyOGE4ZGM2OTlkZmE3YjhkZGM3YTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5Yjc0NWI5MWViZGUxMWU0ZWQwYmJkYTQ3YmRlNGFkYjVhZGUwODZkYWY3NDI0Y2RlN2YxYWU2ZDE3NmI1M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyNTNmNTljNzJmNDM2Y2U0MjY4ZTlmYjY3MGVlMGI5ZDQyY2MxZjU3MjcxOTJmNjQ4YzlhZDc2MDg1ZDMxMTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_61bd0b51836a4dd1993885cda772a109",
+      "statement": "The database restricts the role column to the values `player` and `admin` with a check constraint.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/sqlc/schema/001_initial_schema.sql#L17-L17",
+          "version": "repo-lines-v1:sha256:05ea0a49205e01980973b8dab453c30ea0c9f0e043981a5a37544257f421bf44:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDVlYTBhNDkyMDVlMDE5ODA5NzNiOGRhYjQ1M2MzMGVhMGM5ZjBlMDQzOTgxYTVhMzc1NDQyNTdmNDIxYmY0NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDVlYTBhNDkyMDVlMDE5ODA5NzNiOGRhYjQ1M2MzMGVhMGM5ZjBlMDQzOTgxYTVhMzc1NDQyNTdmNDIxYmY0NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGRlZjE4OWIxNGYwY2NiZmU4NGRmMGM0YzRkNDc2ZThhODQxZDdkNTU5ZDVlMDAyYmM3NDgwZjAyNDYxZTljYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTU1ZGEzZDQ5NDJlZjc5MGE0ZjM2ODE2ZjFkYTlhOTE2MGYzOWE2ODlhZjA1NzQ5NGFkODVlMTQ3YmZkM2ZmNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_36daaf49f61f4ea39273fce9d35e624b",
+      "statement": "The resend verification handler compares the request user id with the authenticated caller, rejects a non-admin who targets another user, rejects a mismatch between the stored email and the requested email, and answers 409 when the email is already verified.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/auth_handler.go#L394-L495",
+          "version": "repo-lines-v1:sha256:957e7336d6a4b1cc573eea228aa20ee3ff55405928648de951a59a81e55d1a7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4OGQ4ZmNiOGMyZWQxNjdiM2U4YmRmMjRmODA2YmVmYjE0YTBmNWU0NTM1ZjQ5MWE2ZGVmMTMwZGY2NDNiMWE1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4MmQ5ODQ2NWFjMDAxMjk3NzBkYTdhNTBjMjQwNjZjNjQxZDJhZWY4M2FlMDk3ODAyZWM3ZTM3N2NkMjY5YTRmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4NzU4Mzg2ZDk3NzFmY2MxZTc4NzMyZmY4ZDQ1MjA4NDAzZjM1NDMzOTNlNTc2MzY4MjllYjU5ZjY3N2YzMmE5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkZmRlNGIzZTZlNWJmMjc1YmY1NTcyYzYzNjVlZTEyMTMzMDgyOWNjNDY2MmFiODM0MDNjNjE4OGJiOTQ4MzdkIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_b76b75f2e58e42bf8229ab4423617f69",
+      "statement": "The checkout session handler always uses the authenticated caller id from the context and never an id from the request body.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/payment_handler.go#L160-L215",
+          "version": "repo-lines-v1:sha256:38d3e8fcd9f749acc6b3c17680718eb3a4359af96e38eee235988262a336e101:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmYTczMTE4ZGVkMDRhZGQ3MTNmMWE5Y2ViMjhmMWRiYTQ3MTliZjE1ZmMzZjU2ZTkxMjgwYTZhZTM1Y2U0OWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1MTM3NjcwYzhkY2UyZTA4NjdkZjllYTRiYTQwYTgyM2YwNzRhYTNmZGVlNmVhOGFkNmJlYzJmODQ3ZjQwZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0MmE5ZmRkZDZjM2JmMWM2YzE1NDcxYmNiYTA2ZDkyZGZhNmI5NGMxMmQ4YTA0NTMwYjc1NGFlODkxNGU2OTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_169e54b9ebf040f0835cce6ac093af74",
+      "statement": "The frontend admin route is only a user interface gate that redirects a non-admin to the home path. The real control is the admin middleware on the server, which answers 403 for a non-admin on every admin route.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/App.tsx#L158-L167",
+          "version": "repo-lines-v1:sha256:f03361963a660cbca59d5ff7fc44896f8d878b75bbb6aca49557cc79867295d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOGZhOWE5NGEyMGZmOGY0MWIyNDQyYmNlNGM3YjZiOTI4MzFmMjU5ZDA0NTkyYzdjZTBjYTJiMGMyY2QwMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyOTEyODNkM2U0MzEyYTEwMmUyMDBmMjU5NWMwYTc3NjE5N2FkYmU0MzgxOTdlZmM2ODFkMGUwNWMwMzMxMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4NmNhZTA4MDc1ODgzMWM3ODU0OWNhYzQ4MWI1OTM2NmQxY2YxNGE4OTA0NzdhZDk5ZjlkOWVmMzhiODBjYzgifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

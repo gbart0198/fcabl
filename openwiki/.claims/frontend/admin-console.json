@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:d703d1d74585996ba7c6c2e222012a7df0ace1b21977b6fc18d2ae322226aefc",
+  "claims": [
+    {
+      "id": "claim_c515a702bb554e9c99dd791d01c818fc",
+      "statement": "The admin console waits for the auth loading flag to clear and requires both a session and the admin role before it renders. That check is a display control only, because the server applies the admin middleware on every admin route.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Admin.tsx#L158-L167",
+          "version": "repo-lines-v1:sha256:b3c1fc0e3d1e744be47b40849424974105ccf29a4aacebda07ce6627885a82d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmZjdlOTA5Mzk5MTQ0ZmZmNGYzNDQyNDdhMzJjZjkyNTFlODdlYTUzYzVhODFhZWI2YjBkNGEwNWVkOGRiYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YWMwNzBjNzliNzNlNGRiMmQ4MWNkZGFlNjVkY2UxMGUxMzViNDkwYzE0Yzk0ZmVjMmIwMjhmODIwZDJmY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlYTE1YzM0MjQ0YWFlNzk2OTIxODhkZDFlZWExNzRhMTdlNTcwMTg0ZGE0YmJkZjIwNTA0YTRiMzQ4M2IyNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkZDFiNTJiYWYyNjFhYzFkNWE2NzU5YzM2YWM4ZmY4M2MzZDI0NzM2YmIxZTQ1OWYyYjc3NDRlNjY1OTM3ZDQifQ"
+        },
+        {
+          "resource": "repo://frontend/src/pages/Admin.tsx#L92-L107",
+          "version": "repo-lines-v1:sha256:7f019c696401ee1b128bcac76bf68003906caa7cd8f1d29d12213fffb85682f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOGZhOWE5NGEyMGZmOGY0MWIyNDQyYmNlNGM3YjZiOTI4MzFmMjU5ZDA0NTkyYzdjZTBjYTJiMGMyY2QwMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhZWNhNDkyNmU2ZjU0NjRhODhmMTU2NmM1MzM4ZDZjMjBiNjRiYzRkM2Y2MTI3Mjc1MDI4MGI4MGIzZjJhM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxNTY3NDc5MmQ4ZWEzYmU3NWRjOTZlMmYzZjZhYWE0MjMxODE0ZDZmNjAwMWE3NjEwNjIzMGU4ZmZiYmQ4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzNWI4NjI2YTA5ZDlhNGE5ODA2Y2UzNzViZDU1M2I5MGMyN2E4YWViMzU1ZmU1ZWM2YjFkZjdmYTYzOTFhNjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e736daabfd6d4f77bbb1e1a6e6041bb1",
+      "statement": "The console shows three stat cards that count the registered accounts, the teams, and the accounts whose fee remainder is zero.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Admin.tsx#L108-L136",
+          "version": "repo-lines-v1:sha256:49638592f7070243804baa7af6607211657b6c3771f1ea3c066d90cab4934f40:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkOGVjZjY4Yjg0MDMyZWQ3ZTg3NGY4ZTNjMDM5NzI3MGIwMzg3NjEzMjQzNzBjMDM5MzFmYTk0MTYyNmFkNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMGVjYzE1M2JmMTdjYmMzM2YxNzJjMWNiNjg1NDUzZmIzZjIzZTNkMjkxNWQ4OTM3M2RhNDgzYzdkMjgyYzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyM2RhZjBjZTNmOTIzNTY2ODNmMGZkMjdkOGE0OWJiZThmMjY1MDRiYmFjOTkzN2UwMmU4MDczMTgxZTZiYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmZWRjNmM3ZDg5MjY3ZTVhNjUwYzE0OWY0ODQ2MDg0OGM4Y2M0ZTdhYTM3YzM2ZGU3MTlmOWI4MzFmZGI5NTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_67fafbc3764d449c976a395ee135a930",
+      "statement": "The console has four tabs: games, users, teams, and schedule generation.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/pages/Admin.tsx#L76-L90",
+          "version": "repo-lines-v1:sha256:511240802f52c715af4379d8cff55b134f506b5de58124910e58aa7970ea4c31:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkZWJkYjA5Njg2ODIyNWYxNGU0NzQzMzE0OWFlNTQ3NjZhNmViZTVkN2MzZmQzN2RkMTZjNTdjMmNiZDEyZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxY2YxMWVmOWFkNGJiZjZjMjM1Y2QyODhjZTAwZDM1MTBlZGUyNDhhMmU1MTYzNmY0MWJmMGE1NjRiOTNlZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxOWNmMDNlOTM2MDVhODM5NzgxY2Q3NDUzOWViNDUwNTU2N2RjNTAzMTAyMjY0ZDNhZjg3YTBmNzFkOTFmYjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d99e44e903146c0bc9c37d6426988ba",
+      "statement": "The game management tab filters the list by status, by team, by playoff or regular type, and by a search text that matches the team names. It also sorts by the game time and paginates the result.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/admin/GameManagementTab.tsx#L421-L447",
+          "version": "repo-lines-v1:sha256:52b36ac56dceca5b4473beb2aca1e2efb04b0b7730465dd6986450546213bbbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhOWE5MmI5NGUyZWVjZmNkZDA5NzY5NGE2OWEwODIzOWI5N2Q3ZTEzMTRiYWU1YjljMjhkNTVhOGRkMDg4NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhMGU3YTFmNTJmZTU5ZWFkNmVmYzk0ZTBhOWRmY2M3MGFlMGEzY2U3MTA3NzAyZTQzYTNhMDk4NjM0MmIyZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4OGMwMTEwNTE3NWQ2ZmMyYTQ1NWRhNzM4ZjQxMmQ5MWMzYWQ1OTQ0NTA3NGE3Yzc4MmNhYWE3NzYyOTk3NzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5f7f807ff8c04c5084bafba02c3e09b2",
+      "statement": "The score entry modal loads the game with its stats, the list of all users, and the roster of both teams when it mounts.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/admin/EnterScoreModal.tsx#L135-L160",
+          "version": "repo-lines-v1:sha256:1b527073f247e283f24a72530277d00d81cef1eea0fa756f662d15960c93658b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5YThmNGI0YzkxOTljZWEzNTE1Zjc5Njc1OGZhZDYwODBlYThhZGVkN2UyODdhMDEzMzY2ZThlMDQ4NjFiNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3ZDc5OWRiMWJiOWJjZjM4MmRkZjcyZmFhNTJmYWFkZGZkM2FlYmU3OWEwZTBmNDk5ZWUyN2U1ZjlhNjcxOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiOTNjNGY3NmU0MDFhODE3NTUzZmVhM2Q4Mzg1ZWZjNGYwOTEzOGM3ZGIxYWY5YjFjOGI2YzI2YmE1N2U0ODUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c254741e8f2244988a3958281a6115f3",
+      "statement": "The score entry modal builds the entry list from the roster and attaches the existing stat row to the matching player. A stat row whose user is not on the roster becomes a fill-in entry, and both lists are sorted by the jersey number.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/admin/EnterScoreModal.tsx#L95-L133",
+          "version": "repo-lines-v1:sha256:ed3a4b9009a8312b2adfb5ff6602e3b5393c1f9f47e7cb4d9b2a25cd5ed616f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyNWZjNDhlZGIyYTM1MGVmMjM4ZmMzMWNkMzVmZDkyZTIwZTc2MGZlODBmNGI1ZDYwOGJlYzAwMmY5NTE1MzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlOGYwOWJiMjQ3OWU2NTVhNGM1Mzg0MDBhYTU3NWM4NTBlMTAwMzNkNDMxNTY4ZjMyNGQzNGUxNTNmZjcwYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyYmMxMjYzYTZkZmY4OGFhNDYzNTlmYjFmODQyOWU2YWMxNDU1OGQxZDhhN2QyNGE5MmE0NGJlYWM1NDZkZTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1e015d27336e4264a8944933a2a6dd16",
+      "statement": "The fill-in control adds any account that is not already on that side, and the added entry is marked as a fill-in entry.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/admin/EnterScoreModal.tsx#L179-L204",
+          "version": "repo-lines-v1:sha256:8078dedc2d5e6ec4bf25d50b748b443fec03a7e6fbf8c5a02742a8050a97a788:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZDA0ODhlNDZiYTgyZTdmMjZkYzg5ZDA3YjFlMWMwOGE2N2ExZDBjY2Y2YzIyNTllN2MxZGEwMmE0MDEzN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0NzJjMTI0MDMzOWFkY2JlZjdmYTgyZDFlMzc4YWIzZGIyNjJkNDZlZDdiN2ZlM2I5MWQ0ZDczZDkxOTZkZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmOWNmY2I1NzJiOTUwNzMyYzAzMWRjNzE5ZjViNWM0ZGM1YzkwYjZlOTdiODlmNmYyYzA2ZTIyMTYzM2ZiMTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a79d1c029ae34b79a8c419bd3a557144",
+      "statement": "Saving the scores deletes a detail row whose score fell to zero, updates a detail row whose score changed, creates a detail row for a new player with a score, and skips an unchanged row. The game update runs together with the detail writes and always sets the status to completed.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/admin/EnterScoreModal.tsx#L206-L280",
+          "version": "repo-lines-v1:sha256:8b163f39a5a5d3672457701a796b6023053ee3d859865bd15014627df6cb0667:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkZWNmMzM4YjIyMWRhN2IyZjYyMWM0MmNkOGQyM2I5NzgyZDM1Y2VjNGZjNTdlNzBmYzA2ZDExYWQwYTgwYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNzhlZjZkYjBiNTlhNDJkNzI3YTBmMjZmYzNkNmM5OTE3ZDJkY2RmZDFiNTAwNzMzODM3ZDBjMDE3YzFmZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0MjAyZTIzYmFlYTE3YmM4YzViMzRlZTBlZGQyYjgzYjUwYmU4MDEyM2ZmYTU1N2M0YTMyYTQ0ZTc3NGQyZjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_413d55937f564d8b86eb5483a12316e4",
+      "statement": "The team management tab renames a team through the team update endpoint and assigns players or changes a jersey number through the user partial update endpoint, because a player is a user record and there is no separate player resource.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/admin.ts#L40-L62",
+          "version": "repo-lines-v1:sha256:310746052a8215555ce1be9bb70fa8a11b766c3ca20220726f1fa38e785580d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzOGY5NTBiZDQ2NzE1ZWJkNmI1YjFmNDZjZTRiODZjYWJmODlmYTcwODQ4ODRjZmYxOWZiNWViMzBjZGZlOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxNzhiZWI4ZmY1ODlkYzViZDAxMWYwMzUyZmE2NDNhNDlkYzFiYWI0OTYyMWI3YTk0M2JjMGEwMzFiM2Y2OTEifQ"
+        },
+        {
+          "resource": "repo://frontend/src/components/admin/TeamManagementTab.tsx#L90-L205",
+          "version": "repo-lines-v1:sha256:0dd08d4ffbe512a72a08c3fa86c17eb3cfd186594fcd03d093356d9c5275f0a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNWMwN2FhYjBmZTU4MDgxMmU0ZDRhMWFlZGQ1YzU2YmQ2ODllZjg3OWM4M2FlMGE2MDQyZDIxN2M1ODdhY2NiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1N2M2ZTkxMzljNTA3YTUwMGZiZGJmNmVmOTE4ZjM2ZWNjZmQ5NmQyY2EyNTU1Mzg2Nzk1YjU5YzJjYzAzYzRmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiYzU3NjY2MjNlOTA1ZGI0YTNmN2UzNzAyNmU5MDc3ZmI2YWUzYzMwMjUxY2Q3MzI4MzhmNzk4ZDdhYzliYzY4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NjNhN2M3NzIwN2RkMmFjYTVjMWJjMTUxOTUzZjk1ZWIxZGQyZDUzYTk1NTc1ZTI1YjAxZmM3ZDk5M2VmN2E4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_3be6148f4347471890b1ece09edcab5f",
+      "statement": "The stats modal loads the game with its stats when it opens and skips the request for a game that is not completed.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/components/schedule/GameStatsModal.tsx#L20-L46",
+          "version": "repo-lines-v1:sha256:eb4b9a6c885a1f8ca0d498cdaab26e1e92ad53f0339b7c2c2666a30bac991afa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZGY1MDRmYWZiYjllOTQ1NGY3YzBjZTRmOWY4YTg1NTI2MjcwOWViYmZhY2NmOWMwNDBlNjI4NmFlZTZkMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4OGIxMjI1MzQ5MTJiMDg3NmMzY2MwMTU3ZWQyMDI0MmIxOGY0OWM0MTdhZjMwY2E1ZDJiNjc4MTQ1NWY0ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxODA4NTI1MjRmZTc2NGY0NmE0ODhlZmQ2NGFkZDEwOGYyZWYyNWYxMjE5ZWE2OGNjOWJhMzI0NmJjZDAzODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1ZjhlZmY1OTM3YTg5MDQ4OWY5N2UxNzNjODk1MjdkMzVhZDg4NDgwYWUwZWM0MDk5Y2JiZTExZjJiZGM4ZTcifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}
