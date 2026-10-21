@@ -123,6 +123,9 @@ const Schedule: Component = () => {
     const hasActiveFilters = () =>
         statusFilter() !== "all" || teamFilter() !== "all";
 
+    const activeFilterCount = () =>
+        (statusFilter() !== "all" ? 1 : 0) + (teamFilter() !== "all" ? 1 : 0);
+
     const clearFilters = () => {
         setStatusFilter("all");
         setTeamFilter("all");
@@ -164,14 +167,48 @@ const Schedule: Component = () => {
                         class={`sched-filters ${mobileFiltersOpen() ? "mobile-open" : ""}`}
                     >
                         <button
-                            class="sched-mobile-filter-toggle"
+                            class={`sched-mobile-filter-toggle ${hasActiveFilters() ? "active" : ""}`}
                             type="button"
+                            aria-expanded={mobileFiltersOpen()}
                             onClick={() => setMobileFiltersOpen((prev) => !prev)}
                         >
-                            {mobileFiltersOpen() ? "Hide Filters" : "Show Filters"}
+                            <svg
+                                class="sched-filter-icon"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                                />
+                            </svg>
+                            <span>Filters</span>
+                            <Show when={activeFilterCount() > 0}>
+                                <span class="sched-filter-count">
+                                    {activeFilterCount()}
+                                </span>
+                            </Show>
+                            <svg
+                                class={`sched-filter-chevron ${mobileFiltersOpen() ? "open" : ""}`}
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2.5"
+                                    d="M19 9l-7 7-7-7"
+                                />
+                            </svg>
                         </button>
 
-                        <div class="sched-filter-group sched-filter-collapsible">
+                        <div class="sched-filter-group sched-filter-collapsible sched-status-group">
                             <label class="sched-filter-label" for="sched-status">
                                 Status
                             </label>
@@ -191,7 +228,7 @@ const Schedule: Component = () => {
                             </select>
                         </div>
 
-                        <div class="sched-filter-group sched-filter-collapsible">
+                        <div class="sched-filter-group sched-filter-collapsible sched-team-group">
                             <label class="sched-filter-label" for="sched-team">
                                 Team
                             </label>
@@ -217,7 +254,7 @@ const Schedule: Component = () => {
                             </select>
                         </div>
 
-                        <div class="sched-filter-group sched-filter-collapsible">
+                        <div class="sched-filter-group sched-sort-group">
                             <label class="sched-filter-label" for="sched-sort">
                                 Date Sort
                             </label>
@@ -281,12 +318,32 @@ const Schedule: Component = () => {
         .sched-select:focus { border-color: rgba(212,185,63,0.5); }
         .sched-select option { background: #0f2133; color: #ffffff; }
         .sched-mobile-filter-toggle {
-          display: none; align-items: center; justify-content: center; width: 100%;
-          border-radius: 8px; border: 1px solid rgba(255,255,255,0.14);
-          background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.85);
-          font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
-          letter-spacing: 0.06em; padding: 0.5rem 0.75rem; cursor: pointer;
+          display: none; align-items: center; gap: 0.4rem;
+          padding: 0.5rem 0.85rem; border-radius: 8px;
+          border: 1px solid rgba(255,255,255,0.14);
+          background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.8);
+          font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+          letter-spacing: 0.06em; cursor: pointer; white-space: nowrap;
           font-family: 'DM Sans', system-ui, sans-serif;
+          transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .sched-mobile-filter-toggle:hover { background: rgba(255,255,255,0.08); }
+        .sched-mobile-filter-toggle.active {
+          border-color: rgba(212,185,63,0.45);
+          background: rgba(212,185,63,0.1);
+          color: #d4b93f;
+        }
+        .sched-filter-icon { width: 14px; height: 14px; flex-shrink: 0; }
+        .sched-filter-chevron {
+          width: 12px; height: 12px; flex-shrink: 0;
+          transition: transform 0.2s ease;
+        }
+        .sched-filter-chevron.open { transform: rotate(180deg); }
+        .sched-filter-count {
+          display: inline-flex; align-items: center; justify-content: center;
+          min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+          background: rgba(212,185,63,0.18); color: #d4b93f;
+          font-size: 0.65rem; font-weight: 700; line-height: 1;
         }
         .sched-result-count {
           font-family: 'DM Sans', system-ui, sans-serif;
@@ -307,11 +364,15 @@ const Schedule: Component = () => {
         }
 
         @media (max-width: 640px) {
-          .sched-mobile-filter-toggle { display: inline-flex; }
-          .sched-filter-collapsible { display: none; }
-          .sched-filters.mobile-open .sched-filter-collapsible {
-            display: flex; flex: 1 1 100%;
+          .sched-filters { gap: 0.6rem; }
+          .sched-mobile-filter-toggle {
+            display: inline-flex; order: 1; flex: 0 0 auto;
           }
+          .sched-sort-group { order: 2; flex: 1 1 0; }
+          .sched-status-group { order: 3; flex: 1 1 100%; }
+          .sched-team-group { order: 4; flex: 1 1 100%; }
+          .sched-filter-collapsible { display: none; }
+          .sched-filters.mobile-open .sched-filter-collapsible { display: flex; }
         }
       `}</style>
         </div>
