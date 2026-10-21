@@ -60,7 +60,7 @@ export default function EditGameModal(props: Props): JSX.Element {
       setHomeScore(g.homeScore);
       setAwayScore(g.awayScore);
       setStatus(g.status);
-      setIsPlayoff(g.isPlayoff ?? false);
+      setIsPlayoff(g.isPlayoff);
       setGameTime(toLocalDateTimeInput(g.gameTime));
       setHomeTeamId(g.homeTeamId);
       setAwayTeamId(g.awayTeamId);
