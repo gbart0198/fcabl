@@ -466,3 +466,109 @@ func int64Ptr(i int64) *int64 {
 func int32Ptr(i int32) *int32 {
 	return &i
 }
+
+func boolPtr(b bool) *bool {
+	return &b
+}
+
+func TestCreateGameWithoutScore_PlayoffFlag(t *testing.T) {
+	mockRepo := &MockGameRepo{createdGameID: 42}
+	svc := NewGameService(mockRepo)
+	ctx := context.Background()
+	req := models.CreateGameWithoutScoreRequest{
+		HomeTeamID: 1,
+		AwayTeamID: 2,
+		GameTime:   pgtype.Timestamp{Time: time.Now(), Valid: true},
+		IsPlayoff:  true,
+	}
+
+	_, err := svc.CreateGameWithoutScore(ctx, req)
+
+	if err != nil {
+		t.Errorf("expected no error, got %v", err)
+	}
+	if mockRepo.lastCreateWithoutScoreReq == nil {
+		t.Fatal("expected CreateGameWithoutScore to be called with request")
+	}
+	if !mockRepo.lastCreateWithoutScoreReq.IsPlayoff {
+		t.Error("expected IsPlayoff true, got false")
+	}
+}
+
+func TestUpdateGame_PlayoffFlag(t *testing.T) {
+	mockRepo := &MockGameRepo{}
+	svc := NewGameService(mockRepo)
+	ctx := context.Background()
+	gameID := int64(1)
+	gameTime := time.Now()
+	status := "scheduled"
+	req := models.UpdateGameRequest{
+		HomeTeamID: int64Ptr(1),
+		AwayTeamID: int64Ptr(2),
+		HomeScore:  int32Ptr(0),
+		AwayScore:  int32Ptr(0),
+		GameTime:   &gameTime,
+		Status:     &status,
+		IsPlayoff:  boolPtr(true),
+	}
+
+	err := svc.UpdateGame(ctx, gameID, req)
+
+	if err != nil {
+		t.Errorf("expected no error, got %v", err)
+	}
+	if mockRepo.lastUpdateReq == nil {
+		t.Fatal("expected UpdateGame to be called with request")
+	}
+	if mockRepo.lastUpdateReq.IsPlayoff == nil {
+		t.Fatal("expected IsPlayoff to be set")
+	}
+	if !*mockRepo.lastUpdateReq.IsPlayoff {
+		t.Error("expected IsPlayoff true, got false")
+	}
+}
+
+func TestPartialUpdateGame_PlayoffFlag(t *testing.T) {
+	mockRepo := &MockGameRepo{}
+	svc := NewGameService(mockRepo)
+	ctx := context.Background()
+	gameID := int64(1)
+	req := models.PartialUpdateGameRequest{
+		IsPlayoff: boolPtr(true),
+	}
+
+	err := svc.PartialUpdateGame(ctx, gameID, req)
+
+	if err != nil {
+		t.Errorf("expected no error, got %v", err)
+	}
+	if mockRepo.lastPartialUpdateReq == nil {
+		t.Fatal("expected PartialUpdateGame to be called with request")
+	}
+	if mockRepo.lastPartialUpdateReq.IsPlayoff == nil {
+		t.Fatal("expected IsPlayoff to be set")
+	}
+	if !*mockRepo.lastPartialUpdateReq.IsPlayoff {
+		t.Error("expected IsPlayoff true, got false")
+	}
+}
+
+func TestListGames_ReturnsPlayoffFlag(t *testing.T) {
+	game := createMockGameResponse(1)
+	game.IsPlayoff = true
+	mockRepo := &MockGameRepo{mockGamesResponse: []models.GameResponse{game}}
+	svc := NewGameService(mockRepo)
+	ctx := context.Background()
+
+	games, err := svc.ListGames(ctx, []string{"teams"})
+
+	if err != nil {
+		t.Errorf("expected no error, got %v", err)
+	}
+	if len(games) != 1 {
+		t.Fatalf("expected 1 game, got %d", len(games))
+	}
+	if !games[0].IsPlayoff {
+		t.Error("expected IsPlayoff true, got false")
+	}
+}

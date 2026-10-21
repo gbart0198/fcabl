@@ -180,6 +180,7 @@ func (r *gameRepository) CreateGameWithScore(ctx context.Context, game models.Cr
 		HomeScore:  *game.HomeScore,
 		AwayScore:  *game.AwayScore,
 		GameTime:   timePtrtoPgTimestamp(game.GameTime),
+		IsPlayoff:  game.IsPlayoff,
 	})
 }
 
@@ -188,6 +189,7 @@ func (r *gameRepository) CreateGameWithoutScore(ctx context.Context, game models
 		HomeTeamID: game.HomeTeamID,
 		AwayTeamID: game.AwayTeamID,
 		GameTime:   game.GameTime,
+		IsPlayoff:  game.IsPlayoff,
 	})
 }
 func (r *gameRepository) UpdateGame(ctx context.Context, gameID int64, game models.UpdateGameRequest) error {
@@ -199,6 +201,7 @@ func (r *gameRepository) UpdateGame(ctx context.Context, gameID int64, game mode
 		AwayScore:  *game.AwayScore,
 		GameTime:   timePtrtoPgTimestamp(game.GameTime),
 		Status:     *game.Status,
+		IsPlayoff:  toPgBool(game.IsPlayoff),
 	})
 }
 func (r *gameRepository) PartialUpdateGame(ctx context.Context, gameID int64, game models.PartialUpdateGameRequest) error {
@@ -210,6 +213,7 @@ func (r *gameRepository) PartialUpdateGame(ctx context.Context, gameID int64, ga
 		AwayScore:  toPgInt4(game.AwayScore),
 		GameTime:   timePtrtoPgTimestamp(game.GameTime),
 		Status:     toText(game.Status),
+		IsPlayoff:  toPgBool(game.IsPlayoff),
 	})
 }
 func (r *gameRepository) DeleteGame(ctx context.Context, gameID int64) error {
@@ -237,6 +241,7 @@ func (r Game) toGameResponse() models.GameResponse {
 		AwayScore:  r.AwayScore,
 		GameTime:   r.GameTime.Time,
 		Status:     r.Status,
+		IsPlayoff:  r.IsPlayoff,
 	}
 }
 
@@ -249,6 +254,7 @@ func (r *ListGamesByTeamRow) toGameResponse() models.GameResponse {
 		AwayScore:    r.AwayScore,
 		GameTime:     r.GameTime.Time,
 		Status:       r.Status,
+		IsPlayoff:    r.IsPlayoff,
 		HomeTeamName: &r.HomeName,
 		AwayTeamName: &r.AwayName,
 		CreatedAt:    pgTimestampToTimePtr(r.CreatedAt),
@@ -265,6 +271,7 @@ func (r *ListGamesWithTeamsRow) toGameResponse() models.GameResponse {
 		AwayScore:    r.AwayScore,
 		GameTime:     r.GameTime.Time,
 		Status:       r.Status,
+		IsPlayoff:    r.IsPlayoff,
 		HomeTeamName: &r.HomeTeamName,
 		AwayTeamName: &r.AwayTeamName,
 		CreatedAt:    pgTimestampToTimePtr(r.CreatedAt),
@@ -281,6 +288,7 @@ func (r GetGameWithTeamsRow) toGameResponse() models.GameResponse {
 		AwayScore:    r.AwayScore,
 		GameTime:     r.GameTime.Time,
 		Status:       r.Status,
+		IsPlayoff:    r.IsPlayoff,
 		HomeTeamName: &r.HomeTeamName,
 		AwayTeamName: &r.AwayTeamName,
 		CreatedAt:    pgTimestampToTimePtr(r.CreatedAt),

@@ -44,6 +44,7 @@ type CreateGameWithoutScoreRequest struct {
 	HomeTeamID int64            `json:"homeTeamId" binding:"required"`
 	AwayTeamID int64            `json:"awayTeamId" binding:"required"`
 	GameTime   pgtype.Timestamp `json:"gameTime" binding:"required"`
+	IsPlayoff  bool             `json:"isPlayoff"`
 }
 
 type CreateGameWithScoreRequest struct {
@@ -52,6 +53,7 @@ type CreateGameWithScoreRequest struct {
 	GameTime   *time.Time `json:"gameTime" binding:"required"`
 	HomeScore  *int32     `json:"homeScore" binding:"required,gt=0"`
 	AwayScore  *int32     `json:"awayScore" binding:"required,gt=0"`
+	IsPlayoff  bool       `json:"isPlayoff"`
 }
 
 type PartialUpdateGameRequest struct {
@@ -61,6 +63,7 @@ type PartialUpdateGameRequest struct {
 	HomeScore  *int32     `json:"homeScore,omitempty" binding:"omitempty,gt=0"`
 	AwayScore  *int32     `json:"awayScore,omitempty" binding:"omitempty,gt=0"`
 	Status     *string    `json:"status,omitempty" binding:"omitempty,oneofci=completed scheduled in_progress"`
+	IsPlayoff  *bool      `json:"isPlayoff,omitempty" binding:"omitempty"`
 }
 
 type UpdateGameRequest struct {
@@ -70,6 +73,7 @@ type UpdateGameRequest struct {
 	HomeScore  *int32     `json:"homeScore" binding:"required,gt=0"`
 	AwayScore  *int32     `json:"awayScore" binding:"required,gt=0"`
 	Status     *string    `json:"status" binding:"required,oneofci=completed scheduled in_progress"`
+	IsPlayoff  *bool      `json:"isPlayoff,omitempty" binding:"omitempty"`
 }
 
 type UpdateGameTimeRequest struct {
