@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e1d31d1856c47f711b3f275831f10b743d41ba6e173ae5d2f6765f8ae4cc27cb",
+  "claims": [
+    {
+      "id": "claim_8b4dcce26625446c8fe7fcdc09212d7e",
+      "statement": "The router groups every route under the `/api` prefix into four access levels: public, protected with a session, authorized user with the ownership check, and admin with the admin role.",
+      "evidence": [
+        {
+          "resource": "repo://backend/router/router.go#L45-L88",
+          "version": "repo-lines-v1:sha256:07537108206003bf7eb5c1a58e43447d1a6132c417c479013a84310d2ab4187f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzZTZhZDE5ZGQ1ODkyODZlZWI2MTcwZmVmZjc5MDYwNWU2YjA2ZDc0NDNmOWI3NzAzZGQ2YjVlZDY4ZDM4MzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0NjdmNTU5ZTBmZjI3MGM3ZjcyZGUzODNkNmM4OTViMzNmYTA5MDg2ZmYxOGIyNzU5NmZhNjMyNDNiYWE0YzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmNjMyOGRhOGZjMmU5OGMwNTk4NmY3ZjlhZWI5ZTljNDU3YzE5MDQ1OWRkOWJkYjQ3NTE4ZTM2ZDJkOTAzYTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_498ecb93347f4c7c94e4e5b21702a362",
+      "statement": "The Stripe webhook route is public because Stripe calls it without a session. It authenticates the caller through the webhook signature instead of a cookie.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/payment_handler.go#L214-L247",
+          "version": "repo-lines-v1:sha256:9a2f2372231e15983a98f639428b15fae863a42307ea2bcfd8483f6935e2affa:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMWI0OWRjNzJmNjMyNjNkYzRmODFkZDIxZGYzZWRiZmU2NWU5NjVlN2FmMjhjNDM4OGFmMjc0NThlZTYwY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiYjE4MzE2ZmU5Zjc1NzRiNWFlOWY3YTk2MDA0MTU1NzY3YTRhNWFjMDY4ODA0MTE2NGM1Yzg1Nzg3ODcxZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjZjhkNTE2ZGExYzJlMWRmODFlMTQ4MmEwNDQzMTYxMWFhNjlmODY1OWIzYzg5NjZhZGE5OGZhYmZmNDhkZWIifQ"
+        },
+        {
+          "resource": "repo://backend/router/router.go#L85-L88",
+          "version": "repo-lines-v1:sha256:a16c14efbde2dfc68e26223c7fbedebe97d1240d980fd4de3aa855e5afd7c75f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRlZjdiZWEzODM1MmM4MzFmNTg0ZTYxM2RmYjcyZGRlNTExZGYwMGNiNzUzZTEwM2Q5YzBhNzlhMWVhMDcxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdjZGE4MmRhNjA2MjM4ZTA1ZTYyMzk5NTY5YzVlZTAzOTkzNDE5NjQ4YWU1ZDQzYTJiZjhjZDYzNDdmODI2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTU2NGViMjhhYzk0NDIzODRmMjA0ZDc3MjllY2U2NDAzNzk5NzQ5NWE5YTg0OTc4MjdjMDlkNGRiZmYzODM5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2Y2MzI4ZGE4ZmMyZTk4YzA1OTg2ZjdmOWFlYjllOWM0NTdjMTkwNDU5ZGQ5YmRiNDc1MThlMzZkMmQ5MDNhMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_086b02bdb9394b9a86b230f810b7b427",
+      "statement": "Any authenticated user may create a team, because the team create route sits in the protected group without the admin middleware.",
+      "evidence": [
+        {
+          "resource": "repo://backend/router/router.go#L93-L108",
+          "version": "repo-lines-v1:sha256:09b27a99099ec7321af65db9b5f35c454469b8f70a3491b2169e1aacf9d886f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViZmJiOGY2YmZiYzNiZDdiMzM0M2MzM2UyMDgwZjNlNjExMTE3YTJlOWZlMjVhZWU0ZTQ3YTU5MWU0NDlkOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5Yjc0NWI5MWViZGUxMWU0ZWQwYmJkYTQ3YmRlNGFkYjVhZGUwODZkYWY3NDI0Y2RlN2YxYWU2ZDE3NmI1M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5ZjFjZDBhYWQ5ZjI1ODExODlmYTY1NjYxNDk2ZDMxMGY1YWM3ODlmMWYwYmFlYzNhNGY5NTY3MzdhNGQ1ZjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_511ff871489346b096e63b089adc26cf",
+      "statement": "Successful responses use a `data` envelope and failures use an `error` envelope. Updates with nothing to return answer with 204 No Content, and creations answer with 201 Created and the new identifier in the `data` field.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/game_handler.go#L97-L140",
+          "version": "repo-lines-v1:sha256:d566e8a1a29d09d924c6a50b749a54abdfe80904f8aed7e307d8de2ebc327b31:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4M2VlZWI1ZWVhZjUwZmFmOWY1Yjc1ZGRkMjZjYjQzY2I5ZjNhYjU2NjJmMzI4NWQzY2YzZWM0MTA2YzQyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxODM5YTNkMWZiOGM1MGJiZjBkODg1NjA0ZGM0N2ZiMzg4OGI1NmY3ZTA4YWE0MzM1NTNmN2Q1NjE2ZjBiYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNzBhYzc1YzEwZmQ3MmE1NGZiMGEyNzlmOGZiMzg0ZjkzNzYyZGY4YzU4NjBhMzFhNmNjMzQ0NTNiMzViNzgifQ"
+        },
+        {
+          "resource": "repo://backend/internal/handlers/team_handler.go#L72-L114",
+          "version": "repo-lines-v1:sha256:84928e483ed757ed2748e91326db153135f1ebf80aae1564d4950439c67f69ff:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNmMzZDhjZjRlNDJlOTM3MDlkMDBiYTczMmFiOGQyZjg5MTU2ZTVkOTY1ODFhZDM5Yjk1ODBlMzJlODdjM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxZjU2MGU0YTUzYTBiNjk0ZmNjNTY0YTA3MDNjNDc4ZjU2ODk4OTU3ZjcyMzY2NzIzZmM2ZjY3OTZlNTA4N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljYjI0ZDhlMGIwMDNhNjdjNWIyMjUyMWIzMzE1ODU2ZmQzNTJmOWRhMGFkNGIwNTdkYTE2YzkwOGNhMGE0NDMifQ"
+        },
+        {
+          "resource": "repo://backend/internal/handlers/user_handler.go#L106-L136",
+          "version": "repo-lines-v1:sha256:0a1635ade9d7602daab958beb4ca17c5444803f68b5727b9ed5f7953cd5e3213:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMjkyMDdmNzE1YTQxOGI2MGYxOGIwOGRmZDk2MmE1MTFjYTM0MGMzNzg5N2QyNzQ2MTVlMjFmNjRiZGEwYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3OGJlYTllZGZmZDU3NWUzNmI4Y2ZlZWIxMmRjN2M0ZmEwNGViNWU0YWJkZjVmMjIyYjg5MGNlOWQ0MDJmYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzZjRlNTQxMDY2MjUyOWViYzlhMDM5Yjk1NTJjYzg4ZDFjNGZhNWFlNzY1MWY1Y2ViMGRlNTgzYjM5Y2FkZjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0124a45ba71f422481e55692141f3aad",
+      "statement": "Reads on games, teams, and game details accept an `include` query parameter with a comma separated list, and the game detail read selects its filter from the first present parameter among gameId, teamId, and userId.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/game_detail_handler.go#L20-L49",
+          "version": "repo-lines-v1:sha256:3b8e4bc7391fe3c62e59819e4f6e220a8a8f1de3762684223bac818d42e11f79:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmZWE3M2ExYjgwZGM5ZTI0NzYzODI0ZDgzYWRlZDVhMmM3NjJjNjUyY2U3NDRjNjg0NTU3OTVkMzFmNGM5ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwNjE1NzFhMTljYWIwYmVlMjBjNTg4MjI4ZjY4MmJmMTQ1NjJhN2ZhYjFiNmZlMDAxOWU4ODg3YzBiNDE5Y2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmMjE3ZTg0YTZhNzlkMDkzZWZjNDdiMTBkYzJiOTFjY2NmMjYwMTA2ODZlMjRmMmIwMzUwMzc5Y2Y4ZjBkOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllZmIxMzgxZWZlYzI3NTFmMzZhZmQ2YmIyMTU0ZDc5M2U2MTJjOWE1NjQ3MGMxNDMyMmM3ZWI0YjQ1NDI3NjMifQ"
+        },
+        {
+          "resource": "repo://backend/internal/handlers/game_handler.go#L21-L48",
+          "version": "repo-lines-v1:sha256:f30c2cb2a76cbd7555a03835cc115aae73dc4578ff342d67655b66ea1980808e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3ZTRmOTg4NTM4NDIxNDlhNmMxNGJjMmNkMDdhM2YwMTVkNDZiMjRiMGIyMzA0YmNiNTRiODU2MWQ0N2M2OTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxMTk2ZTJhYTZhNGMyODA0NGE4NjQ3MDRjNDZkNjFiMmE1MGNhNTFmZTVjYTViZWE4M2ZkNjE2MWYwZGYxYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4N2FkMGQ0ODg3MTY2ZTAwNjkyMjdkYzgxMjk1YzhjZjE4YTJjZjFhNjY1MzkzYThmZjNhYzVlZDBhNDJhZTMifQ"
+        },
+        {
+          "resource": "repo://backend/internal/handlers/team_handler.go#L24-L36",
+          "version": "repo-lines-v1:sha256:ee34b79581cab102a3c696095f3012a2b0143b61278a1ba941d2c1fc49d006f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNTViODRkMDM3NDllN2Y2MDJjMDM1MGY0N2Q4NjcyMzExYzcyNTY1ZGFiZmUyOWMxZWQ3NDU4NWQ2ODBiNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5YTVlNWNhMjM1ZTJjMzQ2NTk4ZjU5MTY3ZjIwNzQwMzNkMzZhZGYxODdhNTUzNDE3YzU0NzIwYTQzMDFjMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2NjY0YjgzNjAzYThjZjQ3YmJmNTllNjhkNTFjMGZkMTI4MDhmMTczOWQwMmE1ZjQyMGJjZDg1NzhhODY2OGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2fc9bcd8eda64e60ae0b800101b0af94",
+      "statement": "The payment list selects its filter from the first present query parameter among id, transactionId, userId, and status.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/payment_handler.go#L23-L126",
+          "version": "repo-lines-v1:sha256:65fd99f5a9924f620702bf7a18664dddfff9a696d7f539b4577fb38f6426b7f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyMjg2MWZmZTUxMmJjNzA5YTY2ZWY2M2VjZDk4MDFmYjYwN2U0ZmJjNzYyNzdmNjE3OTY3YjBlYmMwN2Y4Zjk4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZWIxODY2YmYyODJkNDdiMDBkNjdhMjNjZDdjZTRiODg4MTAyYTk1YjVjNmQyYTU5M2JiNWFlOTZmNzAyMmE4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNTdhOGQ0ZDIyOWFlYThlYzY0N2UzMTRkOWM1MDEwZjQ0YWZkOGFhZTBhYTEwZTU4YjhiMDgxZmExZGE1YmI0In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_f764731ae6e641939708b31ada9e513e",
+      "statement": "The router creates one token bucket limiter per client IP for the login, register, password reset, resend verification, and Stripe webhook endpoints, and an exceeded limit returns 429 with a fixed message.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/middleware/rate_limiter.go#L80-L89",
+          "version": "repo-lines-v1:sha256:c77d3e7292fbbc303630337e0c9d022722fb3bfffcd2117ca8ca006c083f1c53:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ODhmMjMzOWFlM2Q0Zjc4YmRhZTczOTI5YWU0MzhmOTZlMjU2OGIzN2IyYzBhMzI1OGRjYTY5ODNlMzhkZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZWZjNDk0MThkMjZkY2YxMjliMjJhNmFhMjExMDhjZWVjMzc2NzdhMzJkMDhlOWQ1ZmVlMzVkZGE2NmJiOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyYjlmOTg0YTcxNTk3YTFjZTJlYjllZGQxMmQ3NmMzODY4NTYyMmRkZjY0OTMzMTU1NDk3NTRjMzNhZGIxMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MTk0NjBhYWU5NWFlZTllM2VjYzg4ZGUxMThmNmYwYTBiY2QwMGViMmQwMWQ1YzliZTg4ODRlMTk4MGY4MDgifQ"
+        },
+        {
+          "resource": "repo://backend/router/router.go#L39-L43",
+          "version": "repo-lines-v1:sha256:3c1e0ec0017c8ce1a1b95bae6c0f823c96844f60dc957ec95399edf13bfee113:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGNjOTk1YjIxODRhNThjNmQzZTk0NDViNjRhYTdjM2RhYjQ3NWM3ZmM1ODNkMjliNDI5ZThhZDUzM2NiNDA0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQ2NThiM2U0NWNjMDZjMzUxNDUyNzU4NTNiZDJhZTdlZmFkM2VkZDI1ZmNjMTM5ZDYwZTk0MjQxN2ZiNGU0MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjllZmIzNDZlMzlmNWNkOTg3YjJjOTZjNGI3MjE3YTQxODAxMDI3Y2Q0MzMwNjMxYWI2NzAxNmYxOGVkYzk4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTkzMmNhZDZmMjFhOGU0ZjBmMDBjYTRmODdjMTMwOGNiNzcwYTBiNGE2YzE2OGFlYTEzY2FmNzMwYjQ5YjEwMCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

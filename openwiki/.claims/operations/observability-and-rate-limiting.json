@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:79353b7dca3bef206220309f66221953010638d546132c239aa2ef6059612fce",
+  "claims": [
+    {
+      "id": "claim_5667faf22f8343a3a34fa38ec3fc69f8",
+      "statement": "The request id comes from the X-Request-ID header or from a generated random value of 12 bytes, and the middleware stores it in the request context and echoes it back in the response header.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/middleware/request_logging.go#L17-L31",
+          "version": "repo-lines-v1:sha256:129799ee8c71a10b3c42db4ddc58a1f304fe89f98cadf1e9dd7b01852b5b60c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2NzQ5NjdkYzQwNThiNjIwMmIwZGM0NDBlZmRmZTk1OWY1Y2M0ODA5MGEzYzNjYjA5MTMxZTk4MWFkZjNjMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMDQyYjE2OWE3ZjcxNmYzODRhNzQ5YjQyZWNhNDcyNTM5NmFhMjkxNDI3Y2FiYzQwNzZkZDRmODBmMzAzZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZGJiM2E3YTExMmMxNjUyZDVlMzhiY2ZjOTYxZWM5ZDc4YzgxN2Q2ZTMzZWRhNTFiYjE0MjljZDhjMDJjMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwMTAzOWIxYWZhODEwYWViZmI5MDliOWJkZGU1YmY1ZDEyMWYyMzMzNWE2YWJiYjBkYmJmNDU3MzA2NGIyMzAifQ"
+        },
+        {
+          "resource": "repo://backend/internal/middleware/request_logging.go#L81-L87",
+          "version": "repo-lines-v1:sha256:b0b403106cea57e940d613b2138612e713fdba8cb666619187a8586c4097bdc7:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQ4ZmJjYWU0Yzg2YjlmMjhhNGY5YTY0Y2RhNDU0OTIzNGU1Zjk2NjgzMjRhOGNhY2M0MTA5MzgxZmIyMDJjZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2FjNTQxZTExNTNkNGRmN2E4YTdkNTA5NWU3MmQ1YzA4NDFhNTMxY2I0Njg0N2FmZmY2MGM1ZmJjNDhhY2ZjZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_789c2c69214c4c439d82918574dfcb91",
+      "statement": "The observability helpers carry a request id and a user id in the context, and the shared field appender adds them to every log line of a request. The user id setter ignores a value that is not positive.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/observability/context.go#L1-L54",
+          "version": "repo-lines-v1:sha256:00fd6f774b118a461e808af73a434306fdbcc6a3a1ceee8f7469c66cc1750347:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MGU3NjczMTNiMjY5ZWQ0NzgzMGVlNjY3N2ZjNWU0YmI5NTUyNjBkNjNjNGFmMDZkMjU1YmIxOTQ2ZGU4OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c4a71e29c8c47d3b6bc8b857e147c55",
+      "statement": "The start log records the method, the path, the sorted query parameter names, and the client IP. The query values are never logged.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/middleware/request_logging.go#L33-L45",
+          "version": "repo-lines-v1:sha256:341f4e0639681e9c096b18eb8867fc348116d6aecb458c3e1f1a3e08247efa00:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YjhmNzgzNDU3ZGMzMjkxYTNjNzA1MTVlZGZiY2EzNDA1OTk2NzcxNWRjYWEzNTI0NTlmMGVjNjIyNmJhZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZWZjNDk0MThkMjZkY2YxMjliMjJhNmFhMjExMDhjZWVjMzc2NzdhMzJkMDhlOWQ1ZmVlMzVkZGE2NmJiOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyNjljZWIwODc0ZjM5Y2JiZjg3NTE1NWI5YzcxMmM1MmMyZjQxYjI4MTU2Nzc5NWM0MGRkN2M3YjNkMmMwZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2YmVkMWQwYmEyMDQzMjlhZjNhZTg2NGIzMTZmMGY4NGIxMDJhMTZiMmFjZjhhZjNlNzJiOTY5ZTIzOGU2NzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d14156ba20ae4879a749db316df2b23d",
+      "statement": "The completion log records the method, the path, the matched route, the status code, the duration, the client IP, and the response size. A status of 500 or more logs at the error level, a status of 400 or more at the warning level, and every other status at the info level.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/middleware/request_logging.go#L47-L78",
+          "version": "repo-lines-v1:sha256:90c6fed2ed5369a4d79b371cc2ea16cf4016362d45a156b43aa2c7073a5789c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkMGIzMWY3NjJiMGRiMDZiMjEwZWQ2MjJhMmQ2MjgwMjI1YTI4MzRmYjAxYjVjMmFiNmNhOTU2MGJiZjEzMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkODI0ZDhhNWQ1MWMwYzJkNzBmMmZmMWY1ZmIzYjFmM2VmZjMzYzlhYmVhZTJkYTY4NWI4NTAzNTkwMTU3MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjMjYxYjNjMmNmMWNiNjYxNGEyZDhjMjkzOTc4YjY0MGQ3YzE3YWFkNjMxYjEzNzRhZTgzYzk1NDNhNzMwM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzNTc2MGZlOTY0MWVlM2EwOGI3YTMwNWI5M2IzNTc5ZGVlYzY2N2UxZGJiYWMyMzhjYmU3ZTA2NmUyZDFjNmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_41bcb0659af44c739045c007c1858405",
+      "statement": "The middleware adds the user id to the request context after the handler chain returns, so the completion log carries the user id for an authenticated request.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/middleware/request_logging.go#L47-L52",
+          "version": "repo-lines-v1:sha256:8829173de60ef1f923e86b257c673b76069c217ea258a2dfc45a70cc4c3b3628:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQwYjMxZjc2MmIwZGIwNmIyMTBlZDYyMmEyZDYyODAyMjVhMjgzNGZiMDFiNWMyYWI2Y2E5NTYwYmJmMTMyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDJhMmE3YTJkNDVkM2QyNWRiY2Q5NDYxYzRhNTkxMjU2MDdhOTZlMDI2MGJlZGQ0MmE4ZTY2YzIxOGFkNTRlZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2MyNjFiM2MyY2YxY2I2NjE0YTJkOGMyOTM5NzhiNjQwZDdjMTdhYWQ2MzFiMTM3NGFlODNjOTU0M2E3MzAzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjg3MmYyMGNjYzE1NjIyZDM2YmU1Mzg4ZmJhYjE5N2Y3NDYzMDgxNDMxYWQ2ZmI5OTYwMjMyYmMzMGE0MzA3MCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bf6f868977da468f9a5bc7b1b9560d53",
+      "statement": "Each rate limiter instance keeps a map from the client IP to a token bucket and the last seen time, and the map is guarded by a mutex because the middleware runs on many goroutines.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/middleware/rate_limiter.go#L20-L68",
+          "version": "repo-lines-v1:sha256:03863d5b21ee53e3ff05c1c787c43e9d770af02817733879f19f2801a1b14c7e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxODBjZDA0YzhlYzc4OWVjOWM3MzI0ZjA1NzlhZjYzM2VjYTJiZWQ3ZDNlZDE3MTM0OThiNzhhMDY4OTk0NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZDM5NjgwYzZkNWVmNDFkYjk0NzBiYTAyMWI4MTA2ODY4MDg0ODJmYTdiMTBkNzgwZDE1YzVhN2RkOTU1MWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyMzRlYjE4ZmM0NjFiMWFmY2Y0Njg3N2E0Y2Y3ZDgxNjMwZWI4NDI1NzRlMDg0YWMyYjc1OTFhNWIzMDRhZWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b305acb3cba4719ac235fa1254f5682",
+      "statement": "A background goroutine in every limiter drops the clients that were not seen for three minutes, and it runs once a minute, so the map does not grow without a bound.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/middleware/rate_limiter.go#L41-L52",
+          "version": "repo-lines-v1:sha256:c4958d83bb8622a18dd0020b8430baca8abf7c8de8ff1fffb4bdcb3036107432:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjMzIwYjM3YjMwNzQ4OGEzZTMxODc3YWI5MWMxMWRhNGIwZjE3MTVhYzE5Mjc0ZTkzMjdjYzI0ZGYwMjM3YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxOTI1ODk2NGQzNjQwYWEwNWFmYjBmM2IyMjVlMzBiODQ2ODE3NDM5MjIwM2IyYjEyNWVlMDg0YTg4MGFiNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2YmViZWM5MDBiYjUwNDFiNzgzMzJmNDI5ZjE1NWNhNTRkYzJlZjY5M2M4OWY4MzE4MmVjMWJkOGJlNDdlZTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0818846ccf4f47a6a746a043841f4c0d",
+      "statement": "When the token bucket is empty, the rate limit middleware answers 429 with a fixed message and stops the request.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/middleware/rate_limiter.go#L70-L92",
+          "version": "repo-lines-v1:sha256:ca8bfb9a2122b1e3ff4f743280d36c1c104b706683f997f19661f19227dbf6e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwZDQ0YTAyNDZmYTEwMTEzNmNiNmM2YzcwNDRlZWFiOTI0YTI1MTZjMmJmZjFlMjFiMjQ1ZDBhZWI5MjRhNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1YjY3ZjY4YmIxM2NhZjkyNjM2ZDQwMDBkMTBhYWQ2YThlY2VmOTY2MjI0ZWE2NTllOTkyNzU4MmFkNzU3ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_82d2481f247d4f9eab8a5778ed75eafe",
+      "statement": "The router creates one limiter per protected endpoint with the names login, register, password-reset, resend-verification, and stripe-webhook, and the rates are 5 per 5 minutes, 3 per 3 minutes, 3 per 3 minutes, 3 per 3 minutes, and 10 per second.",
+      "evidence": [
+        {
+          "resource": "repo://backend/router/router.go#L39-L43",
+          "version": "repo-lines-v1:sha256:3c1e0ec0017c8ce1a1b95bae6c0f823c96844f60dc957ec95399edf13bfee113:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGNjOTk1YjIxODRhNThjNmQzZTk0NDViNjRhYTdjM2RhYjQ3NWM3ZmM1ODNkMjliNDI5ZThhZDUzM2NiNDA0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQ2NThiM2U0NWNjMDZjMzUxNDUyNzU4NTNiZDJhZTdlZmFkM2VkZDI1ZmNjMTM5ZDYwZTk0MjQxN2ZiNGU0MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjllZmIzNDZlMzlmNWNkOTg3YjJjOTZjNGI3MjE3YTQxODAxMDI3Y2Q0MzMwNjMxYWI2NzAxNmYxOGVkYzk4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTkzMmNhZDZmMjFhOGU0ZjBmMDBjYTRmODdjMTMwOGNiNzcwYTBiNGE2YzE2OGFlYTEzY2FmNzMwYjQ5YjEwMCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

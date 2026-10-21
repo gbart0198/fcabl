@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:d6258fd290498e5551f86a1afd87551422a4eadbd5e34e3f0a2ef8793607fdd5",
+  "claims": [
+    {
+      "id": "claim_63455f28b87a41afac652d634f8c55c0",
+      "statement": "The backend tests use hand-written fakes for the repository, the email service, and the Stripe client. Each fake holds the result and the error in separate fields and records the call arguments, so a test can inject a failure and assert the arguments.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/payment_service_test.go#L21-L69",
+          "version": "repo-lines-v1:sha256:bb4ba01d973932481dd22e5e08485ec476ce235bed386023086540f6aa6c28d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiZmE2OTczNDQ3YThiNmQ4YzI2OTQ2M2NhOTA3MWI4ZWU0ZjQ4ODMwMTMwYzA4OTBlZDBhMzQwMTlkYzhiZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxOWI3MTU0ODAxZDIwNTEyY2U5ODU5YmViODBmZDAxNmE0MGMyZDI4ZTkzYzIwNTJmNTIxMzFkYTdkNzE0N2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0OWYwZGVkMDIyZmMwYzJlMmJkMjZkMzc1OTU5MmI3N2Q4ZjRmOGVkOWYwYmExM2Y4ZTc1NTk4NGI1Y2Q3YzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b7a9e6044f4440a8061f3bd705c4963",
+      "statement": "Because every external boundary has an interface in the production code, the backend test suite runs without Postgres, Stripe, or Resend.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/auth_handler_test.go#L24-L52",
+          "version": "repo-lines-v1:sha256:f7479a0e4ac682b049185657dfdd14ee758de8f30e1db739a6dccd38ede75a5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MmNmZTcxYmFmZjM1MzE2MjZiMjg5NDdmMGFkY2FjM2VkYzBhODk5OGY3NjhhYTYzZjdhYzQxMGE1NmExMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxNWJlMGQwNmVkYWQyNDUzMTEzNGZjNmRjNTdmMWZkNTJlYjczYzQyYzQxNWM4NWYzZTc4MGU3NmZlYzBjZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwZWNhYjgwMjFhMDY1MzFmZGI0MzYzMjliMTkyYTI2ZmE0ZGM1OTBhZDg1OWVkNzEwYzVjNWUwZTBkYjE4ZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkN2E0OGFhM2JiYjUxMWU4MjQwODBmZDZhNWIwMjUyZTRkNDA3ZmYzOTMyNDM2NDAwOWQ3ODBjZGVmOWNjMjkifQ"
+        },
+        {
+          "resource": "repo://backend/internal/service/auth_service_test.go#L188-L196",
+          "version": "repo-lines-v1:sha256:6cf923d9a8209fa0b5bb138c4ba4ff55b6a8814e28e21edde98d1f66e11a590c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ5ZmU5YjA5MjJmNGE2YzIxMTc4N2Y2MjkwMTczZmQwODczMWIyMDUzMGQyZWM1NWM2YWYwN2VmMmM2ZjRhYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWFjZmQzMjA1MWM1Yjg4ZTNmYmIxNGY3NmU4MWNlMGZhMTBmZjBmMjg3M2UwZjBhMjUwZGQ0NzkzM2RlOTNhYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmU0YWE2MGYyNTJiYjE3NGMwYjlmYjE3OWYzMjk4ZmM0ZjBkZTYzNmY3ZTI5ODFlMDAwZmJkNzIwNjY1YzMyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JjODZjY2E1YzQwYzVjMzNkYjgxYjAzNDhkZDg5ZDIyZmU1MzM3Y2JjZWNiOTAxYzI4N2VjMzliZjBlODg0NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f87628884e9f414ebc2f9e85a980aee6",
+      "statement": "The payment service suite covers the checkout session, the surcharge formula, and each webhook branch: the completed event, the failed event, a duplicate delivery, an invalid signature, a missing user id, and the two emails. It also checks that a mail failure does not fail the payment.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/service/payment_service_test.go#L1-L120",
+          "version": "repo-lines-v1:sha256:59bc5d69aeba0a1e11c00b64c2b86640482c4b16f8428998d8414a9fb1c92e88:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5MWMzNzRlZDYxMTk1MzdlMDFhYzc5YjQ1NjE5MjM5Y2ZmN2Q1M2IzYTRmYTgyOGY4MmZmMWQ0ZjkzZmEwNGYyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjODk2NzVjYmQxZDJhMWY1NzRlMWE2ZjVjMDc3MmI1ODA2NDZhMDU3ZjZiMDg0YjhiZWFlODc3NDYzYzhiYTkyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmMjk2NDA3OWMzYzVjODE1MjBlZjMzYTJiOWQyZTE1YTFiODRkNzI4MGRiODU5MGRjZDY1NzQ3ZTNlMDEyYTQwIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f84de3605c5462cb3f8a1df8c93db7d",
+      "statement": "The handler suite builds a small Gin router with the real handler and a fake service, and it checks the cookie attributes directly. The auth and refresh cookies must be HTTP-only, the secure flag follows the configuration, and the refresh cookie must be scoped to /api/auth.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/handlers/auth_handler_test.go#L148-L171",
+          "version": "repo-lines-v1:sha256:27c80ebcfb225a1e451a6f174d3d8b19dd07deb0226ad0f1be7b5d888d3ff88b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5Y2M3MWRlYWJlOTQ2M2YxNzFmZDcxMDBkY2EzYTU3ODYwYmRiNzljYzdiZjE2ZWM3N2FlNjVmMTYzZmNhY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0NjViYTg3Y2MwMjM1MzA4OWUzMWNiODAyNzliMDg3NGNkNjdmZmIwZmUzZmY5YzU5ZWMxYzZlOTM1YjJmZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlMTZiODE3ZWQzYThmMzIzY2M1NDAxN2IwYTYxZjhkZTkyODc1YjY2ZGM1ZWQwYWU2NTk1Y2IwMDE3OTRlZDkifQ"
+        },
+        {
+          "resource": "repo://backend/internal/handlers/auth_handler_test.go#L710-L770",
+          "version": "repo-lines-v1:sha256:e040bb35a86316b9a91d9d0a979cd112d098375a500590a127d1ed39717ac1bb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyNjAxMGI0MjJjMjFjYWIyMDM0MTk3MDhkYWViZDUxY2IzMGZlNzZlN2YwM2ZlNjQyOWMwYjI5MWUwOTcwYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5MmUxM2E2NGNmMGExNTE1ZGM5MjAzYzA1NzBkNThjYmFiYTdkODZlOWMwZGNiZWU4NmM4ODZmYmRjMmFlODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiZWM0YmE1M2Y5Yjk4MDBjYTk4YTljYmJkZWQyZTY0NTEzNmQ4NWYwYjBiZmVlMTZkNmZhZmMzMWQxZjk2NDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cd19d3bfe69a4302bb33605e36edb2db",
+      "statement": "The middleware suite builds a router with one middleware and a trivial downstream handler. It checks the status codes of the auth, role, and ownership gates, the request id generation, and that the rate limit middleware answers 429 while keeping the request id.",
+      "evidence": [
+        {
+          "resource": "repo://backend/internal/middleware/auth_middleware_test.go#L1-L40",
+          "version": "repo-lines-v1:sha256:8737cae0a0887c375f5365e6d0b05746d51f445da8830102fa393d4fb797b624:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3ZGU0OTk5OWFjOWIyMTc3MGE0YTUzYmM1YmE5YmYwYTYwOTYzMWUzNzk0NGY5ZDIzNTI5NmM1MWVmZjFjMGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2MTI3NmI4YjNjMDRhNDUxM2YyYzY3MjNhZWEwNTQ5NWVhNjQ3ZTg4MjlmY2Y2MjZhMDVlYzEyM2YxY2VmMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjOTBmNDViYjA5ZjBhMTIxNjhkZTIwYjVkOGNjNTFlYzg3OTBjMmVhZDA1OWJhNWRlYTEyYTFlZThkOTQ3MmIifQ"
+        },
+        {
+          "resource": "repo://backend/internal/middleware/request_logging_test.go#L1-L101",
+          "version": "repo-lines-v1:sha256:dc7f36b3a102d0d62a3fb6121f2956421a7fbe49e8b6a3374b3d61df7fc98fa8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5N2RlNDk5OTlhYzliMjE3NzBhNGE1M2JjNWJhOWJmMGE2MDk2MzFlMzc5NDRmOWQyMzUyOTZjNTFlZmYxYzBmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_dd44ba9c715249779ece10696c9ccc19",
+      "statement": "The frontend uses Vitest with the node environment, and the current suites are unit tests for the API layer. Both suites re-import the module under test before each case so the module-level state resets between the cases.",
+      "evidence": [
+        {
+          "resource": "repo://frontend/src/api/auth.test.ts#L1-L75",
+          "version": "repo-lines-v1:sha256:8d866426703ce40b6ce8cbefb33c7c0989b4c3707b9c1ac4f73018bbde9ab613:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxNTJhMjA2Y2Q0YzgyYmU1YWU4YjZhZDcxYzM3ZGVkMDI5YWE4NTYzMDhlN2FkZjk2YjEzMWU1ZGM2ZGQ5YzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://frontend/src/api/client.test.ts#L1-L262",
+          "version": "repo-lines-v1:sha256:8d405a79d9cd3c8d37fa271cb649fee5b89708a3398abc3937c6cdf51cd7937a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiMzkyY2Y2OTkzNDk0NWRkZWZmN2QyMGRlMTg1ZDE1OTNmM2NiY2Y4YTcxNDAyNWM2ODBmNDFmNDg5M2YxYWNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://frontend/vite.config.ts#L17-L19",
+          "version": "repo-lines-v1:sha256:8a00ce2478f0ee5004c437f78198bcd1c59b9857ef3b45723ae6d79c9465749e:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJjZDcyMTllZDBjZjFmZmZjNGNkOThkZWQ4MjFiZDNiYzQzYjJhNDU0YTU1N2FiOWEyYzZhOWQ4MGUwYzBlNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTEwOTE3NzM3YzZlMDFjYTJmMWZkZDY3OGI5Y2YxYWI5M2I5MGNlNjVjYjhjYzMxMjhkNjYzNWRmMTViZjJjOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGQ1NTAzMDRkY2U3YmFmZmVlZWM1NWY1ZTEwZDUzMjg2ZWNiMWY0NGVhMGViZmQxMDk4NWE5ZDFjZTdmOTAwZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_11bb36f29df64329816b550a47dbed90",
+      "statement": "The CI workflow runs on every push and pull request to the monorepo branch. The backend job runs in the backend folder and runs go vet, go test, and go build for the api command.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L9-L31",
+          "version": "repo-lines-v1:sha256:3ca8244538c628bb498d2331a2a09686b78176e1deaea779b9d9ea2dfbba671e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlYzdjZTNiMGFhNzQwM2E0NjI3NWVkZTMyOWEyYTg5ZGNlZDhlZWRjNzljOTk4MDBhNDc5NTljYjE0NzM2NTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0YzBhNjE0ZGFiMGNhZWQ2M2UwYmY3N2Q1ZTgzODhlZWFhY2FiYTFhMjI0NjIwN2JiMTBhOWFmZjAxNWZiOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlZTZhN2U5NWFjOTA1YzVlMjMwNzQwNTgzMTM2OGMwZmQwMmE0YWM1NjVkNzQ2NGM5NjQ0Yjk2NDY3ZTAxM2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_350f7c5134fb49e29cfcf4426b53ec13",
+      "statement": "The frontend CI job runs in the frontend folder, installs the dependencies with npm ci using the lock file, and then runs the test and the build scripts.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L33-L55",
+          "version": "repo-lines-v1:sha256:3ce1fcf3012965846714fce556a459f19f8ce296795d8089afd84467e4459727:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2OTAxODQxMDA2MTIxZDQwM2Q0ZTRhOTgwOWE3ZGFhODdlNTE2MWIzYzQyNGQwYjE5N2NhMDY0NWJmY2FlNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MjBlZWVmZWMxNzJjNzgxZjY0MWJmNjk4Yzk2ZWNiYzRjYzA4M2MwNmMwYmE5MDQ3MGRiYWVmYzAxNTY4NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlY2EyZmMwMjk3YzdlYjBhMWFlOGMzMzY4NjkwM2ZjNGFlMWQ4NTY2MGNlMDU2Yjk3MTQyYzg3MGViOTNlOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}

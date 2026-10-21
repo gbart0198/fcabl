@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:abc1443db751f3ecc1bbd151c7354cd43fb86739bbb7ea0180cefea886dca76d",
+  "claims": [
+    {
+      "id": "claim_d16ce076a1e842c6997841fd008115eb",
+      "statement": "FCABL is the Fairfield County Adult Basketball League, and the app covers registration, the season schedule, the game score entry, and the collection of the league fees.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L1-L12",
+          "version": "repo-lines-v1:sha256:bcb81fe7f514cdc4d85067c65bbcb56f110b84c36d49f1d6c2b8bfc0cbc9efc9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NDdhNjRjY2JiZjUzNmRhYTg4NWYzNDFjMTM4MmU3MmNiMGRmNDhjNTllMzAzN2YwYTFlMGUyZDk3ZDMzNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMzY1NmMyY2Q1NDliOGFmZWUwYWQxMTUxZWExZDI0ZDlkZGQwYmJjMTAyZDNkY2FkZDU3OGFiMGQ1Y2NmOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1ZDIzY2ZmODM2NWEzMmJhYWE2OTU2NTUzNDExMTlmYTBjYTEyOWE2NmFiZjVjNmY3OGM0OWE0NjZkNjFmZjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6cacae5f35d44ec391df274653d5fa0b",
+      "statement": "The repository holds two folders: a SolidJS and Vite frontend, and a Go with Gin backend that uses PostgreSQL and sqlc. Both folders keep their pre-merge history with the folder prefix in the paths.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L3-L8",
+          "version": "repo-lines-v1:sha256:7206acc8f77a96c61a2970a6b2ce72c9d16526488d28f2aab3cc89600a0a3dae:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JiZjQ3ZTEwNzE1MDU1YTk2NGUxNzU2Y2I1NzUwMTEwNWU1ZTBjZTZiMWNmOThiMjIwZGZjYjAwNzZjODNhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmVhYjg2MjYyNjZiNmQ3YjI2Y2U5NWYyZGM2OGU5Y2ZhZjYyYjkzYzZhNGUzZjI1OTVlNDM3ZDlkYjY3MDlmNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGQwMGUxYTNkNDY4OTg5ZGQwYWZhMjc3MTJjNzA0NmNhZTM2ODAxMzlkMjkyMDA0MDQxN2JjNDA2ZTlmYjZkNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWY3NTRjOGFiYWI2YWYxYjlhNmU0ODYxNGNkYTkxNTUxOGZmY2Y5NzU5Zjc5MjJkYzY0ZTY2NGZiZTIxMmE5NCJ9"
+        },
+        {
+          "resource": "repo://README.md#L14-L19",
+          "version": "repo-lines-v1:sha256:666a7d8b40bf7a61236c70aad4d62c9982cfadba52bf9c463cf33461288d8430:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmU3NmZlNjAxN2MwMGZmMzViNmNlOTZjNTg4ZTQxN2I5MjE0MTg4NzE4MWQ2MWMzOTAyYTk1MjZhMTdkOGI3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDA4YTgwZWYyZTgzNzU5MTk2MjZkOGVjNWYxZDdiYmU1NGNmZjc1ZGViZTlkOWViMjJmZmNkYTk3ODc3MzZjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODMxN2E5NjcxMTc3ZWM0MDhlMzMzNjA4MjM4YWRiNGVlZjlkZmE5MDkwZDU2NmJhMmZlM2YxMzFlYjM4NGVkOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_43f787b284734801a5f0617d0fc6e43d",
+      "statement": "The local run commands are go run ./cmd/api/main.go in the backend folder and npm run dev in the frontend folder, and the Vite dev server proxies the /api path to the backend on port 8080.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L32-L40",
+          "version": "repo-lines-v1:sha256:1618a4496650e0f374b1a42c26dd9b3a68a2361ad867c16000b582ff836f2fe6:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTBhNzQ2OTU4YjQ2NTMzZWIzMTVkMGM3ZTAzNDZmNWM4ODI3NWNiY2U4MjE1NDA2NzExOWFmOWIzNjM5MjhmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQxZWY4MjkwNjQ4ZGUyYmVlNmRkY2M1ZDIyNGI2NGI0ZTQ2ZDhkYTliY2IwOTM1Y2NmZjA1MDkyNWY2N2Q1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjE0YjBkNWVhYzc3Yjc1MjgzZWY4M2FkYThjMWIwMDg3ZmM4Y2ZkZjYzNGQwZjAwNmNmMmRlN2E2YmJlMWNhZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9dcaa154f4d84c1c91ab30e9c1db2493",
+      "statement": "The full stack starts from the repository root by copying the example env file to the root and running docker compose up -d --build.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L21-L31",
+          "version": "repo-lines-v1:sha256:114d6f19fedc88128847332446e8ec1a8a7d5188076569499cd4cacd2feefb6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3OTlmZTE3OTVhM2EzYmZlNDcwYTUzMDEzNDM5YzAzNmVkOGQ0NDJkMmE2Mzk5YjllYTNkNTFlNzcxZDgwZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMDgyMmE2M2M3ODUzOTk4NWNkNDI3MzYwMTQ5YmE4MjQ4YTVmOGJmNmU0ZDRmNTNlMDY0NDkzNTg1NzUwZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MjQxNTRmNjcyZGJmMTAyNDE0YmY0ZTVmOGY2N2RhNGNlNDNhZThjZjVhMTBkNWM5ZTg0ZmE5NDUzYmNhYzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9539e96b0f3946baa411e8038174f78c",
+      "statement": "The backend check runs go vet, go test, and go build in the backend folder, and the frontend check runs the test and the build scripts in the frontend folder. The CI workflow runs the same commands.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L24-L31",
+          "version": "repo-lines-v1:sha256:fce34e46c1dd63f25b0b0b218d5ca2e3e5eead5ef9a9996ef0f530ffc2878694:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzczYmZiMDMyMjJmNTAzM2Y5YjM5YjZlMDZkYzNiNGMxYmEwNWZhYzcyZjI2MjY1YzlkMTdmM2U1YTliZTYwZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2VjN2NlM2IwYWE3NDAzYTQ2Mjc1ZWRlMzI5YTJhODlkY2VkOGVlZGM3OWM5OTgwMGE0Nzk1OWNiMTQ3MzY1NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjgzZTNiZTBkZDFkY2JlMjk4ZGYwMjdjZGM0NjNiOTQ3ZjFmZDkyZWQxMmM4NmQ0NjljNDQ1NzQwNTJiZjc2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWVlNmE3ZTk1YWM5MDVjNWUyMzA3NDA1ODMxMzY4YzBmZDAyYTRhYzU2NWQ3NDY0Yzk2NDRiOTY0NjdlMDEzZCJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L48-L55",
+          "version": "repo-lines-v1:sha256:41916b617cc009bf1f46ab7d1d751a467a6af7c31761c90e9c8713d407ba2f47:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmI4OTFjY2RlN2Y1NjlkMGU5YjQyM2Y2OThiNmMwODZmNDE3OGIxNzRkOGUyZTQyN2Q0MjM4MjYyMmYxZmE4MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDkyMGVlZWZlYzE3MmM3ODFmNjQxYmY2OThjOTZlY2JjNGNjMDgzYzA2YzBiYTkwNDcwZGJhZWZjMDE1Njg0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGViZDViZjRiM2I3ODJkYmQ3MTc4Njk3YTU2OTNjNDAzNWYxZDE1ODE3NjdlMjc1MzVmNTRmODkyNTM4N2FmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://AGENTS.md#L18-L26",
+          "version": "repo-lines-v1:sha256:f84c3d7afe000bb571d921551b5e4d388716e5ab1ad1a3c04a2198b80376aa05:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjhhMGJmNzRlMjI0MmJlZDU2ZmYwMDhiZTJiMzFhZTllYzA1NTg5YTgyYWJhZTU1YzkwZDNkZTRjMzY2OGFhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ2MTY3ZDQ2NjgwN2UxNjkxYThiOTgyODJkZTFlZGI0OGI3Y2FlMzk3ZTVhYzJiMzhhZDgyODhiMmEzODg3MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2ZhZTA1ZjQxOGZlNGRjMjdmMDMzYzUxZjBhNzI0YTBlYmQxODc2ZDQyN2E5ZjEyYzdhYTk5MDQ0MzRjMTcxNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzE0ODRjYjY3MmY1NTU3MzZlNGI1MTgyZDllNjdjNjIzZGU1MWI0OTMzZDIyNDNhNmZmNjExNmRiNWRiMDliMCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-10-20T04:05:39.559Z"
+  }
+}
