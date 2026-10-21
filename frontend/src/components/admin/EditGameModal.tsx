@@ -36,6 +36,7 @@ export default function EditGameModal(props: Props): JSX.Element {
   const [homeScore, setHomeScore] = createSignal(0);
   const [awayScore, setAwayScore] = createSignal(0);
   const [status, setStatus] = createSignal<GameStatus>("scheduled");
+  const [isPlayoff, setIsPlayoff] = createSignal(false);
   const [gameTime, setGameTime] = createSignal("");
   const [homeTeamId, setHomeTeamId] = createSignal<number | "">("");
   const [awayTeamId, setAwayTeamId] = createSignal<number | "">("");
@@ -59,6 +60,7 @@ export default function EditGameModal(props: Props): JSX.Element {
       setHomeScore(g.homeScore);
       setAwayScore(g.awayScore);
       setStatus(g.status);
+      setIsPlayoff(g.isPlayoff);
       setGameTime(toLocalDateTimeInput(g.gameTime));
       setHomeTeamId(g.homeTeamId);
       setAwayTeamId(g.awayTeamId);
@@ -84,6 +86,7 @@ export default function EditGameModal(props: Props): JSX.Element {
         awayScore: editableScore() ? awayScore() : g.awayScore,
         status: status(),
         gameTime: new Date(gameTime()).toISOString(),
+        isPlayoff: isPlayoff(),
       });
       props.onSaved();
       enqueueToast({ message: "Game updated successfully!", durationMs: 2500 });
@@ -226,6 +229,15 @@ export default function EditGameModal(props: Props): JSX.Element {
         .egm-status-opt.active { background: rgba(255,255,255,0.06); }
         .egm-status-opt.scheduled.active { color: #5b9bd5; }
         .egm-status-opt.completed.active { color: #6fcf97; }
+
+        .egm-playoff-row {
+          display: flex; align-items: center; gap: 0.55rem;
+          font-size: 0.85rem; color: rgba(255,255,255,0.7);
+          cursor: pointer; user-select: none;
+        }
+        .egm-playoff-row input[type="checkbox"] {
+          width: 16px; height: 16px; accent-color: #d4b93f; cursor: pointer;
+        }
 
         .egm-cards { display: flex; flex-direction: column; gap: 1rem; }
 
@@ -398,6 +410,15 @@ export default function EditGameModal(props: Props): JSX.Element {
                 </div>
 
                 <div class="egm-cards">
+                  <label class="egm-playoff-row">
+                    <input
+                      type="checkbox"
+                      checked={isPlayoff()}
+                      onChange={(e) => setIsPlayoff(e.currentTarget.checked)}
+                    />
+                    Playoff game
+                  </label>
+
                   <div class="egm-card">
                     <div class="egm-card-top">
                       <span class="egm-card-team">Home Team</span>

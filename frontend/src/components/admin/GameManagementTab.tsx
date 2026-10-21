@@ -24,18 +24,13 @@ import {
   IconPlus,
   IconPencil,
   IconGamepad,
+  IconTrophy,
 } from "@/icons";
 import EditGameModal from "@/components/admin/EditGameModal";
 import EnterScoreModal from "@/components/admin/EnterScoreModal";
 import GameStatsModal from "@/components/schedule/GameStatsModal";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const toLocalDateTimeInput = (iso: string): string => {
-    const d = new Date(iso);
-    const pad = (n: number) => n.toString().padStart(2, "0");
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
 
 const statusLabel = (status: GameStatus): string => {
     switch (status) {
@@ -79,6 +74,7 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
     const [awayTeamId, setAwayTeamId] = createSignal<number | "">("");
     const [date, setDate] = createSignal("");
     const [time, setTime] = createSignal("");
+    const [isPlayoff, setIsPlayoff] = createSignal(false);
     const [createAnother, setCreateAnother] = createSignal(false);
     const [submitting, setSubmitting] = createSignal(false);
     const [justCreated, setJustCreated] = createSignal(false);
@@ -107,6 +103,7 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
                 homeTeamId: homeTeamId() as number,
                 awayTeamId: awayTeamId() as number,
                 gameTime,
+                isPlayoff: isPlayoff(),
             });
             props.onCreated();
             if (createAnother()) {
@@ -230,6 +227,14 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
         .agm-checkbox-row input[type="checkbox"] {
           width: 16px; height: 16px; accent-color: #d4b93f; cursor: pointer;
         }
+        .agm-playoff-row {
+          display: flex; align-items: center; gap: 0.55rem;
+          font-size: 0.85rem; color: rgba(255,255,255,0.7);
+          cursor: pointer; user-select: none;
+        }
+        .agm-playoff-row input[type="checkbox"] {
+          width: 16px; height: 16px; accent-color: #d4b93f; cursor: pointer;
+        }
 
         .agm-footer {
           display: flex; align-items: center; justify-content: flex-end;
@@ -338,6 +343,15 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
                             </div>
                         </div>
 
+                        <label class="agm-playoff-row">
+                            <input
+                                type="checkbox"
+                                checked={isPlayoff()}
+                                onChange={(e) => setIsPlayoff(e.currentTarget.checked)}
+                            />
+                            Playoff game
+                        </label>
+
                         <label class="agm-checkbox-row">
                             <input
                                 type="checkbox"
@@ -383,6 +397,9 @@ export default function GameManagementTab(): JSX.Element {
         "all",
     );
     const [teamFilter, setTeamFilter] = createSignal<number | "all">("all");
+    const [typeFilter, setTypeFilter] = createSignal<"all" | "playoff" | "regular">(
+        "all",
+    );
     const [dateSort, setDateSort] = createSignal<"desc" | "asc">("desc");
     const [searchQuery, setSearchQuery] = createSignal("");
     const [mobileFiltersOpen, setMobileFiltersOpen] = createSignal(false);
@@ -410,6 +427,9 @@ export default function GameManagementTab(): JSX.Element {
         const tf = teamFilter();
         if (tf !== "all")
             result = result.filter((g) => g.homeTeamId === tf || g.awayTeamId === tf);
+        const tyf = typeFilter();
+        if (tyf === "playoff") result = result.filter((g) => g.isPlayoff);
+        if (tyf === "regular") result = result.filter((g) => !g.isPlayoff);
         const q = searchQuery().toLowerCase().trim();
         if (q)
             result = result.filter((g) => {
@@ -438,6 +458,7 @@ export default function GameManagementTab(): JSX.Element {
     createEffect(() => {
         statusFilter();
         teamFilter();
+        typeFilter();
         dateSort();
         searchQuery();
         setCurrentPage(1);
@@ -577,6 +598,15 @@ export default function GameManagementTab(): JSX.Element {
           font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
           letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 4px; white-space: nowrap;
         }
+        .gmt-game-playoff {
+          display: inline-flex; align-items: center; gap: 0.3rem;
+          font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+          letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 4px;
+          white-space: nowrap;
+          background: rgba(212,185,63,0.15); color: #d4b93f;
+          border: 1px solid rgba(212,185,63,0.35);
+        }
+        .gmt-game-playoff svg { width: 13px; height: 13px; }
         .gmt-game-actions {
           display: flex; align-items: center; gap: 0.45rem; margin-left: auto;
           flex-wrap: wrap; justify-content: flex-end;
@@ -719,6 +749,22 @@ export default function GameManagementTab(): JSX.Element {
                     </select>
                 </div>
                 <div class="gmt-filter-group gmt-filter-collapsible">
+                    <span class="gmt-filter-label">Type</span>
+                    <select
+                        class="gmt-select"
+                        value={typeFilter()}
+                        onChange={(e) =>
+                            setTypeFilter(
+                                e.currentTarget.value as "all" | "playoff" | "regular",
+                            )
+                        }
+                    >
+                        <option value="all">All Types</option>
+                        <option value="playoff">Playoff</option>
+                        <option value="regular">Regular</option>
+                    </select>
+                </div>
+                <div class="gmt-filter-group gmt-filter-collapsible">
                     <span class="gmt-filter-label">Date Sort</span>
                     <select
                         class="gmt-select"
@@ -838,6 +884,15 @@ export default function GameManagementTab(): JSX.Element {
                                         >
                                             {statusLabel(game.status)}
                                         </div>
+                                        <Show when={game.isPlayoff}>
+                                            <div
+                                                class="gmt-game-playoff"
+                                                title="Playoff game"
+                                            >
+                                                <IconTrophy />
+                                                Playoff
+                                            </div>
+                                        </Show>
                                         <div class="gmt-game-actions">
                                             <button
                                                 class="gmt-action-btn"

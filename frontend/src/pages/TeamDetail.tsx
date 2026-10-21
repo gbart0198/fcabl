@@ -184,13 +184,11 @@ const TeamDetail: Component = () => {
                             when={players().length > 0}
                             fallback={
                                 <div style="position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; overflow: hidden; padding: 1.5rem; text-align: center; color: rgba(255,255,255,0.35); font-size: 0.875rem;">
-                                    <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #d4b93f, #b4992f);" />
                                     No players on roster yet.
                                 </div>
                             }
                         >
                             <div style="position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; overflow: hidden;">
-                                <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #d4b93f, #b4992f);" />
                                 {/* Table Header */}
                                 <div class="hidden sm:grid sm:grid-cols-4 gap-4 px-5 py-2.5" style="background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.08); margin-top: 2px;">
                                     <div style="font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.3);">Player</div>
@@ -246,7 +244,6 @@ const TeamDetail: Component = () => {
                             when={games().length > 0}
                             fallback={
                                 <div style="position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; overflow: hidden; padding: 1.5rem; text-align: center; color: rgba(255,255,255,0.35); font-size: 0.875rem;">
-                                    <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #d4b93f, #b4992f);" />
                                     No games scheduled yet.
                                 </div>
                             }
