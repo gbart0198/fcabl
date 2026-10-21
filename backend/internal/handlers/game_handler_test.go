@@ -172,6 +172,26 @@ func TestCreateGame_OneScoreOnly_Returns400(t *testing.T) {
 	}
 }
 
+func TestCreateGame_NullScores_Returns400(t *testing.T) {
+	svc := &mockGameService{}
+	r := setupGameRouter(svc)
+
+	w := gameRequest(t, r, http.MethodPost, "/api/game", map[string]any{
+		"homeTeamId": 1,
+		"awayTeamId": 2,
+		"gameTime":   "2026-06-15T19:00:00Z",
+		"homeScore":  nil,
+		"awayScore":  nil,
+	})
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d", w.Code)
+	}
+	if svc.createdWithScore != nil || svc.createdWithoutScore != nil {
+		t.Error("expected no game to be created for a null score")
+	}
+}
+
 func TestCreateGame_PlayoffFlag_IsPassedThrough(t *testing.T) {
 	svc := &mockGameService{}
 	r := setupGameRouter(svc)
@@ -216,6 +236,30 @@ func TestUpdateGame_PlayoffFlag_IsPassedThrough(t *testing.T) {
 	}
 	if svc.updated.IsPlayoff == nil || !*svc.updated.IsPlayoff {
 		t.Error("expected IsPlayoff true")
+	}
+}
+
+func TestUpdateGame_WithoutPlayoffFlag_KeepsStoredValue(t *testing.T) {
+	svc := &mockGameService{}
+	r := setupGameRouter(svc)
+
+	w := gameRequest(t, r, http.MethodPut, "/api/game/7", map[string]any{
+		"homeTeamId": 1,
+		"awayTeamId": 2,
+		"gameTime":   "2026-06-15T19:00:00Z",
+		"homeScore":  0,
+		"awayScore":  0,
+		"status":     "completed",
+	})
+
+	if w.Code != http.StatusNoContent {
+		t.Fatalf("expected 204, got %d", w.Code)
+	}
+	if svc.updated == nil {
+		t.Fatal("expected UpdateGame to be called")
+	}
+	if svc.updated.IsPlayoff != nil {
+		t.Error("expected IsPlayoff to stay unset so the stored value is kept")
 	}
 }
 
