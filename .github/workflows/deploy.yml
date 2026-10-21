@@ -102,6 +102,13 @@ jobs:
             echo "$GHCR_TOKEN" | \
               docker login ghcr.io -u "$GHCR_USER" --password-stdin
             docker compose pull api caddy
+            # Apply pending goose migrations before the new API containers are
+            # started. A one-off container runs the same image with the migrate
+            # subcommand against the same database. Because set -e is on, a
+            # failed migration aborts the deploy here and the previous
+            # containers keep serving instead of crash-looping a fresh one.
+            # Compose starts the db dependency and waits for its health check.
+            docker compose run --rm api ./api migrate
             docker compose up -d --wait --wait-timeout 90
             docker image prune -f --filter "until=72h"
             docker compose ps
