@@ -1,5 +1,10 @@
 import type { Game, Team, TeamMap } from '../types';
 
+/** Chronological direction: `asc` = oldest → newest, `desc` = newest → oldest. */
+export type GameSortOrder = 'asc' | 'desc';
+
+const sortDirection = (order: GameSortOrder): number => (order === 'desc' ? -1 : 1);
+
 /**
  * Converts a game's UTC timestamp into a local YYYY-MM-DD date key.
  * Games are grouped by the calendar day they fall on in the viewer's
@@ -33,20 +38,30 @@ export function groupGamesByDate(games: Game[]): Map<string, Game[]> {
 }
 
 /**
- * Sorts games chronologically (oldest to newest)
+ * Sorts games chronologically. Defaults to oldest to newest.
  */
-export function sortGamesChronologically(games: Game[]): Game[] {
+export function sortGamesChronologically(
+  games: Game[],
+  order: GameSortOrder = 'asc'
+): Game[] {
+  const direction = sortDirection(order);
   return [...games].sort(
-    (a, b) => new Date(a.gameTime).getTime() - new Date(b.gameTime).getTime()
+    (a, b) =>
+      direction * (new Date(a.gameTime).getTime() - new Date(b.gameTime).getTime())
   );
 }
 
 /**
- * Sorts games within a day by time (earliest to latest)
+ * Sorts games within a day by time. Defaults to earliest to latest.
  */
-export function sortGamesByTime(games: Game[]): Game[] {
+export function sortGamesByTime(
+  games: Game[],
+  order: GameSortOrder = 'asc'
+): Game[] {
+  const direction = sortDirection(order);
   return [...games].sort(
-    (a, b) => new Date(a.gameTime).getTime() - new Date(b.gameTime).getTime()
+    (a, b) =>
+      direction * (new Date(a.gameTime).getTime() - new Date(b.gameTime).getTime())
   );
 }
 
@@ -112,10 +127,15 @@ export function getTeamName(teamMap: TeamMap, teamId: number): string {
 }
 
 /**
- * Gets sorted date keys from a grouped games map
+ * Gets sorted date keys from a grouped games map.
+ * Defaults to oldest date first; pass `desc` for newest date first.
  */
-export function getSortedDateKeys(groupedGames: Map<string, Game[]>): string[] {
+export function getSortedDateKeys(
+  groupedGames: Map<string, Game[]>,
+  order: GameSortOrder = 'asc'
+): string[] {
+  const direction = sortDirection(order);
   return Array.from(groupedGames.keys()).sort(
-    (a, b) => new Date(a).getTime() - new Date(b).getTime()
+    (a, b) => direction * (new Date(a).getTime() - new Date(b).getTime())
   );
 }
