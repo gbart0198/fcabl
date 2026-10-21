@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"encoding/json"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -66,8 +67,27 @@ func (h *GameHandler) GetGame(c *gin.Context) {
 }
 
 func (h *GameHandler) CreateGame(c *gin.Context) {
-	var gameWithScore models.CreateGameWithScoreRequest
-	if err := c.ShouldBindBodyWithJSON(&gameWithScore); err == nil {
+	// A body may carry scores or may not. Probe for the score keys first, because a
+	// body with scores must never fall through to the scoreless insert: that silently
+	// drops the scores the caller sent.
+	var probe struct {
+		HomeScore *json.RawMessage `json:"homeScore"`
+		AwayScore *json.RawMessage `json:"awayScore"`
+	}
+	if err := c.ShouldBindBodyWithJSON(&probe); err != nil {
+		slog.Error("Error decoding game data", "error", err.Error())
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid game data"})
+		return
+	}
+
+	if probe.HomeScore != nil || probe.AwayScore != nil {
+		var gameWithScore models.CreateGameWithScoreRequest
+		if err := c.ShouldBindBodyWithJSON(&gameWithScore); err != nil {
+			slog.Error("Error creating game with score", "error", err.Error())
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid game data"})
+			return
+		}
+
 		newGameID, err := h.service.CreateGameWithScore(c.Request.Context(), gameWithScore)
 		if err != nil {
 			slog.Error("Error creating game with score", "error", err.Error())
@@ -87,6 +107,7 @@ func (h *GameHandler) CreateGame(c *gin.Context) {
 
 	newGameID, err := h.service.CreateGameWithoutScore(c.Request.Context(), gameWithoutScore)
 	if err != nil {
+		slog.Error("Error creating game without score", "error", err.Error())
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create game"})
 		return
 	}

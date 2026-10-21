@@ -51,8 +51,8 @@ type CreateGameWithScoreRequest struct {
 	HomeTeamID *int64     `json:"homeTeamId" binding:"required,gt=0"`
 	AwayTeamID *int64     `json:"awayTeamId" binding:"required,gt=0"`
 	GameTime   *time.Time `json:"gameTime" binding:"required"`
-	HomeScore  *int32     `json:"homeScore" binding:"required,gt=0"`
-	AwayScore  *int32     `json:"awayScore" binding:"required,gt=0"`
+	HomeScore  *int32     `json:"homeScore" binding:"required,gte=0"`
+	AwayScore  *int32     `json:"awayScore" binding:"required,gte=0"`
 	IsPlayoff  bool       `json:"isPlayoff"`
 }
 
