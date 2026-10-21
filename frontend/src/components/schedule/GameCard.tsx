@@ -1,12 +1,23 @@
 import { Component, Show, createSignal } from "solid-js";
 import type { Game } from "../../types";
-import { formatGameTime, getWinner } from "../../utils/schedule";
+import { formatGameTime, getTeamGameResult, getWinner } from "../../utils/schedule";
 import { IconTrophy } from "../../icons";
 import GameStatsModal from "./GameStatsModal";
 
 interface GameCardProps {
     game: Game;
+    /**
+     * When set, the winning row is highlighted by how this team fared in
+     * the game: light green when it won, light red when it lost. Other
+     * usages leave it undefined and keep the light green winner row.
+     */
+    highlightTeamId?: number;
 }
+
+type TeamResult = "win" | "loss" | "tie" | null;
+
+const WIN_COLORS = { bg: "rgba(16,185,129,0.12)", text: "#6ee7b7" };
+const LOSS_COLORS = { bg: "rgba(239,68,68,0.12)", text: "#fca5a5" };
 
 interface TeamRowProps {
     teamId: number;
@@ -15,24 +26,27 @@ interface TeamRowProps {
     isWinner: boolean;
     isCompleted: boolean;
     side: "home" | "away";
+    /** Result of the highlighted team, used to pick the winner-row color. */
+    highlightResult: TeamResult;
 }
 
 const TeamRow: Component<TeamRowProps> = (props) => {
+    const colors = () =>
+        props.highlightResult === "loss" ? LOSS_COLORS : WIN_COLORS;
+
     const bgStyle = () => {
-        if (!props.isCompleted) return "";
-        if (props.isWinner)
-            return "background: rgba(16,185,129,0.12); border-radius: 6px;";
-        return "";
+        if (!props.isCompleted || !props.isWinner) return "";
+        return `background: ${colors().bg}; border-radius: 6px;`;
     };
 
     const nameStyle = () => {
         if (!props.isCompleted) return "color: rgba(255,255,255,0.8);";
-        if (props.isWinner) return "color: #6ee7b7; font-weight: 700;";
+        if (props.isWinner) return `color: ${colors().text}; font-weight: 700;`;
         return "color: rgba(255,255,255,0.35);";
     };
 
     const scoreStyle = () => {
-        if (props.isWinner) return "color: #6ee7b7; font-weight: 700;";
+        if (props.isWinner) return `color: ${colors().text}; font-weight: 700;`;
         return "color: rgba(255,255,255,0.35);";
     };
 
@@ -66,6 +80,13 @@ const GameCard: Component<GameCardProps> = (props) => {
 
     const winner = () => getWinner(props.game);
     const isCompleted = () => props.game.status === "completed";
+
+    const highlightResult = (): TeamResult => {
+        const teamId = props.highlightTeamId;
+        if (teamId === undefined) return null;
+        return getTeamGameResult(props.game, teamId);
+    };
+
     const homeTeamName = () =>
         props.game.homeTeamName ?? `Team ${props.game.homeTeamId}`;
     const awayTeamName = () =>
@@ -135,6 +156,7 @@ const GameCard: Component<GameCardProps> = (props) => {
                         isWinner={winner() === "home"}
                         isCompleted={isCompleted()}
                         side="home"
+                        highlightResult={highlightResult()}
                     />
                     <TeamRow
                         teamId={props.game.awayTeamId}
@@ -143,6 +165,7 @@ const GameCard: Component<GameCardProps> = (props) => {
                         isWinner={winner() === "away"}
                         isCompleted={isCompleted()}
                         side="away"
+                        highlightResult={highlightResult()}
                     />
                 </div>
 
