@@ -48,6 +48,15 @@ func toPgInt8(i *int64) pgtype.Int8 {
 	return pgtype.Int8{Int64: *i, Valid: true}
 }
 
+// toPgBool converts an optional boolean into a nullable pgtype.Bool.
+// A nil pointer produces an invalid value, so the column keeps its value.
+func toPgBool(b *bool) pgtype.Bool {
+	if b == nil {
+		return pgtype.Bool{Valid: false}
+	}
+	return pgtype.Bool{Bool: *b, Valid: true}
+}
+
 func stringPtr(s string) *string {
 	if s == "" {
 		return nil

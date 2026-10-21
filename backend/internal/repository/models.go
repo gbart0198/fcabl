@@ -27,6 +27,7 @@ type Game struct {
 	CreatedAt  pgtype.Timestamp `json:"createdAt"`
 	UpdatedAt  pgtype.Timestamp `json:"updatedAt"`
 	Status     string           `json:"status"`
+	IsPlayoff  bool             `json:"isPlayoff"`
 }
 
 type GameDetail struct {
@@ -46,6 +47,7 @@ type GamesHistory struct {
 	CreatedAt  pgtype.Timestamp `json:"createdAt"`
 	UpdatedAt  pgtype.Timestamp `json:"updatedAt"`
 	Status     pgtype.Text      `json:"status"`
+	IsPlayoff  bool             `json:"isPlayoff"`
 }
 
 type PasswordResetToken struct {
