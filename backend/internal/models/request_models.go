@@ -51,8 +51,8 @@ type CreateGameWithScoreRequest struct {
 	HomeTeamID *int64     `json:"homeTeamId" binding:"required,gt=0"`
 	AwayTeamID *int64     `json:"awayTeamId" binding:"required,gt=0"`
 	GameTime   *time.Time `json:"gameTime" binding:"required"`
-	HomeScore  *int32     `json:"homeScore" binding:"required,gt=0"`
-	AwayScore  *int32     `json:"awayScore" binding:"required,gt=0"`
+	HomeScore  *int32     `json:"homeScore" binding:"required,gte=0"`
+	AwayScore  *int32     `json:"awayScore" binding:"required,gte=0"`
 	IsPlayoff  bool       `json:"isPlayoff"`
 }
 
@@ -60,8 +60,8 @@ type PartialUpdateGameRequest struct {
 	HomeTeamID *int64     `json:"homeTeamId,omitempty" binding:"omitempty,gt=0"`
 	AwayTeamID *int64     `json:"awayTeamId,omitempty" binding:"omitempty,gt=0"`
 	GameTime   *time.Time `json:"gameTime,omitempty" binding:"omitempty"`
-	HomeScore  *int32     `json:"homeScore,omitempty" binding:"omitempty,gt=0"`
-	AwayScore  *int32     `json:"awayScore,omitempty" binding:"omitempty,gt=0"`
+	HomeScore  *int32     `json:"homeScore,omitempty" binding:"omitempty,gte=0"`
+	AwayScore  *int32     `json:"awayScore,omitempty" binding:"omitempty,gte=0"`
 	Status     *string    `json:"status,omitempty" binding:"omitempty,oneofci=completed scheduled in_progress"`
 	IsPlayoff  *bool      `json:"isPlayoff,omitempty" binding:"omitempty"`
 }
@@ -70,8 +70,8 @@ type UpdateGameRequest struct {
 	HomeTeamID *int64     `json:"homeTeamId" binding:"required,gt=0"`
 	AwayTeamID *int64     `json:"awayTeamId" binding:"required,gt=0"`
 	GameTime   *time.Time `json:"gameTime" binding:"required"`
-	HomeScore  *int32     `json:"homeScore" binding:"required,gt=0"`
-	AwayScore  *int32     `json:"awayScore" binding:"required,gt=0"`
+	HomeScore  *int32     `json:"homeScore" binding:"required,gte=0"`
+	AwayScore  *int32     `json:"awayScore" binding:"required,gte=0"`
 	Status     *string    `json:"status" binding:"required,oneofci=completed scheduled in_progress"`
 	IsPlayoff  *bool      `json:"isPlayoff,omitempty" binding:"omitempty"`
 }

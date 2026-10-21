@@ -19,7 +19,8 @@ const VerifyEmail: Component = () => {
   const [isAuthOpen, setIsAuthOpen] = createSignal(false);
 
   onMount(async () => {
-    const token = searchParams.token?.trim();
+    const rawToken = searchParams.token;
+    const token = typeof rawToken === 'string' ? rawToken.trim() : '';
 
     if (!token) {
       setErrorMessage('Token is required.');
@@ -60,7 +61,7 @@ const VerifyEmail: Component = () => {
             style="position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 16px; overflow: hidden; padding: 2rem; text-align: center;"
           >
             <div
-              style={`position: absolute; top: 0; left: 0; right: 0; height: 2px; background: ${errorMessage() ? 'linear-gradient(90deg, #ef4444, #dc2626)' : 'linear-gradient(90deg, #d4b93f, #b4992f)'};`}
+              style={`position: absolute; top: 0; left: 0; right: 0; height: 2px; background: ${errorMessage() ? 'linear-gradient(90deg, #ef4444, #dc2626)' : 'transparent'};`}
             />
 
             <Show when={isSubmitting()}>
