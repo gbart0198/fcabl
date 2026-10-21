@@ -27,8 +27,6 @@ const ScheduleList: Component<ScheduleListProps> = (props) => {
     const groupedGames = () => groupGamesByDate(sortedGames());
     const dateKeys = () => getSortedDateKeys(groupedGames(), sortOrder());
 
-    // Track which dates have been explicitly collapsed.
-    // All dates start open; toggling adds/removes from the closed set.
     const [closedDates, setClosedDates] = createSignal<Set<string>>(new Set());
 
     const isOpen = (dateKey: string) => !closedDates().has(dateKey);
@@ -46,18 +44,14 @@ const ScheduleList: Component<ScheduleListProps> = (props) => {
     };
 
     return (
-        <div class="space-y-4">
+        <div class="schedule-days">
             <For each={dateKeys()}>
                 {(dateKey) => {
-                    // Inside a day, games always read earliest → latest, even
-                    // when the date groups themselves are newest → oldest.
                     const gamesForDate = () =>
                         sortGamesByTime(groupedGames().get(dateKey) ?? []);
 
                     return (
-                        <section
-                            style="position: relative; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; overflow: hidden; backdrop-filter: blur(8px); box-shadow: 0 8px 24px rgba(0,0,0,0.2);"
-                        >
+                        <section class="schedule-day card">
                             <DateHeader
                                 date={dateKey}
                                 isOpen={isOpen(dateKey)}
@@ -65,18 +59,7 @@ const ScheduleList: Component<ScheduleListProps> = (props) => {
                                 onClick={() => toggle(dateKey)}
                             />
 
-                            {/* Bottom border of header shown when open */}
-                            <div
-                                style={isOpen(dateKey)
-                                    ? 'height: 1px; background: rgba(255,255,255,0.07); margin: 0 1.25rem; transition: opacity 0.15s ease;'
-                                    : 'height: 1px; background: rgba(255,255,255,0.07); margin: 0 1.25rem; opacity: 0;'}
-                            />
-
-                            <div
-                                style={isOpen(dateKey)
-                                    ? 'overflow: hidden; transition: opacity 0.2s ease;'
-                                    : 'overflow: hidden; height: 0; opacity: 0; pointer-events: none;'}
-                            >
+                            <div class="schedule-day-body" hidden={!isOpen(dateKey)}>
                                 <For each={gamesForDate()}>
                                     {(game) => (
                                         <GameCard
@@ -90,6 +73,66 @@ const ScheduleList: Component<ScheduleListProps> = (props) => {
                     );
                 }}
             </For>
+
+            <style>{`
+                .schedule-days {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                }
+
+                .schedule-day {
+                    overflow: hidden;
+                }
+
+                .schedule-day-body {
+                    border-top: 1px solid var(--line);
+                }
+
+                .date-header {
+                    display: flex;
+                    width: 100%;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                    padding: 14px 16px;
+                    background: transparent;
+                    border: 0;
+                    text-align: left;
+                    transition: background 150ms ease;
+                }
+
+                .date-header:hover {
+                    background: var(--surface-2);
+                }
+
+                .date-header-left {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    min-width: 0;
+                }
+
+                .date-header h2 {
+                    margin: 0;
+                    font-size: 15px;
+                    font-weight: 600;
+                    letter-spacing: -0.01em;
+                }
+
+                .date-header-chevron {
+                    width: 18px;
+                    height: 18px;
+                    flex-shrink: 0;
+                    color: var(--ink-3);
+                    transition: transform 180ms ease;
+                }
+
+                @media (min-width: 768px) {
+                    .date-header { padding: 16px 20px; }
+                    .date-header h2 { font-size: 16px; }
+                }
+            `}</style>
         </div>
     );
 };

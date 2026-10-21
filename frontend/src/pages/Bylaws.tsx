@@ -64,236 +64,263 @@ const Bylaws: Component = () => {
     return (
         <>
             <style>{`
-                .bylaws-page {
-                    min-height: calc(100vh - 130px);
-                    display: flex;
-                    justify-content: center;
-                    padding: 3rem 1.5rem 4rem;
-                    font-family: 'DM Sans', system-ui, sans-serif;
-                }
-
-                .bylaws-content {
-                    width: min(100%, 980px);
-                }
-
-                .bylaws-header {
-                    padding-bottom: 1.4rem;
-                    margin-bottom: 1.75rem;
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-                }
-
-                .bylaws-eyebrow {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 0.55rem;
-                    color: rgba(212, 185, 63, 0.9);
-                    font-size: 0.8rem;
-                    font-weight: 800;
-                    letter-spacing: 0.14em;
-                    text-transform: uppercase;
-                    margin-bottom: 0.85rem;
-                }
-
-                .bylaws-title {
-                    font-family: 'Barlow Condensed', sans-serif;
-                    font-size: clamp(2.4rem, 6vw, 4rem);
-                    font-weight: 800;
-                    line-height: 0.95;
-                    letter-spacing: 0.05em;
-                    text-transform: uppercase;
-                    color: #ffffff;
-                    margin: 0;
-                }
-
-                .bylaws-copy {
-                    margin-top: 0.9rem;
-                    max-width: 48rem;
-                    color: rgba(255, 255, 255, 0.72);
-                    font-size: 1.02rem;
-                    line-height: 1.75;
-                }
-
                 .bylaws-contact {
-                    margin-top: 1.1rem;
                     display: flex;
                     flex-wrap: wrap;
-                    gap: 0.8rem;
+                    gap: 8px;
+                    margin: -10px 0 24px;
                 }
 
                 .bylaws-contact-item {
-                    border: 1px solid rgba(255, 255, 255, 0.08);
+                    display: inline-flex;
+                    align-items: center;
+                    min-height: 30px;
+                    padding: 5px 10px;
                     border-radius: 999px;
-                    background: rgba(255, 255, 255, 0.04);
-                    padding: 0.7rem 1rem;
-                    color: rgba(255, 255, 255, 0.8);
-                    font-size: 0.92rem;
+                    border: 1px solid var(--line);
+                    background: var(--surface);
+                    color: var(--ink-2);
+                    font-size: 12px;
+                    font-weight: 500;
                 }
 
+                a.bylaws-contact-item {
+                    color: var(--brand);
+                    text-decoration: none;
+                }
+
+                a.bylaws-contact-item:hover { text-decoration: underline; }
+
                 .bylaws-main {
-                    display: grid;
-                    gap: 1.25rem;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                    min-width: 0;
                 }
 
                 .bylaws-card {
-                    border: 1px solid rgba(255, 255, 255, 0.08);
-                    border-radius: 18px;
-                    background: rgba(255, 255, 255, 0.04);
-                    padding: 1.35rem 1.4rem;
-                    box-shadow: 0 18px 44px rgba(2, 6, 23, 0.18);
+                    background: var(--surface);
+                    border: 1px solid var(--line);
+                    border-radius: var(--radius-lg);
+                    padding: 22px 20px;
+                    scroll-margin-top: 88px;
+                }
+
+                @media (min-width: 640px) {
+                    .bylaws-card { padding: 28px; }
                 }
 
                 .bylaws-section-title {
-                    color: #ffffff;
-                    font-size: 1.08rem;
-                    font-weight: 800;
-                    letter-spacing: 0.02em;
-                    margin: 0 0 0.8rem;
+                    margin: 0 0 10px;
+                    font-family: 'Inter Tight', sans-serif;
+                    font-size: 18px;
+                    font-weight: 600;
+                    letter-spacing: -0.02em;
+                    color: var(--ink);
                 }
 
                 .bylaws-text {
-                    color: rgba(255, 255, 255, 0.74);
-                    font-size: 0.98rem;
-                    line-height: 1.75;
                     margin: 0;
+                    color: var(--ink-2);
+                    font-size: 14.5px;
+                    line-height: 1.75;
                 }
 
                 .bylaws-stack {
-                    display: grid;
-                    gap: 0.8rem;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
                 }
 
                 .bylaws-list {
-                    margin: 0.75rem 0 0;
-                    padding-left: 1.4rem;
-                    color: rgba(255, 255, 255, 0.74);
+                    margin: 0;
+                    padding-left: 20px;
+                    color: var(--ink-2);
+                    font-size: 14.5px;
                     line-height: 1.75;
                 }
 
-                .bylaws-list li + li {
-                    margin-top: 0.7rem;
-                }
+                .bylaws-list li + li { margin-top: 10px; }
 
                 .bylaws-sublist {
-                    margin-top: 0.6rem;
-                    padding-left: 1.2rem;
+                    margin-top: 8px;
+                    padding-left: 18px;
+                }
+
+                .bylaws-card strong {
+                    color: var(--ink);
+                    font-weight: 600;
                 }
 
                 .bylaws-table-wrap {
-                    overflow-x: auto;
-                    border-radius: 14px;
-                    border: 1px solid rgba(255, 255, 255, 0.08);
+                    margin-top: 16px;
+                    border: 1px solid var(--line);
+                    border-radius: 12px;
+                    overflow: hidden;
                 }
 
                 .bylaws-table {
                     width: 100%;
                     border-collapse: collapse;
-                    min-width: 720px;
                 }
 
                 .bylaws-table th,
                 .bylaws-table td {
-                    padding: 0.9rem 1rem;
+                    padding: 10px 14px;
                     text-align: left;
                     vertical-align: top;
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-                    color: rgba(255, 255, 255, 0.74);
-                    font-size: 0.95rem;
-                    line-height: 1.65;
+                    border-bottom: 1px solid var(--line);
+                    color: var(--ink-2);
+                    font-size: 13px;
+                    line-height: 1.6;
                 }
 
                 .bylaws-table th {
-                    background: rgba(255, 255, 255, 0.05);
-                    color: #ffffff;
-                    font-size: 0.78rem;
-                    font-weight: 800;
-                    letter-spacing: 0.1em;
+                    background: var(--surface-2);
+                    color: var(--ink-3);
+                    font-size: 10.5px;
+                    font-weight: 600;
+                    letter-spacing: 0.06em;
                     text-transform: uppercase;
                 }
 
-                .bylaws-table tr:last-child td {
-                    border-bottom: none;
+                .bylaws-table tr:last-child td { border-bottom: 0; }
+
+                .bylaws-table td:first-child {
+                    color: var(--ink);
+                    font-weight: 600;
                 }
 
-                .bylaws-link {
-                    color: #fef08a;
-                    text-decoration: none;
-                    font-weight: 700;
+                @media (max-width: 800px) {
+                    .bylaws-table-wrap {
+                        border: 0;
+                        overflow: visible;
+                    }
+
+                    .bylaws-table,
+                    .bylaws-table tbody,
+                    .bylaws-table tr,
+                    .bylaws-table td {
+                        display: block;
+                        width: 100%;
+                    }
+
+                    .bylaws-table thead { display: none; }
+
+                    .bylaws-table tr {
+                        margin-bottom: 10px;
+                        border: 1px solid var(--line);
+                        border-radius: 12px;
+                        background: var(--surface);
+                        overflow: hidden;
+                    }
+
+                    .bylaws-table td {
+                        border-bottom: 1px solid var(--line);
+                        padding: 12px 14px;
+                    }
+
+                    .bylaws-table td:last-child { border-bottom: 0; }
+
+                    .bylaws-table td::before {
+                        display: block;
+                        margin-bottom: 4px;
+                        font-size: 10px;
+                        font-weight: 600;
+                        letter-spacing: 0.06em;
+                        text-transform: uppercase;
+                        color: var(--ink-4);
+                    }
+
+                    .bylaws-table td:nth-child(1)::before { content: 'Infraction'; }
+                    .bylaws-table td:nth-child(2)::before { content: 'Directed towards'; }
+                    .bylaws-table td:nth-child(3)::before { content: 'Penalty / sanction'; }
+
+                    .bylaws-table td:first-child { color: var(--ink); }
                 }
 
-                .bylaws-actions {
-                    display: flex;
-                    align-items: center;
-                    gap: 0.9rem;
-                    padding-top: 0.35rem;
-                }
-
-                .bylaws-home-link {
+                .back-link {
                     display: inline-flex;
                     align-items: center;
-                    justify-content: center;
-                    gap: 0.55rem;
-                    padding: 0.85rem 1.3rem;
-                    border-radius: 999px;
-                    border: 1px solid rgba(255, 255, 255, 0.14);
-                    background: rgba(255, 255, 255, 0.06);
-                    color: rgba(255, 255, 255, 0.9);
-                    font-size: 0.95rem;
-                    font-weight: 700;
-                    text-decoration: none;
-                    box-shadow: 0 10px 24px rgba(2, 6, 23, 0.22);
+                    gap: 6px;
+                    margin-top: 16px;
+                    color: var(--ink-3);
+                    font-size: 13px;
+                    font-weight: 500;
                 }
 
-                @media (max-width: 640px) {
-                    .bylaws-page {
-                        padding: 2rem 1rem 3rem;
-                    }
-
-                    .bylaws-card {
-                        padding: 1.1rem;
-                    }
-                }
+                .back-link svg { width: 15px; height: 15px; }
+                .back-link:hover { color: var(--ink); }
             `}</style>
 
-            <div class="bylaws-page">
-                <div class="bylaws-content">
-                    <div class="bylaws-header">
-                        <div class="bylaws-eyebrow">FCABL League Rules</div>
-                        <h1 class="bylaws-title">League Bylaws</h1>
-                        <p class="bylaws-copy">
-                            This is a cleaned-up web version of the Fairfield County Adult Basketball League bylaws. Schedule details have been updated to reflect Wednesday games between 6-8pm starting on August 5th.
-                        </p>
-                        <div class="bylaws-contact">
-                            <div class="bylaws-contact-item">President: Joshua Newman</div>
-                            <div class="bylaws-contact-item">740-856-0020</div>
-                            <a class="bylaws-contact-item bylaws-link" href="mailto:joshua.newman@fairfieldcountyohio.gov">
-                                joshua.newman@fairfieldcountyohio.gov
-                            </a>
+            <div class="page">
+                <div class="app-container">
+                    <header class="page-header">
+                        <div>
+                            <div class="eyebrow">FCABL league rules</div>
+                            <h1 class="display-lg">League bylaws</h1>
+                            <p class="muted" style="margin: 8px 0 0; max-width: 640px; font-size: 15px; line-height: 1.65;">
+                                A cleaned-up web version of the Fairfield County Adult Basketball League bylaws.
+                                Schedule details reflect Wednesday games from 6–8 PM starting August 5.
+                            </p>
                         </div>
+                    </header>
+
+                    <div class="bylaws-contact">
+                        <div class="bylaws-contact-item">President: Joshua Newman</div>
+                        <div class="bylaws-contact-item">740-856-0020</div>
+                        <a class="bylaws-contact-item" href="mailto:joshua.newman@fairfieldcountyohio.gov">
+                            joshua.newman@fairfieldcountyohio.gov
+                        </a>
                     </div>
 
-                    <div class="bylaws-main">
-                        <section class="bylaws-card">
+                    <div class="legal-layout">
+                        <nav class="legal-toc" aria-label="On this page">
+                            <div class="eyebrow" style="margin-bottom: 8px;">On this page</div>
+                            <a href="#objectives">Objectives</a>
+                            <a href="#rules">Rules</a>
+                            <a href="#conduct">Player's code of conduct</a>
+                            <a href="#officials">Officials</a>
+                            <a href="#registration">Registration</a>
+                            <a href="#schedule">Schedule</a>
+                            <a href="#refunds">Refund policy</a>
+                            <a href="#rosters">Rosters and players</a>
+                            <a href="#uniforms">Uniforms</a>
+                            <a href="#length">Length of games</a>
+                            <a href="#forfeits">Forfeited games</a>
+                            <a href="#league-rules">League specific rules</a>
+                            <a href="#technical">Technical foul summary</a>
+                            <a href="#discipline">Conduct and discipline</a>
+                            <a href="#tournament">Tournament</a>
+                            <a href="#eligibility">Tournament eligibility</a>
+                            <a href="#awards">Awards and prizes</a>
+                            <a href="#staff">Officials and staff</a>
+                            <a href="#other">Other concerns</a>
+                        </nav>
+
+                        <div class="bylaws-main">
+                        <section class="bylaws-card" id="objectives">
                             <h2 class="bylaws-section-title">I. Objectives</h2>
                             <p class="bylaws-text">
                                 The objectives of the Fairfield County Adult Basketball League are to promote and conduct a positive leisure-time activity that encourages fitness, healthy competition, and an atmosphere conducive to fun and fellowship.
                             </p>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="rules">
                             <h2 class="bylaws-section-title">II. Rules</h2>
                             <p class="bylaws-text">
                                 All games in the Fairfield County Adult Basketball League are governed by the current NCAA Basketball Rules (Rule 2-Rule 10), except as specified herein.
                             </p>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="conduct">
                             <h2 class="bylaws-section-title">III. Player&apos;s Code of Conduct</h2>
                             <p class="bylaws-text">
                                 All players, managers, coaches, and spectators will abide by the Fairfield County Player&apos;s Code of Conduct. It is the team manager&apos;s responsibility to make sure all players on their team are aware of and abide by the code of conduct.
                             </p>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="officials">
                             <h2 class="bylaws-section-title">IV. Officials</h2>
                             <ol class="bylaws-list" type="A">
                                 <li>Officials assigned to games have complete charge of the gymnasium and games. They have the authority to banish players, managers, or spectators from the game, the player bench, and the gymnasium for misconduct, delay of game, or for the good of the game. Officials include the two referees, the timer, the scorer, and their assistants.</li>
@@ -303,7 +330,7 @@ const Bylaws: Component = () => {
                             </ol>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="registration">
                             <h2 class="bylaws-section-title">V. Registration</h2>
                             <div class="bylaws-stack">
                                 <p class="bylaws-text">
@@ -315,7 +342,7 @@ const Bylaws: Component = () => {
                             </div>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="schedule">
                             <h2 class="bylaws-section-title">VI. Schedule</h2>
                             <ol class="bylaws-list" type="A">
                                 <li>Games will be played on Wednesdays between 6:00 p.m. and 8:00 p.m., beginning August 5th, as scheduled by the Fairfield County Adult Basketball League Operations Coordinator.</li>
@@ -323,7 +350,7 @@ const Bylaws: Component = () => {
                             </ol>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="refunds">
                             <h2 class="bylaws-section-title">VII. Refund Policy</h2>
                             <ol class="bylaws-list" type="A">
                                 <li>Refunds will only be granted to teams or individuals up to 14 days prior to Game 1 and are subject to Fairfield County Adult Basketball League approval.</li>
@@ -331,7 +358,7 @@ const Bylaws: Component = () => {
                             </ol>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="rosters">
                             <h2 class="bylaws-section-title">VIII. Rosters and Players</h2>
                             <ol class="bylaws-list" type="A">
                                 <li>All players must be 16 years of age or older and signed up on the official team roster, which the team manager may pick up from the League Supervisor or from the scorekeeper at their game.</li>
@@ -354,7 +381,7 @@ const Bylaws: Component = () => {
                             </ol>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="uniforms">
                             <h2 class="bylaws-section-title">IX. Uniforms</h2>
                             <ol class="bylaws-list" type="A">
                                 <li>All teams must wear shirts or jerseys of the same color with an identifying number on the back.</li>
@@ -363,7 +390,7 @@ const Bylaws: Component = () => {
                             </ol>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="length">
                             <h2 class="bylaws-section-title">X. Length of Games</h2>
                             <ol class="bylaws-list" type="A">
                                 <li>
@@ -384,7 +411,7 @@ const Bylaws: Component = () => {
                             </ol>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="forfeits">
                             <h2 class="bylaws-section-title">XI. Forfeited Games</h2>
                             <ol class="bylaws-list" type="A">
                                 <li>Teams have a 5-minute grace period after their scheduled game time before a forfeit is called.</li>
@@ -394,7 +421,7 @@ const Bylaws: Component = () => {
                             </ol>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="league-rules">
                             <h2 class="bylaws-section-title">XIII. League Specific Rules</h2>
                             <ol class="bylaws-list" type="A">
                                 <li>A team must finish the game with at least three players.</li>
@@ -410,7 +437,7 @@ const Bylaws: Component = () => {
                             </ol>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="technical">
                             <h2 class="bylaws-section-title">XIV. Technical Foul Summary</h2>
                             <ol class="bylaws-list" type="A">
                                 <li>One technical foul by one player in a game: the player sits out the rest of the half. Two points and the ball are awarded to the opposing team.</li>
@@ -424,7 +451,7 @@ const Bylaws: Component = () => {
                             </ol>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="discipline">
                             <h2 class="bylaws-section-title">XV. Conduct and Disciplinary Actions</h2>
                             <div class="bylaws-stack">
                                 <p class="bylaws-text">
@@ -466,10 +493,10 @@ const Bylaws: Component = () => {
                                     No intoxicating beverages will be permitted at the Old General Sherman grounds before, during, or after a game. Any player seen drinking or suspected of being intoxicated directly before or during a game will be ejected. If the problem reoccurs, the player and/or team may be expelled from the league for a minimum of one year.
                                 </p>
                                 <p class="bylaws-text">
-                                    <strong style="color: #ffffff;">Ejections and Suspensions.</strong> When a player is suspended or ejected from a league game, that person is not permitted to be in the playing area (gymnasium) for the duration of the suspension or ejection. If that player does not vacate the premises in a timely manner or attempts to reenter the playing area, officials or staff may award the opposing team a win by forfeit. Any team player or manager ejected from a game will not be allowed to participate in the next league game. A player ejected more than two times in a season, or multiple times over several seasons, will be terminated from the league entirely. There will be no refund to any player who has been suspended or dismissed from the league.
+                                    <strong>Ejections and Suspensions.</strong> When a player is suspended or ejected from a league game, that person is not permitted to be in the playing area (gymnasium) for the duration of the suspension or ejection. If that player does not vacate the premises in a timely manner or attempts to reenter the playing area, officials or staff may award the opposing team a win by forfeit. Any team player or manager ejected from a game will not be allowed to participate in the next league game. A player ejected more than two times in a season, or multiple times over several seasons, will be terminated from the league entirely. There will be no refund to any player who has been suspended or dismissed from the league.
                                 </p>
                                 <p class="bylaws-text">
-                                    <strong style="color: #ffffff;">Role of the Official in Regard to Conduct.</strong> Any matter not covered by the Fairfield County Adult Basketball League shall be left to game officials and league staff. Any game will be stopped if the referee and/or league staff deems the game out of control or the team captain ineffective in controlling their team. Referee decisions are final.
+                                    <strong>Role of the Official in Regard to Conduct.</strong> Any matter not covered by the Fairfield County Adult Basketball League shall be left to game officials and league staff. Any game will be stopped if the referee and/or league staff deems the game out of control or the team captain ineffective in controlling their team. Referee decisions are final.
                                 </p>
                                 <p class="bylaws-text">
                                     The referee shall forfeit the game if a team refuses to play after being instructed to do so by an official. The referee may also forfeit a game if any player, team member, bench personnel, or coach fails to comply with any technical foul, penalty, or repeatedly commits technical-foul infractions or other acts that make a travesty of the game. If the team to which the game is forfeited is ahead, the score at the time of forfeiture shall stand. If that team is not ahead, the score shall be recorded as 15-0 in its favor.
@@ -477,7 +504,7 @@ const Bylaws: Component = () => {
                             </div>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="tournament">
                             <h2 class="bylaws-section-title">XVI. Tournament</h2>
                             <div class="bylaws-stack">
                                 <p class="bylaws-text">
@@ -498,7 +525,7 @@ const Bylaws: Component = () => {
                             </div>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="eligibility">
                             <h2 class="bylaws-section-title">XVII. Tournament Eligibility and Forfeits</h2>
                             <div class="bylaws-stack">
                                 <p class="bylaws-text">
@@ -510,49 +537,38 @@ const Bylaws: Component = () => {
                             </div>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="awards">
                             <h2 class="bylaws-section-title">XVIII. Awards and Prizes</h2>
                             <p class="bylaws-text">
                                 The league will provide championship prizes to the first-place and second-place winners. Prizes will be determined by the league.
                             </p>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="staff">
                             <h2 class="bylaws-section-title">XIX. Officials and Staff</h2>
                             <p class="bylaws-text">
                                 All officials, supervisors, and scorekeepers will be assigned by the Fairfield County Adult Basketball League. All game officials are responsible for rules enforcement on the court during games. Fairfield County Adult Basketball League staff are responsible for overseeing all activity within the facility.
                             </p>
                         </section>
 
-                        <section class="bylaws-card">
+                        <section class="bylaws-card" id="other">
                             <h2 class="bylaws-section-title">XX. Other Concerns</h2>
                             <div class="bylaws-stack">
                                 <p class="bylaws-text">
-                                    <strong style="color: #ffffff;">Insurance.</strong> Fairfield County Adult Basketball League is not responsible for and does not provide insurance to any teams or individuals in the league.
+                                    <strong>Insurance.</strong> Fairfield County Adult Basketball League is not responsible for and does not provide insurance to any teams or individuals in the league.
                                 </p>
                                 <p class="bylaws-text">
-                                    <strong style="color: #ffffff;">Cancellation Announcements.</strong> Cancellation announcements will be made through the league Facebook page. Inclement weather or other unforeseen circumstances may require games to be canceled. When possible, a decision will be made by 1:00 p.m. on the day of the scheduled game. A good-faith effort will be made to notify captains of a cancellation. Team managers are also responsible for checking the league Facebook group and TeamReach for cancellation information.
+                                    <strong>Cancellation Announcements.</strong> Cancellation announcements will be made through the league Facebook page. Inclement weather or other unforeseen circumstances may require games to be canceled. When possible, a decision will be made by 1:00 p.m. on the day of the scheduled game. A good-faith effort will be made to notify captains of a cancellation. Team managers are also responsible for checking the league Facebook group and TeamReach for cancellation information.
                                 </p>
                             </div>
                         </section>
 
-                        <div class="bylaws-actions">
-                            <A class="bylaws-home-link" href="/">
-                                <svg
-                                    style="width: 1rem; height: 1rem;"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M15.75 19.5L8.25 12l7.5-7.5"
-                                    />
-                                </svg>
-                                Return Home
-                            </A>
+                        <A href="/" class="back-link">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M19 12H5M11 18l-6-6 6-6" />
+                            </svg>
+                            Back to home
+                        </A>
                         </div>
                     </div>
                 </div>

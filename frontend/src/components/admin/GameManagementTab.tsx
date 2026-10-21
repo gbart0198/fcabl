@@ -46,11 +46,11 @@ const statusLabel = (status: GameStatus): string => {
 const statusColor = (status: GameStatus): string => {
     switch (status) {
         case "scheduled":
-            return "#5b9bd5";
+            return "#1657d6";
         case "completed":
-            return "#6fcf97";
+            return "#067647";
         default:
-            return "#888";
+            return "#667085";
     }
 };
 
@@ -130,8 +130,8 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
         .agm-overlay {
           position: fixed;
           inset: 0;
-          background: rgba(0, 0, 0, 0.75);
-          backdrop-filter: blur(4px);
+          background: rgba(16, 24, 40, 0.48);
+          backdrop-filter: blur(2px);
           z-index: 1000;
           display: flex;
           align-items: center;
@@ -142,8 +142,8 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
         @keyframes agmFadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         .agm-modal {
-          background: linear-gradient(165deg, #0f2133 0%, #0a1628 100%);
-          border: 1px solid rgba(255, 255, 255, 0.1);
+          background: var(--surface);
+          border: 1px solid var(--line);
           border-radius: 20px;
           width: 100%;
           max-width: 460px;
@@ -151,7 +151,7 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
           overflow: hidden;
           display: flex;
           flex-direction: column;
-          box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05) inset;
+          box-shadow: var(--shadow-lg);
           animation: agmSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         @keyframes agmSlideUp {
@@ -164,26 +164,27 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
           align-items: center;
           justify-content: space-between;
           padding: 1.25rem 1.5rem;
-          border-bottom: 1px solid rgba(255,255,255,0.08);
-          background: rgba(0,0,0,0.2);
+          border-bottom: 1px solid var(--line);
+          background: var(--surface);
           flex-shrink: 0;
         }
         .agm-title {
-          font-family: 'Barlow Condensed', sans-serif;
+          font-family: 'Inter Tight', 'Inter', sans-serif;
           font-size: 1.25rem;
-          font-weight: 700;
-          color: #fff;
-          letter-spacing: 0.03em;
-          text-transform: uppercase;
+          font-weight: 600;
+          color: var(--ink);
+          letter-spacing: -0.01em;
+          text-transform: none;
         }
         .agm-close-btn {
           display: flex; align-items: center; justify-content: center;
           width: 36px; height: 36px;
-          border-radius: 10px; background: transparent; border: none;
-          color: rgba(255,255,255,0.4); cursor: pointer;
+          border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line);
+          color: var(--ink-3); cursor: pointer;
           transition: all 0.15s ease;
         }
-        .agm-close-btn:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.9); }
+        .agm-close-btn:hover { background: var(--line); color: var(--ink); }
+        .agm-close-btn svg { width: 18px; height: 18px; }
 
         .agm-body {
           flex: 1; overflow-y: auto; padding: 1.5rem;
@@ -191,49 +192,54 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
         }
         .agm-body::-webkit-scrollbar { width: 4px; }
         .agm-body::-webkit-scrollbar-track { background: transparent; }
-        .agm-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+        .agm-body::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 2px; }
 
         .agm-success-banner {
           display: flex; align-items: center; gap: 0.5rem;
           padding: 0.75rem 1rem;
           border-radius: 8px;
           font-size: 0.85rem;
-          background: rgba(111,207,151,0.1); border: 1px solid rgba(111,207,151,0.25);
-          color: #6fcf97;
+          background: var(--success-soft); border: 1px solid #abefc6;
+          color: var(--success);
         }
+        .agm-success-banner svg { width: 15px; height: 15px; flex-shrink: 0; }
 
         .agm-field { display: flex; flex-direction: column; gap: 0.4rem; }
         .agm-field-row { display: flex; gap: 1rem; }
         .agm-field-row .agm-field { flex: 1; min-width: 0; }
         .agm-label {
-          font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
-          letter-spacing: 0.08em; color: rgba(255,255,255,0.4);
+          font-size: 0.72rem; font-weight: 500;
+          letter-spacing: 0; color: var(--ink-3);
         }
         .agm-select, .agm-input {
-          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-          border-radius: 8px; padding: 0.6rem 0.75rem; font-size: 0.88rem;
-          color: #fff; outline: none; transition: border-color 0.15s ease;
+          background: var(--surface); border: 1px solid var(--line-strong);
+          border-radius: 9px; padding: 0.6rem 0.75rem; font-size: 0.88rem;
+          color: var(--ink); outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
           font-family: 'DM Sans', system-ui, sans-serif; width: 100%; box-sizing: border-box;
         }
-        .agm-select:focus, .agm-input:focus { border-color: rgba(212,185,63,0.5); }
-        .agm-select option { background: #0f2133; }
-        .agm-inline-error { font-size: 0.78rem; color: #eb5757; margin-top: -0.4rem; }
+        .agm-select:focus, .agm-input:focus {
+          border-color: var(--brand);
+          box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12);
+        }
+        .agm-select option { background: var(--surface); color: var(--ink); }
+        .agm-input::placeholder { color: var(--ink-4); }
+        .agm-inline-error { font-size: 0.78rem; color: var(--danger); margin-top: -0.4rem; }
 
         .agm-checkbox-row {
           display: flex; align-items: center; gap: 0.55rem;
-          font-size: 0.85rem; color: rgba(255,255,255,0.7);
+          font-size: 0.85rem; color: var(--ink-2);
           cursor: pointer; user-select: none;
         }
         .agm-checkbox-row input[type="checkbox"] {
-          width: 16px; height: 16px; accent-color: #d4b93f; cursor: pointer;
+          width: 16px; height: 16px; accent-color: var(--brand); cursor: pointer; flex-shrink: 0;
         }
         .agm-playoff-row {
           display: flex; align-items: center; gap: 0.55rem;
-          font-size: 0.85rem; color: rgba(255,255,255,0.7);
+          font-size: 0.85rem; color: var(--ink-2);
           cursor: pointer; user-select: none;
         }
         .agm-playoff-row input[type="checkbox"] {
-          width: 16px; height: 16px; accent-color: #d4b93f; cursor: pointer;
+          width: 16px; height: 16px; accent-color: var(--brand); cursor: pointer; flex-shrink: 0;
         }
 
         .agm-footer {
@@ -242,19 +248,25 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
         }
         .agm-cancel-btn {
           padding: 0.6rem 1.1rem; border-radius: 8px;
-          background: transparent; border: 1px solid rgba(255,255,255,0.15);
-          color: rgba(255,255,255,0.7); font-size: 0.85rem; font-weight: 600;
+          background: var(--surface); border: 1px solid var(--line-strong);
+          color: var(--ink-2); font-size: 0.85rem; font-weight: 500;
           cursor: pointer; transition: all 0.15s ease;
         }
-        .agm-cancel-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .agm-cancel-btn:hover { background: var(--surface-2); color: var(--ink); }
         .agm-save-btn {
           display: flex; align-items: center; gap: 0.4rem;
-          padding: 0.6rem 1.25rem; border-radius: 8px;
-          background: #d4b93f; border: none; color: #000;
-          font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+          padding: 0.6rem 1.25rem; border-radius: 9px;
+          background: var(--brand); border: 1px solid var(--brand); color: #fff;
+          font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
         }
-        .agm-save-btn:hover:not(:disabled) { background: #e5ca50; }
+        .agm-save-btn:hover:not(:disabled) { background: var(--brand-dark); border-color: var(--brand-dark); }
         .agm-save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        @media (max-width: 420px) {
+          .agm-field-row { flex-direction: column; gap: 0.85rem; }
+          .agm-header { padding: 1rem 1.15rem; }
+          .agm-body { padding: 1.15rem; }
+        }
       `}</style>
 
             <div
@@ -566,11 +578,11 @@ export default function GameManagementTab(): JSX.Element {
         .gmt-add-game-btn {
           display: flex; align-items: center; gap: 0.4rem;
           padding: 0.4rem 0.85rem; border-radius: 6px;
-          background: #d4b93f; border: none;
-          color: #000; font-size: 0.75rem; font-weight: 700;
-          cursor: pointer; transition: all 0.15s ease;
+          background: var(--brand); border: 1px solid var(--brand);
+          color: #fff; font-size: 0.75rem; font-weight: 600;
+          cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
         }
-        .gmt-add-game-btn:hover { background: #e5ca50; }
+        .gmt-add-game-btn:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
 
         .gmt-games-list { display: flex; flex-direction: column; gap: 0.5rem; }
         .gmt-game-card {
@@ -584,16 +596,16 @@ export default function GameManagementTab(): JSX.Element {
           transform: translateX(2px);
         }
         .gmt-game-date { min-width: 90px; text-align: center; }
-        .gmt-game-date-day { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.4); }
-        .gmt-game-date-num { font-family: 'Barlow Condensed', sans-serif; font-size: 1.5rem; font-weight: 700; color: #fff; line-height: 1.1; }
-        .gmt-game-date-month { font-size: 0.75rem; color: rgba(255,255,255,0.5); }
+        .gmt-game-date-day { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+        .gmt-game-date-num { font-family: 'Inter Tight', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--ink); line-height: 1.1; }
+        .gmt-game-date-month { font-size: 0.75rem; color: var(--ink-3); }
         .gmt-game-date-mobile { display: none; }
         .gmt-game-matchup { flex: 1; display: flex; align-items: center; gap: 0.75rem; }
         .gmt-team { flex: 1; text-align: center; }
-        .gmt-team-name { font-size: 0.9rem; font-weight: 600; color: rgba(255,255,255,0.85); }
-        .gmt-team-score { font-family: 'Barlow Condensed', sans-serif; font-size: 1.75rem; font-weight: 700; color: #fff; line-height: 1; }
-        .gmt-team-score.winner { color: #6fcf97; }
-        .gmt-vs { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.25); }
+        .gmt-team-name { font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+        .gmt-team-score { font-family: 'Inter Tight', sans-serif; font-size: 1.75rem; font-weight: 700; color: var(--ink-4); line-height: 1; }
+        .gmt-team-score.winner { color: var(--success); }
+        .gmt-vs { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-4); }
         .gmt-game-status {
           font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
           letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 4px; white-space: nowrap;
@@ -603,8 +615,8 @@ export default function GameManagementTab(): JSX.Element {
           font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
           letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 4px;
           white-space: nowrap;
-          background: rgba(212,185,63,0.15); color: #d4b93f;
-          border: 1px solid rgba(212,185,63,0.35);
+          background: var(--accent-soft); color: #8a4b0f;
+          border: 1px solid #fedf89;
         }
         .gmt-game-playoff svg { width: 13px; height: 13px; }
         .gmt-game-actions {
@@ -613,18 +625,18 @@ export default function GameManagementTab(): JSX.Element {
         }
         .gmt-action-btn {
           display: inline-flex; align-items: center; gap: 0.35rem;
-          border-radius: 8px; border: 1px solid rgba(255,255,255,0.16);
-          background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.85);
+          border-radius: 8px; border: 1px solid var(--line-strong);
+          background: var(--surface); color: var(--ink-2);
           font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
           padding: 0.45rem 0.65rem; cursor: pointer;
         }
         .gmt-action-btn svg { width: 14px; height: 14px; }
-        .gmt-action-btn:hover { border-color: rgba(212,185,63,0.5); color: #d4b93f; }
-        .gmt-empty { text-align: center; padding: 3rem 1rem; color: rgba(255,255,255,0.4); }
-        .gmt-loading { display: flex; align-items: center; justify-content: center; padding: 3rem; color: rgba(255,255,255,0.5); gap: 0.75rem; }
+        .gmt-action-btn:hover { border-color: var(--brand); color: var(--brand); }
+        .gmt-empty { text-align: center; padding: 3rem 1rem; color: var(--ink-3); }
+        .gmt-loading { display: flex; align-items: center; justify-content: center; padding: 3rem; color: var(--ink-3); gap: 0.75rem; }
         .gmt-spinner {
           width: 24px; height: 24px;
-          border: 2px solid rgba(212,185,63,0.2); border-top-color: #d4b93f;
+          border: 2px solid var(--brand-soft); border-top-color: var(--brand);
           border-radius: 50%; animation: gmtSpin 0.8s linear infinite;
         }
         @keyframes gmtSpin { to { transform: rotate(360deg); } }
@@ -655,7 +667,7 @@ export default function GameManagementTab(): JSX.Element {
           .gmt-game-date {
             min-width: 0;
             width: 100%;
-            order: 1;
+            order: 0;
             text-align: center;
             display: flex;
             align-items: baseline;
@@ -679,9 +691,10 @@ export default function GameManagementTab(): JSX.Element {
             font-size: 1.2rem;
             line-height: 1.2;
             font-weight: 600;
-            color: rgba(255,255,255,0.92);
+            color: var(--ink-2);
           }
           .gmt-game-matchup { min-width: 0; width: 100%; order: 2; }
+          .gmt-game-playoff { order: 1; }
           .gmt-game-status { width: 100%; text-align: center; order: 3; }
           .gmt-game-actions {
             width: 100%; margin-left: 0; order: 4; justify-content: stretch;
