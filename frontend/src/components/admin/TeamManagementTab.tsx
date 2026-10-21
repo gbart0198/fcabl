@@ -246,7 +246,7 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           box-shadow: var(--shadow-lg);
           overflow: hidden;
           animation: temPanelIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
         }
 
         @keyframes temPanelIn {
@@ -326,7 +326,7 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           border-radius: 9px;
           color: var(--ink);
           font-size: 0.9rem;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
           padding: 0.6rem 0.875rem;
           outline: none;
           transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
@@ -355,7 +355,7 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           cursor: pointer;
           transition: background 0.15s, border-color 0.15s, transform 0.15s;
           flex-shrink: 0;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
           white-space: nowrap;
         }
 
@@ -579,7 +579,7 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           border-radius: 9px;
           color: var(--ink);
           font-size: 0.875rem;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
           padding: 0.6rem 0.875rem 0.6rem 2.25rem;
           outline: none;
           transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
@@ -645,7 +645,7 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
           cursor: pointer;
           transition: background 0.15s, border-color 0.15s;
           flex-shrink: 0;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
         }
 
         .tem-add-btn:hover:not(:disabled) {
@@ -1047,15 +1047,15 @@ export default function TeamManagementTab(): JSX.Element {
           justify-content: center;
           gap: 0.75rem;
           padding: 3rem;
-          color: rgba(255, 255, 255, 0.3);
+          color: var(--ink-3);
           font-size: 0.82rem;
         }
 
         .tmt-spinner {
           width: 20px;
           height: 20px;
-          border: 2px solid rgba(255,255,255,0.12);
-          border-top-color: #d4b93f;
+          border: 2px solid var(--brand-soft);
+          border-top-color: var(--brand);
           border-radius: 50%;
           animation: tmt-spin 0.6s linear infinite;
           display: inline-block;
@@ -1148,9 +1148,9 @@ export default function TeamManagementTab(): JSX.Element {
         .tmt-empty-state {
           padding: 1rem;
           border-radius: 10px;
-          border: 1px dashed rgba(255, 255, 255, 0.14);
-          background: rgba(255, 255, 255, 0.02);
-          color: rgba(255, 255, 255, 0.55);
+          border: 1px dashed var(--line-strong);
+          background: var(--surface-2);
+          color: var(--ink-3);
           font-size: 0.85rem;
         }
       `}</style>

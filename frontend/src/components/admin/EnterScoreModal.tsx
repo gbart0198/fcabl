@@ -393,7 +393,7 @@ export default function EnterScoreModal(props: Props): JSX.Element {
           width: 48px; text-align: center; border-radius: 8px;
           border: 1px solid var(--line-strong); background: var(--surface);
           color: var(--ink); padding: 0.35rem; outline: none;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
         }
         .esm-input:focus {
           border-color: var(--brand);

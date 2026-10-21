@@ -215,7 +215,7 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
           background: var(--surface); border: 1px solid var(--line-strong);
           border-radius: 9px; padding: 0.6rem 0.75rem; font-size: 0.88rem;
           color: var(--ink); outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
-          font-family: 'DM Sans', system-ui, sans-serif; width: 100%; box-sizing: border-box;
+          font-family: inherit; width: 100%; box-sizing: border-box;
         }
         .agm-select:focus, .agm-input:focus {
           border-color: var(--brand);
@@ -559,13 +559,13 @@ export default function GameManagementTab(): JSX.Element {
           border-radius: 8px; padding: 0.5rem 0.75rem; font-size: 0.85rem;
           color: #fff; outline: none; transition: border-color 0.15s ease; min-width: 140px;
         }
-        .gmt-select:focus, .gmt-search:focus { border-color: rgba(212,185,63,0.5); }
-        .gmt-select option { background: #0f2133; }
+        .gmt-select:focus, .gmt-search:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12); }
+        .gmt-select option { background: var(--surface); color: var(--ink); }
         .gmt-search { min-width: 200px; }
         .gmt-search-wrapper { position: relative; }
         .gmt-search-icon {
           position: absolute; right: 0.75rem; top: 50%;
-          transform: translateY(-50%); color: rgba(255,255,255,0.3); pointer-events: none;
+          transform: translateY(-50%); color: var(--ink-4); pointer-events: none;
         }
         .gmt-refresh-btn {
           display: flex; align-items: center; gap: 0.4rem;
@@ -677,7 +677,7 @@ export default function GameManagementTab(): JSX.Element {
           .gmt-game-date-day,
           .gmt-game-date-num,
           .gmt-game-date-month {
-            font-family: 'DM Sans', system-ui, sans-serif;
+            font-family: inherit;
             font-size: 1.2rem;
             line-height: 1.2;
             font-weight: 600;
@@ -687,7 +687,7 @@ export default function GameManagementTab(): JSX.Element {
           .gmt-game-date-month { display: none; }
           .gmt-game-date-mobile {
             display: block;
-            font-family: 'DM Sans', system-ui, sans-serif;
+            font-family: inherit;
             font-size: 1.2rem;
             line-height: 1.2;
             font-weight: 600;
@@ -710,15 +710,16 @@ export default function GameManagementTab(): JSX.Element {
         .gmt-page-btn {
           display: flex; align-items: center; justify-content: center;
           width: 32px; height: 32px; border-radius: 8px;
-          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-          color: rgba(255,255,255,0.7); cursor: pointer; transition: all 0.15s ease;
+          background: var(--surface); border: 1px solid var(--line-strong);
+          color: var(--ink-2); cursor: pointer; transition: all 0.15s ease;
           flex-shrink: 0;
         }
-        .gmt-page-btn:hover:not(:disabled) { background: rgba(212,185,63,0.12); border-color: rgba(212,185,63,0.35); color: #d4b93f; }
-        .gmt-page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .gmt-page-btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--line-strong); color: var(--ink); }
+        .gmt-page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
         .gmt-page-info {
-          font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.45);
-          letter-spacing: 0.03em; min-width: 100px; text-align: center;
+          font-size: 0.8rem; font-weight: 500; color: var(--ink-3);
+          letter-spacing: 0; min-width: 100px; text-align: center;
+          font-variant-numeric: tabular-nums;
         }
       `}</style>
 

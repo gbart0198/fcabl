@@ -206,7 +206,7 @@ export default function EditGameModal(props: Props): JSX.Element {
           background: var(--surface); border: 1px solid var(--line-strong);
           border-radius: 9px; padding: 0.45rem 0.65rem; font-size: 0.84rem;
           color: var(--ink); outline: none;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
         }
         .egm-date-input:focus {
           border-color: var(--brand);
@@ -223,7 +223,7 @@ export default function EditGameModal(props: Props): JSX.Element {
         .egm-team-select {
           background: var(--surface); border: 1px solid var(--line-strong);
           border-radius: 9px; padding: 0.45rem 0.65rem; font-size: 0.84rem;
-          color: var(--ink); outline: none; font-family: 'DM Sans', system-ui, sans-serif;
+          color: var(--ink); outline: none; font-family: inherit;
         }
         .egm-team-select:focus {
           border-color: var(--brand);

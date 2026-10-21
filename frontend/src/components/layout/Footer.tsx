@@ -45,7 +45,7 @@ export default function Footer() {
         .site-footer {
           background: var(--surface);
           border-top: 1px solid var(--line);
-          padding: 40px 0 calc(28px + env(safe-area-inset-bottom, 0));
+          padding: 40px 0 calc(88px + env(safe-area-inset-bottom, 0));
           margin-top: 40px;
         }
 
