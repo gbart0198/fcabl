@@ -23,7 +23,8 @@
 - `docker-compose.yml` is the quickest way to get local infra up; use `docker-compose up -d db` if you only need Postgres.
 - Fresh DB initialization comes from `Dockerfile.db`, which copies every schema file from `internal/sqlc/schema/` plus `seed_data.sql` into `/docker-entrypoint-initdb.d`.
 - Those init scripts only run on first volume creation. After schema or seed changes, reset with `docker-compose down -v && docker-compose up -d db`.
-- New schema files must be added to both `Dockerfile.db` and `Dockerfile.db.template`; they are copied one-by-one, not via a glob.
+- New **snapshot** schema files must be added to both `Dockerfile.db` and `Dockerfile.db.template`; they are copied one-by-one, not via a glob. The snapshot is frozen at `001`–`009`.
+- Ongoing schema and data changes go in `migrations/` as goose migrations (chain starts at `010`; see `migrations/README.md`), never in the initdb snapshot. The deploy pipeline applies them with `docker compose run --rm api ./api migrate` before `docker compose up -d`, and the API re-runs them on boot as a no-op safety net.
 
 ## SQLC
 - SQL source of truth lives in `internal/sqlc/queries/` and `internal/sqlc/schema/`.

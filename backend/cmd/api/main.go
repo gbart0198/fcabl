@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/config"
@@ -47,6 +48,20 @@ func main() {
 	}
 
 	fmt.Println("Database connection established")
+
+	if err := db.Migrate(context.Background(), pg); err != nil {
+		log.Fatalf("Failed to apply database migrations: %v", err)
+	}
+
+	// The deploy pipeline runs `./api migrate` as its own step before the new
+	// containers are started, so a failed migration leaves the previous API
+	// serving instead of crash-looping a fresh one. Migrating again on boot is
+	// a no-op; it stays as a safety net for manual `docker compose up` runs and
+	// for rolling back to an older image.
+	if len(os.Args) > 1 && os.Args[1] == "migrate" {
+		fmt.Println("Database migrations applied, exiting")
+		return
+	}
 
 	jwtService := auth.NewJWTService(cfg.JWTSecret, cfg.JWTExpirationMinutes)
 
