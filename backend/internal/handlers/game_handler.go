@@ -69,18 +69,18 @@ func (h *GameHandler) GetGame(c *gin.Context) {
 func (h *GameHandler) CreateGame(c *gin.Context) {
 	// A body may carry scores or may not. Probe for the score keys first, because a
 	// body with scores must never fall through to the scoreless insert: that silently
-	// drops the scores the caller sent.
-	var probe struct {
-		HomeScore *json.RawMessage `json:"homeScore"`
-		AwayScore *json.RawMessage `json:"awayScore"`
-	}
+	// drops the scores the caller sent. The probe looks for the keys, not for a value,
+	// so an explicit null still counts as a score and is rejected below.
+	var probe map[string]json.RawMessage
 	if err := c.ShouldBindBodyWithJSON(&probe); err != nil {
 		slog.Error("Error decoding game data", "error", err.Error())
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid game data"})
 		return
 	}
 
-	if probe.HomeScore != nil || probe.AwayScore != nil {
+	_, hasHomeScore := probe["homeScore"]
+	_, hasAwayScore := probe["awayScore"]
+	if hasHomeScore || hasAwayScore {
 		var gameWithScore models.CreateGameWithScoreRequest
 		if err := c.ShouldBindBodyWithJSON(&gameWithScore); err != nil {
 			slog.Error("Error creating game with score", "error", err.Error())
