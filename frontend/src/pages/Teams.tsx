@@ -108,14 +108,6 @@ function calculateStandings(teams: Team[], games: Game[]): TeamStanding[] {
     return standings;
 }
 
-const initials = (name: string) =>
-    name
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((word) => word.charAt(0).toUpperCase())
-        .join('');
-
 const Teams: Component = () => {
     const [teamsResponse] = createResource<TeamsResponse>(fetchTeams);
     const [gamesResponse] = createResource<GamesResponse>(fetchGames);
@@ -191,9 +183,6 @@ const Teams: Component = () => {
                                     </span>
 
                                     <span class="standings-team">
-                                        <span class="standings-monogram" aria-hidden="true">
-                                            {initials(standing.team.name)}
-                                        </span>
                                         <span class="standings-name">{standing.team.name}</span>
                                     </span>
 
@@ -293,22 +282,6 @@ const Teams: Component = () => {
                     align-items: center;
                     gap: 10px;
                     min-width: 0;
-                }
-
-                .standings-monogram {
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    width: 32px;
-                    height: 32px;
-                    flex-shrink: 0;
-                    border-radius: 8px;
-                    background: var(--surface-2);
-                    border: 1px solid var(--line);
-                    color: var(--ink-2);
-                    font-size: 11px;
-                    font-weight: 700;
-                    letter-spacing: 0.02em;
                 }
 
                 .standings-name {

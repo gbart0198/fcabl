@@ -46,7 +46,7 @@ export default function LeagueInformation() {
                         <h2 class="display-md" style="margin: 8px 0 0;">Everything you need for game night.</h2>
                     </div>
                     <p class="muted">
-                        Open to adults of all skill levels. Bring a team or join one — the league handles the rest.
+                        Open to adults of all skill levels. Bring a team or join as an individual.
                     </p>
                 </div>
 

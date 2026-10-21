@@ -259,6 +259,17 @@ button {
     cursor: not-allowed;
 }
 
+.btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.btn-lg svg {
+    width: 18px;
+    height: 18px;
+}
+
 .btn-primary {
     background: var(--brand);
     color: #fff;

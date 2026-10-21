@@ -28,12 +28,31 @@ const CalendarIcon = () => (
     </svg>
 );
 
+const FilterIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6h16M7 12h10M10 18h4" />
+    </svg>
+);
+
+const ChevronDownIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6" />
+    </svg>
+);
+
+const ChevronUpIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m18 15-6-6-6 6" />
+    </svg>
+);
+
 const Schedule: Component = () => {
     const [gamesData] = createResource(fetchGames);
 
     const [statusFilter, setStatusFilter] = createSignal<StatusFilter>("all");
     const [teamFilter, setTeamFilter] = createSignal<TeamFilter>("all");
     const [sortOrder, setSortOrder] = createSignal<GameSortOrder>("asc");
+    const [filtersOpen, setFiltersOpen] = createSignal(false);
 
     const isLoading = () => gamesData.loading;
     const hasError = () => gamesData.error;
@@ -71,6 +90,9 @@ const Schedule: Component = () => {
 
     const hasActiveFilters = () =>
         statusFilter() !== "all" || teamFilter() !== "all";
+
+    const activeFilterCount = () =>
+        (statusFilter() !== "all" ? 1 : 0) + (teamFilter() !== "all" ? 1 : 0);
 
     const clearFilters = () => {
         setStatusFilter("all");
@@ -118,59 +140,98 @@ const Schedule: Component = () => {
                 </Show>
 
                 <Show when={!isLoading() && !hasError() && hasGames()}>
-                    <div class="schedule-toolbar">
-                        <div class="schedule-toolbar-row">
-                            <SegmentedControl
-                                ariaLabel="Filter by game status"
-                                value={statusFilter()}
-                                onChange={setStatusFilter}
-                                options={[
-                                    { value: "all", label: "All" },
-                                    { value: "scheduled", label: "Scheduled" },
-                                    { value: "completed", label: "Completed" },
-                                ]}
-                            />
-
+                    <Show when={!filtersOpen()}>
+                        <div class="schedule-filter-launcher">
                             <Show when={hasActiveFilters()}>
-                                <button type="button" class="btn btn-ghost btn-sm" onClick={clearFilters}>
-                                    Clear filters
-                                </button>
+                                <span class="schedule-filter-active">
+                                    {activeFilterCount()}{" "}
+                                    {activeFilterCount() === 1 ? "filter" : "filters"} active
+                                </span>
                             </Show>
+                            <button
+                                type="button"
+                                class="btn btn-secondary btn-sm schedule-filter-toggle"
+                                aria-expanded={filtersOpen()}
+                                aria-controls="schedule-filters"
+                                onClick={() => setFiltersOpen(true)}
+                            >
+                                <FilterIcon />
+                                Filters
+                                <ChevronDownIcon />
+                            </button>
                         </div>
+                    </Show>
 
-                        <div class="schedule-toolbar-row schedule-toolbar-selects">
-                            <div class="schedule-field">
-                                <label class="label" for="sched-team">Team</label>
-                                <select
-                                    id="sched-team"
-                                    class="select"
-                                    value={String(teamFilter())}
-                                    onChange={(e) => {
-                                        const value = e.currentTarget.value;
-                                        setTeamFilter(value === "all" ? "all" : parseInt(value, 10));
-                                    }}
+                    <Show when={filtersOpen()}>
+                        <div class="schedule-toolbar" id="schedule-filters">
+                            <div class="schedule-toolbar-head">
+                                <span class="eyebrow">Filter schedule</span>
+                                <button
+                                    type="button"
+                                    class="btn btn-ghost btn-sm schedule-filter-hide"
+                                    aria-controls="schedule-filters"
+                                    onClick={() => setFiltersOpen(false)}
                                 >
-                                    <option value="all">All teams</option>
-                                    <For each={teamOptions()}>
-                                        {(team) => <option value={team.id}>{team.name}</option>}
-                                    </For>
-                                </select>
+                                    Hide filters
+                                    <ChevronUpIcon />
+                                </button>
                             </div>
 
-                            <div class="schedule-field">
-                                <label class="label" for="sched-sort">Date order</label>
-                                <select
-                                    id="sched-sort"
-                                    class="select"
-                                    value={sortOrder()}
-                                    onChange={(e) => setSortOrder(e.currentTarget.value as GameSortOrder)}
-                                >
-                                    <option value="asc">Oldest first</option>
-                                    <option value="desc">Newest first</option>
-                                </select>
+                            <div class="schedule-toolbar-body">
+                                <div class="schedule-toolbar-row">
+                                    <SegmentedControl
+                                        ariaLabel="Filter by game status"
+                                        value={statusFilter()}
+                                        onChange={setStatusFilter}
+                                        options={[
+                                            { value: "all", label: "All" },
+                                            { value: "scheduled", label: "Scheduled" },
+                                            { value: "completed", label: "Completed" },
+                                        ]}
+                                    />
+
+                                    <Show when={hasActiveFilters()}>
+                                        <button type="button" class="btn btn-ghost btn-sm" onClick={clearFilters}>
+                                            Clear filters
+                                        </button>
+                                    </Show>
+                                </div>
+
+                                <div class="schedule-toolbar-row schedule-toolbar-selects">
+                                    <div class="schedule-field">
+                                        <label class="label" for="sched-team">Team</label>
+                                        <select
+                                            id="sched-team"
+                                            class="select"
+                                            value={String(teamFilter())}
+                                            onChange={(e) => {
+                                                const value = e.currentTarget.value;
+                                                setTeamFilter(value === "all" ? "all" : parseInt(value, 10));
+                                            }}
+                                        >
+                                            <option value="all">All teams</option>
+                                            <For each={teamOptions()}>
+                                                {(team) => <option value={team.id}>{team.name}</option>}
+                                            </For>
+                                        </select>
+                                    </div>
+
+                                    <div class="schedule-field">
+                                        <label class="label" for="sched-sort">Date order</label>
+                                        <select
+                                            id="sched-sort"
+                                            class="select"
+                                            value={sortOrder()}
+                                            onChange={(e) => setSortOrder(e.currentTarget.value as GameSortOrder)}
+                                        >
+                                            <option value="asc">Oldest first</option>
+                                            <option value="desc">Newest first</option>
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </Show>
 
                     <Show when={hasActiveFilters()}>
                         <p class="muted" style="font-size: 12px; margin: 0 0 10px;">
@@ -200,6 +261,34 @@ const Schedule: Component = () => {
             </div>
 
             <style>{`
+                .schedule-filter-launcher {
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-end;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                    margin-bottom: 14px;
+                }
+
+                .schedule-filter-active {
+                    margin-right: auto;
+                    color: var(--ink-3);
+                    font-size: 12px;
+                }
+
+                .schedule-filter-toggle,
+                .schedule-filter-hide {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                }
+
+                .schedule-filter-toggle svg,
+                .schedule-filter-hide svg {
+                    width: 14px;
+                    height: 14px;
+                }
+
                 .schedule-toolbar {
                     display: flex;
                     flex-direction: column;
@@ -210,6 +299,19 @@ const Schedule: Component = () => {
                     border-radius: var(--radius-lg);
                     background: var(--surface);
                     box-shadow: var(--shadow-sm);
+                }
+
+                .schedule-toolbar-head {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                }
+
+                .schedule-toolbar-body {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
                 }
 
                 .schedule-toolbar-row {
