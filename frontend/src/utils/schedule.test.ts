@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Game } from '../types';
 import {
   getSortedDateKeys,
+  getTeamGameResult,
   groupGamesByDate,
   sortGamesByTime,
   sortGamesChronologically,
@@ -72,5 +73,41 @@ describe('getSortedDateKeys', () => {
       '2024-02-11',
       '2024-02-10',
     ]);
+  });
+});
+
+describe('getTeamGameResult', () => {
+  const completed = (homeScore: number, awayScore: number): Game => ({
+    ...makeGame(1, '2024-02-10T18:00:00', 'completed'),
+    homeScore,
+    awayScore,
+  });
+
+  it('returns win when the highlighted home team scores more', () => {
+    expect(getTeamGameResult(completed(20, 10), 1)).toBe('win');
+  });
+
+  it('returns loss when the highlighted home team scores less', () => {
+    expect(getTeamGameResult(completed(10, 20), 1)).toBe('loss');
+  });
+
+  it('returns win when the highlighted away team scores more', () => {
+    expect(getTeamGameResult(completed(10, 20), 2)).toBe('win');
+  });
+
+  it('returns loss when the highlighted away team scores less', () => {
+    expect(getTeamGameResult(completed(20, 10), 2)).toBe('loss');
+  });
+
+  it('returns tie on equal scores', () => {
+    expect(getTeamGameResult(completed(14, 14), 1)).toBe('tie');
+  });
+
+  it('returns null for games that are not completed', () => {
+    expect(getTeamGameResult(makeGame(1, '2024-02-10T18:00:00'), 1)).toBeNull();
+  });
+
+  it('returns null when the team did not play in the game', () => {
+    expect(getTeamGameResult(completed(20, 10), 3)).toBeNull();
   });
 });

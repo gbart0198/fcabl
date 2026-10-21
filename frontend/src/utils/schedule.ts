@@ -139,3 +139,33 @@ export function getSortedDateKeys(
     (a, b) => direction * (new Date(a).getTime() - new Date(b).getTime())
   );
 }
+
+/**
+ * Determines how a specific team fared in a completed game.
+ * Returns 'win', 'loss', or 'tie'; null when the game is not completed
+ * or the team did not play in it.
+ */
+export function getTeamGameResult(
+  game: Game,
+  teamId: number
+): 'win' | 'loss' | 'tie' | null {
+  if (game.status !== 'completed') {
+    return null;
+  }
+
+  if (game.homeTeamId !== teamId && game.awayTeamId !== teamId) {
+    return null;
+  }
+
+  const isHome = game.homeTeamId === teamId;
+  const teamScore = isHome ? game.homeScore : game.awayScore;
+  const opponentScore = isHome ? game.awayScore : game.homeScore;
+
+  if (teamScore > opponentScore) {
+    return 'win';
+  } else if (teamScore < opponentScore) {
+    return 'loss';
+  } else {
+    return 'tie';
+  }
+}
