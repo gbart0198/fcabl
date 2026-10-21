@@ -5,18 +5,22 @@ import {
     sortGamesChronologically,
     getSortedDateKeys,
     sortGamesByTime,
+    type GameSortOrder,
 } from '../../utils/schedule';
 import DateHeader from './DateHeader';
 import GameCard from './GameCard';
 
 interface ScheduleListProps {
     games: Game[];
+    /** Date-group order. `asc` (default) = oldest first, `desc` = newest first. */
+    sortOrder?: GameSortOrder;
 }
 
 const ScheduleList: Component<ScheduleListProps> = (props) => {
-    const sortedGames = () => sortGamesChronologically(props.games);
+    const sortOrder = () => props.sortOrder ?? 'asc';
+    const sortedGames = () => sortGamesChronologically(props.games, sortOrder());
     const groupedGames = () => groupGamesByDate(sortedGames());
-    const dateKeys = () => getSortedDateKeys(groupedGames());
+    const dateKeys = () => getSortedDateKeys(groupedGames(), sortOrder());
 
     // Track which dates have been explicitly collapsed.
     // All dates start open; toggling adds/removes from the closed set.
@@ -40,6 +44,8 @@ const ScheduleList: Component<ScheduleListProps> = (props) => {
         <div class="space-y-4">
             <For each={dateKeys()}>
                 {(dateKey) => {
+                    // Inside a day, games always read earliest → latest, even
+                    // when the date groups themselves are newest → oldest.
                     const gamesForDate = () =>
                         sortGamesByTime(groupedGames().get(dateKey) ?? []);
 
