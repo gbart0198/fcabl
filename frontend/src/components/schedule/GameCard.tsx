@@ -19,6 +19,7 @@ interface TeamRowProps {
     isCompleted: boolean;
     side: "home" | "away";
     highlightResult: TeamResult;
+    showWinnerColor: boolean;
 }
 
 const TeamRow: Component<TeamRowProps> = (props) => {
@@ -35,7 +36,7 @@ const TeamRow: Component<TeamRowProps> = (props) => {
                 <Show when={props.highlightResult === "win" || props.highlightResult === "loss"}>
                     <span class={`game-result-dot ${props.highlightResult}`} aria-hidden="true" />
                 </Show>
-                <span class={`game-team-name${props.isCompleted && props.isWinner ? " winner" : ""}`}>
+                <span class={`game-team-name${props.isCompleted && props.isWinner && props.showWinnerColor ? " winner" : ""}`}>
                     {props.teamName}
                 </span>
             </div>
@@ -54,11 +55,13 @@ const GameCard: Component<GameCardProps> = (props) => {
     const winner = () => getWinner(props.game);
     const isCompleted = () => props.game.status === "completed";
 
-    const highlightResult = (): TeamResult => {
-        const teamId = props.highlightTeamId;
-        if (teamId === undefined) return null;
-        return getTeamGameResult(props.game, teamId);
-    };
+    const highlightResultFor = (teamId: number): TeamResult =>
+        props.highlightTeamId === teamId
+            ? getTeamGameResult(props.game, teamId)
+            : null;
+
+    const showWinnerColor = (teamId: number): boolean =>
+        props.highlightTeamId == null || props.highlightTeamId === teamId;
 
     const homeTeamName = () =>
         props.game.homeTeamName ?? `Team ${props.game.homeTeamId}`;
@@ -108,18 +111,20 @@ const GameCard: Component<GameCardProps> = (props) => {
                         teamName={homeTeamName()}
                         score={props.game.homeScore}
                         isWinner={winner() === "home"}
+                        showWinnerColor={showWinnerColor(props.game.homeTeamId)}
                         isCompleted={isCompleted()}
                         side="home"
-                        highlightResult={highlightResult()}
+                        highlightResult={highlightResultFor(props.game.homeTeamId)}
                     />
                     <TeamRow
                         teamId={props.game.awayTeamId}
                         teamName={awayTeamName()}
                         score={props.game.awayScore}
                         isWinner={winner() === "away"}
+                        showWinnerColor={showWinnerColor(props.game.awayTeamId)}
                         isCompleted={isCompleted()}
                         side="away"
-                        highlightResult={highlightResult()}
+                        highlightResult={highlightResultFor(props.game.awayTeamId)}
                     />
                 </div>
 
@@ -242,7 +247,7 @@ const GameCard: Component<GameCardProps> = (props) => {
                 }
 
                 .game-team-name.winner {
-                    color: var(--ink);
+                    color: var(--success);
                     font-weight: 600;
                 }
 

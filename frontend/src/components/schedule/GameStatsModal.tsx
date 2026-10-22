@@ -1,7 +1,7 @@
 import { Component, Show, createSignal, onMount } from 'solid-js';
 import type { Game } from '../../types';
 import { fetchGameById } from '@/api/games';
-import { formatGameTime } from '../../utils/schedule';
+import { formatGameTime, getWinner } from '../../utils/schedule';
 import { IconTrophy } from '../../icons';
 import GameStats from './GameStats';
 import Modal from '@/components/ui/Modal';
@@ -22,6 +22,7 @@ const GameStatsModal: Component<GameStatsModalProps> = (props) => {
     const [failed, setFailed] = createSignal(false);
 
     const isCompleted = () => props.game.status === 'completed';
+    const winner = () => getWinner(props.game);
     const homeTeamName = () =>
         props.game.homeTeamName ?? `Team ${props.game.homeTeamId}`;
     const awayTeamName = () =>
@@ -62,14 +63,18 @@ const GameStatsModal: Component<GameStatsModalProps> = (props) => {
                         </Show>
                     </div>
                     <div class="gsm-matchup">
-                        <span>{homeTeamName()}</span>
+                        <span class={winner() === 'home' ? 'gsm-team-winner' : undefined}>
+                            {homeTeamName()}
+                        </span>
                         <Show when={isCompleted()}>
                             <span class="gsm-score">{props.game.homeScore} – {props.game.awayScore}</span>
                         </Show>
                         <Show when={!isCompleted()}>
                             <span class="gsm-vs">vs</span>
                         </Show>
-                        <span>{awayTeamName()}</span>
+                        <span class={winner() === 'away' ? 'gsm-team-winner' : undefined}>
+                            {awayTeamName()}
+                        </span>
                     </div>
                 </div>
             </div>
@@ -146,6 +151,8 @@ const GameStatsModal: Component<GameStatsModalProps> = (props) => {
                         font-size: 22px;
                     }
                 }
+
+                .gsm-team-winner { color: var(--success); }
 
                 .gsm-score {
                     color: var(--brand);

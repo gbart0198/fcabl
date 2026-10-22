@@ -112,7 +112,6 @@ const Schedule: Component = () => {
                 <PageHeader
                     eyebrow="Season schedule"
                     title="Schedule & results"
-                    description="Every game, every score. Filters stay on this page so you can find your team fast."
                 />
 
                 <Show when={isLoading()}>
