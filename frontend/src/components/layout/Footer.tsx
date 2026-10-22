@@ -30,7 +30,7 @@ export default function Footer() {
 
           <div class="footer-col footer-meta">
             <div class="footer-heading">Game night</div>
-            <span>Wednesdays, 6–8 PM</span>
+            <span>Wednesday nights</span>
             <span>Lancaster, Ohio</span>
           </div>
         </div>

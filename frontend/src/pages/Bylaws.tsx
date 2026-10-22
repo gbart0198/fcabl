@@ -261,7 +261,7 @@ const Bylaws: Component = () => {
                             <h1 class="display-lg">League bylaws</h1>
                             <p class="muted" style="margin: 8px 0 0; max-width: 640px; font-size: 15px; line-height: 1.65;">
                                 A cleaned-up web version of the Fairfield County Adult Basketball League bylaws.
-                                Schedule details reflect Wednesday games from 6–8 PM starting August 5.
+                                Schedule details reflect Wednesday night games starting August 5.
                             </p>
                         </div>
                     </header>
@@ -345,7 +345,7 @@ const Bylaws: Component = () => {
                         <section class="bylaws-card" id="schedule">
                             <h2 class="bylaws-section-title">VI. Schedule</h2>
                             <ol class="bylaws-list" type="A">
-                                <li>Games will be played on Wednesdays between 6:00 p.m. and 8:00 p.m., beginning August 5th, as scheduled by the Fairfield County Adult Basketball League Operations Coordinator.</li>
+                                <li>Games will be played on Wednesday nights, beginning August 5th, as scheduled by the Fairfield County Adult Basketball League Operations Coordinator.</li>
                                 <li>Game times will depend upon the number of teams in the league. All games will be played at the Lancaster Parks and Recreation Community Building (Old General Sherman Gymnasium) and will be posted on the season schedule before the league starts.</li>
                             </ol>
                         </section>

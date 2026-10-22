@@ -144,21 +144,7 @@ const TeamDetail: Component = () => {
 
                 <Show when={!isLoading() && !hasError() && team()}>
                     <header class="team-hero">
-                        <div class="team-monogram" aria-hidden="true">
-                            {team()!.name
-                                .split(/\s+/)
-                                .filter(Boolean)
-                                .slice(0, 2)
-                                .map((word) => word.charAt(0).toUpperCase())
-                                .join('')}
-                        </div>
-                        <div class="team-hero-main">
-                            <div class="eyebrow">Team</div>
-                            <h1 class="display-lg" style="margin: 4px 0 0;">{team()!.name}</h1>
-                            <p class="muted" style="margin: 4px 0 0; font-size: 14px;">
-                                {teamStatsData().wins}–{teamStatsData().losses} record
-                            </p>
-                        </div>
+                        <h1 class="display-lg">{team()!.name}</h1>
                     </header>
 
                     <div class="team-stats">
@@ -265,36 +251,11 @@ const TeamDetail: Component = () => {
                 .back-link:hover { color: var(--ink); }
 
                 .team-hero {
-                    display: flex;
-                    align-items: center;
-                    gap: 16px;
                     padding-bottom: 20px;
                     border-bottom: 1px solid var(--line);
                 }
 
-                .team-monogram {
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    width: 64px;
-                    height: 64px;
-                    flex-shrink: 0;
-                    border-radius: 16px;
-                    background: var(--surface);
-                    border: 1px solid var(--line);
-                    box-shadow: var(--shadow-sm);
-                    font-family: 'Inter Tight', sans-serif;
-                    font-size: 22px;
-                    font-weight: 700;
-                    letter-spacing: -0.02em;
-                    color: var(--ink);
-                }
-
-                @media (min-width: 640px) {
-                    .team-monogram { width: 76px; height: 76px; font-size: 26px; border-radius: 18px; }
-                }
-
-                .team-hero-main { min-width: 0; }
+                .team-hero h1 { margin: 0; }
 
                 .team-stats {
                     display: grid;

@@ -1,8 +1,8 @@
 const items = [
     {
         label: 'Game night',
-        value: 'Wednesdays, 6–8 PM',
-        detail: 'Two games a night at the community gym.',
+        value: 'Wednesday nights',
+        detail: 'Games at the community gym.',
         icon: (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="4" width="18" height="18" rx="2" />

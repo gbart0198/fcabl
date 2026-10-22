@@ -71,7 +71,7 @@ Orange is a supporting accent, not a second primary color.
 | Area | What changed |
 | --- | --- |
 | Global shell | Rebuilt navbar and footer, new container/rhythm, unified buttons, cards, modals, toasts, and loading states. |
-| Home | Dark photographic hero with display headline and stat strip; mission, league facts, season carousel, sponsor band, and registration CTA in distinct editorial sections. |
+| Home | Dark photographic hero with display headline, stat strip, and an auto-advancing season-photo carousel; mission, league facts, sponsor band, and registration CTA in distinct editorial sections. |
 | Schedule | Page header plus segmented All / Scheduled / Completed control, team and date filters, result-colored game cards, inline stats, and a shared empty state. |
 | Teams & team detail | Sortable standings with result coloring; roster, record, and per-game log on the detail page. |
 | Support, Sponsors, Bylaws, Privacy | Consistent eyebrow/title/description page headers, narrow reading measure, and anchored on-page navigation for long documents. |

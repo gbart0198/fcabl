@@ -1,5 +1,5 @@
 import { A } from '@solidjs/router';
-import heroImage from '../../../assets/1_highlight2025.jpg';
+import HeroCarousel from './HeroCarousel';
 
 export default function Hero() {
     return (
@@ -27,7 +27,7 @@ export default function Hero() {
                     <dl class="hero-stats">
                         <div>
                             <dt>Game night</dt>
-                            <dd>Wed · 6–8 PM</dd>
+                            <dd>Wednesday nights</dd>
                         </div>
                         <div>
                             <dt>Season</dt>
@@ -37,11 +37,7 @@ export default function Hero() {
                 </div>
 
                 <div class="hero-media">
-                    <img
-                        src={heroImage}
-                        alt="Players competing during an FCABL game"
-                        loading="eager"
-                    />
+                    <HeroCarousel />
                 </div>
             </div>
 
@@ -153,13 +149,6 @@ export default function Hero() {
 
                 @media (min-width: 900px) {
                     .hero-media { aspect-ratio: 4 / 3.4; }
-                }
-
-                .hero-media img {
-                    width: 100%;
-                    height: 100%;
-                    object-fit: cover;
-                    display: block;
                 }
 
                 @media (max-width: 480px) {
