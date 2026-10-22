@@ -26,9 +26,8 @@ export default function Mission() {
 
                 <div class="mission-media">
                     <img src={communityImage} alt="FCABL players huddling before tip-off" loading="lazy" />
-                    <div class="mission-quote">
-                        <p>“All skill levels. One community.”</p>
-                        <span>FCABL</span>
+                    <div class="mission-caption">
+                        <p>Open to all skill levels</p>
                     </div>
                 </div>
             </div>
@@ -77,35 +76,26 @@ export default function Mission() {
                     display: block;
                 }
 
-                .mission-quote {
+                .mission-caption {
                     position: absolute;
                     left: 14px;
                     bottom: 14px;
-                    right: 14px;
-                    padding: 12px 14px;
-                    border-radius: 12px;
+                    width: fit-content;
+                    max-width: calc(100% - 28px);
+                    padding: 8px 12px;
+                    border-radius: 999px;
                     background: rgba(255, 255, 255, 0.92);
                     backdrop-filter: blur(10px);
                     border: 1px solid rgba(255, 255, 255, 0.6);
                 }
 
-                .mission-quote p {
+                .mission-caption p {
                     margin: 0;
                     font-family: 'Inter Tight', sans-serif;
-                    font-size: 15px;
+                    font-size: 13px;
                     font-weight: 600;
-                    letter-spacing: -0.015em;
+                    letter-spacing: -0.01em;
                     color: var(--ink);
-                }
-
-                .mission-quote span {
-                    display: block;
-                    margin-top: 2px;
-                    font-size: 10px;
-                    font-weight: 600;
-                    letter-spacing: 0.1em;
-                    text-transform: uppercase;
-                    color: var(--ink-3);
                 }
             `}</style>
         </section>
