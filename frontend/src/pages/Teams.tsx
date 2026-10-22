@@ -124,7 +124,6 @@ const Teams: Component = () => {
         <div class="page">
             <div class="app-container">
                 <PageHeader
-                    eyebrow="League table"
                     title="Standings"
                     description="Records are calculated from completed games. Tap a team to see its roster and schedule."
                 />
