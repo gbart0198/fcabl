@@ -77,6 +77,16 @@ export default function Hero() {
                     }
                 }
 
+                @media (max-width: 899px) {
+                    .hero-grid { gap: 0; }
+                    .hero-copy { display: contents; }
+                    .hero-title { order: 1; }
+                    .hero-lede { order: 2; }
+                    .hero-actions { order: 3; }
+                    .hero-media { order: 4; margin-top: 28px; }
+                    .hero-stats { order: 5; margin-top: 32px; }
+                }
+
                 .hero-title {
                     margin: 0;
                     color: #fff;
