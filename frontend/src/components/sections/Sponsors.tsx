@@ -22,6 +22,24 @@ export default function Sponsors() {
                         </svg>
                     </A>
                 </div>
+
+                <div class="support-card">
+                    <div>
+                        <div class="eyebrow">Questions</div>
+                        <h2>Have questions?</h2>
+                        <p>
+                            Reach out to the league at{' '}
+                            <a href="mailto:support@fcabl.com">support@fcabl.com</a>. We're happy to help.
+                        </p>
+                    </div>
+                    <a class="btn btn-secondary" href="mailto:support@fcabl.com">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2" />
+                            <path d="m3 7 9 6 9-6" />
+                        </svg>
+                        Email support
+                    </a>
+                </div>
             </div>
 
             <style>{`
@@ -64,6 +82,59 @@ export default function Sponsors() {
 
                 @media (min-width: 768px) {
                     .sponsor-card .btn { align-self: center; }
+                }
+
+                .support-card {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 16px;
+                    margin-top: 16px;
+                    padding: 22px 24px;
+                    background: var(--surface);
+                    border: 1px solid var(--line);
+                    border-radius: var(--radius-xl);
+                }
+
+                @media (min-width: 768px) {
+                    .support-card {
+                        flex-direction: row;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 32px;
+                        padding: 24px 32px;
+                    }
+                }
+
+                .support-card h2 {
+                    margin: 6px 0 0;
+                    font-family: 'Inter Tight', sans-serif;
+                    font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+                    font-weight: 600;
+                    letter-spacing: -0.025em;
+                    color: var(--ink);
+                }
+
+                .support-card p {
+                    margin: 6px 0 0;
+                    color: var(--ink-3);
+                    font-size: 14px;
+                    line-height: 1.6;
+                }
+
+                .support-card p a {
+                    color: var(--brand);
+                    font-weight: 600;
+                    text-decoration: underline;
+                    text-underline-offset: 2px;
+                }
+
+                .support-card .btn {
+                    flex-shrink: 0;
+                    align-self: flex-start;
+                }
+
+                @media (min-width: 768px) {
+                    .support-card .btn { align-self: center; }
                 }
             `}</style>
         </section>
