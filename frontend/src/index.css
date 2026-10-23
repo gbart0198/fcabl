@@ -618,6 +618,10 @@ button {
     animation: sheet-up 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.sheet:focus {
+    outline: none;
+}
+
 .sheet-handle {
     width: 36px;
     height: 4px;
