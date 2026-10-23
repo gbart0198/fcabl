@@ -1,6 +1,6 @@
 import { Component, Show, createSignal } from "solid-js";
 import type { Game } from "../../types";
-import { formatGameTime, getTeamGameResult, getWinner } from "../../utils/schedule";
+import { formatGameTime, getWinner } from "../../utils/schedule";
 import { IconTrophy } from "../../icons";
 import GameStatsModal from "./GameStatsModal";
 
@@ -54,10 +54,16 @@ const GameCard: Component<GameCardProps> = (props) => {
     const winner = () => getWinner(props.game);
     const isCompleted = () => props.game.status === "completed";
 
-    const highlightResultFor = (teamId: number): TeamResult =>
-        props.highlightTeamId === teamId
-            ? getTeamGameResult(props.game, teamId)
-            : null;
+    const winnerTeamId = (): number | null => {
+        if (winner() === "home") return props.game.homeTeamId;
+        if (winner() === "away") return props.game.awayTeamId;
+        return null;
+    };
+
+    const highlightResultFor = (teamId: number): TeamResult => {
+        if (props.highlightTeamId == null || teamId !== winnerTeamId()) return null;
+        return props.highlightTeamId === teamId ? "win" : "loss";
+    };
 
     const homeTeamName = () =>
         props.game.homeTeamName ?? `Team ${props.game.homeTeamId}`;
