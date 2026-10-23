@@ -1,5 +1,5 @@
-import { Component, createResource, createMemo, Show, For } from 'solid-js';
-import { useParams } from '@solidjs/router';
+import { Component, createResource, createMemo, createSignal, Show, For } from 'solid-js';
+import { A, useParams } from '@solidjs/router';
 import {
     fetchTeamRoster,
     fetchTeamSchedule,
@@ -9,6 +9,8 @@ import {
 import { ScheduleList } from '../components/schedule';
 import type { Game, Player, PlayerStat, TeamMap } from '../types';
 import { LoadingState } from '@/components/ui/Loading';
+import EmptyState from '@/components/ui/EmptyState';
+import SegmentedControl from '@/components/ui/SegmentedControl';
 
 interface PlayerStats {
     gamesPlayed: number;
@@ -16,9 +18,6 @@ interface PlayerStats {
     pointsPerGame: number;
 }
 
-/**
- * Calculate team record (wins/losses) and average points from schedule data
- */
 function calculateTeamStats(games: Game[], teamId: number): {
     wins: number;
     losses: number;
@@ -57,9 +56,6 @@ function calculateTeamStats(games: Game[], teamId: number): {
     };
 }
 
-/**
- * Calculate per-player stats from team stats data
- */
 function calculatePlayerStats(stats: PlayerStat[]): Map<number, PlayerStats> {
     const playerStatsMap = new Map<number, { games: Set<number>; totalPoints: number }>();
 
@@ -97,6 +93,7 @@ const TeamDetail: Component = () => {
     const [schedule] = createResource(teamId, fetchTeamSchedule);
     const [teamStats] = createResource(teamId, fetchTeamStats);
     const [allTeams] = createResource(fetchTeams);
+    const [tab, setTab] = createSignal<'roster' | 'schedule'>('roster');
 
     const teamMap = createMemo<TeamMap>(() => {
         const teams = allTeams()?.data ?? [];
@@ -119,140 +116,286 @@ const TeamDetail: Component = () => {
     const hasError = () =>
         roster.error || schedule.error || teamStats.error || allTeams.error;
 
-    const formatPlayerName = (player: Player) => {
-        const jersey = player.jerseyNumber ? ` #${player.jerseyNumber}` : '';
-        return `${player.firstName} ${player.lastName}${jersey}`;
-    };
-
-    const sectionHeading = (text: string) => (
-        <h2
-            style="font-family: 'Barlow Condensed', sans-serif; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #ffffff; display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;"
-        >
-            <span style="display: block; width: 3px; height: 1.2em; background: linear-gradient(180deg, #d4b93f, #b4992f); border-radius: 2px; flex-shrink: 0;" />
-            {text}
-        </h2>
-    );
-
     return (
-        <div class="min-h-screen py-10 md:py-16">
-            <div class="container mx-auto px-4 max-w-4xl">
+        <div class="page">
+            <div class="app-container page-medium">
+                <A href="/teams" class="back-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 12H5M11 18l-6-6 6-6" />
+                    </svg>
+                    Back to standings
+                </A>
 
                 <Show when={isLoading()}>
-                    <LoadingState message="Loading team..." />
+                    <LoadingState message="Loading team…" />
                 </Show>
 
                 <Show when={hasError()}>
-                    <div style="position: relative; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 12px; overflow: hidden; padding: 1.5rem; text-align: center; max-width: 36rem; margin: 0 auto;">
-                        <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #ef4444, #dc2626);" />
-                        <div style="width: 3rem; height: 3rem; margin: 0 auto 1rem; background: rgba(239,68,68,0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                            <svg style="width: 1.5rem; height: 1.5rem; color: #f87171;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                            </svg>
-                        </div>
-                        <h2 style="font-size: 1.1rem; font-weight: 600; color: #fca5a5; margin-bottom: 0.4rem;">
-                            Unable to Load Team
-                        </h2>
-                        <p style="color: rgba(252,165,165,0.7); font-size: 0.875rem;">
+                    <div class="alert alert-error" role="alert">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                        </svg>
+                        <span>
+                            <strong style="display: block; margin-bottom: 2px;">Unable to load team</strong>
                             An error occurred while fetching team details. Please try again later.
-                        </p>
+                        </span>
                     </div>
                 </Show>
 
                 <Show when={!isLoading() && !hasError() && team()}>
-                    {/* Team Header */}
-                    <div style="margin-bottom: 2.5rem; text-align: center;">
-                        <div style="display: inline-flex; align-items: center; justify-content: center; width: 5rem; height: 5rem; background: linear-gradient(135deg, #d4b93f, #b4992f); border-radius: 50%; font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; font-weight: 800; color: #0d1b2e; box-shadow: 0 8px 24px rgba(212,185,63,0.3); margin-bottom: 1rem;">
-                            {team()!.name.charAt(0).toUpperCase()}
+                    <header class="team-hero">
+                        <h1 class="display-lg">{team()!.name}</h1>
+                    </header>
+
+                    <div class="team-stats">
+                        <div class="team-stat">
+                            <span>Record</span>
+                            <strong>{teamStatsData().wins}–{teamStatsData().losses}</strong>
                         </div>
-                        <h1
-                            style="font-family: 'Barlow Condensed', sans-serif; font-size: clamp(1.75rem, 5vw, 2.5rem); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; margin-bottom: 0.4rem;"
-                        >
-                            {team()!.name}
-                        </h1>
-                        <p style="font-size: 1.1rem; font-weight: 600; color: rgba(255,255,255,0.65);">
-                            {teamStatsData().wins} - {teamStatsData().losses}
-                        </p>
-                        <p style="font-size: 0.875rem; color: rgba(255,255,255,0.35); margin-top: 0.2rem;">
-                            {teamStatsData().avgPoints.toFixed(1)} PPG &nbsp;|&nbsp; {teamStatsData().avgPointsAgainst.toFixed(1)} Opp PPG
-                        </p>
+                        <div class="team-stat">
+                            <span>Points / game</span>
+                            <strong>{teamStatsData().avgPoints.toFixed(1)}</strong>
+                        </div>
+                        <div class="team-stat">
+                            <span>Opponent PPG</span>
+                            <strong>{teamStatsData().avgPointsAgainst.toFixed(1)}</strong>
+                        </div>
                     </div>
 
-                    {/* Roster Section */}
-                    <div style="margin-bottom: 3rem;">
-                        {sectionHeading('Roster')}
+                    <div class="team-tabs">
+                        <SegmentedControl
+                            ariaLabel="Team detail view"
+                            value={tab()}
+                            onChange={setTab}
+                            options={[
+                                { value: 'roster', label: `Roster (${players().length})` },
+                                { value: 'schedule', label: `Schedule (${games().length})` },
+                            ]}
+                        />
+                    </div>
+
+                    <Show when={tab() === 'roster'}>
                         <Show
                             when={players().length > 0}
                             fallback={
-                                <div style="position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; overflow: hidden; padding: 1.5rem; text-align: center; color: rgba(255,255,255,0.35); font-size: 0.875rem;">
-                                    No players on roster yet.
-                                </div>
+                                <EmptyState
+                                    title="No players yet"
+                                    description="The roster will appear once players are assigned to this team."
+                                />
                             }
                         >
-                            <div style="position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; overflow: hidden;">
-                                {/* Table Header */}
-                                <div class="hidden sm:grid sm:grid-cols-4 gap-4 px-5 py-2.5" style="background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.08); margin-top: 2px;">
-                                    <div style="font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.3);">Player</div>
-                                    <div style="font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.3); text-align: center;">GP</div>
-                                    <div style="font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.3); text-align: center;">PPG</div>
+                            <div class="card roster-card">
+                                <div class="roster-head" aria-hidden="true">
+                                    <span>Player</span>
+                                    <span class="roster-center">GP</span>
+                                    <span class="roster-center">PPG</span>
                                 </div>
-                                <ul>
-                                    <For each={players()}>
-                                        {(player) => {
-                                            const stats = () => getPlayerStats(player.id);
-                                            return (
-                                                <li
-                                                    style="padding: 0.85rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.06); transition: background 0.15s ease;"
-                                                    onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.04)')}
-                                                    onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                                                >
-                                                    <div class="sm:grid sm:grid-cols-4 sm:gap-4 sm:items-center">
-                                                        {/* Player Info */}
-                                                        <div style="display: flex; align-items: center; gap: 0.75rem;">
-                                                            <div style="width: 2.25rem; height: 2.25rem; background: linear-gradient(135deg, #d4b93f, #b4992f); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; font-weight: 800; color: #0d1b2e; flex-shrink: 0;">
-                                                                {player.firstName.charAt(0)}{player.lastName.charAt(0)}
-                                                            </div>
-                                                            <span style="color: rgba(255,255,255,0.85); font-weight: 500; font-size: 0.9rem;">
-                                                                {formatPlayerName(player)}
-                                                            </span>
-                                                        </div>
-                                                        {/* Stats - Mobile */}
-                                                        <div class="mt-1.5 flex gap-4 text-sm sm:hidden" style="color: rgba(255,255,255,0.4); padding-left: 3rem;">
-                                                            <span style="font-weight: 600; color: rgba(255,255,255,0.65);">{stats().gamesPlayed} GP</span>
-                                                            <span style="font-weight: 600; color: rgba(255,255,255,0.65);">{stats().pointsPerGame.toFixed(1)} PPG</span>
-                                                        </div>
-                                                        {/* Stats - Desktop */}
-                                                        <div class="hidden sm:block text-center" style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">
-                                                            {stats().gamesPlayed}
-                                                        </div>
-                                                        <div class="hidden sm:block text-center" style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">
-                                                            {stats().pointsPerGame.toFixed(1)}
-                                                        </div>
-                                                    </div>
-                                                </li>
-                                            );
-                                        }}
-                                    </For>
-                                </ul>
+                                <For each={players()}>
+                                    {(player) => {
+                                        const stats = () => getPlayerStats(player.id);
+                                        return (
+                                            <div class="roster-row">
+                                                <div class="roster-player">
+                                                    <span class="roster-avatar" aria-hidden="true">
+                                                        {player.firstName.charAt(0)}
+                                                        {player.lastName.charAt(0)}
+                                                    </span>
+                                                    <span class="roster-name">
+                                                        {player.firstName} {player.lastName}
+                                                        <Show when={player.jerseyNumber}>
+                                                            <span class="roster-jersey">#{player.jerseyNumber}</span>
+                                                        </Show>
+                                                    </span>
+                                                    <span class="roster-mobile-stats">
+                                                        {stats().gamesPlayed} GP · {stats().pointsPerGame.toFixed(1)} PPG
+                                                    </span>
+                                                </div>
+                                                <span class="roster-stat">{stats().gamesPlayed}</span>
+                                                <span class="roster-stat">{stats().pointsPerGame.toFixed(1)}</span>
+                                            </div>
+                                        );
+                                    }}
+                                </For>
                             </div>
                         </Show>
-                    </div>
+                    </Show>
 
-                    {/* Schedule Section */}
-                    <div>
-                        {sectionHeading('Schedule')}
+                    <Show when={tab() === 'schedule'}>
                         <Show
                             when={games().length > 0}
                             fallback={
-                                <div style="position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; overflow: hidden; padding: 1.5rem; text-align: center; color: rgba(255,255,255,0.35); font-size: 0.875rem;">
-                                    No games scheduled yet.
-                                </div>
+                                <EmptyState
+                                    title="No games scheduled"
+                                    description="This team's schedule will appear here once games are posted."
+                                />
                             }
                         >
                             <ScheduleList games={games()} highlightTeamId={teamId()} />
                         </Show>
-                    </div>
+                    </Show>
                 </Show>
             </div>
+
+            <style>{`
+                .back-link {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    margin-bottom: 20px;
+                    color: var(--ink-3);
+                    font-size: 13px;
+                    font-weight: 500;
+                }
+
+                .back-link svg { width: 15px; height: 15px; }
+                .back-link:hover { color: var(--ink); }
+
+                .team-hero {
+                    padding-bottom: 20px;
+                    border-bottom: 1px solid var(--line);
+                }
+
+                .team-hero h1 { margin: 0; }
+
+                .team-stats {
+                    display: grid;
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    border: 1px solid var(--line);
+                    border-radius: var(--radius-lg);
+                    background: var(--surface);
+                    margin: 20px 0;
+                    overflow: hidden;
+                }
+
+                .team-stat {
+                    padding: 14px 16px;
+                    border-right: 1px solid var(--line);
+                }
+
+                .team-stat:last-child { border-right: 0; }
+
+                .team-stat span {
+                    display: block;
+                    font-size: 10.5px;
+                    font-weight: 600;
+                    letter-spacing: 0.06em;
+                    text-transform: uppercase;
+                    color: var(--ink-3);
+                }
+
+                .team-stat strong {
+                    display: block;
+                    margin-top: 4px;
+                    font-family: 'Inter Tight', sans-serif;
+                    font-size: 21px;
+                    font-weight: 600;
+                    letter-spacing: -0.02em;
+                    color: var(--ink);
+                    font-variant-numeric: tabular-nums;
+                }
+
+                .team-tabs {
+                    margin-bottom: 16px;
+                }
+
+                .roster-card { overflow: hidden; }
+
+                .roster-head,
+                .roster-row {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) 48px 56px;
+                    align-items: center;
+                    gap: 8px;
+                    padding: 0 16px;
+                }
+
+                @media (min-width: 640px) {
+                    .roster-head,
+                    .roster-row {
+                        grid-template-columns: minmax(0, 1fr) 64px 64px;
+                        padding: 0 20px;
+                    }
+                }
+
+                .roster-head {
+                    min-height: 40px;
+                    background: var(--surface-2);
+                    border-bottom: 1px solid var(--line);
+                    font-size: 10.5px;
+                    font-weight: 600;
+                    letter-spacing: 0.06em;
+                    text-transform: uppercase;
+                    color: var(--ink-3);
+                }
+
+                .roster-center { text-align: center; }
+
+                .roster-row {
+                    min-height: 58px;
+                    border-bottom: 1px solid var(--line);
+                }
+
+                .roster-row:last-child { border-bottom: 0; }
+
+                .roster-player {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    min-width: 0;
+                }
+
+                .roster-avatar {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 32px;
+                    height: 32px;
+                    flex-shrink: 0;
+                    border-radius: 999px;
+                    background: var(--surface-2);
+                    color: var(--ink-2);
+                    font-size: 11px;
+                    font-weight: 700;
+                }
+
+                .roster-name {
+                    font-size: 14px;
+                    font-weight: 500;
+                    color: var(--ink);
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+
+                .roster-jersey {
+                    margin-left: 6px;
+                    color: var(--ink-4);
+                    font-size: 12px;
+                    font-weight: 500;
+                }
+
+                .roster-mobile-stats {
+                    display: none;
+                    margin-top: 2px;
+                    color: var(--ink-3);
+                    font-size: 11.5px;
+                }
+
+                .roster-stat {
+                    text-align: center;
+                    font-size: 13px;
+                    color: var(--ink-2);
+                    font-variant-numeric: tabular-nums;
+                }
+
+                @media (max-width: 480px) {
+                    .roster-head,
+                    .roster-row { grid-template-columns: minmax(0, 1fr); }
+                    .roster-head { display: none; }
+                    .roster-row .roster-stat { display: none; }
+                    .roster-mobile-stats { display: block; }
+                }
+            `}</style>
         </div>
     );
 };

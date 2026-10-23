@@ -222,17 +222,17 @@ function UserDetailModal(props: UserDetailModalProps): JSX.Element {
             <style>{`
         .udm-overlay {
           position: fixed; inset: 0;
-          background: rgba(5,10,20,0.78); backdrop-filter: blur(6px);
+          background: rgba(16, 24, 40, 0.48); backdrop-filter: blur(2px);
           display: flex; align-items: center; justify-content: center;
           z-index: 1000; padding: 1rem;
           animation: udmFadeIn 0.2s ease both;
         }
         @keyframes udmFadeIn { from { opacity: 0; } to { opacity: 1; } }
         .udm-panel {
-          background: #0d1b2e; border: 1px solid rgba(255,255,255,0.08);
+          background: var(--surface); border: 1px solid var(--line);
           border-radius: 20px; width: 100%; max-width: 700px; max-height: 88vh;
           display: flex; flex-direction: column;
-          box-shadow: 0 32px 80px rgba(0,0,0,0.7);
+          box-shadow: var(--shadow-lg);
           animation: udmSlideUp 0.25s cubic-bezier(0.16,1,0.3,1) both; overflow: hidden;
         }
         @keyframes udmSlideUp {
@@ -241,38 +241,41 @@ function UserDetailModal(props: UserDetailModalProps): JSX.Element {
         }
         .udm-header {
           display: flex; align-items: center; gap: 0.6rem;
-          padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.06);
+          padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--line);
+          background: var(--surface);
           flex-shrink: 0;
         }
         .udm-header-title {
-          font-family: 'Barlow Condensed', sans-serif; font-size: 1.15rem;
-          font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
-          color: #fff; flex: 1;
+          font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 1.15rem;
+          font-weight: 600; letter-spacing: -0.01em;
+          color: var(--ink); flex: 1;
         }
         .udm-close-btn {
           display: flex; align-items: center; justify-content: center;
           width: 32px; height: 32px;
-          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
-          border-radius: 8px; color: rgba(255,255,255,0.5); cursor: pointer;
+          background: var(--surface-2); border: 1px solid var(--line);
+          border-radius: 8px; color: var(--ink-3); cursor: pointer;
           transition: background 0.15s, color 0.15s; flex-shrink: 0;
         }
-        .udm-close-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .udm-close-btn:hover { background: var(--line); color: var(--ink); }
+        .udm-close-btn svg { width: 16px; height: 16px; }
         .udm-body {
           flex: 1; overflow-y: auto; padding: 1.25rem 1.5rem 1.5rem;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          background: var(--surface);
+          font-family: inherit;
         }
         .udm-body::-webkit-scrollbar { width: 4px; }
         .udm-body::-webkit-scrollbar-track { background: transparent; }
-        .udm-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+        .udm-body::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 2px; }
 
         .udm-full-loading {
           display: flex; align-items: center; justify-content: center;
           gap: 0.75rem; min-height: 80px;
-          color: rgba(255,255,255,0.3); font-size: 0.88rem;
+          color: var(--ink-3); font-size: 0.88rem;
         }
         .udm-spinner {
           width: 20px; height: 20px;
-          border: 2px solid rgba(212,185,63,0.2); border-top-color: #d4b93f;
+          border: 2px solid var(--line); border-top-color: var(--brand);
           border-radius: 50%; animation: udmSpin 0.7s linear infinite; flex-shrink: 0;
         }
         @keyframes udmSpin { to { transform: rotate(360deg); } }
@@ -280,98 +283,98 @@ function UserDetailModal(props: UserDetailModalProps): JSX.Element {
         .udm-detail-section { margin-bottom: 1.5rem; }
         .udm-section-heading {
           display: flex; align-items: center; gap: 0.5rem;
-          font-family: 'Barlow Condensed', sans-serif; font-size: 0.78rem;
-          font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
-          color: rgba(255,255,255,0.3); margin-bottom: 0.75rem;
+          font-family: 'Inter', system-ui, sans-serif; font-size: 0.7rem;
+          font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+          color: var(--ink-3); margin-bottom: 0.75rem;
         }
         .udm-profile-card {
-          background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+          background: var(--surface); border: 1px solid var(--line);
           border-radius: 14px; padding: 1.25rem 1.25rem 1rem;
         }
         .udm-profile-top {
           display: flex; align-items: center; gap: 1rem;
           margin-bottom: 1.1rem; padding-bottom: 1rem;
-          border-bottom: 1px solid rgba(255,255,255,0.06);
+          border-bottom: 1px solid var(--line);
         }
         .udm-profile-avatar {
           width: 52px; height: 52px; min-width: 52px; border-radius: 50%;
-          background: rgba(212,185,63,0.12); border: 1px solid rgba(212,185,63,0.25);
-          color: #d4b93f; display: flex; align-items: center; justify-content: center;
-          font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 700;
-          letter-spacing: 0.04em;
+          background: var(--brand-soft); border: 1px solid #c7d7fe;
+          color: var(--brand); display: flex; align-items: center; justify-content: center;
+          font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 1.05rem; font-weight: 600;
+          letter-spacing: 0.01em;
         }
         .udm-profile-fullname {
-          font-family: 'Barlow Condensed', sans-serif; font-size: 1.35rem; font-weight: 700;
-          text-transform: uppercase; letter-spacing: 0.05em; color: #fff; line-height: 1.1;
+          font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 1.3rem; font-weight: 600;
+          letter-spacing: -0.02em; color: var(--ink); line-height: 1.15;
         }
-        .udm-profile-id { font-size: 0.72rem; color: rgba(255,255,255,0.28); margin-top: 0.2rem; }
+        .udm-profile-id { font-size: 0.72rem; color: var(--ink-4); margin-top: 0.2rem; }
         .udm-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1.5rem; }
         @media (max-width: 520px) { .udm-field-grid { grid-template-columns: 1fr; } }
         .udm-field { display: flex; flex-direction: column; gap: 0.2rem; }
         .udm-field-label {
           display: flex; align-items: center; gap: 0.35rem;
-          font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
-          letter-spacing: 0.08em; color: rgba(255,255,255,0.28);
+          font-size: 0.7rem; font-weight: 500; text-transform: uppercase;
+          letter-spacing: 0.06em; color: var(--ink-3);
         }
-        .udm-field-value { font-size: 0.9rem; color: rgba(255,255,255,0.85); font-weight: 500; }
-        .udm-field-value-muted { color: rgba(255,255,255,0.3); font-style: italic; }
+        .udm-field-value { font-size: 0.9rem; color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+        .udm-field-value-muted { color: var(--ink-4); font-style: italic; }
         .udm-role-badge {
-          font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+          font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em;
           text-transform: uppercase; border-radius: 4px; padding: 0.15rem 0.45rem; flex-shrink: 0;
         }
-        .udm-role-admin { background: rgba(212,185,63,0.12); border: 1px solid rgba(212,185,63,0.3); color: #d4b93f; }
-        .udm-role-player { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); }
+        .udm-role-admin { background: var(--brand-soft); border: 1px solid #c7d7fe; color: var(--brand); }
+        .udm-role-player { background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); }
         .udm-player-card {
-          background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+          background: var(--surface); border: 1px solid var(--line);
           border-radius: 14px; padding: 1.1rem 1.25rem;
           display: flex; flex-direction: column; gap: 0.85rem;
         }
         .udm-player-row-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem 1.5rem; }
         .udm-no-player {
-          background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.08);
+          background: var(--surface-2); border: 1px dashed var(--line-strong);
           border-radius: 14px; padding: 1.5rem; text-align: center;
-          color: rgba(255,255,255,0.25); font-size: 0.84rem;
+          color: var(--ink-3); font-size: 0.84rem;
         }
         .udm-fee-owed {
           display: inline-flex; align-items: center; gap: 0.3rem;
-          background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25);
-          color: #f87171; border-radius: 6px; padding: 0.2rem 0.55rem;
-          font-size: 0.78rem; font-weight: 700;
+          background: var(--danger-soft); border: 1px solid #fecdca;
+          color: var(--danger); border-radius: 6px; padding: 0.2rem 0.55rem;
+          font-size: 0.78rem; font-weight: 600;
         }
         .udm-fee-paid {
           display: inline-flex; align-items: center; gap: 0.3rem;
-          background: rgba(111,207,151,0.1); border: 1px solid rgba(111,207,151,0.25);
-          color: #6fcf97; border-radius: 6px; padding: 0.2rem 0.55rem;
-          font-size: 0.78rem; font-weight: 700;
+          background: var(--success-soft); border: 1px solid #abefc6;
+          color: var(--success); border-radius: 6px; padding: 0.2rem 0.55rem;
+          font-size: 0.78rem; font-weight: 600;
         }
         .udm-payments-list { display: flex; flex-direction: column; gap: 0.4rem; }
         .udm-payment-row {
           display: flex; align-items: center; gap: 0.85rem;
-          background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+          background: var(--surface-2); border: 1px solid var(--line);
           border-radius: 10px; padding: 0.75rem 1rem;
         }
         .udm-payment-amount {
-          font-family: 'Barlow Condensed', sans-serif; font-size: 1.15rem; font-weight: 700;
-          color: #fff; letter-spacing: 0.02em; min-width: 64px;
+          font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 1.1rem; font-weight: 600;
+          color: var(--ink); letter-spacing: -0.01em; min-width: 64px;
         }
         .udm-payment-info { flex: 1; min-width: 0; }
-        .udm-payment-date { font-size: 0.82rem; color: rgba(255,255,255,0.55); }
+        .udm-payment-date { font-size: 0.82rem; color: var(--ink-3); }
         .udm-payment-txn {
-          font-size: 0.7rem; color: rgba(255,255,255,0.22); margin-top: 0.1rem;
+          font-size: 0.7rem; color: var(--ink-4); margin-top: 0.1rem;
           overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-          max-width: 240px; font-family: monospace;
+          max-width: 240px; font-family: ui-monospace, monospace;
         }
         .udm-status-pill {
-          font-size: 0.67rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+          font-size: 0.67rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
           border-radius: 5px; padding: 0.2rem 0.5rem; flex-shrink: 0;
         }
-        .udm-status-completed { background: rgba(111,207,151,0.12); border: 1px solid rgba(111,207,151,0.28); color: #6fcf97; }
-        .udm-status-pending { background: rgba(212,185,63,0.1); border: 1px solid rgba(212,185,63,0.25); color: #d4b93f; }
-        .udm-status-failed { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #f87171; }
+        .udm-status-completed { background: var(--success-soft); border: 1px solid #abefc6; color: var(--success); }
+        .udm-status-pending { background: var(--accent-soft); border: 1px solid #fedf89; color: #8a4b0f; }
+        .udm-status-failed { background: var(--danger-soft); border: 1px solid #fecdca; color: var(--danger); }
         .udm-no-payments {
-          background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.08);
+          background: var(--surface-2); border: 1px dashed var(--line-strong);
           border-radius: 10px; padding: 1.25rem; text-align: center;
-          color: rgba(255,255,255,0.25); font-size: 0.84rem;
+          color: var(--ink-3); font-size: 0.84rem;
         }
       `}</style>
 
@@ -719,18 +722,18 @@ export default function UserManagementTab(): JSX.Element {
         .umt-search-wrap { position: relative; flex: 1 1 220px; min-width: 200px; }
         .umt-search-icon {
           position: absolute; left: 0.85rem; top: 50%;
-          transform: translateY(-50%); color: rgba(255,255,255,0.3);
+          transform: translateY(-50%); color: var(--ink-4);
           pointer-events: none; display: flex;
         }
         .umt-search-input {
-          width: 100%; background: rgba(255,255,255,0.04);
-          border: 1px solid rgba(255,255,255,0.09); border-radius: 10px;
-          padding: 0.65rem 1rem 0.65rem 2.4rem; color: #fff; font-size: 0.88rem;
-          font-family: 'DM Sans', system-ui, sans-serif; outline: none;
-          transition: border-color 0.15s, background 0.15s; box-sizing: border-box;
+          width: 100%; background: var(--surface);
+          border: 1px solid var(--line-strong); border-radius: 9px;
+          padding: 0.65rem 1rem 0.65rem 2.4rem; color: var(--ink); font-size: 0.88rem;
+          font-family: inherit; outline: none;
+          transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box;
         }
-        .umt-search-input::placeholder { color: rgba(255,255,255,0.25); }
-        .umt-search-input:focus { border-color: rgba(212,185,63,0.45); background: rgba(255,255,255,0.06); }
+        .umt-search-input::placeholder { color: var(--ink-4); }
+        .umt-search-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12); }
         .umt-filter-group { display: flex; flex-direction: column; gap: 0.35rem; }
         .umt-filter-label {
           font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
@@ -740,20 +743,20 @@ export default function UserManagementTab(): JSX.Element {
           background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
           border-radius: 10px; padding: 0.6rem 0.75rem; font-size: 0.85rem;
           color: #fff; outline: none; transition: border-color 0.15s ease;
-          min-width: 160px; font-family: 'DM Sans', system-ui, sans-serif;
+          min-width: 160px; font-family: inherit;
         }
-        .umt-filter-select:focus { border-color: rgba(212,185,63,0.45); }
-        .umt-filter-select option { background: #0d1b2e; }
-        .umt-result-count { font-size: 0.73rem; color: rgba(255,255,255,0.25); margin-bottom: 0.6rem; padding-left: 0.1rem; }
+        .umt-filter-select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12); }
+        .umt-filter-select option { background: var(--surface); color: var(--ink); }
+        .umt-result-count { font-size: 0.73rem; color: var(--ink-3); margin-bottom: 0.6rem; padding-left: 0.1rem; }
 
         .umt-full-loading {
           display: flex; align-items: center; justify-content: center;
           gap: 0.75rem; min-height: 180px;
-          color: rgba(255,255,255,0.3); font-size: 0.88rem;
+          color: var(--ink-3); font-size: 0.88rem;
         }
         .umt-spinner {
           width: 20px; height: 20px;
-          border: 2px solid rgba(212,185,63,0.2); border-top-color: #d4b93f;
+          border: 2px solid var(--brand-soft); border-top-color: var(--brand);
           border-radius: 50%; animation: umtSpin 0.7s linear infinite; flex-shrink: 0;
         }
         @keyframes umtSpin { to { transform: rotate(360deg); } }
@@ -765,13 +768,25 @@ export default function UserManagementTab(): JSX.Element {
           border-radius: 12px; padding: 0.85rem 1rem;
           cursor: pointer; transition: background 0.15s, border-color 0.15s;
         }
-        .umt-user-row:hover { background: rgba(255,255,255,0.06); border-color: rgba(212,185,63,0.2); }
+        .umt-user-row:hover { background: var(--surface-2); border-color: var(--line); }
         .umt-user-avatar {
           width: 38px; height: 38px; min-width: 38px; border-radius: 50%;
-          background: rgba(212,185,63,0.12); border: 1px solid rgba(212,185,63,0.22);
-          color: #d4b93f; display: flex; align-items: center; justify-content: center;
-          font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem;
-          font-weight: 700; letter-spacing: 0.04em;
+          background: var(--brand-soft); border: 1px solid #c7d7fe;
+          color: var(--brand); display: flex; align-items: center; justify-content: center;
+          font-family: 'Inter Tight', sans-serif; font-size: 0.82rem;
+          font-weight: 700; letter-spacing: 0.01em;
+        }
+        .umt-badges {
+          display: flex; align-items: center; gap: 0.35rem;
+          flex-shrink: 0;
+        }
+        @media (max-width: 640px) {
+          .umt-user-row { flex-wrap: wrap; row-gap: 0.6rem; }
+          .umt-badges {
+            width: calc(100% - 50px);
+            margin-left: 50px;
+            flex-wrap: wrap;
+          }
         }
         .umt-user-name { font-size: 0.9rem; font-weight: 600; color: rgba(255,255,255,0.9); }
         .umt-user-meta { font-size: 0.76rem; color: rgba(255,255,255,0.35); margin-top: 0.1rem; }
@@ -779,7 +794,7 @@ export default function UserManagementTab(): JSX.Element {
           font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
           text-transform: uppercase; border-radius: 4px; padding: 0.15rem 0.45rem; flex-shrink: 0;
         }
-        .umt-role-admin { background: rgba(212,185,63,0.12); border: 1px solid rgba(212,185,63,0.3); color: #d4b93f; }
+        .umt-role-admin { background: var(--brand-soft); border: 1px solid #c7d7fe; color: var(--brand); }
         .umt-role-verified {background: rgba(111,207,151,0.1); border: 1px solid rgba(111,207,151,0.25); color: #6fcf97;}
         .umt-role-player { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); }
         .umt-paid-badge {
@@ -801,15 +816,16 @@ export default function UserManagementTab(): JSX.Element {
         .umt-page-btn {
           display: flex; align-items: center; justify-content: center;
           width: 32px; height: 32px; border-radius: 8px;
-          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-          color: rgba(255,255,255,0.7); cursor: pointer; transition: all 0.15s ease;
+          background: var(--surface); border: 1px solid var(--line-strong);
+          color: var(--ink-2); cursor: pointer; transition: all 0.15s ease;
           flex-shrink: 0;
         }
-        .umt-page-btn:hover:not(:disabled) { background: rgba(212,185,63,0.12); border-color: rgba(212,185,63,0.35); color: #d4b93f; }
-        .umt-page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .umt-page-btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--line-strong); color: var(--ink); }
+        .umt-page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
         .umt-page-info {
-          font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.45);
-          letter-spacing: 0.03em; min-width: 100px; text-align: center;
+          font-size: 0.8rem; font-weight: 500; color: var(--ink-3);
+          letter-spacing: 0; min-width: 100px; text-align: center;
+          font-variant-numeric: tabular-nums;
         }
       `}</style>
 
@@ -899,22 +915,24 @@ export default function UserManagementTab(): JSX.Element {
                                                     : ""}
                                             </div>
                                         </div>
-                                        <Show
-                                            when={
-                                                user.feeRemainder != null &&
-                                                user.feeRemainder <= 0
-                                            }
-                                        >
-                                            <span class="umt-paid-badge">Paid</span>
-                                        </Show>
-                                        <Show when={user.emailVerified}>
-                                            <span class="umt-role-badge umt-role-verified">Verified</span>
-                                        </Show>
-                                        <span
-                                            class={`umt-role-badge ${user.role === "admin" ? "umt-role-admin" : "umt-role-player"}`}
-                                        >
-                                            {user.role}
-                                        </span>
+                                        <div class="umt-badges">
+                                            <Show
+                                                when={
+                                                    user.feeRemainder != null &&
+                                                    user.feeRemainder <= 0
+                                                }
+                                            >
+                                                <span class="umt-paid-badge">Paid</span>
+                                            </Show>
+                                            <Show when={user.emailVerified}>
+                                                <span class="umt-role-badge umt-role-verified">Verified</span>
+                                            </Show>
+                                            <span
+                                                class={`umt-role-badge ${user.role === "admin" ? "umt-role-admin" : "umt-role-player"}`}
+                                            >
+                                                {user.role}
+                                            </span>
+                                        </div>
                                     </div>
                                 )}
                             </For>

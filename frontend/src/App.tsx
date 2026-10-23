@@ -33,6 +33,7 @@ const Layout: Component<ParentProps> = (props) => {
     const toasts = getToasts();
 
     const openCompleteProfileModalFromToast = () => {
+        dismissToastsByKey('incomplete-profile');
         auth.requestOpenCompleteProfileModal();
         navigate('/profile');
     };
@@ -72,7 +73,7 @@ const Layout: Component<ParentProps> = (props) => {
                         type="button"
                         onClick={handleResendVerification}
                         disabled={isResendingVerification()}
-                        style="background: transparent; border: none; padding: 0; color: #fef08a; text-decoration: underline; cursor: pointer; font: inherit;"
+                        style="background: transparent; border: none; padding: 0; color: var(--brand); text-decoration: underline; cursor: pointer; font: inherit;"
                     >
                         {isResendingVerification() ? 'Sending...' : 'Resend verification email'}
                     </button>
@@ -91,13 +92,14 @@ const Layout: Component<ParentProps> = (props) => {
         if (!auth.showIncompleteProfileToast()) return;
 
         enqueueToast({
+            key: 'incomplete-profile',
             message: (
                 <span>
                     Your profile is not complete.{' '}
                     <button
                         type="button"
                         onClick={openCompleteProfileModalFromToast}
-                        style="background: transparent; border: none; padding: 0; color: #fef08a; text-decoration: underline; cursor: pointer; font: inherit;"
+                        style="background: transparent; border: none; padding: 0; color: var(--brand); text-decoration: underline; cursor: pointer; font: inherit;"
                     >
                         Complete profile
                     </button>
@@ -110,9 +112,10 @@ const Layout: Component<ParentProps> = (props) => {
     });
 
     return (
-        <div class="min-h-screen flex flex-col" style="background: linear-gradient(160deg, #0a1628 0%, #0d1b2e 40%, #0a1628 100%); color: #f1f5f9;">
+        <div class="min-h-screen flex flex-col">
+            <a href="#main" class="skip-link">Skip to content</a>
             <Navbar />
-            <main class="flex-1">
+            <main id="main" class="flex-1 mobile-nav-space">
                 {props.children}
             </main>
             <Footer />
@@ -120,7 +123,7 @@ const Layout: Component<ParentProps> = (props) => {
                 <LoadingOverlay />
             </Show>
             <Show when={toasts().length > 0}>
-                <div style="position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 9999; width: calc(100vw - 2rem); max-width: 26rem; display: flex; flex-direction: column; gap: 0.6rem;">
+                <div class="toast-stack">
                     <For each={toasts()}>
                         {(toast) => (
                             <Toast
@@ -138,18 +141,51 @@ const Layout: Component<ParentProps> = (props) => {
                 isOpen={isVerificationSentModalOpen()}
                 onClose={() => setIsVerificationSentModalOpen(false)}
                 title="Email verification sent"
+                size="sm"
             >
-                <p style="font-size: 0.9rem; line-height: 1.5; color: rgba(255,255,255,0.78); margin-bottom: 1.25rem;">
-                    A new email verification message has been sent.
+                <p class="muted" style="font-size: 14px; line-height: 1.6; margin: 0 0 20px;">
+                    A new email verification message has been sent. Check your inbox and follow the link to verify your account.
                 </p>
                 <button
                     type="button"
+                    class="btn btn-primary btn-block"
                     onClick={() => setIsVerificationSentModalOpen(false)}
-                    style="width: 100%; padding: 0.65rem 0.9rem; border-radius: 10px; border: 1px solid rgba(212,185,63,0.38); background: rgba(212,185,63,0.12); color: #fef3c7; font-weight: 600; cursor: pointer;"
                 >
-                    Close
+                    Done
                 </button>
             </Modal>
+
+            <style>{`
+                .skip-link {
+                    position: fixed;
+                    top: 8px;
+                    left: 8px;
+                    z-index: 999;
+                    transform: translateY(-160%);
+                    padding: 10px 14px;
+                    border-radius: 8px;
+                    background: var(--ink);
+                    color: #fff;
+                    font-size: 13px;
+                    font-weight: 600;
+                }
+                .skip-link:focus { transform: translateY(0); }
+                .toast-stack {
+                    position: fixed;
+                    left: 50%;
+                    bottom: calc(78px + env(safe-area-inset-bottom, 0));
+                    transform: translateX(-50%);
+                    z-index: 9999;
+                    width: calc(100vw - 24px);
+                    max-width: 420px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                }
+                @media (min-width: 768px) {
+                    .toast-stack { bottom: 24px; }
+                }
+            `}</style>
         </div>
     );
 };

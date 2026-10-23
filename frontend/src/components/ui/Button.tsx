@@ -1,42 +1,46 @@
 import type { JSX } from 'solid-js';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'accent' | 'danger';
+export type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps {
   variant?: ButtonVariant;
+  size?: ButtonSize;
   onClick?: () => void;
   type?: 'button' | 'submit';
   class?: string;
   disabled?: boolean;
   title?: string;
+  ariaLabel?: string;
   children: JSX.Element;
 }
+
+const VARIANT_CLASS: Record<ButtonVariant, string> = {
+  primary: 'btn-primary',
+  secondary: 'btn-secondary',
+  outline: 'btn-secondary',
+  ghost: 'btn-ghost',
+  accent: 'btn-accent',
+  danger: 'btn-danger',
+};
+
+const SIZE_CLASS: Record<ButtonSize, string> = {
+  sm: 'btn-sm',
+  md: '',
+  lg: 'btn-lg',
+};
 
 export default function Button(props: ButtonProps) {
   const variant = () => props.variant ?? 'primary';
 
-  const baseStyle = 'px-6 py-3 font-semibold rounded-lg transition-all duration-200 cursor-pointer';
-
-  const variantStyle = () => {
-    switch (variant()) {
-      case 'primary':
-        return 'bg-white/10 text-white border border-white/20 hover:bg-white/20';
-      case 'secondary':
-        return 'bg-secondary text-primary hover:bg-secondary-light';
-      case 'outline':
-        return 'border-2 border-white/30 text-white hover:bg-white/10';
-      default:
-        return '';
-    }
-  };
-
   return (
     <button
       type={props.type ?? 'button'}
-      class={`${baseStyle} ${variantStyle()} ${props.class ?? ''} ${props.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
+      class={`btn ${VARIANT_CLASS[variant()]} ${SIZE_CLASS[props.size ?? 'md']} ${props.class ?? ''}`}
       onClick={props.onClick}
       disabled={props.disabled}
       title={props.title}
+      aria-label={props.ariaLabel}
     >
       {props.children}
     </button>
