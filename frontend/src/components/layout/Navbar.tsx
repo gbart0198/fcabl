@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, Show } from 'solid-js';
+import { createEffect, createSignal, For, onCleanup, Show } from 'solid-js';
 import { A, useLocation, useNavigate } from '@solidjs/router';
 import { useAuth } from '@/store/auth';
 import { routes } from '@/routes';
@@ -41,6 +41,8 @@ const MoreIcon = () => (
 export default function Navbar() {
   const [isMoreOpen, setIsMoreOpen] = createSignal(false);
   const [isAuthOpen, setIsAuthOpen] = createSignal(false);
+  let moreButtonRef: HTMLButtonElement | undefined;
+  let sheetRef: HTMLDivElement | undefined;
   const location = useLocation();
   const navigate = useNavigate();
   const auth = useAuth();
@@ -58,6 +60,57 @@ export default function Navbar() {
   createEffect(() => {
     location.pathname;
     setIsMoreOpen(false);
+  });
+
+  createEffect(() => {
+    if (!isMoreOpen()) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    let sheet = sheetRef;
+    document.body.style.overflow = 'hidden';
+    if (sheet) {
+      sheet.focus();
+    } else {
+      queueMicrotask(() => {
+        sheet = sheetRef;
+        sheet?.focus();
+      });
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setIsMoreOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab' || !sheet) return;
+
+      const focusable = Array.from(sheet.querySelectorAll<HTMLElement>(focusableSelector));
+      if (focusable.length === 0) {
+        event.preventDefault();
+        sheet.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === sheet)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    onCleanup(() => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      moreButtonRef?.focus();
+    });
   });
 
   const initials = () => {
@@ -169,6 +222,7 @@ export default function Navbar() {
           <span>Teams</span>
         </A>
         <button
+          ref={moreButtonRef}
           type="button"
           class={`bottom-nav-item${isMoreOpen() || isMoreActive() ? ' active' : ''}`}
           onClick={() => setIsMoreOpen(true)}
@@ -182,10 +236,17 @@ export default function Navbar() {
 
       <Show when={isMoreOpen()}>
         <div class="sheet-backdrop" onClick={() => setIsMoreOpen(false)} aria-hidden="true" />
-        <div class="sheet md:hidden" role="dialog" aria-modal="true" aria-label="More">
+        <div
+          ref={sheetRef}
+          class="sheet md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="more-sheet-title"
+          tabindex="-1"
+        >
           <div class="sheet-handle" />
           <div style="padding: 0 8px 8px;">
-            <div class="eyebrow">More</div>
+            <div class="eyebrow" id="more-sheet-title">More</div>
           </div>
           <A href="/profile" class="sheet-link">
             <IconUser />
