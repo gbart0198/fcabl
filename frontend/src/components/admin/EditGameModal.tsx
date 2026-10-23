@@ -123,8 +123,8 @@ export default function EditGameModal(props: Props): JSX.Element {
       <style>{`
         .egm-overlay {
           position: fixed; inset: 0;
-          background: rgba(0,0,0,0.8);
-          backdrop-filter: blur(6px);
+          background: rgba(16, 24, 40, 0.48);
+          backdrop-filter: blur(2px);
           z-index: 1000;
           display: flex; align-items: center; justify-content: center;
           padding: 1rem;
@@ -133,12 +133,12 @@ export default function EditGameModal(props: Props): JSX.Element {
         @keyframes egmFadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         .egm-modal {
-          background: linear-gradient(180deg, #0d1f30 0%, #091622 100%);
-          border: 1px solid rgba(255,255,255,0.08);
+          background: var(--surface);
+          border: 1px solid var(--line);
           border-radius: 24px;
           width: 100%; max-width: 780px; max-height: 90vh;
           overflow: hidden; display: flex; flex-direction: column;
-          box-shadow: 0 30px 60px -15px rgba(0,0,0,0.6);
+          box-shadow: var(--shadow-lg);
           animation: egmSlideUp 0.25s cubic-bezier(0.16,1,0.3,1);
         }
         @keyframes egmSlideUp {
@@ -148,43 +148,45 @@ export default function EditGameModal(props: Props): JSX.Element {
 
         .egm-header {
           display: flex; align-items: flex-start; justify-content: space-between;
-          padding: 1.25rem 1.75rem; border-bottom: 1px solid rgba(255,255,255,0.06);
+          padding: 1.25rem 1.75rem; border-bottom: 1px solid var(--line);
+          background: var(--surface);
           flex-shrink: 0;
         }
         .egm-header-left { display: flex; flex-direction: column; gap: 0.35rem; }
         .egm-title-wrap { display: flex; flex-direction: column; }
         .egm-title {
-          font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem;
-          font-weight: 800; color: #fff; letter-spacing: 0.04em;
-          text-transform: uppercase; line-height: 1.2;
+          font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 1.4rem;
+          font-weight: 600; color: var(--ink); letter-spacing: -0.02em;
+          text-transform: none; line-height: 1.2;
         }
         .egm-subtitle {
-          font-size: 0.82rem; color: rgba(255,255,255,0.4);
+          font-size: 0.82rem; color: var(--ink-3);
           display: flex; align-items: center; gap: 0.5rem;
         }
         .egm-close-btn {
           display: flex; align-items: center; justify-content: center;
           width: 38px; height: 38px; border-radius: 12px;
-          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
-          color: rgba(255,255,255,0.4); cursor: pointer; flex-shrink: 0;
+          background: var(--surface-2); border: 1px solid var(--line);
+          color: var(--ink-3); cursor: pointer; flex-shrink: 0;
           transition: all 0.15s ease;
         }
-        .egm-close-btn:hover { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.9); }
+        .egm-close-btn:hover { background: var(--line); color: var(--ink); }
+        .egm-close-btn svg { width: 18px; height: 18px; }
 
         .egm-body {
           flex: 1; overflow-y: auto; padding: 1.75rem;
         }
         .egm-body::-webkit-scrollbar { width: 4px; }
         .egm-body::-webkit-scrollbar-track { background: transparent; }
-        .egm-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+        .egm-body::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 2px; }
 
         .egm-loading {
           display: flex; align-items: center; justify-content: center;
-          padding: 3rem; color: rgba(255,255,255,0.4); gap: 0.75rem;
+          padding: 3rem; color: var(--ink-3); gap: 0.75rem;
         }
         .egm-spinner {
-          width: 22px; height: 22px; border: 2px solid rgba(212,185,63,0.2);
-          border-top-color: #d4b93f; border-radius: 50%;
+          width: 22px; height: 22px; border: 2px solid var(--line);
+          border-top-color: var(--brand); border-radius: 50%;
           animation: egmSpin 0.7s linear infinite;
         }
         @keyframes egmSpin { to { transform: rotate(360deg); } }
@@ -192,113 +194,124 @@ export default function EditGameModal(props: Props): JSX.Element {
         .egm-meta {
           display: flex; align-items: center; justify-content: space-between;
           gap: 1rem; padding-bottom: 1.25rem; margin-bottom: 1.5rem;
-          border-bottom: 1px solid rgba(255,255,255,0.06);
+          border-bottom: 1px solid var(--line);
           flex-wrap: wrap;
         }
         .egm-date-wrap {
           display: flex; align-items: center; gap: 0.6rem;
-          color: rgba(255,255,255,0.5); font-size: 0.85rem;
+          color: var(--ink-3); font-size: 0.85rem;
         }
+        .egm-date-wrap svg { width: 16px; height: 16px; flex-shrink: 0; }
         .egm-date-input {
-          background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
-          border-radius: 8px; padding: 0.45rem 0.65rem; font-size: 0.84rem;
-          color: #fff; outline: none;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          background: var(--surface); border: 1px solid var(--line-strong);
+          border-radius: 9px; padding: 0.45rem 0.65rem; font-size: 0.84rem;
+          color: var(--ink); outline: none;
+          font-family: inherit;
         }
-        .egm-date-input:focus { border-color: rgba(212,185,63,0.5); }
+        .egm-date-input:focus {
+          border-color: var(--brand);
+          box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12);
+        }
         .egm-status-toggle, .egm-team-select {
           min-width: 140px;
         }
         .egm-status-toggle {
-          display: flex; background: rgba(255,255,255,0.03);
-          border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);
+          display: flex; background: var(--surface-2);
+          border-radius: 9px; border: 1px solid var(--line);
           overflow: hidden;
         }
         .egm-team-select {
-          background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
-          border-radius: 8px; padding: 0.45rem 0.65rem; font-size: 0.84rem;
-          color: #fff; outline: none; font-family: 'DM Sans', system-ui, sans-serif;
+          background: var(--surface); border: 1px solid var(--line-strong);
+          border-radius: 9px; padding: 0.45rem 0.65rem; font-size: 0.84rem;
+          color: var(--ink); outline: none; font-family: inherit;
         }
-        .egm-team-select option { background: #0f2133; }
+        .egm-team-select:focus {
+          border-color: var(--brand);
+          box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12);
+        }
+        .egm-team-select option { background: var(--surface); color: var(--ink); }
         .egm-status-opt {
-          font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
-          letter-spacing: 0.06em; padding: 0.4rem 0.9rem;
-          background: transparent; border: none; color: rgba(255,255,255,0.35);
+          font-size: 0.74rem; font-weight: 500; padding: 0.4rem 0.9rem;
+          background: transparent; border: none; color: var(--ink-3);
           cursor: pointer; transition: all 0.15s ease;
         }
-        .egm-status-opt.active { background: rgba(255,255,255,0.06); }
-        .egm-status-opt.scheduled.active { color: #5b9bd5; }
-        .egm-status-opt.completed.active { color: #6fcf97; }
+        .egm-status-opt:hover { color: var(--ink); }
+        .egm-status-opt.active,
+        .egm-status-opt.scheduled.active,
+        .egm-status-opt.completed.active {
+          background: var(--brand); color: #fff; font-weight: 600;
+        }
 
         .egm-playoff-row {
           display: flex; align-items: center; gap: 0.55rem;
-          font-size: 0.85rem; color: rgba(255,255,255,0.7);
+          font-size: 0.85rem; color: var(--ink-2);
           cursor: pointer; user-select: none;
         }
         .egm-playoff-row input[type="checkbox"] {
-          width: 16px; height: 16px; accent-color: #d4b93f; cursor: pointer;
+          width: 16px; height: 16px; accent-color: var(--brand); cursor: pointer; flex-shrink: 0;
         }
 
         .egm-cards { display: flex; flex-direction: column; gap: 1rem; }
 
         .egm-card {
-          border: 1px solid rgba(255,255,255,0.06);
+          border: 1px solid var(--line);
           border-radius: 16px; overflow: hidden;
-          background: rgba(255,255,255,0.015);
+          background: var(--surface);
         }
         .egm-card-top {
           display: flex; align-items: center; justify-content: space-between;
-          padding: 1.25rem 1.5rem; background: rgba(0,0,0,0.2);
-          border-bottom: 1px solid rgba(255,255,255,0.05);
+          padding: 1.25rem 1.5rem; background: var(--surface-2);
+          border-bottom: 1px solid var(--line);
           flex-wrap: wrap; gap: 1rem;
         }
         .egm-card-team {
-          font-family: 'Barlow Condensed', sans-serif; font-size: 1.15rem;
-          font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
-          color: rgba(255,255,255,0.85);
+          font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 1.05rem;
+          font-weight: 600; color: var(--ink);
         }
         .egm-card-score {
           display: flex; align-items: center; gap: 0.5rem;
         }
         .egm-score-num {
           width: 72px; text-align: center;
-          font-family: 'Barlow Condensed', sans-serif; font-size: 2.5rem; font-weight: 700;
-          color: #fff; background: transparent; border: none;
-          border-bottom: 2px solid rgba(255,255,255,0.12);
-          outline: none; border-radius: 0;
+          font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 2.25rem; font-weight: 600;
+          color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong);
+          outline: none; border-radius: 9px; font-variant-numeric: tabular-nums;
         }
-        .egm-score-num:focus { border-color: #d4b93f; }
+        .egm-score-num:focus {
+          border-color: var(--brand);
+          box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12);
+        }
         .egm-score-num::-webkit-inner-spin-button,
         .egm-score-num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
         .egm-score-readonly {
-          font-family: 'Barlow Condensed', sans-serif; font-size: 2.5rem; font-weight: 700;
-          color: #fff; min-width: 72px; text-align: center;
+          font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 2.25rem; font-weight: 600;
+          color: var(--ink); min-width: 72px; text-align: center;
         }
         .egm-vs {
-          font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
-          color: rgba(255,255,255,0.35); font-weight: 700;
+          font-size: 0.75rem; letter-spacing: 0.02em;
+          color: var(--ink-3); font-weight: 600;
         }
 
         .egm-step {
           width: 34px; height: 34px; border-radius: 10px;
-          background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
-          color: rgba(255,255,255,0.55); font-size: 1.15rem; font-weight: 600;
+          background: var(--surface); border: 1px solid var(--line-strong);
+          color: var(--ink-2); font-size: 1.15rem; font-weight: 600;
           cursor: pointer; display: flex; align-items: center; justify-content: center;
           transition: all 0.12s ease; line-height: 1; user-select: none;
         }
-        .egm-step:hover { background: rgba(255,255,255,0.12); color: #fff; }
+        .egm-step:hover { background: var(--surface-2); color: var(--ink); }
 
         .egm-note {
-          font-size: 0.82rem; color: rgba(255,255,255,0.55);
+          font-size: 0.82rem; color: var(--ink-3);
           padding: 0.8rem 1rem; border-radius: 10px;
-          border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02);
+          border: 1px solid var(--line); background: var(--surface-2);
         }
 
         .egm-footer {
           display: flex; align-items: center; justify-content: space-between;
-          padding: 1rem 1.75rem; border-top: 1px solid rgba(255,255,255,0.06);
-          background: rgba(0,0,0,0.1); flex-shrink: 0;
+          padding: 1rem 1.75rem; border-top: 1px solid var(--line);
+          background: var(--surface); flex-shrink: 0;
           flex-wrap: wrap; gap: 0.75rem;
         }
         .egm-footer-left, .egm-footer-right {
@@ -306,42 +319,43 @@ export default function EditGameModal(props: Props): JSX.Element {
         }
         .egm-validation {
           display: flex; align-items: center; gap: 0.4rem;
-          font-size: 0.78rem; color: #eb5757;
+          font-size: 0.78rem; color: var(--danger);
         }
         .egm-del-btn {
           display: flex; align-items: center; gap: 0.4rem;
           padding: 0.45rem 0.85rem; border-radius: 8px;
-          background: rgba(235,87,87,0.08); border: 1px solid rgba(235,87,87,0.15);
-          color: #eb5757; font-size: 0.8rem; font-weight: 600;
-          cursor: pointer; transition: all 0.12s ease;
+          background: var(--danger-soft); border: 1px solid #fecdca;
+          color: var(--danger); font-size: 0.8rem; font-weight: 600;
+          cursor: pointer; transition: all 0.12s ease; white-space: nowrap;
         }
-        .egm-del-btn:hover { background: rgba(235,87,87,0.18); }
+        .egm-del-btn:hover { background: #fee4e2; }
+        .egm-del-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
         .egm-del-confirm { display: flex; align-items: center; gap: 0.5rem; }
-        .egm-del-text { font-size: 0.8rem; color: #eb5757; }
+        .egm-del-text { font-size: 0.8rem; color: var(--danger); }
         .egm-del-yes, .egm-del-no {
           padding: 0.4rem 0.75rem; border-radius: 6px;
           font-size: 0.75rem; font-weight: 600; cursor: pointer;
         }
         .egm-del-yes {
-          background: #eb5757; border: none; color: #fff;
+          background: var(--danger); border: 1px solid var(--danger); color: #fff;
         }
-        .egm-del-yes:hover { background: #f06868; }
+        .egm-del-yes:hover { background: #912018; border-color: #912018; }
         .egm-del-no {
-          background: transparent; border: 1px solid rgba(255,255,255,0.15);
-          color: rgba(255,255,255,0.5);
+          background: var(--surface); border: 1px solid var(--line-strong);
+          color: var(--ink-2);
         }
-        .egm-del-no:hover { color: #fff; }
+        .egm-del-no:hover { background: var(--surface-2); color: var(--ink); }
 
         .egm-save {
           display: flex; align-items: center; gap: 0.4rem;
-          padding: 0.55rem 1.3rem; border-radius: 10px;
-          background: #d4b93f; border: none; color: #000;
-          font-size: 0.85rem; font-weight: 700; cursor: pointer;
+          padding: 0.55rem 1.3rem; border-radius: 9px;
+          background: var(--brand); border: 1px solid var(--brand); color: #fff;
+          font-size: 0.85rem; font-weight: 600; cursor: pointer;
           transition: all 0.12s ease;
         }
-        .egm-save:hover:not(:disabled) { background: #e5ca50; transform: translateY(-1px); }
-        .egm-save:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-        .egm-inline-error { color: #eb5757; font-size: 0.78rem; }
+        .egm-save:hover:not(:disabled) { background: var(--brand-dark); border-color: var(--brand-dark); }
+        .egm-save:disabled { opacity: 0.4; cursor: not-allowed; }
+        .egm-inline-error { color: var(--danger); font-size: 0.78rem; }
 
         @media (max-width: 640px) {
           .egm-header, .egm-body, .egm-footer { padding-left: 1rem; padding-right: 1rem; }
@@ -360,7 +374,7 @@ export default function EditGameModal(props: Props): JSX.Element {
                   {(g) => (
                     <span class="egm-subtitle">
                       {g().homeTeamName ?? `Team ${g().homeTeamId}`}
-                      <span style="color:rgba(255,255,255,0.15);font-weight:700;">vs</span>
+                      <span style="color:var(--ink-3);font-weight:600;">vs</span>
                       {g().awayTeamName ?? `Team ${g().awayTeamId}`}
                     </span>
                   )}

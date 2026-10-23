@@ -1,10 +1,12 @@
-import { Show, type JSX } from 'solid-js';
+import { Show, createEffect, onCleanup, type JSX } from 'solid-js';
 import { Portal } from 'solid-js/web';
+import { IconX } from '@/icons';
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
+  size?: 'sm' | 'md' | 'lg';
   children: JSX.Element;
 }
 
@@ -15,28 +17,47 @@ export default function Modal(props: ModalProps) {
     }
   };
 
+  createEffect(() => {
+    if (!props.isOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') props.onClose();
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+
+    onCleanup(() => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    });
+  });
+
+  const sizeClass = () =>
+    props.size === 'sm' ? 'modal-panel-sm' : props.size === 'lg' ? 'modal-panel-lg' : '';
+
   return (
     <Show when={props.isOpen}>
       <Portal>
-        <div
-          style="position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);"
-          onClick={handleBackdropClick}
-        >
-          <div style="background: #0d1b2e; border: 1px solid rgba(255,255,255,0.10); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(212,185,63,0.06); max-width: 28rem; width: calc(100% - 2rem); padding: 1.75rem; animation: modalIn 0.25s cubic-bezier(0.16,1,0.3,1) both;">
-            <Show when={props.title}>
-              <h2 style="font-family: 'Barlow Condensed', sans-serif; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; margin-bottom: 1.25rem;">
-                {props.title}
-              </h2>
-            </Show>
+        <div class="modal-backdrop" onClick={handleBackdropClick} role="presentation">
+          <div
+            class={`modal-panel ${sizeClass()}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={props.title ?? 'Dialog'}
+          >
+            <div class="modal-handle" aria-hidden="true" />
+            <div class="modal-head">
+              <Show when={props.title}>
+                <h2 class="modal-title">{props.title}</h2>
+              </Show>
+              <button type="button" class="icon-btn" onClick={props.onClose} aria-label="Close dialog">
+                <IconX />
+              </button>
+            </div>
             {props.children}
           </div>
         </div>
-        <style>{`
-          @keyframes modalIn {
-            from { opacity: 0; transform: translateY(16px) scale(0.97); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
-          }
-        `}</style>
       </Portal>
     </Show>
   );

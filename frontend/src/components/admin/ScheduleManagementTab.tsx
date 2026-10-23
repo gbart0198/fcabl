@@ -409,8 +409,7 @@ export default function ScheduleManagementTab(): JSX.Element {
                         <div>
                             <strong>Schedule generated successfully.</strong>
                             <br />
-                            {preview().length} games have been created. Review below, then
-                            save.
+                            {preview().length} games are ready. Review below, then save.
                         </div>
                     </div>
 
@@ -443,7 +442,7 @@ export default function ScheduleManagementTab(): JSX.Element {
                                                     ?.name ?? `#${game.awayTeamId}`;
                                             return (
                                                 <tr>
-                                                    <td style="color: rgba(255,255,255,0.25); font-size: 0.72rem;">
+                                                    <td style="color: var(--ink-4); font-size: 0.72rem;">
                                                         {i() + 1}
                                                     </td>
                                                     <td>
@@ -495,6 +494,218 @@ export default function ScheduleManagementTab(): JSX.Element {
             </Show>
 
             <style>{`
+        /* ── Generator form ─────────────────────────────────────────────── */
+        .smm-field-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 1.15rem 1.25rem;
+          max-width: 660px;
+          margin-bottom: 1.5rem;
+        }
+
+        .smm-field-group {
+          display: flex;
+          flex-direction: column;
+          gap: 0.4rem;
+          min-width: 0;
+        }
+
+        .smm-label {
+          font-size: 0.76rem;
+          font-weight: 600;
+          color: var(--ink-2);
+          letter-spacing: 0.01em;
+        }
+
+        .smm-input {
+          width: 100%;
+          height: 42px;
+          padding: 0 0.75rem;
+          border-radius: 9px;
+          border: 1px solid var(--line-strong);
+          background: var(--surface);
+          color: var(--ink);
+          font-family: inherit;
+          font-size: 0.9rem;
+        }
+
+        .smm-input:focus {
+          outline: none;
+          border-color: var(--brand);
+          box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12);
+        }
+
+        .smm-hint {
+          font-size: 0.72rem;
+          color: var(--ink-3);
+          line-height: 1.4;
+        }
+
+        .smm-generate-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.5rem;
+          padding: 0.65rem 1rem;
+          border-radius: 9px;
+          border: 1px solid var(--brand);
+          background: var(--brand);
+          color: #fff;
+          font-family: inherit;
+          font-size: 0.82rem;
+          font-weight: 600;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+
+        .smm-generate-btn:hover:not(:disabled) { background: var(--brand-dark); }
+
+        .smm-generate-btn:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        .smm-generate-btn svg { width: 16px; height: 16px; }
+
+        .smm-banner-error,
+        .smm-banner-success {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.6rem;
+          padding: 0.85rem 1rem;
+          border-radius: 10px;
+          font-size: 0.84rem;
+          line-height: 1.45;
+          margin-bottom: 1rem;
+        }
+
+        .smm-banner-error svg,
+        .smm-banner-success svg {
+          width: 18px;
+          height: 18px;
+          flex-shrink: 0;
+          margin-top: 1px;
+        }
+
+        .smm-banner-error {
+          background: var(--danger-soft);
+          border: 1px solid #fecdca;
+          color: var(--danger);
+        }
+
+        .smm-banner-success {
+          background: var(--success-soft);
+          border: 1px solid #abefc6;
+          color: var(--success);
+        }
+
+        .smm-full-loading {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.75rem;
+          min-height: 180px;
+          color: var(--ink-3);
+          font-size: 0.88rem;
+        }
+
+        .smm-spinner {
+          width: 20px;
+          height: 20px;
+          border: 2px solid var(--brand-soft);
+          border-top-color: var(--brand);
+          border-radius: 50%;
+          animation: smmSpin 0.7s linear infinite;
+        }
+
+        @keyframes smmSpin { to { transform: rotate(360deg); } }
+
+        .smm-section-label {
+          font-size: 0.8rem;
+          font-weight: 600;
+          color: var(--ink-2);
+          margin-bottom: 0.65rem;
+        }
+
+        .smm-preview-wrap {
+          overflow-x: auto;
+          border: 1px solid var(--line);
+          border-radius: 12px;
+          background: var(--surface);
+        }
+
+        .smm-preview-table {
+          width: 100%;
+          min-width: 560px;
+          border-collapse: collapse;
+          font-size: 0.82rem;
+        }
+
+        .smm-preview-table th {
+          text-align: left;
+          padding: 0.6rem 0.8rem;
+          font-size: 10.5px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: var(--ink-3);
+          background: var(--surface-2);
+          border-bottom: 1px solid var(--line);
+        }
+
+        .smm-preview-table td {
+          padding: 0.6rem 0.8rem;
+          color: var(--ink-2);
+          border-bottom: 1px solid var(--line);
+          white-space: nowrap;
+        }
+
+        .smm-preview-table tr:last-child td { border-bottom: 0; }
+
+        .smm-team-pill { font-weight: 600; color: var(--ink); }
+
+        .smm-vs {
+          font-size: 0.72rem;
+          color: var(--ink-4);
+          text-transform: none;
+          letter-spacing: 0;
+        }
+
+        .smm-divider {
+          border: 0;
+          border-top: 1px solid var(--line);
+          margin: 1.5rem 0;
+        }
+
+        @media (max-width: 640px) {
+          .smm-field-grid { grid-template-columns: 1fr; }
+
+          .smm-preview-table {
+            min-width: 0;
+            font-size: 0.72rem;
+          }
+
+          .smm-preview-table th,
+          .smm-preview-table td {
+            padding: 0.5rem 0.4rem;
+            white-space: normal;
+          }
+
+          .smm-preview-table th:nth-child(1),
+          .smm-preview-table td:nth-child(1),
+          .smm-preview-table th:nth-child(5),
+          .smm-preview-table td:nth-child(5) {
+            display: none;
+          }
+
+          .smm-preview-table th:nth-child(4),
+          .smm-preview-table td:nth-child(4) {
+            color: var(--ink);
+            font-weight: 600;
+          }
+        }
+
+        /* ── Inline confirmations ───────────────────────────────────────── */
         .smt-confirm-overlay {
           margin-bottom: 1.25rem;
           animation: smt-overlay-in 0.2s ease both;
@@ -547,7 +758,7 @@ export default function ScheduleManagementTab(): JSX.Element {
         .smt-confirm-content { flex: 1; }
 
         .smt-confirm-title {
-          font-family: 'Barlow Condensed', sans-serif;
+          font-family: 'Inter Tight', sans-serif;
           font-size: 1.05rem;
           font-weight: 700;
           text-transform: uppercase;
@@ -581,7 +792,7 @@ export default function ScheduleManagementTab(): JSX.Element {
           border: 1px solid rgba(255, 255, 255, 0.12);
           border-radius: 8px;
           cursor: pointer;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
           transition: background 0.15s, color 0.15s;
         }
 
@@ -599,7 +810,7 @@ export default function ScheduleManagementTab(): JSX.Element {
           border: none;
           border-radius: 8px;
           cursor: pointer;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
           transition: opacity 0.15s, box-shadow 0.15s;
         }
 
@@ -635,7 +846,7 @@ export default function ScheduleManagementTab(): JSX.Element {
           border: 1px solid rgba(255, 255, 255, 0.10);
           border-radius: 9px;
           cursor: pointer;
-          font-family: 'DM Sans', system-ui, sans-serif;
+          font-family: inherit;
           transition: background 0.15s, color 0.15s;
         }
 

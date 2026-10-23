@@ -284,8 +284,8 @@ export default function EnterScoreModal(props: Props): JSX.Element {
       <style>{`
         .esm-overlay {
           position: fixed; inset: 0; z-index: 1100;
-          background: rgba(0,0,0,0.82);
-          backdrop-filter: blur(6px);
+          background: rgba(16, 24, 40, 0.48);
+          backdrop-filter: blur(2px);
           display: flex; align-items: center; justify-content: center;
           padding: 0.75rem;
         }
@@ -293,19 +293,28 @@ export default function EnterScoreModal(props: Props): JSX.Element {
           width: 100%; max-width: 960px; max-height: 92vh;
           display: flex; flex-direction: column;
           border-radius: 20px; overflow: hidden;
-          background: linear-gradient(180deg, #0f2133 0%, #0a1627 100%);
-          border: 1px solid rgba(255,255,255,0.1);
+          background: var(--surface);
+          border: 1px solid var(--line);
+          box-shadow: var(--shadow-lg);
         }
         .esm-header {
           display: flex; align-items: center; justify-content: space-between;
-          padding: 1rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.08);
+          padding: 1rem 1.25rem; border-bottom: 1px solid var(--line);
+          background: var(--surface);
         }
-        .esm-title { font-family: 'Barlow Condensed', sans-serif; font-size: 1.35rem; font-weight: 800; color: #fff; text-transform: uppercase; }
-        .esm-subtitle { font-size: 0.78rem; color: rgba(255,255,255,0.5); }
+        .esm-title {
+          font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 1.35rem;
+          font-weight: 600; color: var(--ink); letter-spacing: -0.02em; text-transform: none;
+        }
+        .esm-subtitle { font-size: 0.78rem; color: var(--ink-3); }
         .esm-close {
-          width: 36px; height: 36px; border: none; border-radius: 10px;
-          background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); cursor: pointer;
+          display: flex; align-items: center; justify-content: center;
+          width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 10px;
+          background: var(--surface-2); color: var(--ink-3); cursor: pointer;
+          transition: background 0.15s ease, color 0.15s ease;
         }
+        .esm-close:hover { background: var(--line); color: var(--ink); }
+        .esm-close svg { width: 18px; height: 18px; }
         .esm-scroll {
           flex: 1; overflow-y: auto; padding: 1rem 1.25rem 1.25rem;
           display: flex; flex-direction: column; gap: 0.9rem;
@@ -314,66 +323,93 @@ export default function EnterScoreModal(props: Props): JSX.Element {
           position: sticky; top: -1rem; z-index: 5;
           display: flex; align-items: center; justify-content: center; gap: 0.7rem;
           padding: 0.8rem;
-          background: rgba(10,22,39,0.96);
-          backdrop-filter: blur(3px);
-          border: 1px solid rgba(255,255,255,0.08);
+          background: var(--surface);
+          border: 1px solid var(--line);
           border-radius: 12px;
-          font-family: 'Barlow Condensed', sans-serif;
+          box-shadow: var(--shadow-sm);
+          font-family: 'Inter Tight', 'Inter', sans-serif;
         }
-        .esm-sticky-team { font-size: 1rem; color: rgba(255,255,255,0.85); text-transform: uppercase; }
-        .esm-sticky-score-num { font-size: 2rem; line-height: 1; color: #fff; }
+        .esm-sticky-team { font-size: 0.9rem; font-weight: 600; color: var(--ink-2); }
+        .esm-sticky-score-num { font-size: 2rem; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
         .esm-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; align-items: start; }
         .esm-team-card {
-          border: 1px solid rgba(255,255,255,0.08); border-radius: 14px;
-          overflow: hidden; background: rgba(255,255,255,0.02);
+          border: 1px solid var(--line); border-radius: 14px;
+          overflow: hidden; background: var(--surface);
         }
         .esm-team-head {
           padding: 0.9rem 1rem; display: flex; justify-content: space-between; align-items: center;
-          border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.18);
+          border-bottom: 1px solid var(--line); background: var(--surface-2);
         }
-        .esm-team-name { font-size: 0.95rem; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 0.04em; }
-        .esm-team-total { font-family: 'Barlow Condensed', sans-serif; font-size: 1.9rem; color: #fff; line-height: 1; }
+        .esm-team-name { font-size: 0.95rem; font-weight: 600; color: var(--ink); }
+        .esm-team-total {
+          font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 1.75rem;
+          font-weight: 600; color: var(--ink); line-height: 1; font-variant-numeric: tabular-nums;
+        }
         .esm-add-row {
           display: flex; gap: 0.5rem; padding: 0.75rem 1rem;
-          border-bottom: 1px solid rgba(255,255,255,0.05);
+          border-bottom: 1px solid var(--line);
         }
         .esm-select {
-          flex: 1; min-width: 0; border-radius: 8px;
-          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
-          color: #fff; font-size: 0.82rem; padding: 0.45rem 0.55rem;
+          flex: 1; min-width: 0; border-radius: 9px;
+          background: var(--surface); border: 1px solid var(--line-strong);
+          color: var(--ink); font-size: 0.82rem; padding: 0.45rem 0.55rem;
+          outline: none;
         }
-        .esm-select option { background: #10223a; }
+        .esm-select:focus {
+          border-color: var(--brand);
+          box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12);
+        }
+        .esm-select option { background: var(--surface); color: var(--ink); }
         .esm-add-btn {
-          border: none; border-radius: 8px; padding: 0.45rem 0.7rem;
-          background: #d4b93f; color: #000; font-weight: 700; font-size: 0.76rem;
+          border: 1px solid var(--brand); border-radius: 8px; padding: 0.45rem 0.7rem;
+          background: var(--brand); color: #fff; font-weight: 600; font-size: 0.76rem;
           display: flex; gap: 0.25rem; align-items: center; cursor: pointer;
+          transition: background 0.15s ease, border-color 0.15s ease;
         }
+        .esm-add-btn:hover:not(:disabled) { background: var(--brand-dark); border-color: var(--brand-dark); }
+        .esm-add-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .esm-add-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
         .esm-player-list { max-height: 48vh; overflow-y: auto; }
         .esm-player {
           display: grid; grid-template-columns: 1fr auto; align-items: center;
-          gap: 0.5rem; padding: 0.6rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.04);
+          gap: 0.5rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--line);
         }
         .esm-player:last-child { border-bottom: none; }
-        .esm-player-name { font-size: 0.85rem; color: rgba(255,255,255,0.9); }
-        .esm-fill-in { color: #d4b93f; font-size: 0.7rem; margin-left: 0.3rem; text-transform: uppercase; }
+        .esm-player-name { font-size: 0.85rem; color: var(--ink); }
+        .esm-fill-in {
+          color: #8a4b0f; background: var(--accent-soft);
+          border-radius: 4px; padding: 0.05rem 0.35rem;
+          font-size: 0.66rem; font-weight: 700; margin-left: 0.3rem;
+          text-transform: uppercase; letter-spacing: 0.04em;
+        }
         .esm-score-controls { display: flex; align-items: center; gap: 0.3rem; }
         .esm-step {
-          width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);
-          background: rgba(255,255,255,0.05); color: #fff; cursor: pointer;
+          width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line-strong);
+          background: var(--surface); color: var(--ink-2); font-size: 0.95rem;
+          cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
         }
+        .esm-step:hover { background: var(--surface-2); color: var(--ink); }
         .esm-input {
           width: 48px; text-align: center; border-radius: 8px;
-          border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06);
-          color: #fff; padding: 0.35rem;
+          border: 1px solid var(--line-strong); background: var(--surface);
+          color: var(--ink); padding: 0.35rem; outline: none;
+          font-family: inherit;
+        }
+        .esm-input:focus {
+          border-color: var(--brand);
+          box-shadow: 0 0 0 3px rgba(22, 87, 214, 0.12);
         }
         .esm-footer {
-          padding: 0.9rem 1.25rem; border-top: 1px solid rgba(255,255,255,0.08);
+          padding: 0.9rem 1.25rem; border-top: 1px solid var(--line);
+          background: var(--surface);
           display: flex; justify-content: flex-end;
         }
         .esm-save {
-          border: none; border-radius: 10px; padding: 0.6rem 1.2rem;
-          background: #6fcf97; color: #072215; font-weight: 800; cursor: pointer;
+          border: 1px solid var(--brand); border-radius: 9px; padding: 0.6rem 1.2rem;
+          background: var(--brand); color: #fff; font-weight: 600; cursor: pointer;
+          transition: background 0.15s ease, border-color 0.15s ease;
         }
+        .esm-save:hover:not(:disabled) { background: var(--brand-dark); border-color: var(--brand-dark); }
         .esm-save:disabled { opacity: 0.5; cursor: not-allowed; }
 
         @media (max-width: 820px) {

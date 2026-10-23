@@ -18,34 +18,26 @@ const StatsTable: Component<StatsTableProps> = (props) => {
     [...props.stats].sort((a, b) => b.score - a.score);
 
   return (
-    <div style="flex: 1; min-width: 0;">
-      <h4
-        style="font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.85); margin-bottom: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
-      >
-        {props.teamName}
-      </h4>
+    <div class="stats-table-wrap">
+      <h4>{props.teamName}</h4>
       <div style="overflow-x: auto;">
-        <table style="width: 100%; font-size: 0.8rem;">
+        <table class="stats-table">
           <thead>
-            <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
-              <th style="text-align: left; padding: 0.3rem 0.5rem 0.3rem 0; font-weight: 600; color: rgba(255,255,255,0.35); letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.7rem;">Player</th>
-              <th style="text-align: center; padding: 0.3rem 0.5rem; font-weight: 600; color: rgba(255,255,255,0.35); letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.7rem; width: 3rem;">#</th>
-              <th style="text-align: right; padding: 0.3rem 0 0.3rem 0.5rem; font-weight: 600; color: #d4b93f; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.7rem; width: 3rem;">PTS</th>
+            <tr>
+              <th style="text-align: left;">Player</th>
+              <th style="text-align: center; width: 44px;">#</th>
+              <th style="text-align: right; width: 44px;">PTS</th>
             </tr>
           </thead>
           <tbody>
             <For each={sortedStats()}>
               {(stat) => (
-                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
-                  <td style="padding: 0.4rem 0.5rem 0.4rem 0; color: rgba(255,255,255,0.75); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px;">
+                <tr>
+                  <td class="stats-player">
                     {stat.firstName} {stat.lastName}
                   </td>
-                  <td style="padding: 0.4rem 0.5rem; text-align: center; color: rgba(255,255,255,0.3);">
-                    {stat.jerseyNumber ?? '-'}
-                  </td>
-                  <td style="padding: 0.4rem 0 0.4rem 0.5rem; text-align: right; font-weight: 600; color: rgba(255,255,255,0.85);">
-                    {stat.score}
-                  </td>
+                  <td class="stats-jersey">{stat.jerseyNumber ?? '–'}</td>
+                  <td class="stats-score">{stat.score}</td>
                 </tr>
               )}
             </For>
@@ -64,12 +56,12 @@ const GameStats: Component<GameStatsProps> = (props) => {
     <Show
       when={hasStats()}
       fallback={
-        <p style="font-size: 0.82rem; color: rgba(255,255,255,0.3); text-align: center; padding: 0.5rem 0;">
-          No stats available for this game.
+        <p class="muted" style="font-size: 14px; text-align: center; padding: 12px 0;">
+          No player stats were recorded for this game.
         </p>
       }
     >
-      <div style="display: flex; flex-direction: column; gap: 1.5rem; padding-top: 0.25rem;">
+      <div class="stats-grid">
         <Show when={(props.homeStats?.length ?? 0) > 0}>
           <StatsTable stats={props.homeStats} teamName={props.homeTeamName} />
         </Show>
@@ -77,6 +69,86 @@ const GameStats: Component<GameStatsProps> = (props) => {
           <StatsTable stats={props.awayStats} teamName={props.awayTeamName} />
         </Show>
       </div>
+
+      <style>{`
+        .stats-grid {
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        @media (min-width: 860px) {
+          .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+          }
+        }
+
+        .stats-table-wrap {
+          min-width: 0;
+          border: 1px solid var(--line);
+          border-radius: 12px;
+          overflow: hidden;
+        }
+
+        .stats-table-wrap h4 {
+          margin: 0;
+          padding: 10px 14px;
+          background: var(--surface-2);
+          border-bottom: 1px solid var(--line);
+          font-size: 13px;
+          font-weight: 600;
+          letter-spacing: -0.01em;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .stats-table {
+          width: 100%;
+          border-collapse: collapse;
+        }
+
+        .stats-table th {
+          padding: 8px 14px;
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: var(--ink-3);
+          border-bottom: 1px solid var(--line);
+        }
+
+        .stats-table td {
+          padding: 9px 14px;
+          border-bottom: 1px solid var(--line);
+          font-size: 13px;
+        }
+
+        .stats-table tr:last-child td { border-bottom: 0; }
+
+        .stats-player {
+          color: var(--ink-2);
+          max-width: 180px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .stats-jersey {
+          text-align: center;
+          color: var(--ink-4);
+          font-variant-numeric: tabular-nums;
+        }
+
+        .stats-score {
+          text-align: right;
+          color: var(--ink);
+          font-weight: 600;
+          font-variant-numeric: tabular-nums;
+        }
+      `}</style>
     </Show>
   );
 };

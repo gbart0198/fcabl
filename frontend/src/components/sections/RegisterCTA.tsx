@@ -1,35 +1,87 @@
 import { Show, createSignal } from 'solid-js';
 import { useAuth } from '@/store/auth';
-import Button from '../ui/Button';
 import AuthModal from '../ui/AuthModal';
 
 export default function RegisterCTA() {
-  const [isAuthOpen, setIsAuthOpen] = createSignal(false);
-  const auth = useAuth();
+    const [isAuthOpen, setIsAuthOpen] = createSignal(false);
+    const auth = useAuth();
 
-  return (
-    <Show when={!auth.isAuthLoading() && !auth.isAuthenticated()}>
-      <section
-        style="background: linear-gradient(160deg, #060e1a 0%, #0a1628 100%); border-top: 1px solid rgba(212,185,63,0.15);"
-        class="py-20 px-4 text-white"
-      >
-        <div class="max-w-3xl mx-auto text-center">
-          <h2
-            style="font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #ffffff;"
-            class="mb-4"
-          >
-            Ready to Play?
-          </h2>
-          <p style="color: rgba(255,255,255,0.5); font-size: 1.05rem; line-height: 1.6;" class="mb-8">
-            Join the Fairfield County Adult Basketball League for the 2026 season!
-          </p>
-          <Button variant="secondary" onClick={() => setIsAuthOpen(true)}>
-            Register Now for 2026!
-          </Button>
-        </div>
+    return (
+        <Show when={!auth.isAuthLoading() && !auth.isAuthenticated()}>
+            <section class="register-section">
+                <div class="app-container">
+                    <div class="register-card">
+                        <div>
+                            <div class="eyebrow">Registration</div>
+                            <h2 class="display-lg" style="margin: 8px 0 8px;">
+                                Ready to play?
+                            </h2>
+                            <p>
+                                Join the Fairfield County Adult Basketball League. Create an account to
+                                register, pay league fees, and get your team assignment.
+                            </p>
+                        </div>
+                        <div class="register-actions">
+                            <button type="button" class="btn btn-accent btn-lg" onClick={() => setIsAuthOpen(true)}>
+                                Create an account
+                            </button>
+                            <button type="button" class="btn btn-ghost btn-lg register-signin" onClick={() => setIsAuthOpen(true)}>
+                                I already have one
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
-        <AuthModal isOpen={isAuthOpen()} onClose={() => setIsAuthOpen(false)} />
-      </section>
-    </Show>
-  );
+                <style>{`
+                    .register-section {
+                        padding: 8px 0 40px;
+                    }
+
+                    @media (min-width: 768px) {
+                        .register-section { padding-bottom: 64px; }
+                    }
+
+                    .register-card {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 24px;
+                        padding: 28px 24px;
+                        border-radius: var(--radius-xl);
+                        background: var(--surface);
+                        border: 1px solid var(--line);
+                        box-shadow: var(--shadow-sm);
+                    }
+
+                    @media (min-width: 768px) {
+                        .register-card {
+                            flex-direction: row;
+                            align-items: center;
+                            justify-content: space-between;
+                            gap: 48px;
+                            padding: 40px;
+                        }
+                    }
+
+                    .register-card p {
+                        margin: 0;
+                        max-width: 520px;
+                        color: var(--ink-2);
+                        font-size: 14.5px;
+                        line-height: 1.65;
+                    }
+
+                    .register-actions {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 8px;
+                        flex-shrink: 0;
+                    }
+
+                    .register-signin {
+                        color: var(--ink-3);
+                    }
+                `}</style>
+            </section>
+        </Show>
+    );
 }

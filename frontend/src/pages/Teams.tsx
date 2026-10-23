@@ -4,6 +4,8 @@ import { fetchTeams } from '../api/teams';
 import { fetchGames } from '../api/games';
 import type { Game, Team, TeamsResponse, GamesResponse } from '../types';
 import { LoadingState } from '@/components/ui/Loading';
+import PageHeader from '@/components/ui/PageHeader';
+import EmptyState from '@/components/ui/EmptyState';
 
 interface TeamStanding {
     team: Team;
@@ -16,9 +18,6 @@ interface TeamStanding {
     avgPointsAgainst: number;
 }
 
-/**
- * Calculate team stats from all games
- */
 function calculateTeamStats(games: Game[], teamId: number): {
     wins: number;
     losses: number;
@@ -64,11 +63,6 @@ function calculateTeamStats(games: Game[], teamId: number): {
     };
 }
 
-/**
- * Calculate the head-to-head win differential between two teams across
- * all completed games they played against each other. Positive means
- * teamAId won more meetings, negative means teamBId won more.
- */
 function getHeadToHeadDifferential(games: Game[], teamAId: number, teamBId: number): number {
     let differential = 0;
 
@@ -89,9 +83,6 @@ function getHeadToHeadDifferential(games: Game[], teamAId: number, teamBId: numb
     return differential;
 }
 
-/**
- * Calculate standings with rankings for all teams
- */
 function calculateStandings(teams: Team[], games: Game[]): TeamStanding[] {
     const standings = teams.map((team) => {
         const stats = calculateTeamStats(games, team.id);
@@ -104,8 +95,6 @@ function calculateStandings(teams: Team[], games: Game[]): TeamStanding[] {
 
     standings.sort((a, b) => {
         if (b.wins !== a.wins) return b.wins - a.wins;
-        // Head-to-head: the team that won their meetings gets the nod,
-        // before falling back to points comparisons.
         const headToHead = getHeadToHeadDifferential(games, a.team.id, b.team.id);
         if (headToHead !== 0) return -headToHead;
         if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
@@ -132,173 +121,195 @@ const Teams: Component = () => {
     const hasError = () => teamsResponse.error || gamesResponse.error;
 
     return (
-        <div class="min-h-screen py-10 md:py-16">
-            <div class="container mx-auto px-4">
-                <h1
-                    style="font-family: 'Barlow Condensed', sans-serif; font-size: clamp(1.75rem, 5vw, 2.75rem); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #ffffff; text-align: center; margin-bottom: 2rem;"
-                >
-                    Team Standings
-                </h1>
+        <div class="page">
+            <div class="app-container">
+                <PageHeader
+                    title="Standings"
+                    description="Records are calculated from completed games. Tap a team to see its roster and schedule."
+                />
 
                 <Show when={isLoading()}>
-                    <LoadingState message="Loading teams..." />
+                    <LoadingState message="Loading standings…" />
                 </Show>
 
                 <Show when={hasError()}>
-                    <div style="max-width: 36rem; margin: 0 auto; position: relative; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 12px; overflow: hidden; padding: 1.5rem; text-align: center;">
-                        <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #ef4444, #dc2626);" />
-                        <div style="width: 3rem; height: 3rem; margin: 0 auto 1rem; background: rgba(239,68,68,0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                            <svg style="width: 1.5rem; height: 1.5rem; color: #f87171;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                            </svg>
-                        </div>
-                        <h2 style="font-size: 1.1rem; font-weight: 600; color: #fca5a5; margin-bottom: 0.4rem;">
-                            Unable to Load Teams
-                        </h2>
-                        <p style="color: rgba(252,165,165,0.7); font-size: 0.875rem;">
-                            {teamsResponse.error?.message || gamesResponse.error?.message || 'An error occurred. Please try again later.'}
-                        </p>
+                    <div class="alert alert-error" role="alert">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                        </svg>
+                        <span>
+                            <strong style="display: block; margin-bottom: 2px;">Unable to load standings</strong>
+                            {teamsResponse.error?.message ||
+                                gamesResponse.error?.message ||
+                                'An error occurred. Please try again later.'}
+                        </span>
                     </div>
                 </Show>
 
                 <Show when={!isLoading() && !hasError() && standings().length === 0}>
-                    <div style="max-width: 36rem; margin: 0 auto; position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; overflow: hidden; padding: 2rem; text-align: center;">
-                        <div style="width: 4rem; height: 4rem; margin: 0 auto 1rem; background: linear-gradient(135deg, #d4b93f, #b4992f); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                            <svg style="width: 2rem; height: 2rem; color: #0d1b2e;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    <EmptyState
+                        icon={
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
                             </svg>
-                        </div>
-                        <h2 style="font-size: 1.25rem; font-weight: 600; color: rgba(255,255,255,0.85); margin-bottom: 0.5rem;">
-                            No Teams Yet
-                        </h2>
-                        <p style="color: rgba(255,255,255,0.4); font-size: 0.875rem;">
-                            Teams will appear here once registration begins. Be the first to register your team!
-                        </p>
-                    </div>
+                        }
+                        title="No teams yet"
+                        description="Teams will appear here once registration begins."
+                    />
                 </Show>
 
-                <Show when={standings().length > 0}>
-                    <style>{`
-            .standings-grid {
-              display: grid;
-              grid-template-columns: 3rem 1fr 5rem 5rem 5rem;
-              gap: 0;
-              align-items: center;
-            }
-            .standings-header {
-              display: grid;
-              grid-template-columns: 3rem 1fr 5rem 5rem 5rem;
-              gap: 0;
-              padding: 0 1rem 0.5rem;
-              align-items: center;
-            }
-            .standings-col-ppg,
-            .standings-col-opp,
-            .standings-header-ppg,
-            .standings-header-opp,
-            .standings-avatar {
-              display: flex;
-            }
-            @media (max-width: 480px) {
-              .standings-grid {
-                grid-template-columns: 2.5rem 1fr 4.5rem;
-              }
-              .standings-header {
-                grid-template-columns: 2.5rem 1fr 4.5rem;
-              }
-              .standings-col-ppg,
-              .standings-col-opp,
-              .standings-header-ppg,
-              .standings-header-opp,
-              .standings-avatar {
-                display: none;
-              }
-            }
-          `}</style>
-                    <div style="max-width: 48rem; margin: 0 auto;">
-                        {/* Header row */}
-                        <div class="standings-header">
-                            <span style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.25);">#</span>
-                            <span style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.25);">Team</span>
-                            <span style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.25); text-align: center;">W-L</span>
-                            <span class="standings-header-ppg" style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.25); text-align: center; justify-content: center;">PPG</span>
-                            <span class="standings-header-opp" style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.25); text-align: center; justify-content: center;">OPP</span>
+                <Show when={!isLoading() && !hasError() && standings().length > 0}>
+                    <div class="standings-card card">
+                        <div class="standings-row standings-head" aria-hidden="true">
+                            <span>#</span>
+                            <span>Team</span>
+                            <span class="standings-center">W–L</span>
+                            <span class="standings-ppg standings-center">PPG</span>
+                            <span class="standings-opp standings-center">OPP</span>
                         </div>
 
-                        {/* Standings rows */}
-                        <div style="display: flex; flex-direction: column; gap: 0.35rem;">
-                            <For each={standings()}>
-                                {(standing) => {
-                                    const isFirst = () => standing.rank === 1;
-                                    return (
-                                        <A href={`/teams/${standing.team.id}`}>
-                                            <div
-                                                class="standings-grid"
-                                                style={isFirst()
-                                                    ? 'position: relative; background: rgba(212,185,63,0.08); border: 1px solid rgba(212,185,63,0.25); border-radius: 10px; padding: 0.85rem 1rem; transition: all 0.2s ease; cursor: pointer;'
-                                                    : 'position: relative; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 0.85rem 1rem; transition: all 0.2s ease; cursor: pointer;'}
-                                                onMouseEnter={(e) => {
-                                                    e.currentTarget.style.background = isFirst() ? 'rgba(212,185,63,0.13)' : 'rgba(255,255,255,0.07)';
-                                                    e.currentTarget.style.borderColor = 'rgba(212,185,63,0.3)';
-                                                    e.currentTarget.style.transform = 'translateX(3px)';
-                                                }}
-                                                onMouseLeave={(e) => {
-                                                    e.currentTarget.style.background = isFirst() ? 'rgba(212,185,63,0.08)' : 'rgba(255,255,255,0.04)';
-                                                    e.currentTarget.style.borderColor = isFirst() ? 'rgba(212,185,63,0.25)' : 'rgba(255,255,255,0.07)';
-                                                    e.currentTarget.style.transform = 'translateX(0)';
-                                                }}
-                                            >
-                                                {/* Rank */}
-                                                <div style="display: flex; align-items: center; justify-content: center;">
-                                                    <span style={isFirst()
-                                                        ? 'font-family: Barlow Condensed, sans-serif; font-size: 1.5rem; font-weight: 800; color: #d4b93f; line-height: 1;'
-                                                        : standing.rank <= 3
-                                                            ? 'font-family: Barlow Condensed, sans-serif; font-size: 1.5rem; font-weight: 800; color: rgba(255,255,255,0.55); line-height: 1;'
-                                                            : 'font-family: Barlow Condensed, sans-serif; font-size: 1.5rem; font-weight: 800; color: rgba(255,255,255,0.2); line-height: 1;'
-                                                    }>
-                                                        {standing.rank}
-                                                    </span>
-                                                </div>
+                        <For each={standings()}>
+                            {(standing) => (
+                                <A
+                                    href={`/teams/${standing.team.id}`}
+                                    class="standings-row standings-link"
+                                    aria-label={`View ${standing.team.name}`}
+                                >
+                                    <span class={`standings-rank${standing.rank === 1 ? ' first' : ''}`}>
+                                        {standing.rank}
+                                    </span>
 
-                                                {/* Team name */}
-                                                <div style="min-width: 0; padding-right: 0.75rem; display: flex; align-items: center; gap: 0.6rem;">
-                                                    <div class="standings-avatar" style="width: 2rem; height: 2rem; min-width: 2rem; background: linear-gradient(135deg, #d4b93f, #b4992f); border-radius: 6px; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 0.9rem; font-weight: 800; color: #0d1b2e; flex-shrink: 0;">
-                                                        {standing.team.name.charAt(0).toUpperCase()}
-                                                    </div>
-                                                    <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                                        {standing.team.name}
-                                                    </span>
-                                                </div>
+                                    <span class="standings-team">
+                                        <span class="standings-name">{standing.team.name}</span>
+                                    </span>
 
-                                                {/* W-L */}
-                                                <div style="text-align: center;">
-                                                    <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 1.15rem; font-weight: 700; color: #ffffff; letter-spacing: 0.02em;">
-                                                        {standing.wins}-{standing.losses}
-                                                    </span>
-                                                </div>
+                                    <span class="standings-record">
+                                        {standing.wins}–{standing.losses}
+                                    </span>
 
-                                                {/* PPG */}
-                                                <div class="standings-col-ppg" style="justify-content: center;">
-                                                    <span style="font-size: 0.88rem; font-weight: 600; color: rgba(255,255,255,0.6);">
-                                                        {standing.avgPoints.toFixed(1)}
-                                                    </span>
-                                                </div>
+                                    <span class="standings-ppg standings-stat">
+                                        {standing.avgPoints.toFixed(1)}
+                                    </span>
 
-                                                {/* OPP */}
-                                                <div class="standings-col-opp" style="justify-content: center;">
-                                                    <span style="font-size: 0.88rem; font-weight: 600; color: rgba(255,255,255,0.35);">
-                                                        {standing.avgPointsAgainst.toFixed(1)}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </A>
-                                    );
-                                }}
-                            </For>
-                        </div>
+                                    <span class="standings-opp standings-stat standings-stat-muted">
+                                        {standing.avgPointsAgainst.toFixed(1)}
+                                    </span>
+                                </A>
+                            )}
+                        </For>
                     </div>
+                    <p class="muted" style="margin: 10px 2px 0; font-size: 12px;">
+                        PPG = points per game · OPP = opponent points per game
+                    </p>
                 </Show>
             </div>
+
+            <style>{`
+                .standings-card {
+                    overflow: hidden;
+                }
+
+                .standings-row {
+                    display: grid;
+                    grid-template-columns: 40px minmax(0, 1fr) 70px;
+                    align-items: center;
+                    gap: 8px;
+                    padding: 0 16px;
+                }
+
+                @media (min-width: 640px) {
+                    .standings-row {
+                        grid-template-columns: 48px minmax(0, 1fr) 80px 70px 70px;
+                        padding: 0 20px;
+                    }
+                }
+
+                .standings-head {
+                    min-height: 42px;
+                    background: var(--surface-2);
+                    border-bottom: 1px solid var(--line);
+                    font-size: 10.5px;
+                    font-weight: 600;
+                    letter-spacing: 0.07em;
+                    text-transform: uppercase;
+                    color: var(--ink-3);
+                }
+
+                .standings-link {
+                    min-height: 62px;
+                    border-bottom: 1px solid var(--line);
+                    transition: background 150ms ease;
+                }
+
+                .standings-link:last-child {
+                    border-bottom: 0;
+                }
+
+                .standings-link:hover {
+                    background: var(--surface-2);
+                }
+
+                .standings-center { text-align: center; }
+
+                .standings-ppg,
+                .standings-opp {
+                    display: none;
+                    text-align: center;
+                }
+
+                @media (min-width: 640px) {
+                    .standings-ppg,
+                    .standings-opp { display: block; }
+                }
+
+                .standings-rank {
+                    font-family: 'Inter Tight', sans-serif;
+                    font-size: 15px;
+                    font-weight: 600;
+                    color: var(--ink-3);
+                    font-variant-numeric: tabular-nums;
+                }
+
+                .standings-rank.first {
+                    color: var(--brand);
+                }
+
+                .standings-team {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    min-width: 0;
+                }
+
+                .standings-name {
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                    font-size: 14.5px;
+                    font-weight: 600;
+                    color: var(--ink);
+                }
+
+                .standings-record {
+                    text-align: center;
+                    font-size: 14px;
+                    font-weight: 600;
+                    color: var(--ink);
+                    font-variant-numeric: tabular-nums;
+                }
+
+                .standings-stat {
+                    font-size: 13px;
+                    color: var(--ink-2);
+                    font-variant-numeric: tabular-nums;
+                }
+
+                .standings-stat-muted {
+                    color: var(--ink-3);
+                }
+            `}</style>
         </div>
     );
 };

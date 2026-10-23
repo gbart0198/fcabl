@@ -1,204 +1,119 @@
 import { A } from '@solidjs/router';
 import type { Component } from 'solid-js';
+import PageHeader from '@/components/ui/PageHeader';
 
 const Support: Component = () => {
   return (
-    <>
+    <div class="page">
+      <div class="app-container page-narrow">
+        <PageHeader
+          eyebrow="Contact FCABL"
+          title="Support"
+          description="Issues with registration, payments, or your account? Send us a note and we'll help you sort it out."
+        />
+
+        <div class="support-grid">
+          <section class="card card-pad">
+            <div class="support-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-10 7L2 7" />
+              </svg>
+            </div>
+            <div class="eyebrow">Email support</div>
+            <h2 class="support-title">support@fcabl.com</h2>
+            <p class="muted support-copy">
+              This is the fastest way to reach the league. We monitor it during the week and around game night.
+            </p>
+            <a class="btn btn-primary btn-block" href="mailto:support@fcabl.com">
+              Email support
+            </a>
+          </section>
+
+          <section class="card card-pad">
+            <div class="eyebrow">Help us help you</div>
+            <h2 class="support-title" style="margin-top: 6px;">What to include</h2>
+            <ul class="support-list">
+              <li>A short description of the issue.</li>
+              <li>The page you were on when it happened.</li>
+              <li>The email address on your account.</li>
+              <li>Any error message you saw.</li>
+            </ul>
+            <div class="divider" style="margin: 20px 0;" />
+            <p class="muted" style="margin: 0; font-size: 13px; line-height: 1.6;">
+              Please don't send passwords or full payment details by email.
+            </p>
+          </section>
+        </div>
+
+        <A href="/" class="back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 18l-6-6 6-6" />
+          </svg>
+          Back to home
+        </A>
+      </div>
+
       <style>{`
-        .support-page {
-          min-height: calc(100vh - 130px);
+        .support-grid {
+          display: grid;
+          gap: 14px;
+        }
+
+        @media (min-width: 720px) {
+          .support-grid { grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+        }
+
+        .support-icon {
           display: flex;
-          justify-content: center;
-          padding: 3rem 1.5rem 4rem;
-          font-family: 'DM Sans', system-ui, sans-serif;
-        }
-
-        .support-content {
-          width: min(100%, 860px);
-        }
-
-        .support-header {
-          display: flex;
-          align-items: flex-start;
-          gap: 1.5rem;
-          padding-bottom: 1.4rem;
-          margin-bottom: 1.75rem;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .support-eyebrow {
-          display: inline-flex;
           align-items: center;
-          gap: 0.55rem;
-          color: rgba(212, 185, 63, 0.9);
-          font-size: 0.8rem;
-          font-weight: 800;
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
-          margin-bottom: 0.85rem;
+          justify-content: center;
+          width: 42px;
+          height: 42px;
+          margin-bottom: 16px;
+          border-radius: 11px;
+          background: var(--brand-soft);
+          color: var(--brand);
         }
+
+        .support-icon svg { width: 20px; height: 20px; }
 
         .support-title {
-          font-family: 'Barlow Condensed', sans-serif;
-          font-size: clamp(2.4rem, 6vw, 4rem);
-          font-weight: 800;
-          line-height: 0.95;
-          letter-spacing: 0.05em;
-          text-transform: uppercase;
-          color: #ffffff;
-          margin: 0;
+          margin: 6px 0 8px;
+          font-size: 21px;
+          overflow-wrap: anywhere;
         }
 
         .support-copy {
-          margin-top: 0.9rem;
-          max-width: 42rem;
-          color: rgba(255, 255, 255, 0.72);
-          font-size: 1.02rem;
-          line-height: 1.75;
+          margin: 0 0 20px;
+          font-size: 13.5px;
+          line-height: 1.6;
         }
 
-        .support-main {
-          display: grid;
-          gap: 1.5rem;
-        }
-
-        .support-contact-row {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 1rem;
-          padding: 1rem 0;
-        }
-
-        .support-contact-label {
-          color: rgba(255, 255, 255, 0.48);
-          font-size: 0.78rem;
-          font-weight: 800;
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
-          margin-bottom: 0.35rem;
-        }
-
-        .support-contact-value {
-          color: #ffffff;
-          font-size: 1.1rem;
-          font-weight: 700;
-        }
-
-        .support-email-link {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          padding: 0.9rem 1.4rem;
-          border-radius: 999px;
-          border: 1px solid rgba(212, 185, 63, 0.35);
-          background: rgba(212, 185, 63, 0.08);
-          color: #fef08a;
-          font-weight: 700;
-          font-size: 1rem;
-          letter-spacing: 0.02em;
-          text-decoration: none;
-          white-space: nowrap;
-        }
-
-        .support-note {
-          color: rgba(255, 255, 255, 0.52);
-          font-size: 0.95rem;
+        .support-list {
+          margin: 14px 0 0;
+          padding-left: 18px;
+          color: var(--ink-2);
+          font-size: 13.5px;
           line-height: 1.7;
-          max-width: 38rem;
         }
 
-        .support-actions {
-          display: flex;
-          align-items: center;
-          gap: 0.9rem;
-          padding-top: 0.25rem;
-        }
+        .support-list li { margin-bottom: 6px; }
 
-        .support-home-link {
+        .back-link {
           display: inline-flex;
           align-items: center;
-          justify-content: center;
-          gap: 0.55rem;
-          padding: 0.85rem 1.3rem;
-          border-radius: 999px;
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          background: rgba(255, 255, 255, 0.06);
-          color: rgba(255, 255, 255, 0.9);
-          font-size: 0.95rem;
-          font-weight: 700;
-          text-decoration: none;
-          box-shadow: 0 10px 24px rgba(2, 6, 23, 0.22);
+          gap: 6px;
+          margin-top: 22px;
+          color: var(--ink-3);
+          font-size: 13px;
+          font-weight: 500;
         }
 
-        @media (max-width: 720px) {
-          .support-header {
-            flex-direction: column;
-          }
-
-          .support-contact-row {
-            flex-direction: column;
-            align-items: flex-start;
-          }
-
-          .support-email-link {
-            width: 100%;
-          }
-        }
+        .back-link svg { width: 15px; height: 15px; }
+        .back-link:hover { color: var(--ink); }
       `}</style>
-
-      <div class="support-page">
-        <div class="support-content">
-          <div class="support-header">
-            <div>
-              <div class="support-eyebrow">Contact FCABL</div>
-
-              <h1 class="support-title">Support</h1>
-
-              <p class="support-copy">
-                If you experience any issues with the site, registration, payments, or your account, please contact us and our team will help you out.
-              </p>
-            </div>
-          </div>
-
-          <div class="support-main">
-            <div class="support-contact-row">
-              <div>
-                <div class="support-contact-label">Email Support</div>
-                <div class="support-contact-value">support@fcabl.com</div>
-              </div>
-
-              <a class="support-email-link" href="mailto:support@fcabl.com">
-                Email Us
-              </a>
-            </div>
-
-            <p class="support-note">
-              Include a short description of the issue, what page you were on, and any relevant account details so we can respond as quickly as possible.
-            </p>
-
-            <div class="support-actions">
-              <A class="support-home-link" href="/">
-                <svg
-                  style="width: 1rem; height: 1rem;"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M15.75 19.5L8.25 12l7.5-7.5"
-                  />
-                </svg>
-                Return Home
-              </A>
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
+    </div>
   );
 };
 
