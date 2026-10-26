@@ -2,4 +2,3 @@ main
 .env
 .env-*
 frontend/
-api
