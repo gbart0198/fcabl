@@ -14,13 +14,13 @@ interface CarouselImage {
 }
 
 const images: CarouselImage[] = [
-    { id: 1, src: champs, alt: 'League champions celebrating with the trophy' },
+    { id: 1, src: champs, alt: 'League champions' },
     { id: 2, src: photo2, alt: 'Game action from the season' },
     { id: 3, src: photo3, alt: 'Players on the court' },
     { id: 4, src: photo4, alt: 'Team photo after the game' },
     { id: 5, src: photo5, alt: 'Season highlight' },
     { id: 6, src: photo6, alt: 'Playoff moment' },
-    { id: 7, src: photo7, alt: 'Community basketball event' },
+    { id: 7, src: photo7, alt: 'Playoff moment' },
 ];
 
 export default function HeroCarousel() {
