@@ -125,7 +125,7 @@ const Teams: Component = () => {
             <div class="app-container">
                 <PageHeader
                     title="Final Standings"
-                    description="The season is complete — records below are final and calculated from completed games. Tap a team to see its roster and schedule."
+                    description="The season is complete; records below are final. Tap a team to see its roster and schedule."
                 />
 
                 <Show when={isLoading()}>
