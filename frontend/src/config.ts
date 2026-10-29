@@ -1,1 +1,1 @@
-export const REGISTRATION_OPEN = true;
+export const REGISTRATION_OPEN = false;
