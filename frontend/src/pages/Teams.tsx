@@ -124,8 +124,8 @@ const Teams: Component = () => {
         <div class="page">
             <div class="app-container">
                 <PageHeader
-                    title="Standings"
-                    description="Records are calculated from completed games. Tap a team to see its roster and schedule."
+                    title="Final Standings"
+                    description="The season is complete — records below are final and calculated from completed games. Tap a team to see its roster and schedule."
                 />
 
                 <Show when={isLoading()}>
@@ -161,6 +161,24 @@ const Teams: Component = () => {
                 </Show>
 
                 <Show when={!isLoading() && !hasError() && standings().length > 0}>
+                    <div class="final-banner card">
+                        <div class="final-banner-champs">
+                            <span class="final-banner-trophy" aria-hidden="true">🏆</span>
+                            <div>
+                                <div class="final-banner-label">Champions</div>
+                                <div class="final-banner-team">{standings()[0]?.team.name}</div>
+                            </div>
+                        </div>
+                        <Show when={standings().length > 1}>
+                            <div class="final-banner-runnerup">
+                                <span class="final-banner-trophy" aria-hidden="true">🥈</span>
+                                <div>
+                                    <div class="final-banner-label">Runner-up</div>
+                                    <div class="final-banner-team">{standings()[1]?.team.name}</div>
+                                </div>
+                            </div>
+                        </Show>
+                    </div>
                     <div class="standings-card card">
                         <div class="standings-row standings-head" aria-hidden="true">
                             <span>#</span>
@@ -207,6 +225,42 @@ const Teams: Component = () => {
             </div>
 
             <style>{`
+                .final-banner {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 16px 32px;
+                    padding: 16px 20px;
+                    margin-bottom: 16px;
+                    background: linear-gradient(135deg, rgba(232, 150, 46, 0.12), transparent 60%), var(--surface);
+                    border: 1px solid rgba(232, 150, 46, 0.35);
+                }
+
+                .final-banner-champs,
+                .final-banner-runnerup {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                }
+
+                .final-banner-trophy {
+                    font-size: 28px;
+                    line-height: 1;
+                }
+
+                .final-banner-label {
+                    font-size: 10.5px;
+                    font-weight: 600;
+                    letter-spacing: 0.07em;
+                    text-transform: uppercase;
+                    color: var(--ink-3);
+                }
+
+                .final-banner-team {
+                    font-size: 17px;
+                    font-weight: 700;
+                    color: var(--ink);
+                }
+
                 .standings-card {
                     overflow: hidden;
                 }

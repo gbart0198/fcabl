@@ -1,0 +1,10 @@
+{
+  "goal": "Replace hero carousel photos with Downloads/pics (champs first), disable registration, mark standings final with champions/runner-up banner",
+  "mustNotBreak": [
+    "carousel navigation/dots still work",
+    "registration gate in AuthModal still honors REGISTRATION_OPEN",
+    "standings sort/calculation unchanged"
+  ],
+  "verifyCwd": "frontend",
+  "verify": "npm run build"
+}

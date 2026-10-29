@@ -1,11 +1,11 @@
 import { For, createEffect, createSignal, onCleanup, onMount } from 'solid-js';
-import highlight1 from '../../../assets/1_highlight2025.jpg';
-import highlight2 from '../../../assets/2_highlight2025.jpg';
-import highlight3 from '../../../assets/3_highlight2025.jpg';
-import highlight4 from '../../../assets/4_highlight2025.jpg';
-import highlight5 from '../../../assets/5_highlight2025.jpg';
-import highlight6 from '../../../assets/6_highlight2025.jpg';
-import highlight7 from '../../../assets/7_highlight2025.jpg';
+import champs from '../../../assets/champs.jpg';
+import photo2 from '../../../assets/IMG_20261023_131311.jpg';
+import photo3 from '../../../assets/IMG_20261023_131322.jpg';
+import photo4 from '../../../assets/IMG_20261023_131328.jpg';
+import photo5 from '../../../assets/IMG_20261028_222708.jpg';
+import photo6 from '../../../assets/IMG_20261028_222714.jpg';
+import photo7 from '../../../assets/IMG_20261028_222808.jpg';
 
 interface CarouselImage {
     id: number;
@@ -14,13 +14,13 @@ interface CarouselImage {
 }
 
 const images: CarouselImage[] = [
-    { id: 1, src: highlight1, alt: 'Game action from the 2025 season' },
-    { id: 2, src: highlight2, alt: 'Championship celebration' },
-    { id: 3, src: highlight3, alt: 'Team huddle before tip-off' },
-    { id: 4, src: highlight4, alt: 'Playoff moment' },
-    { id: 5, src: highlight5, alt: 'Community basketball event' },
-    { id: 6, src: highlight6, alt: 'Season highlight' },
-    { id: 7, src: highlight7, alt: 'Players on the court' },
+    { id: 1, src: champs, alt: 'League champions celebrating with the trophy' },
+    { id: 2, src: photo2, alt: 'Game action from the season' },
+    { id: 3, src: photo3, alt: 'Players on the court' },
+    { id: 4, src: photo4, alt: 'Team photo after the game' },
+    { id: 5, src: photo5, alt: 'Season highlight' },
+    { id: 6, src: photo6, alt: 'Playoff moment' },
+    { id: 7, src: photo7, alt: 'Community basketball event' },
 ];
 
 export default function HeroCarousel() {
