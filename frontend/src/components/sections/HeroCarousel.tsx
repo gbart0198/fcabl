@@ -1,11 +1,12 @@
 import { For, createEffect, createSignal, onCleanup, onMount } from 'solid-js';
 import champs from '../../../assets/champs.jpg';
-import photo2 from '../../../assets/IMG_20261023_131311.jpg';
-import photo3 from '../../../assets/IMG_20261023_131322.jpg';
-import photo4 from '../../../assets/IMG_20261023_131328.jpg';
-import photo5 from '../../../assets/IMG_20261028_222708.jpg';
-import photo6 from '../../../assets/IMG_20261028_222714.jpg';
-import photo7 from '../../../assets/IMG_20261028_222808.jpg';
+import photo2 from '../../../assets/IMG_1227.jpg';
+import photo3 from '../../../assets/IMG_20261023_131311.jpg';
+import photo4 from '../../../assets/IMG_20261023_131322.jpg';
+import photo5 from '../../../assets/IMG_20261023_131328.jpg';
+import photo6 from '../../../assets/IMG_20261028_222708.jpg';
+import photo7 from '../../../assets/IMG_20261028_222714.jpg';
+import photo8 from '../../../assets/IMG_20261028_222808.jpg';
 
 interface CarouselImage {
     id: number;
@@ -15,12 +16,13 @@ interface CarouselImage {
 
 const images: CarouselImage[] = [
     { id: 1, src: champs, alt: 'League champions' },
-    { id: 2, src: photo2, alt: 'Game action from the season' },
-    { id: 3, src: photo3, alt: 'Players on the court' },
-    { id: 4, src: photo4, alt: 'Team photo after the game' },
-    { id: 5, src: photo5, alt: 'Season highlight' },
-    { id: 6, src: photo6, alt: 'Playoff moment' },
+    { id: 2, src: photo2, alt: 'Team posing with medals after a win' },
+    { id: 3, src: photo3, alt: 'Game action from the season' },
+    { id: 4, src: photo4, alt: 'Players on the court' },
+    { id: 5, src: photo5, alt: 'Team photo after the game' },
+    { id: 6, src: photo6, alt: 'Season highlight' },
     { id: 7, src: photo7, alt: 'Playoff moment' },
+    { id: 8, src: photo8, alt: 'Playoff moment' },
 ];
 
 export default function HeroCarousel() {
