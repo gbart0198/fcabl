@@ -7,7 +7,8 @@ import {
     fetchTeams,
 } from '../api/teams';
 import { ScheduleList } from '../components/schedule';
-import type { Game, Player, PlayerStat, TeamMap } from '../types';
+import type { Player, PlayerStat, TeamMap } from '../types';
+import { calculateTeamStats } from '../utils/standings';
 import { LoadingState } from '@/components/ui/Loading';
 import EmptyState from '@/components/ui/EmptyState';
 import SegmentedControl from '@/components/ui/SegmentedControl';
@@ -16,44 +17,6 @@ interface PlayerStats {
     gamesPlayed: number;
     totalPoints: number;
     pointsPerGame: number;
-}
-
-function calculateTeamStats(games: Game[], teamId: number): {
-    wins: number;
-    losses: number;
-    avgPoints: number;
-    avgPointsAgainst: number;
-} {
-    let wins = 0;
-    let losses = 0;
-    let totalPoints = 0;
-    let totalPointsAgainst = 0;
-    let completedGames = 0;
-
-    for (const game of games) {
-        if (game.status !== 'completed') continue;
-
-        completedGames++;
-        const isHome = game.homeTeamId === teamId;
-        const teamScore = isHome ? game.homeScore : game.awayScore;
-        const opponentScore = isHome ? game.awayScore : game.homeScore;
-
-        totalPoints += teamScore;
-        totalPointsAgainst += opponentScore;
-
-        if (teamScore > opponentScore) {
-            wins++;
-        } else if (teamScore < opponentScore) {
-            losses++;
-        }
-    }
-
-    return {
-        wins,
-        losses,
-        avgPoints: completedGames > 0 ? totalPoints / completedGames : 0,
-        avgPointsAgainst: completedGames > 0 ? totalPointsAgainst / completedGames : 0,
-    };
 }
 
 function calculatePlayerStats(stats: PlayerStat[]): Map<number, PlayerStats> {
