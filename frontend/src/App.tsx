@@ -1,23 +1,26 @@
-import { Component, For, ParentProps, Show, createEffect, createSignal, type JSX } from "solid-js";
+import { Component, For, ParentProps, Show, createEffect, createSignal, lazy, type JSX } from "solid-js";
 import { Router, Route, Navigate, useNavigate } from '@solidjs/router';
 import { ApiError } from '@/api/client';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
+// Public content routes stay in the entry bundle: they are the common
+// landing/navigation targets, and splitting them would add a serialized
+// round trip before first paint. Rarely-needed routes are code-split.
 import Home from './pages/Home';
 import Schedule from './pages/Schedule';
 import Teams from './pages/Teams';
 import TeamDetail from './pages/TeamDetail';
-import Profile from './pages/Profile';
-import Admin from './pages/Admin';
-import PasswordReset from './pages/PasswordReset';
-import PaymentCancel from './pages/PaymentCancel';
-import PaymentError from './pages/PaymentError';
-import PaymentSuccess from './pages/PaymentSuccess';
 import Support from './pages/Support';
 import Sponsors from './pages/Sponsors';
 import PrivacyPolicy from './pages/PrivacyPolicy';
-import Bylaws from './pages/Bylaws';
-import VerifyEmail from './pages/VerifyEmail';
+const Admin = lazy(() => import('./pages/Admin'));
+const Profile = lazy(() => import('./pages/Profile'));
+const PasswordReset = lazy(() => import('./pages/PasswordReset'));
+const PaymentCancel = lazy(() => import('./pages/PaymentCancel'));
+const PaymentError = lazy(() => import('./pages/PaymentError'));
+const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess'));
+const Bylaws = lazy(() => import('./pages/Bylaws'));
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
 import { AuthProvider, useAuth } from './store/auth';
 import { getToasts, enqueueToast, dismissToast, dismissToastsByKey } from '@/store/toast';
 import LoadingOverlay from './components/ui/LoadingOverlay';
