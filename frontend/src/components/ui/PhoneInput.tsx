@@ -1,5 +1,8 @@
 import { onMount, onCleanup } from 'solid-js';
-import intlTelInput from 'intl-tel-input';
+
+// Loaded on demand: this library is only needed once a phone input actually
+// renders, so it must not sit in the initial bundle.
+type IntlTelInputInstance = ReturnType<(typeof import('intl-tel-input'))['default']>;
 
 interface PhoneInputProps {
     value?: string;
@@ -16,29 +19,35 @@ interface PhoneInputProps {
  */
 export default function PhoneInput(props: PhoneInputProps) {
     let inputRef: HTMLInputElement | undefined;
-    let iti: ReturnType<typeof intlTelInput> | undefined;
+    let iti: IntlTelInputInstance | undefined;
+    let disposed = false;
 
     onMount(() => {
         if (!inputRef) return;
 
-        iti = intlTelInput(inputRef, {
-            initialCountry: 'us',
-            loadUtils: () => import('intl-tel-input/utils'),
-            strictMode: true,
+        void import('intl-tel-input').then(({ default: intlTelInput }) => {
+            if (disposed || !inputRef) return;
+
+            iti = intlTelInput(inputRef, {
+                initialCountry: 'us',
+                loadUtils: () => import('intl-tel-input/utils'),
+                strictMode: true,
+            });
+
+            const notify = () => {
+                if (!iti) return;
+                const number = iti.getNumber(); // E.164 string
+                const valid = iti.isValidNumber() === true;
+                props.onValue(number, valid);
+            };
+
+            inputRef.addEventListener('input', notify);
+            inputRef.addEventListener('countrychange', notify);
         });
-
-        const notify = () => {
-            if (!iti) return;
-            const number = iti.getNumber(); // E.164 string
-            const valid = iti.isValidNumber() === true;
-            props.onValue(number, valid);
-        };
-
-        inputRef.addEventListener('input', notify);
-        inputRef.addEventListener('countrychange', notify);
     });
 
     onCleanup(() => {
+        disposed = true;
         iti?.destroy();
     });
 
