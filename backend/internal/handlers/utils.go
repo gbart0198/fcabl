@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -76,4 +77,31 @@ func getBoolQueryParam(paramName string, c *gin.Context) bool {
 	}
 
 	return value
+}
+
+// logRequestError logs a failed operation at the request boundary. Not-found
+// results and client cancellations are logged at warn level; everything else
+// is an error. request_id and user_id are added from the request context.
+func logRequestError(c *gin.Context, msg string, err error, attrs ...any) {
+	ctx := c.Request.Context()
+	level := slog.LevelError
+	if observability.IsNotFound(err) || errors.Is(err, context.Canceled) {
+		level = slog.LevelWarn
+	}
+	fields := append(observability.ErrorAttrs(err), "route", c.FullPath())
+	slog.Log(ctx, level, msg, append(fields, attrs...)...)
+}
+
+// logInvalidRequest logs a request rejected for bad input. Binding errors
+// name the offending field but not its value.
+func logInvalidRequest(c *gin.Context, msg string, err error, attrs ...any) {
+	ctx := c.Request.Context()
+	fields := append(observability.ErrorAttrs(err), "route", c.FullPath())
+	slog.WarnContext(ctx, msg, append(fields, attrs...)...)
+}
+
+// logAction records a successful state-changing operation, giving an audit
+// trail of admin changes keyed by the acting user_id.
+func logAction(c *gin.Context, msg string, attrs ...any) {
+	slog.InfoContext(c.Request.Context(), msg, attrs...)
 }

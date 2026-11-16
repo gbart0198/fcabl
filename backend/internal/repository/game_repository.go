@@ -2,7 +2,6 @@ package repository
 
 import (
 	"context"
-	"log/slog"
 
 	"github.com/gbart/fcabl-api/internal/models"
 )
@@ -32,11 +31,6 @@ func NewGameRepository(queries *Queries) GameRepository {
 	return &gameRepository{queries: queries}
 }
 
-func (r *gameRepository) logErr(err error) error {
-	slog.Error(err.Error())
-	return err
-}
-
 func (r *gameRepository) ListGames(ctx context.Context, includes []string) ([]models.GameResponse, error) {
 	var gameMap = make(map[int64]*models.GameResponse)
 	var includesMap = make(map[string]bool)
@@ -46,7 +40,7 @@ func (r *gameRepository) ListGames(ctx context.Context, includes []string) ([]mo
 	if includesMap["teams"] {
 		rows, err := r.queries.ListGamesWithTeams(ctx)
 		if err != nil {
-			return nil, r.logErr(err)
+			return nil, logQueryError(ctx, "ListGames", err)
 		}
 		for _, row := range rows {
 			resp := row.toGameResponse()
@@ -55,7 +49,7 @@ func (r *gameRepository) ListGames(ctx context.Context, includes []string) ([]mo
 	} else {
 		rows, err := r.queries.ListGames(ctx)
 		if err != nil {
-			return nil, r.logErr(err)
+			return nil, logQueryError(ctx, "ListGames", err)
 		}
 		for _, row := range rows {
 			resp := row.toGameResponse()
@@ -66,7 +60,7 @@ func (r *gameRepository) ListGames(ctx context.Context, includes []string) ([]mo
 	if includesMap["stats"] {
 		gameDetails, err := r.queries.ListGameDetailsVerbose(ctx)
 		if err != nil {
-			return nil, r.logErr(err)
+			return nil, logQueryError(ctx, "ListGames", err)
 		}
 
 		for _, detail := range gameDetails {
@@ -94,12 +88,12 @@ func (r *gameRepository) ListGamesByTeamID(ctx context.Context, teamID int64, in
 	}
 	rows, err := r.queries.ListGamesByTeam(ctx, teamID)
 	if err != nil {
-		return nil, r.logErr(err)
+		return nil, logQueryError(ctx, "ListGamesByTeamID", err)
 	}
 	if includesMap["stats"] {
 		details, err := r.queries.ListGameDetailsByTeamIdVerbose(ctx, toPgInt8(&teamID))
 		if err != nil {
-			return nil, r.logErr(err)
+			return nil, logQueryError(ctx, "ListGamesByTeamID", err)
 		}
 
 		gameMap := make(map[int64]*models.GameResponse)
@@ -150,14 +144,14 @@ func (r *gameRepository) GetGame(ctx context.Context, gameID int64, includes []s
 	}
 
 	if err != nil {
-		return models.GameResponse{}, r.logErr(err)
+		return models.GameResponse{}, logQueryError(ctx, "GetGame", err)
 	}
 	game := gameRow.toGameResponse()
 
 	if includesMap["stats"] {
 		details, err := r.queries.ListGameDetailsByGameIdVerbose(ctx, gameID)
 		if err != nil {
-			return models.GameResponse{}, r.logErr(err)
+			return models.GameResponse{}, logQueryError(ctx, "GetGame", err)
 		}
 
 		for _, detail := range details {

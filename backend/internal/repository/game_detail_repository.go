@@ -2,7 +2,6 @@ package repository
 
 import (
 	"context"
-	"log/slog"
 
 	"github.com/gbart/fcabl-api/internal/models"
 )
@@ -28,11 +27,6 @@ func NewGameDetailRepository(queries *Queries) GameDetailRepository {
 	return &gameDetailRepository{queries: queries}
 }
 
-func (r *gameDetailRepository) logErr(err error) error {
-	slog.Error(err.Error())
-	return err
-}
-
 func (r *gameDetailRepository) ListGameDetails(ctx context.Context, includes []string) ([]models.GameDetailResponse, error) {
 	includesMap := make(map[string]bool)
 	var gameDetails []models.GameDetailResponse
@@ -43,7 +37,7 @@ func (r *gameDetailRepository) ListGameDetails(ctx context.Context, includes []s
 	if includesMap["player"] {
 		rows, err := r.queries.ListGameDetailsVerbose(ctx)
 		if err != nil {
-			return nil, r.logErr(err)
+			return nil, logQueryError(ctx, "ListGameDetails", err)
 		}
 
 		gameDetails = make([]models.GameDetailResponse, len(rows))
@@ -55,7 +49,7 @@ func (r *gameDetailRepository) ListGameDetails(ctx context.Context, includes []s
 
 		rows, err := r.queries.ListGameDetails(ctx)
 		if err != nil {
-			return nil, r.logErr(err)
+			return nil, logQueryError(ctx, "ListGameDetails", err)
 		}
 
 		gameDetails = make([]models.GameDetailResponse, len(rows))
@@ -69,7 +63,6 @@ func (r *gameDetailRepository) ListGameDetails(ctx context.Context, includes []s
 }
 
 func (r *gameDetailRepository) ListGameDetailsByGameID(ctx context.Context, gameID int64, includes []string) ([]models.GameDetailResponse, error) {
-	slog.Info("Starting ListGameDetailsByGameID - repo", "gameID", gameID, "includes", includes)
 	includesMap := make(map[string]bool)
 	var gameDetails []models.GameDetailResponse
 	for _, include := range includes {
@@ -78,21 +71,19 @@ func (r *gameDetailRepository) ListGameDetailsByGameID(ctx context.Context, game
 
 	if includesMap["player"] {
 		rows, err := r.queries.ListGameDetailsByGameIdVerbose(ctx, gameID)
-		slog.Info("inside player include", "len of gameDetails", len(rows))
 		if err != nil {
-			return nil, r.logErr(err)
+			return nil, logQueryError(ctx, "ListGameDetailsByGameID", err)
 		}
 
 		gameDetails = make([]models.GameDetailResponse, len(rows))
 		for i, row := range rows {
 			gameDetails[i] = row.toGameDetailVerboseResponse()
 		}
-		slog.Info("after for loop", "len of gameDetails", len(gameDetails))
 	} else {
 
 		rows, err := r.queries.ListGameDetailsByGameId(ctx, gameID)
 		if err != nil {
-			return nil, r.logErr(err)
+			return nil, logQueryError(ctx, "ListGameDetailsByGameID", err)
 		}
 		gameDetails = make([]models.GameDetailResponse, len(rows))
 		for i, row := range rows {
@@ -100,17 +91,14 @@ func (r *gameDetailRepository) ListGameDetailsByGameID(ctx context.Context, game
 		}
 	}
 
-	slog.Info("At the end", "len of gameDetails", len(gameDetails))
 	return gameDetails, nil
 }
 
 func (r *gameDetailRepository) ListGameDetailsByTeamID(ctx context.Context, teamID int64) ([]models.GameDetailResponse, error) {
 	rows, err := r.queries.ListGameDetailsByTeamIdVerbose(ctx, toPgInt8(&teamID))
 	if err != nil {
-		return nil, r.logErr(err)
+		return nil, logQueryError(ctx, "ListGameDetailsByTeamID", err)
 	}
-
-	slog.Info("ListGameDetailsByTeamID - repo", "teamID", teamID, "len of rows", len(rows))
 
 	gameDetails := make([]models.GameDetailResponse, len(rows))
 	for i, row := range rows {
@@ -130,7 +118,7 @@ func (r *gameDetailRepository) ListGameDetailsByUserID(ctx context.Context, user
 	if includesMap["player"] {
 		rows, err := r.queries.ListGameDetailsByUserIdVerbose(ctx, userID)
 		if err != nil {
-			return nil, r.logErr(err)
+			return nil, logQueryError(ctx, "ListGameDetailsByUserID", err)
 		}
 
 		gameDetails = make([]models.GameDetailResponse, len(rows))
@@ -140,7 +128,7 @@ func (r *gameDetailRepository) ListGameDetailsByUserID(ctx context.Context, user
 	} else {
 		rows, err := r.queries.ListGameDetailsByUserId(ctx, userID)
 		if err != nil {
-			return nil, r.logErr(err)
+			return nil, logQueryError(ctx, "ListGameDetailsByUserID", err)
 		}
 		gameDetails = make([]models.GameDetailResponse, len(rows))
 		for i, row := range rows {
