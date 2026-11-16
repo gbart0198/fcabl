@@ -1,7 +1,11 @@
 package repository
 
 import (
+	"context"
+	"log/slog"
 	"time"
+
+	"github.com/gbart/fcabl-api/internal/observability"
 
 	"github.com/gbart/fcabl-api/internal/models"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -103,4 +107,17 @@ func int4Ptr(i pgtype.Int4) *int32 {
 		return nil
 	}
 	return &i.Int32
+}
+
+// logQueryError records a failed query at debug level and returns err
+// unchanged. Handlers and services log the failure once at error level with
+// the request's identifiers; this adds the exact repository operation when
+// LOG_LEVEL=debug, correlated by the request ID carried on ctx.
+func logQueryError(ctx context.Context, operation string, err error, attrs ...any) error {
+	if err == nil {
+		return nil
+	}
+	fields := append([]any{"operation", operation, "not_found", observability.IsNotFound(err)}, observability.ErrorAttrs(err)...)
+	slog.DebugContext(ctx, "Repository query failed", append(fields, attrs...)...)
+	return err
 }

@@ -29,6 +29,8 @@ type Config struct {
 	StripeCheckoutCancelURL    string
 	StripeCurrency             string
 	PlayerFee                  int
+	LogLevel                   string
+	LogFormat                  string
 	// SecureCookies controls the Secure flag on all cookies.
 	// Set SECURE_COOKIES=true in production (HTTPS). Leave unset for local HTTP development.
 }
@@ -36,7 +38,7 @@ type Config struct {
 func Load() (*Config, error) {
 	err := godotenv.Load()
 	if err != nil {
-		slog.Warn("No .env file found or error loading it", "err", err.Error())
+		slog.Info("No .env file loaded; using process environment", "error", err)
 	}
 	jwtExpMinutes, err := strconv.Atoi(getEnv("JWT_EXPIRATION_MINUTES", "15"))
 	if err != nil {
@@ -78,6 +80,8 @@ func Load() (*Config, error) {
 		StripeCheckoutCancelURL:    getEnv("STRIPE_CHECKOUT_CANCEL_URL", getEnv("FRONTEND_URL", "http://localhost:5173")+"/payment/cancel"),
 		StripeCurrency:             getEnv("STRIPE_CURRENCY", "usd"),
 		PlayerFee:                  playerFee,
+		LogLevel:                   getEnv("LOG_LEVEL", "info"),
+		LogFormat:                  getEnv("LOG_FORMAT", "json"),
 	}, nil
 }
 

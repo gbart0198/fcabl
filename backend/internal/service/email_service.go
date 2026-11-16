@@ -2,8 +2,10 @@ package service
 
 import (
 	"log/slog"
+	"time"
 
 	"github.com/gbart/fcabl-api/internal/config"
+	"github.com/gbart/fcabl-api/internal/observability"
 	"github.com/resend/resend-go/v3"
 )
 
@@ -39,12 +41,25 @@ func (s *resendEmailService) SendEmail(request EmailRequest) error {
 		Html:    request.Content,
 	}
 
+	// Recipients are deliberately not logged; callers log the user_id.
+	startedAt := time.Now()
 	sent, err := client.Emails.Send(params)
 	if err != nil {
-		slog.Error("failed to send email", "err", err)
+		slog.Error("Failed to send email via Resend",
+			append(observability.ErrorAttrs(err),
+				"subject", request.Subject,
+				"recipient_count", len(request.Destination),
+				"duration", time.Since(startedAt),
+			)...,
+		)
 		return err
 	}
 
-	slog.Info("email sent", "id", sent.Id)
+	slog.Info("Email sent via Resend",
+		"resend_email_id", sent.Id,
+		"subject", request.Subject,
+		"recipient_count", len(request.Destination),
+		"duration", time.Since(startedAt),
+	)
 	return nil
 }

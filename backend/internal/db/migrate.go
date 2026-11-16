@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
@@ -32,7 +33,7 @@ func Migrate(ctx context.Context, pg *Postgres) error {
 	provider, err := goose.NewProvider(goose.DialectPostgres, sqlDB, migrations.FS)
 	if err != nil {
 		if errors.Is(err, goose.ErrNoMigrations) {
-			fmt.Println("No database migrations found, skipping")
+			slog.InfoContext(ctx, "No database migrations found, skipping")
 			return nil
 		}
 		return fmt.Errorf("create goose migration provider: %w", err)
@@ -43,7 +44,23 @@ func Migrate(ctx context.Context, pg *Postgres) error {
 		return fmt.Errorf("apply database migrations: %w", err)
 	}
 	for _, r := range results {
-		fmt.Printf("Database migration applied: %s\n", r)
+		slog.InfoContext(ctx, "Database migration applied",
+			"version", r.Source.Version,
+			"file", r.Source.Path,
+			"duration", r.Duration,
+		)
 	}
+
+	current, err := provider.GetDBVersion(ctx)
+	if err != nil {
+		slog.WarnContext(ctx, "Could not read database schema version after migrating",
+			"error", err,
+		)
+		return nil
+	}
+	slog.InfoContext(ctx, "Database migrations up to date",
+		"applied_count", len(results),
+		"schema_version", current,
+	)
 	return nil
 }

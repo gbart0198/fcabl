@@ -19,6 +19,12 @@
 - Auth is cookie-based: `auth_token` is scoped to `/`, `refresh_token` is scoped to `/api/auth`. Handler tests rely on this.
 - Local config files contain secret-looking values (`.env`, `docker-compose.yml`); do not copy them into code, tests, commits, or responses.
 
+## Logging
+- `observability.SetupLogger` (called in `cmd/api/main.go`) installs a slog default: `LOG_FORMAT=json|text` (default json), `LOG_LEVEL=debug|info|warn|error` (default info).
+- Use `slog.*Context(ctx, ...)`; the handler adds `request_id`/`user_id` from ctx automatically.
+- Log errors once at the boundary: handlers use `logRequestError` / `logInvalidRequest` / `logAction` (`internal/handlers/utils.go`); repositories log failed queries at debug via `logQueryError`. Use `observability.ErrorAttrs(err)` for error fields (adds `error_type` and Postgres `pg_code`/`pg_constraint`).
+- Never log emails, phone numbers, passwords, tokens or names; log IDs instead. The handler redacts sensitive keys and scrubs email addresses as a backstop only.
+
 ## Database and schema
 - `docker-compose.yml` is the quickest way to get local infra up; use `docker-compose up -d db` if you only need Postgres.
 - Fresh DB initialization comes from `Dockerfile.db`, which copies every schema file from `internal/sqlc/schema/` plus `seed_data.sql` into `/docker-entrypoint-initdb.d`.
