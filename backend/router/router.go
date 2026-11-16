@@ -19,8 +19,10 @@ import (
 func SetupRouter(services *service.Container, cfg *config.Config, jwtService auth.JWTService) *gin.Engine {
 	r := gin.New()
 	r.TrustedPlatform = gin.PlatformCloudflare
-	r.Use(gin.Recovery())
+	// RequestContextMiddleware runs first so the recovery middleware can tag
+	// panics with the request ID and the completion log records the 500.
 	r.Use(middleware.RequestContextMiddleware())
+	r.Use(middleware.RecoveryMiddleware())
 
 	r.Use(cors.New(cors.Config{
 		AllowOrigins:     []string{cfg.FrontendURL},

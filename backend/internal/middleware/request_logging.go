@@ -26,12 +26,13 @@ func RequestContextMiddleware() gin.HandlerFunc {
 		c.Set("requestID", requestID)
 		c.Header(observability.RequestIDHeader, requestID)
 
-		slog.InfoContext(ctx, "request started",
+		slog.DebugContext(ctx, "request started",
 			observability.AppendContextFields(ctx,
 				"method", c.Request.Method,
 				"path", c.Request.URL.Path,
 				"query_keys", queryKeys(c.Request),
 				"client_ip", c.ClientIP(),
+				"user_agent", c.Request.UserAgent(),
 			)...,
 		)
 

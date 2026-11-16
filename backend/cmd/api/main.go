@@ -3,54 +3,92 @@ package main
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
+	"time"
 
 	"github.com/gbart/fcabl-api/internal/auth"
 	"github.com/gbart/fcabl-api/internal/config"
 	"github.com/gbart/fcabl-api/internal/db"
+	"github.com/gbart/fcabl-api/internal/observability"
 	"github.com/gbart/fcabl-api/internal/repository"
 	"github.com/gbart/fcabl-api/internal/service"
 	"github.com/gbart/fcabl-api/router"
 )
 
+const serviceName = "fcabl-api"
+
+func fatal(msg string, args ...any) {
+	slog.Error(msg, args...)
+	os.Exit(1)
+}
+
 func main() {
-	fmt.Println("Initializing application...")
+	// Install a logger from the process environment straight away so that
+	// config loading is logged in the final format; it is rebuilt below once
+	// .env has been read.
+	observability.SetupLogger(observability.LoggerOptions{
+		Level:  os.Getenv("LOG_LEVEL"),
+		Format: os.Getenv("LOG_FORMAT"),
+		Attrs:  []slog.Attr{slog.String("service", serviceName)},
+	})
 
 	cfg, err := config.Load()
 	if err != nil {
-		log.Fatalf("Failed to load configuration: %v", err)
+		fatal("Failed to load configuration", observability.ErrorAttrs(err)...)
 	}
 
-	if cfg.JWTSecret == "" {
-		log.Fatal("JWT_SECRET environment variable is required")
+	observability.SetupLogger(observability.LoggerOptions{
+		Level:  cfg.LogLevel,
+		Format: cfg.LogFormat,
+		Attrs:  []slog.Attr{slog.String("service", serviceName)},
+	})
+
+	mode := "serve"
+	if len(os.Args) > 1 && os.Args[1] == "migrate" {
+		mode = "migrate"
 	}
-	if cfg.DatabaseURL == "" {
-		log.Fatal("DATABASE_URL environment variable is required")
+	slog.Info("Initializing application",
+		"mode", mode,
+		"port", cfg.Port,
+		"log_level", cfg.LogLevel,
+		"log_format", cfg.LogFormat,
+		"secure_cookies", cfg.SecureCookies,
+		"google_oauth_configured", cfg.GoogleClientID != "" && cfg.GoogleClientSecret != "",
+	)
+
+	// Only report which variables are missing, never their values.
+	required := []struct{ name, value string }{
+		{"JWT_SECRET", cfg.JWTSecret},
+		{"DATABASE_URL", cfg.DatabaseURL},
+		{"EMAIL_API_KEY", cfg.EmailApiKey},
+		{"STRIPE_SECRET_KEY", cfg.StripeSecretKey},
+		{"STRIPE_WEBHOOK_SECRET", cfg.StripeWebhookSecret},
 	}
-	if cfg.EmailApiKey == "" {
-		log.Fatal("EMAIL_API_KEY environment variable is required")
+	var missing []string
+	for _, env := range required {
+		if env.value == "" {
+			missing = append(missing, env.name)
+		}
 	}
-	if cfg.StripeSecretKey == "" {
-		log.Fatal("STRIPE_SECRET_KEY environment variable is required")
-	}
-	if cfg.StripeWebhookSecret == "" {
-		log.Fatal("STRIPE_WEBHOOK_SECRET environment variable is required")
+	if len(missing) > 0 {
+		fatal("Required environment variables are missing", "missing_env_vars", missing)
 	}
 
+	startedAt := time.Now()
 	pg, err := db.NewPG(context.Background(), cfg.DatabaseURL)
 	if err != nil {
-		log.Fatalf("Failed to connect to database: %v", err)
+		fatal("Failed to create database connection pool", observability.ErrorAttrs(err)...)
 	}
 
 	if err := pg.Ping(context.Background()); err != nil {
-		log.Fatalf("Failed to ping database: %v", err)
+		fatal("Failed to ping database", observability.ErrorAttrs(err)...)
 	}
 
-	fmt.Println("Database connection established")
+	slog.Info("Database connection established", "duration", time.Since(startedAt))
 
 	if err := db.Migrate(context.Background(), pg); err != nil {
-		log.Fatalf("Failed to apply database migrations: %v", err)
+		fatal("Failed to apply database migrations", observability.ErrorAttrs(err)...)
 	}
 
 	// The deploy pipeline runs `./api migrate` as its own step before the new
@@ -58,8 +96,8 @@ func main() {
 	// serving instead of crash-looping a fresh one. Migrating again on boot is
 	// a no-op; it stays as a safety net for manual `docker compose up` runs and
 	// for rolling back to an older image.
-	if len(os.Args) > 1 && os.Args[1] == "migrate" {
-		fmt.Println("Database migrations applied, exiting")
+	if mode == "migrate" {
+		slog.Info("Database migrations applied, exiting")
 		return
 	}
 
@@ -70,11 +108,10 @@ func main() {
 
 	r := router.SetupRouter(container, cfg, jwtService)
 
-	// Start server
 	addr := fmt.Sprintf(":%s", cfg.Port)
-	fmt.Printf("Server listening on %s\n", addr)
+	slog.Info("Server listening", "addr", addr)
 
 	if err := r.Run(addr); err != nil {
-		log.Fatalf("Failed to start server: %v", err)
+		fatal("Server stopped", append(observability.ErrorAttrs(err), "addr", addr)...)
 	}
 }

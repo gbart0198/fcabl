@@ -2,7 +2,6 @@ package repository
 
 import (
 	"context"
-	"log/slog"
 
 	"github.com/gbart/fcabl-api/internal/models"
 )
@@ -22,11 +21,6 @@ type teamRepository struct {
 	queries *Queries
 }
 
-func (r *teamRepository) logErr(operation string, err error) error {
-	slog.Error(operation, "error", err)
-	return err
-}
-
 func NewTeamRepository(queries *Queries) TeamRepository {
 	return &teamRepository{queries: queries}
 }
@@ -36,7 +30,7 @@ func (r *teamRepository) ListTeams(ctx context.Context, includes []string) ([]mo
 	if includesMap["players"] {
 		rows, err := r.queries.ListTeamsWithPlayers(ctx)
 		if err != nil {
-			return nil, r.logErr("Failed to list teams with players", err)
+			return nil, logQueryError(ctx, "ListTeams", err)
 		}
 		teamMap := make(map[int64]*models.TeamResponse)
 		for _, row := range rows {
@@ -64,7 +58,7 @@ func (r *teamRepository) ListTeams(ctx context.Context, includes []string) ([]mo
 	} else {
 		rows, err := r.queries.ListTeams(ctx)
 		if err != nil {
-			return nil, r.logErr("Failed to list teams", err)
+			return nil, logQueryError(ctx, "ListTeams", err)
 		}
 		teams := make([]models.TeamResponse, len(rows))
 		for i, row := range rows {
@@ -79,7 +73,7 @@ func (r *teamRepository) GetTeam(ctx context.Context, teamID int64, includes []s
 	row, err := r.queries.GetTeamById(ctx, teamID)
 
 	if err != nil {
-		return models.TeamResponse{}, r.logErr("Failed to get team by ID", err)
+		return models.TeamResponse{}, logQueryError(ctx, "GetTeam", err)
 	}
 
 	team := row.toTeamResponse()
