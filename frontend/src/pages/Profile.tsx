@@ -11,8 +11,6 @@ import PhoneInput from '@/components/ui/PhoneInput';
 import Button from '@/components/ui/Button';
 import CompleteProfileModal from '@/components/ui/CompleteProfileModal';
 
-// ─── SVG Icons ────────────────────────────────────────────────────────────────
-
 const IconUser = () => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
         <circle cx="12" cy="8" r="4" />
@@ -52,8 +50,6 @@ const IconX = () => (
         <line x1="6" y1="6" x2="18" y2="18" />
     </svg>
 );
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 const Profile: Component = () => {
     const auth = useAuth();
@@ -254,7 +250,6 @@ const Profile: Component = () => {
         }
     };
 
-    // Derive initials from the user object
     const initials = () => {
         const user = u();
         if (!user) return '?';

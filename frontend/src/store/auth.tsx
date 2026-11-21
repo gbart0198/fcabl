@@ -98,7 +98,6 @@ export function AuthProvider(props: ParentProps) {
         try {
             await logout();
         } catch {
-            // Best-effort: clear client state even if the API call fails
         } finally {
             setIsAuthLoading(false);
         }
@@ -151,9 +150,6 @@ export function AuthProvider(props: ParentProps) {
     );
 }
 
-/**
- * Returns the auth context. Must be used inside <AuthProvider>.
- */
 export function useAuth(): AuthContextValue {
     const ctx = useContext(AuthContext);
     if (!ctx) throw new Error('useAuth must be used within an AuthProvider');

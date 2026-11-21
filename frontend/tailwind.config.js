@@ -29,7 +29,6 @@ export default {
           DEFAULT: '#e4e7ec',
           strong: '#d0d5dd',
         },
-        // Kept so older components and admin code keep resolving.
         primary: {
           DEFAULT: '#1657d6',
           light: '#2d6bea',

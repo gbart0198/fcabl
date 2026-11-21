@@ -1,9 +1,5 @@
-/* FCABL design system — "Courtside"
-   Light, editorial, mobile-first. */
-
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap");
 
-/* Third-party */
 @import "intl-tel-input/build/css/intlTelInput.css";
 
 @tailwind base;
@@ -119,8 +115,6 @@ button {
     border-radius: 4px;
 }
 
-/* ── Layout ─────────────────────────────────────────────────────────────── */
-
 .app-container {
     width: 100%;
     max-width: 1120px;
@@ -171,8 +165,6 @@ button {
     background: var(--line);
     border: 0;
 }
-
-/* ── Typography ─────────────────────────────────────────────────────────── */
 
 .display-xl {
     font-family: "Inter Tight", "Inter", sans-serif;
@@ -229,8 +221,6 @@ button {
 .tabular {
     font-variant-numeric: tabular-nums;
 }
-
-/* ── Buttons ────────────────────────────────────────────────────────────── */
 
 .btn {
     display: inline-flex;
@@ -366,8 +356,6 @@ button {
     color: var(--ink);
 }
 
-/* ── Surfaces ───────────────────────────────────────────────────────────── */
-
 .card {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -397,8 +385,6 @@ button {
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-xl);
 }
-
-/* ── Forms ──────────────────────────────────────────────────────────────── */
 
 .label {
     display: block;
@@ -459,8 +445,6 @@ button {
     color: var(--danger);
 }
 
-/* ── Chips, badges, tags ────────────────────────────────────────────────── */
-
 .chip {
     display: inline-flex;
     align-items: center;
@@ -513,8 +497,6 @@ button {
     background: currentColor;
 }
 
-/* ── Page header ────────────────────────────────────────────────────────── */
-
 .page-header {
     display: flex;
     flex-direction: column;
@@ -545,8 +527,6 @@ button {
     gap: 8px;
     flex-wrap: wrap;
 }
-
-/* ── Bottom navigation (mobile) ─────────────────────────────────────────── */
 
 .bottom-nav {
     position: fixed;
@@ -591,8 +571,6 @@ button {
 .bottom-nav-item:active {
     background: var(--surface-2);
 }
-
-/* ── More sheet ─────────────────────────────────────────────────────────── */
 
 .sheet-backdrop {
     position: fixed;
@@ -671,8 +649,6 @@ button {
         opacity: 1;
     }
 }
-
-/* ── Modal ──────────────────────────────────────────────────────────────── */
 
 .modal-backdrop {
     position: fixed;
@@ -762,8 +738,6 @@ button {
     }
 }
 
-/* ── Alerts ─────────────────────────────────────────────────────────────── */
-
 .alert {
     display: flex;
     align-items: flex-start;
@@ -805,8 +779,6 @@ button {
     border-color: #c7d7fe;
     color: #194185;
 }
-
-/* ── Prose ──────────────────────────────────────────────────────────────── */
 
 .prose-fcabl {
     color: var(--ink-2);
@@ -852,8 +824,6 @@ button {
     color: var(--ink);
     font-weight: 600;
 }
-
-/* ── Legal page ────────────────────────────────────────────────────────── */
 
 .legal-layout {
     display: grid;
@@ -926,8 +896,6 @@ button {
     font-size: 18px;
 }
 
-/* ── Tables ─────────────────────────────────────────────────────────────── */
-
 .data-table {
     width: 100%;
     border-collapse: collapse;
@@ -955,8 +923,6 @@ button {
 .data-table tr:last-child td {
     border-bottom: 0;
 }
-
-/* ── Utilities ──────────────────────────────────────────────────────────── */
 
 .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -995,7 +961,6 @@ button {
     }
 }
 
-/* intl-tel-input alignment with the light system */
 .iti {
     width: 100%;
 }
@@ -1044,9 +1009,6 @@ button {
     color: var(--ink) !important;
     border-radius: 8px !important;
 }
-
-/* ── Admin portal modals ────────────────────────────────────────────────── */
-/* These modals render through a Portal to <body>, outside .admin-page. */
 
 body .agm-overlay,
 body .egm-overlay,

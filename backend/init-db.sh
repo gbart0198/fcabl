@@ -1,5 +1,4 @@
 #!/bin/bash
-# init-db.sh - Database initialization helper script
 
 set -e
 

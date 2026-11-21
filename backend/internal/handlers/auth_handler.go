@@ -85,7 +85,6 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	}
 	setRefreshTokenCookie(c, refreshToken, h.config.RefreshTokenExpirationDays, h.config.SecureCookies)
 
-	// Send verification email asynchronously so it does not delay the response.
 	go func() {
 		asyncCtx := observability.WithUserID(observability.WithRequestID(context.Background(), observability.RequestIDFromContext(ctx)), authResponse.User.ID)
 		if err := h.emailVerificationService.CreateAndSendVerification(
@@ -223,7 +222,7 @@ func (h *AuthHandler) Logout(c *gin.Context) {
 				"error", err,
 				"request_duration", time.Since(requestStart),
 			)...,
-		) // Still clear auth cookies and return success to prevent token fishing
+		)
 		c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Logged out successfully"}})
 		return
 	}
@@ -361,9 +360,6 @@ func (h *AuthHandler) ResetPassword(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"message": "Password reset successfully"}})
 }
 
-// VerifyEmail handles POST /api/auth/verify-email.
-// It is intentionally unauthenticated — the user may not have an active session
-// when they click the link in the email.
 func (h *AuthHandler) VerifyEmail(c *gin.Context) {
 	ctx := c.Request.Context()
 	slog.InfoContext(ctx, "Email verification request received")
@@ -534,7 +530,6 @@ func (h *AuthHandler) RefreshAccessToken(c *gin.Context) {
 		}
 		return
 	}
-	// verify the refresh token is not expired and valid
 	if existingRefreshToken.ExpiresAt.Before(time.Now()) || !existingRefreshToken.Valid {
 		slog.WarnContext(ctx, "Attempted to use invalid refresh token",
 			observability.AppendContextFields(ctx,
@@ -556,7 +551,6 @@ func (h *AuthHandler) RefreshAccessToken(c *gin.Context) {
 		return
 	}
 
-	// refresh token is valid and not expired, generate a new refresh token and invalidate the old refresh token in the database
 	newRefreshToken, err := generateRefreshToken()
 	if err != nil {
 		slog.ErrorContext(ctx, "Failed to generate new refresh token",
@@ -595,7 +589,6 @@ func (h *AuthHandler) RefreshAccessToken(c *gin.Context) {
 		return
 	}
 
-	// generate a new JWT access token for the user
 	authResponse, err := h.authService.GenerateAccessToken(ctx, user)
 	if err != nil {
 		slog.ErrorContext(ctx, "Failed to generate new access token",
@@ -621,7 +614,6 @@ func (h *AuthHandler) RefreshAccessToken(c *gin.Context) {
 	c.JSON(http.StatusNoContent, gin.H{})
 }
 
-// googleOAuthConfig builds an oauth2.Config from the server config.
 func (h *AuthHandler) googleOAuthConfig() *oauth2.Config {
 	return &oauth2.Config{
 		ClientID:     h.config.GoogleClientID,
@@ -635,7 +627,6 @@ func (h *AuthHandler) googleOAuthConfig() *oauth2.Config {
 	}
 }
 
-// generateOAuthState creates a cryptographically random state string.
 func generateOAuthState() (string, error) {
 	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {
@@ -644,8 +635,6 @@ func generateOAuthState() (string, error) {
 	return base64.URLEncoding.EncodeToString(b), nil
 }
 
-// GoogleOAuthRedirect initiates the Google OAuth flow.
-// GET /api/auth/google
 func (h *AuthHandler) GoogleOAuthRedirect(c *gin.Context) {
 	ctx := c.Request.Context()
 	slog.InfoContext(ctx, "Google OAuth redirect requested")
@@ -659,8 +648,6 @@ func (h *AuthHandler) GoogleOAuthRedirect(c *gin.Context) {
 		return
 	}
 
-	// Store state in a short-lived cookie for CSRF protection.
-	// Secure flag mirrors the global config: false for local HTTP dev, true in production.
 	c.SetCookie("oauth_state", state, 300, "/", "", h.config.SecureCookies, true)
 
 	url := h.googleOAuthConfig().AuthCodeURL(state, oauth2.AccessTypeOnline)
@@ -668,7 +655,6 @@ func (h *AuthHandler) GoogleOAuthRedirect(c *gin.Context) {
 	c.Redirect(http.StatusTemporaryRedirect, url)
 }
 
-// googleUserInfo is the subset of data we need from the Google userinfo API.
 type googleUserInfo struct {
 	Sub           string `json:"sub"`
 	Email         string `json:"email"`
@@ -677,13 +663,10 @@ type googleUserInfo struct {
 	EmailVerified bool   `json:"email_verified"`
 }
 
-// GoogleOAuthCallback handles the callback from Google after user consent.
-// GET /api/auth/google/callback
 func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
 	ctx := c.Request.Context()
 	slog.InfoContext(ctx, "Google OAuth callback received")
 
-	// Validate CSRF state.
 	cookieState, err := c.Cookie("oauth_state")
 	if err != nil || cookieState != c.Query("state") {
 		slog.WarnContext(ctx, "Google OAuth callback rejected: invalid state",
@@ -692,7 +675,6 @@ func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid OAuth state"})
 		return
 	}
-	// Clear the state cookie immediately.
 	c.SetCookie("oauth_state", "", -1, "/", "", h.config.SecureCookies, true)
 
 	code := c.Query("code")
@@ -712,7 +694,6 @@ func (h *AuthHandler) GoogleOAuthCallback(c *gin.Context) {
 		return
 	}
 
-	// Fetch user info from Google.
 	resp, err := oauthCfg.Client(ctx, googleToken).Get("https://www.googleapis.com/oauth2/v3/userinfo")
 	if err != nil {
 		slog.ErrorContext(ctx, "Failed to fetch Google user info",

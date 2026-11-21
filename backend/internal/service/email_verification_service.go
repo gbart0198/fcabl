@@ -18,13 +18,8 @@ import (
 var ErrVerificationResendTooSoon = errors.New("verification email was sent recently; please wait 60 seconds")
 
 type EmailVerificationService interface {
-	// CreateAndSendVerification generates a token, persists it, and fires the
-	// verification email. Intended to be called in a goroutine after registration.
 	CreateAndSendVerification(ctx context.Context, userID int64, email, firstName string) error
-	// ResendVerification rotates the active token after enforcing a short cooldown.
 	ResendVerification(ctx context.Context, userID int64, email, firstName string) error
-	// VerifyEmail validates the token, marks the user as verified, and
-	// invalidates the token so it cannot be reused.
 	VerifyEmail(ctx context.Context, token string) error
 }
 
@@ -46,8 +41,6 @@ func NewEmailVerificationService(
 	}
 }
 
-// generateVerificationToken produces a cryptographically secure 128-character
-// hex token (64 random bytes encoded as hex).
 func generateVerificationToken() (string, error) {
 	b := make([]byte, 64)
 	if _, err := rand.Read(b); err != nil {
@@ -155,7 +148,6 @@ func (s *emailVerificationService) VerifyEmail(ctx context.Context, token string
 	}
 
 	if time.Now().After(record.ExpiresAt) {
-		// Invalidate the expired token so it cannot be retried.
 		if invalidateErr := s.repo.InvalidateToken(ctx, tokenHash); invalidateErr != nil {
 			slog.ErrorContext(ctx, "Failed to invalidate expired verification token",
 				observability.AppendContextFields(ctx,
@@ -181,7 +173,6 @@ func (s *emailVerificationService) VerifyEmail(ctx context.Context, token string
 	}
 
 	if err := s.repo.InvalidateToken(ctx, tokenHash); err != nil {
-		// Non-fatal: the user is already verified. Log and continue.
 		slog.ErrorContext(ctx, "Failed to invalidate verification token after successful verification",
 			observability.AppendContextFields(ctx,
 				"user_id", record.UserID,
@@ -196,7 +187,6 @@ func (s *emailVerificationService) VerifyEmail(ctx context.Context, token string
 	return nil
 }
 
-// buildVerificationEmail returns the HTML body for the verification email.
 func buildVerificationEmail(firstName, verifyURL string) string {
 	return fmt.Sprintf(`<!DOCTYPE html>
 <html lang="en">

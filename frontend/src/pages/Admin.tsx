@@ -7,8 +7,6 @@ import ScheduleManagementTab from '@/components/admin/ScheduleManagementTab';
 import { fetchAllUsers, fetchTeamsWithPlayers } from '@/api/admin';
 import type { JSX } from 'solid-js';
 
-// ─── Icons ────────────────────────────────────────────────────────────────────
-
 const IconUsers = () => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -55,8 +53,6 @@ const IconGamepad = () => (
     </svg>
 );
 
-// ─── Tab types ────────────────────────────────────────────────────────────────
-
 type TabId = 'games' | 'users' | 'teams' | 'schedule';
 
 interface Tab {
@@ -71,8 +67,6 @@ const TABS: Tab[] = [
     { id: 'teams', label: 'Teams', icon: IconTrophy },
     { id: 'schedule', label: 'Schedule', icon: IconCalendar },
 ];
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 interface StatCard {
     label: string;
@@ -134,7 +128,6 @@ const Admin: Component = () => {
         <Show when={canAccessAdmin()}>
             <div class="admin-page">
 
-                {/* ── Header ─────────────────────────────────────────────────── */}
                 <div class="admin-header">
                     <div>
                         <div class="admin-title">League admin</div>
@@ -156,7 +149,6 @@ const Admin: Component = () => {
                     </div>
                 </div>
 
-                {/* ── Tab Bar ────────────────────────────────────────────────── */}
                 <div class="admin-tabs">
                     <For each={TABS}>
                         {(tab) => (
@@ -171,7 +163,6 @@ const Admin: Component = () => {
                     </For>
                 </div>
 
-                {/* ── Tab Content ────────────────────────────────────────────── */}
                 <div class="admin-tab-content">
                     <Switch>
                         <Match when={activeTab() === 'games'}>

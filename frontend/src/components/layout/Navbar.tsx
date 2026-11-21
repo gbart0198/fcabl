@@ -207,7 +207,6 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile bottom navigation */}
       <nav class="bottom-nav md:hidden" aria-label="Primary">
         <A href="/" class={`bottom-nav-item${location.pathname === '/' ? ' active' : ''}`} aria-current={location.pathname === '/' ? 'page' : undefined}>
           <HomeIcon />

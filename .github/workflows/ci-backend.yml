@@ -27,6 +27,9 @@ jobs:
           go-version-file: backend/go.mod
           cache: true
 
+      - name: No new comments
+        run: go run ./tools/nocomments
+
       - name: Vet
         run: go vet ./...
 

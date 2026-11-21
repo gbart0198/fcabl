@@ -17,10 +17,6 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// ---------------------------------------------------------------------------
-// Mock: AuthService
-// ---------------------------------------------------------------------------
-
 type mockAuthService struct {
 	registerResult               models.AuthResponse
 	registerErr                  error
@@ -83,10 +79,6 @@ func (m *mockAuthService) GoogleLogin(ctx context.Context, googleID, email, firs
 	return m.googleLoginResult, m.googleLoginErr
 }
 
-// ---------------------------------------------------------------------------
-// Mock: UserService (only GetUserByID is exercised by the handler)
-// ---------------------------------------------------------------------------
-
 type mockUserService struct {
 	getUserByIDResult models.UserResponse
 	getUserByIDErr    error
@@ -115,10 +107,6 @@ func (m *mockUserService) PartialUpdateUser(ctx context.Context, userID int64, u
 }
 func (m *mockUserService) DeleteUser(ctx context.Context, userID int64) error { return nil }
 
-// ---------------------------------------------------------------------------
-// Mock: EmailVerificationService
-// ---------------------------------------------------------------------------
-
 type mockEmailVerificationService struct {
 	createAndSendErr error
 	resendErr        error
@@ -136,10 +124,6 @@ func (m *mockEmailVerificationService) ResendVerification(ctx context.Context, u
 func (m *mockEmailVerificationService) VerifyEmail(ctx context.Context, token string) error {
 	return m.verifyEmailErr
 }
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 func init() {
 	gin.SetMode(gin.TestMode)
@@ -246,10 +230,6 @@ func cookieValue(w *httptest.ResponseRecorder, name string) string {
 	return ""
 }
 
-// ---------------------------------------------------------------------------
-// Register handler tests
-// ---------------------------------------------------------------------------
-
 func TestRegisterHandler_Success_Returns200WithUserAndCookies(t *testing.T) {
 	role := "player"
 	authSvc := &mockAuthService{
@@ -275,11 +255,9 @@ func TestRegisterHandler_Success_Returns200WithUserAndCookies(t *testing.T) {
 	if !hasCookieNamed(w, "refresh_token") {
 		t.Error("expected refresh_token cookie to be set")
 	}
-	// auth_token must be non-empty
 	if cookieValue(w, "auth_token") == "" {
 		t.Error("auth_token cookie must not be empty")
 	}
-	// Response body must contain user data, not the raw token
 	var resp map[string]any
 	_ = json.Unmarshal(w.Body.Bytes(), &resp)
 	data, ok := resp["data"].(map[string]any)
@@ -295,7 +273,6 @@ func TestRegisterHandler_InvalidBody_Returns400(t *testing.T) {
 	authSvc := &mockAuthService{}
 	r := setupRouter(authSvc, &mockUserService{})
 
-	// Missing required fields.
 	w := postJSON(r, "/api/auth/register", map[string]string{
 		"email": "notvalid",
 	})
@@ -343,8 +320,6 @@ func TestRegisterHandler_RefreshTokenCreationError_Returns500(t *testing.T) {
 	}
 }
 
-// BUG: duplicate email currently returns 500 instead of 409.
-// This test documents the current (incorrect) behaviour.
 func TestRegisterHandler_DuplicateEmail_CurrentlyReturns500(t *testing.T) {
 	authSvc := &mockAuthService{registerErr: errors.New("email already registered")}
 	r := setupRouter(authSvc, &mockUserService{})
@@ -357,15 +332,10 @@ func TestRegisterHandler_DuplicateEmail_CurrentlyReturns500(t *testing.T) {
 		"password":    "password123",
 	})
 
-	// BUG (auth_handler.go:49): should be 409, currently 500.
 	if w.Code != http.StatusInternalServerError {
 		t.Errorf("expected 500 (known bug: should be 409), got %d", w.Code)
 	}
 }
-
-// ---------------------------------------------------------------------------
-// Login handler tests
-// ---------------------------------------------------------------------------
 
 func TestLoginHandler_Success_Returns200WithCookies(t *testing.T) {
 	role := "player"
@@ -451,14 +421,9 @@ func TestLoginHandler_ResponseDoesNotContainPasswordHash(t *testing.T) {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// Logout handler tests
-// ---------------------------------------------------------------------------
-
 func TestLogoutHandler_NoRefreshCookie_Returns200AndClearsCookies(t *testing.T) {
 	r := setupRouter(&mockAuthService{}, &mockUserService{})
 
-	// No refresh_token cookie — handler should still succeed.
 	w := postJSON(r, "/api/auth/logout", nil)
 
 	if w.Code != http.StatusOK {
@@ -508,10 +473,6 @@ func TestLogoutHandler_ClearsCookies(t *testing.T) {
 
 	w := postJSON(r, "/api/auth/logout", nil)
 
-	// Both auth_token and refresh_token should be cleared.
-	// clearAuthCookies sets MaxAge=-1 which serializes as Max-Age=0 with empty value.
-	// Go's http.Response.Cookies() filters out zero-value cookies per RFC, so we
-	// must inspect the raw Set-Cookie header directly.
 	setCookieHeaders := w.Header().Values("Set-Cookie")
 	authCleared := false
 	refreshCleared := false
@@ -531,14 +492,10 @@ func TestLogoutHandler_ClearsCookies(t *testing.T) {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// VerifyToken handler tests
-// ---------------------------------------------------------------------------
-
 func TestVerifyTokenHandler_NoCookie_Returns401(t *testing.T) {
 	r := setupRouter(&mockAuthService{}, &mockUserService{})
 
-	w := getWithCookie(r, "/api/auth/verify") // no auth_token cookie
+	w := getWithCookie(r, "/api/auth/verify")
 
 	if w.Code != http.StatusUnauthorized {
 		t.Errorf("expected 401, got %d", w.Code)
@@ -572,14 +529,10 @@ func TestVerifyTokenHandler_ValidToken_Returns200WithUser(t *testing.T) {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// RefreshAccessToken handler tests
-// ---------------------------------------------------------------------------
-
 func TestRefreshHandler_NoRefreshCookie_Returns401(t *testing.T) {
 	r := setupRouter(&mockAuthService{}, &mockUserService{})
 
-	w := postJSON(r, "/api/auth/refresh", nil) // no cookie
+	w := postJSON(r, "/api/auth/refresh", nil)
 
 	if w.Code != http.StatusUnauthorized {
 		t.Errorf("expected 401, got %d", w.Code)
@@ -601,7 +554,7 @@ func TestRefreshHandler_TokenNotInDB_Returns401(t *testing.T) {
 func TestRefreshHandler_ExpiredToken_Returns401AndInvalidatesFamily(t *testing.T) {
 	expiredToken := models.RefreshTokenResponse{
 		ID: 3, UserID: 1, Valid: true,
-		ExpiresAt: time.Now().Add(-time.Hour), // expired
+		ExpiresAt: time.Now().Add(-time.Hour),
 	}
 	authSvc := &mockAuthService{getRefreshTokenResult: expiredToken}
 	r := setupRouter(authSvc, &mockUserService{})
@@ -615,7 +568,6 @@ func TestRefreshHandler_ExpiredToken_Returns401AndInvalidatesFamily(t *testing.T
 }
 
 func TestRefreshHandler_InvalidatedToken_Returns401(t *testing.T) {
-	// Valid=false simulates a token that was already rotated or invalidated.
 	revokedToken := models.RefreshTokenResponse{
 		ID: 4, UserID: 1, Valid: false,
 		ExpiresAt: time.Now().Add(time.Hour),
@@ -703,10 +655,6 @@ func TestRefreshHandler_UserLookupError_Returns500WithoutGeneratingToken(t *test
 	}
 }
 
-// ---------------------------------------------------------------------------
-// Cookie security property tests
-// ---------------------------------------------------------------------------
-
 func TestAuthCookie_IsHttpOnly(t *testing.T) {
 	role := "player"
 	authSvc := &mockAuthService{
@@ -769,10 +717,6 @@ func TestRefreshTokenCookie_ScopedToAuthPath(t *testing.T) {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// Password reset handler tests
-// ---------------------------------------------------------------------------
-
 func TestRequestPasswordResetHandler_InvalidBody_Returns400(t *testing.T) {
 	r := setupRouter(&mockAuthService{}, &mockUserService{})
 
@@ -807,7 +751,6 @@ func TestResetPasswordHandler_InvalidBody_Returns400(t *testing.T) {
 
 	w := postJSON(r, "/api/auth/password-reset/confirm", map[string]string{
 		"token": "tok",
-		// missing password field
 	})
 
 	if w.Code != http.StatusBadRequest {
@@ -965,10 +908,6 @@ func TestResendVerificationHandler_CooldownReturns429(t *testing.T) {
 		t.Errorf("expected 429, got %d — body: %s", w.Code, w.Body.String())
 	}
 }
-
-// ---------------------------------------------------------------------------
-// Utility
-// ---------------------------------------------------------------------------
 
 func contains(s, sub string) bool {
 	if len(sub) == 0 {

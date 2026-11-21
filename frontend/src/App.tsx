@@ -3,9 +3,6 @@ import { Router, Route, Navigate, useNavigate } from '@solidjs/router';
 import { ApiError } from '@/api/client';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
-// Public content routes stay in the entry bundle: they are the common
-// landing/navigation targets, and splitting them would add a serialized
-// round trip before first paint. Rarely-needed routes are code-split.
 import Home from './pages/Home';
 import Schedule from './pages/Schedule';
 import Teams from './pages/Teams';

@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "lint:comments": "node scripts/no-comments.mjs"
   },
   "dependencies": {
     "@solidjs/router": "^0.15.2",

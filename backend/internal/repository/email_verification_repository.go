@@ -7,7 +7,6 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-// EmailVerificationTokenResult is the domain model returned from the repository.
 type EmailVerificationTokenResult struct {
 	TokenHash string
 	UserID    int64

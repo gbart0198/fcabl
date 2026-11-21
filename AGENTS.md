@@ -8,3 +8,4 @@
   then `npm run dev` in `frontend/` (Vite proxies `/api` to :8080).
 - Histories were merged with path prefixes: `git log -- backend/` reaches all
   pre-merge backend commits, and `git revert` works on any of them.
+- No code comments (ratchet-enforced in CI). Record non-obvious decisions in `docs/adr/`, file known hacks as issues. Re-run the audit with `/delete-comment`.

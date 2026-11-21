@@ -1,5 +1,3 @@
-// Package router provides the SetupRouter function, which creates the gin.Engine,
-// adds the middleware, sets up the routes, and provides the gin.Engine
 package router
 
 import (
@@ -19,8 +17,6 @@ import (
 func SetupRouter(services *service.Container, cfg *config.Config, jwtService auth.JWTService) *gin.Engine {
 	r := gin.New()
 	r.TrustedPlatform = gin.PlatformCloudflare
-	// RequestContextMiddleware runs first so the recovery middleware can tag
-	// panics with the request ID and the completion log records the 500.
 	r.Use(middleware.RequestContextMiddleware())
 	r.Use(middleware.RecoveryMiddleware())
 
@@ -44,9 +40,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	resendVerificationLimiter := middleware.NewIpRateLimiter("resend-verification", rate.Every(time.Minute/3), 3)
 	stripeWebhookLimiter := middleware.NewIpRateLimiter("stripe-webhook", rate.Every(time.Second), 10)
 
-	// --------------------------------------------------------------------------------------------
-	// -------------------------------- Public Routes ---------------------------------------------
-	// --------------------------------------------------------------------------------------------
 	public := r.Group("/api")
 	public.GET("/ping", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
@@ -89,9 +82,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		publicPayment.POST("/webhook/stripe", middleware.RateLimitMiddleware(stripeWebhookLimiter), paymentH.StripeWebhook)
 	}
 
-	// --------------------------------------------------------------------------------------------
-	// -------------------------------- Protected Routes ---------------------------------------------
-	// --------------------------------------------------------------------------------------------
 	protected := r.Group("/api")
 	protected.Use(middleware.AuthMiddleware(jwtService))
 	protected.POST("/auth/resend-verification", middleware.RateLimitMiddleware(resendVerificationLimiter), authH.ResendVerification)
@@ -109,9 +99,6 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 		protectedTeam.POST("", teamH.CreateTeam)
 	}
 
-	// --------------------------------------------------------------------------------------------
-	// -------------------------------- Admin Routes ---------------------------------------------
-	// --------------------------------------------------------------------------------------------
 	admin := protected.Group("")
 	admin.Use(middleware.AdminMiddleware())
 
@@ -119,7 +106,7 @@ func SetupRouter(services *service.Container, cfg *config.Config, jwtService aut
 	{
 		adminUserGroup.GET("", userH.ListUsers)
 		adminUserGroup.DELETE("/:id", userH.DeleteUser)
-		adminUserGroup.PUT("/:id", userH.UpdateUser) // only allow full update for admin
+		adminUserGroup.PUT("/:id", userH.UpdateUser)
 		adminUserGroup.POST("", userH.CreateUser)
 	}
 

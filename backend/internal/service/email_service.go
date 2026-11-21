@@ -41,7 +41,6 @@ func (s *resendEmailService) SendEmail(request EmailRequest) error {
 		Html:    request.Content,
 	}
 
-	// Recipients are deliberately not logged; callers log the user_id.
 	startedAt := time.Now()
 	sent, err := client.Emails.Send(params)
 	if err != nil {

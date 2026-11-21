@@ -1,4 +1,3 @@
-// Package models provides structs to be used for API request binding and validation.
 package models
 
 import (
@@ -39,7 +38,6 @@ type UpdateUserPasswordRequest struct {
 	Password string `json:"password" binding:"required,min=1" example:"newpassword123"`
 }
 
-// Game request models
 type CreateGameWithoutScoreRequest struct {
 	HomeTeamID int64            `json:"homeTeamId" binding:"required"`
 	AwayTeamID int64            `json:"awayTeamId" binding:"required"`
@@ -88,8 +86,6 @@ type UpdateGameScoreAndStatusRequest struct {
 	Status    string `json:"status" binding:"required"`
 }
 
-// Payment request models
-
 type CreatePaymentRequest struct {
 	UserID   int64  `json:"userId" binding:"required"`
 	StripeID string `json:"stripeId" binding:"required"`
@@ -137,21 +133,17 @@ type GameOptionsParams struct {
 	Includes string `json:"includes"`
 }
 
-// GameDetail request models
-
 type CreateGameDetailRequest struct {
 	GameID int64  `json:"gameId" binding:"required,gt=0"`
 	UserID int64  `json:"userId" binding:"required,gt=0"`
-	Score  *int32 `json:"score" binding:"required,gt=0"` // making a pointer because 0 is a valid value.
+	Score  *int32 `json:"score" binding:"required,gt=0"`
 }
 
 type UpdateGameDetailScoreRequest struct {
 	GameID int64  `json:"gameId" binding:"required,gt=0"`
 	UserID int64  `json:"userId" binding:"required,gt=0"`
-	Score  *int32 `json:"score" binding:"required,gt=0"` // making a pointer because 0 is a valid value.
+	Score  *int32 `json:"score" binding:"required,gt=0"`
 }
-
-// Auth request models
 
 type RegisterRequest struct {
 	FirstName   string `json:"firstName" binding:"required,min=2"`
@@ -187,5 +179,3 @@ type ResendVerificationRequest struct {
 	UserID int64  `json:"userId" binding:"required,gt=0"`
 	Email  string `json:"email" binding:"required,email"`
 }
-
-// Helper functions removed - GameDetailResource is now the single superset struct

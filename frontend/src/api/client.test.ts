@@ -1,16 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// Re-imported fresh each test so module-level isRefreshing/refreshPromise are reset.
 let apiClient: <T>(endpoint: string, options?: RequestInit) => Promise<T>;
 
 beforeEach(async () => {
     vi.resetModules();
     ({ apiClient } = await import('./client'));
 });
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 function mockResponse(
     status: number,
@@ -43,10 +38,6 @@ function refreshFail(): Response {
     return mockResponse(401, { error: 'refresh failed' });
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 describe('apiClient', () => {
     it('returns parsed JSON on a successful request', async () => {
         const data = { id: 1, name: 'Test' };
@@ -66,16 +57,15 @@ describe('apiClient', () => {
             status: 403,
         });
 
-        // Refresh endpoint should never be called.
         const urls = fetchMock.mock.calls.map((c) => c[0] as string);
         expect(urls.some((u) => u.includes('/auth/refresh'))).toBe(false);
     });
 
     it('calls the refresh endpoint when a request returns 401', async () => {
         const fetchMock = vi.fn()
-            .mockResolvedValueOnce(unauthorizedResponse())  // initial request → 401
-            .mockResolvedValueOnce(refreshOk())              // POST /auth/refresh → 200
-            .mockResolvedValueOnce(okJson({ ok: true }));    // retry → 200
+            .mockResolvedValueOnce(unauthorizedResponse())
+            .mockResolvedValueOnce(refreshOk())
+            .mockResolvedValueOnce(okJson({ ok: true }));
 
         vi.stubGlobal('fetch', fetchMock);
 
@@ -96,7 +86,6 @@ describe('apiClient', () => {
 
         const result = await apiClient<typeof retryData>('/protected');
 
-        // The original endpoint should have been fetched twice (initial + retry).
         const protectedCalls = fetchMock.mock.calls.filter((c) => (c[0] as string) === '/api/protected');
         expect(protectedCalls).toHaveLength(2);
 
@@ -115,7 +104,6 @@ describe('apiClient', () => {
             status: 401,
         });
 
-        // The original endpoint should only have been fetched once — no retry.
         const protectedCalls = fetchMock.mock.calls.filter((c) => (c[0] as string) === '/api/protected');
         expect(protectedCalls).toHaveLength(1);
     });
@@ -129,12 +117,10 @@ describe('apiClient', () => {
             status: 401,
         });
 
-        // fetch should only have been called once — no recursive refresh.
         expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
     it('issues only one refresh request when concurrent calls all receive a 401', async () => {
-        // Simulate the refresh taking a tick so both requests are in-flight simultaneously.
         let resolveRefresh!: () => void;
         const refreshHeld = new Promise<void>((res) => { resolveRefresh = res; });
 
@@ -142,20 +128,16 @@ describe('apiClient', () => {
             if (url === '/api/auth/refresh') {
                 return refreshHeld.then(() => refreshOk());
             }
-            // Both protected calls start with a 401.
             return Promise.resolve(unauthorizedResponse());
         });
 
         vi.stubGlobal('fetch', fetchMock);
 
-        // Fire both requests before awaiting either.
         const p1 = apiClient('/protected');
         const p2 = apiClient('/protected');
 
-        // Let the refresh resolve now — both pending requests should share it.
         resolveRefresh();
 
-        // Drain microtasks so retries can be queued.
         await Promise.allSettled([p1, p2]);
 
         const refreshCalls = fetchMock.mock.calls.filter((c) => (c[0] as string) === '/api/auth/refresh');
@@ -172,7 +154,6 @@ describe('apiClient', () => {
                 return refreshHeld.then(() => refreshOk());
             }
             protectedCallCount++;
-            // First two calls (the initial ones) return 401; subsequent calls (retries) succeed.
             if (protectedCallCount <= 2) {
                 return Promise.resolve(unauthorizedResponse());
             }

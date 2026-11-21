@@ -12,12 +12,7 @@ import GameCard from './GameCard';
 
 interface ScheduleListProps {
     games: Game[];
-    /** Date-group order. `asc` (default) = oldest first, `desc` = newest first. */
     sortOrder?: GameSortOrder;
-    /**
-     * When set, the winning row in each game is colored by that team's
-     * result: light green for a win, light red for a loss.
-     */
     highlightTeamId?: number;
 }
 

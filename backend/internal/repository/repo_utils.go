@@ -13,11 +13,9 @@ import (
 
 func toPgInt8Nullable(n models.Nullable[int64]) (pgtype.Int8, bool) {
 	if !n.Set {
-		// Key was absent — caller should skip updating this column.
 		return pgtype.Int8{Valid: false}, false
 	}
 	if n.Val == 0 {
-		// Key was explicitly null — clear the column.
 		return pgtype.Int8{Valid: false}, true
 	}
 	return pgtype.Int8{Int64: n.Val, Valid: true}, true
@@ -52,8 +50,6 @@ func toPgInt8(i *int64) pgtype.Int8 {
 	return pgtype.Int8{Int64: *i, Valid: true}
 }
 
-// toPgBool converts an optional boolean into a nullable pgtype.Bool.
-// A nil pointer produces an invalid value, so the column keeps its value.
 func toPgBool(b *bool) pgtype.Bool {
 	if b == nil {
 		return pgtype.Bool{Valid: false}
@@ -109,10 +105,6 @@ func int4Ptr(i pgtype.Int4) *int32 {
 	return &i.Int32
 }
 
-// logQueryError records a failed query at debug level and returns err
-// unchanged. Handlers and services log the failure once at error level with
-// the request's identifiers; this adds the exact repository operation when
-// LOG_LEVEL=debug, correlated by the request ID carried on ctx.
 func logQueryError(ctx context.Context, operation string, err error, attrs ...any) error {
 	if err == nil {
 		return nil

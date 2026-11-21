@@ -1,4 +1,3 @@
-// Package models contains API response models.
 package models
 
 import (
@@ -21,7 +20,6 @@ type UserResponse struct {
 	UpdatedAt     *time.Time `json:"updatedAt,omitempty" example:"2024-01-15T10:30:00Z"`
 }
 
-// UserWithPasswordResponse is kept for internal usage where the password hash is required.
 type UserWithPasswordResponse struct {
 	ID            int64      `json:"id"`
 	Email         string     `json:"email"`

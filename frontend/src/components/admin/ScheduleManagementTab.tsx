@@ -13,8 +13,6 @@ import { CreateGamePayload } from "@/types";
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/store/auth";
 
-// ─── Icons ────────────────────────────────────────────────────────────────────
-
 const IconCalendar = (): JSX.Element => (
     <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -80,8 +78,6 @@ const IconX = (): JSX.Element => (
         <line x1="6" y1="6" x2="18" y2="18" />
     </svg>
 );
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 export default function ScheduleManagementTab(): JSX.Element {
     const auth = useAuth();
@@ -235,7 +231,6 @@ export default function ScheduleManagementTab(): JSX.Element {
 
     return (
         <>
-            {/* Confirmation inline banner */}
             <Show when={showConfirm()}>
                 <div class="smt-confirm-overlay">
                     <div class="smt-confirm-box smt-danger-box">
@@ -268,7 +263,6 @@ export default function ScheduleManagementTab(): JSX.Element {
                 </div>
             </Show>
 
-            {/* Completion inline banner */}
             <Show when={showComplete()}>
                 <div class="smt-confirm-overlay">
                     <div class="smt-confirm-box smt-success-box">
@@ -282,7 +276,6 @@ export default function ScheduleManagementTab(): JSX.Element {
                 </div>
             </Show>
 
-            {/* Loading */}
             <Show when={teams.loading}>
                 <div class="smm-full-loading">
                     <div class="smm-spinner" />
@@ -299,7 +292,6 @@ export default function ScheduleManagementTab(): JSX.Element {
 
             <Show when={!teams.loading && !teams.error}>
                 <Show when={!success()}>
-                    {/* Form */}
                     <div>
                         <div class="smm-field-grid">
                             <div class="smm-field-group">
@@ -395,7 +387,6 @@ export default function ScheduleManagementTab(): JSX.Element {
                     </button>
                 </Show>
 
-                {/* Success / Preview */}
                 <Show when={success()}>
                     <div class="smm-banner-success">
                         <IconCheck />

@@ -1,17 +1,9 @@
 import type { Game, Team, TeamMap } from '../types';
 
-/** Chronological direction: `asc` = oldest → newest, `desc` = newest → oldest. */
 export type GameSortOrder = 'asc' | 'desc';
 
 const sortDirection = (order: GameSortOrder): number => (order === 'desc' ? -1 : 1);
 
-/**
- * Converts a game's UTC timestamp into a local YYYY-MM-DD date key.
- * Games are grouped by the calendar day they fall on in the viewer's
- * local timezone, not the UTC day of the raw timestamp. This matters
- * because a game at, say, 8pm Eastern is already past midnight UTC and
- * would otherwise be misfiled into the following UTC day.
- */
 export function getLocalDateKey(gameTime: string): string {
   const date = new Date(gameTime);
   const year = date.getFullYear();
@@ -20,10 +12,6 @@ export function getLocalDateKey(gameTime: string): string {
   return `${year}-${month}-${day}`;
 }
 
-/**
- * Groups games by their local date (YYYY-MM-DD format)
- * Returns a Map with date strings as keys and arrays of games as values
- */
 export function groupGamesByDate(games: Game[]): Map<string, Game[]> {
   const grouped = new Map<string, Game[]>();
 
@@ -37,9 +25,6 @@ export function groupGamesByDate(games: Game[]): Map<string, Game[]> {
   return grouped;
 }
 
-/**
- * Sorts games chronologically. Defaults to oldest to newest.
- */
 export function sortGamesChronologically(
   games: Game[],
   order: GameSortOrder = 'asc'
@@ -51,9 +36,6 @@ export function sortGamesChronologically(
   );
 }
 
-/**
- * Sorts games within a day by time. Defaults to earliest to latest.
- */
 export function sortGamesByTime(
   games: Game[],
   order: GameSortOrder = 'asc'
@@ -65,9 +47,6 @@ export function sortGamesByTime(
   );
 }
 
-/**
- * Formats a date string for display (e.g., "Saturday, February 10, 2024")
- */
 export function formatGameDate(dateString: string): string {
   const date = new Date(dateString + 'T00:00:00');
   return date.toLocaleDateString('en-US', {
@@ -78,9 +57,6 @@ export function formatGameDate(dateString: string): string {
   });
 }
 
-/**
- * Formats a game time for display (e.g., "2:00 PM")
- */
 export function formatGameTime(gameTime: string): string {
   const date = new Date(gameTime);
   return date.toLocaleTimeString('en-US', {
@@ -90,10 +66,6 @@ export function formatGameTime(gameTime: string): string {
   });
 }
 
-/**
- * Determines the winner of a completed game
- * Returns 'home', 'away', 'tie', or null (if game not completed)
- */
 export function getWinner(game: Game): 'home' | 'away' | 'tie' | null {
   if (game.status !== 'completed') {
     return null;
@@ -108,9 +80,6 @@ export function getWinner(game: Game): 'home' | 'away' | 'tie' | null {
   }
 }
 
-/**
- * Creates a Map from team ID to team object for quick lookups
- */
 export function createTeamMap(teams: Team[]): TeamMap {
   const map = new Map<number, Team>();
   for (const team of teams) {
@@ -119,17 +88,10 @@ export function createTeamMap(teams: Team[]): TeamMap {
   return map;
 }
 
-/**
- * Gets a team name from the team map, with fallback
- */
 export function getTeamName(teamMap: TeamMap, teamId: number): string {
   return teamMap.get(teamId)?.name ?? `Team ${teamId}`;
 }
 
-/**
- * Gets sorted date keys from a grouped games map.
- * Defaults to oldest date first; pass `desc` for newest date first.
- */
 export function getSortedDateKeys(
   groupedGames: Map<string, Game[]>,
   order: GameSortOrder = 'asc'
@@ -140,11 +102,6 @@ export function getSortedDateKeys(
   );
 }
 
-/**
- * Determines how a specific team fared in a completed game.
- * Returns 'win', 'loss', or 'tie'; null when the game is not completed
- * or the team did not play in it.
- */
 export function getTeamGameResult(
   game: Game,
   teamId: number

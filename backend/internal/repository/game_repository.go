@@ -222,10 +222,6 @@ func (r *gameRepository) DeleteAllGames(ctx context.Context) error {
 	return r.queries.DeleteAllGames(ctx)
 }
 
-// ----------------------------------------------------------------------------
-// Helper functions to convert DB rows to response models
-// ----------------------------------------------------------------------------
-
 func (r Game) toGameResponse() models.GameResponse {
 	return models.GameResponse{
 		ID:         r.ID,

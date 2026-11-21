@@ -14,12 +14,8 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-// RedactedValue replaces any attribute value that looks sensitive.
 const RedactedValue = "[REDACTED]"
 
-// sensitiveKeyFragments are matched case-insensitively against attribute keys.
-// Any key containing one of these is redacted unless it is an identifier or a
-// boolean presence flag (see isSafeKey).
 var sensitiveKeyFragments = []string{
 	"password",
 	"passwd",
@@ -34,33 +30,22 @@ var sensitiveKeyFragments = []string{
 	"otp",
 }
 
-// sensitiveExactKeys are redacted only on an exact (case-insensitive) match,
-// because as substrings they would hit too many harmless keys.
 var sensitiveExactKeys = map[string]struct{}{
-	"code":  {}, // OAuth authorization code
-	"state": {}, // OAuth state
-	"to":    {}, // email recipients
+	"code":  {},
+	"state": {},
+	"to":    {},
 	"from":  {},
 }
 
-// emailPattern scrubs email addresses that end up inside free-form strings,
-// most commonly wrapped error messages from upstream libraries.
 var emailPattern = regexp.MustCompile(`[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}`)
 
-// LoggerOptions configures the process-wide logger.
 type LoggerOptions struct {
-	// Level is one of debug, info, warn, error. Defaults to info.
-	Level string
-	// Format is json or text. Defaults to json.
+	Level  string
 	Format string
-	// Writer defaults to os.Stdout.
 	Writer io.Writer
-	// Attrs are attached to every record (e.g. service name).
-	Attrs []slog.Attr
+	Attrs  []slog.Attr
 }
 
-// NewLogger builds a logger that redacts sensitive attributes and adds the
-// request_id and user_id stored on the context to every *Context log call.
 func NewLogger(opts LoggerOptions) *slog.Logger {
 	w := opts.Writer
 	if w == nil {
@@ -86,15 +71,12 @@ func NewLogger(opts LoggerOptions) *slog.Logger {
 	return slog.New(&contextHandler{Handler: base})
 }
 
-// SetupLogger installs the logger as slog's default, which also routes the
-// standard library "log" package through it.
 func SetupLogger(opts LoggerOptions) *slog.Logger {
 	logger := NewLogger(opts)
 	slog.SetDefault(logger)
 	return logger
 }
 
-// ParseLevel converts a level name to a slog.Level, defaulting to Info.
 func ParseLevel(level string) slog.Level {
 	switch strings.ToLower(strings.TrimSpace(level)) {
 	case "debug":
@@ -108,9 +90,6 @@ func ParseLevel(level string) slog.Level {
 	}
 }
 
-// contextHandler adds request-scoped fields from the context unless the
-// caller already supplied them, so log lines from deep in the call stack
-// (services, repositories) can still be correlated with a request.
 type contextHandler struct {
 	slog.Handler
 }
@@ -153,7 +132,6 @@ func (h *contextHandler) WithGroup(name string) slog.Handler {
 }
 
 func redactAttr(_ []string, a slog.Attr) slog.Attr {
-	// A boolean cannot carry a secret, so flags like secure_cookies are kept.
 	if a.Value.Kind() != slog.KindBool && isSensitiveKey(a.Key) {
 		return slog.String(a.Key, RedactedValue)
 	}
@@ -189,8 +167,6 @@ func isSensitiveKey(key string) bool {
 	return false
 }
 
-// isSafeKey allows identifiers and presence flags such as refresh_token_id or
-// has_email, which describe sensitive data without containing it.
 func isSafeKey(k string) bool {
 	return strings.HasSuffix(k, "_id") ||
 		strings.HasSuffix(k, "_ids") ||
@@ -199,15 +175,10 @@ func isSafeKey(k string) bool {
 		strings.HasPrefix(k, "is_")
 }
 
-// ScrubString removes email addresses from free-form text.
 func ScrubString(s string) string {
 	return emailPattern.ReplaceAllString(s, RedactedValue)
 }
 
-// ErrorAttrs returns the standard attributes for an error: the message, the
-// concrete type of the innermost wrapped error, and for Postgres errors the
-// SQLSTATE code and constraint name. The Postgres detail field is never
-// included because it echoes row values (emails, names) back.
 func ErrorAttrs(err error) []any {
 	if err == nil {
 		return nil
@@ -238,7 +209,6 @@ func ErrorAttrs(err error) []any {
 	return attrs
 }
 
-// IsNotFound reports whether err means a lookup matched no rows.
 func IsNotFound(err error) bool {
 	return errors.Is(err, pgx.ErrNoRows)
 }

@@ -31,8 +31,6 @@ type Config struct {
 	PlayerFee                  int
 	LogLevel                   string
 	LogFormat                  string
-	// SecureCookies controls the Secure flag on all cookies.
-	// Set SECURE_COOKIES=true in production (HTTPS). Leave unset for local HTTP development.
 }
 
 func Load() (*Config, error) {

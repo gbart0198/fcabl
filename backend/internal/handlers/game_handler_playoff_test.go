@@ -12,9 +12,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// Self-contained fixture for the playoff flag pass-through tests. The names
-// do not clash with the score-probe fixture in game_handler_test.go, which
-// arrives with the score-validation change.
 type playoffMockService struct {
 	createdWithoutScore *models.CreateGameWithoutScoreRequest
 	updated             *models.UpdateGameRequest

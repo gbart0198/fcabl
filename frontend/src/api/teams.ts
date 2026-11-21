@@ -18,11 +18,6 @@ export function fetchTeams(): Promise<TeamsResponse> {
     return apiClient<TeamsResponse>('/team');
 }
 
-/**
- * Creates a new team with the given name.
- * POST /team — any authenticated user.
- * @returns The newly created Team object.
- */
 export async function createTeam(name: string): Promise<Team> {
     const res = await apiClient<DataWrapper<Team>>('/team', {
         method: 'POST',

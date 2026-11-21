@@ -9,7 +9,6 @@ import (
 	"github.com/gbart/fcabl-api/internal/repository"
 )
 
-// MockGameDetailRepo implements GameDetailRepository interface for testing
 type MockGameDetailRepo struct {
 	mockGameDetailResources []models.GameDetailResponse
 	createdGameDetailID     int64
@@ -75,8 +74,6 @@ func (m *MockGameDetailRepo) DeleteGameDetailsByGameAndUser(ctx context.Context,
 	return m.mockErr
 }
 
-// Helper functions to create mock data
-
 func createMockGameDetailResource(id int64) models.GameDetailResponse {
 	return models.GameDetailResponse{
 		ID:     id,
@@ -102,8 +99,6 @@ func createMockGameDetailResourceVerbose(id int64) models.GameDetailResponse {
 		Score:        int32(id * 10),
 	}
 }
-
-// ListGameDetails Tests
 
 func TestListGameDetails_Verbose_Success(t *testing.T) {
 	mockData := []models.GameDetailResponse{
@@ -202,8 +197,6 @@ func TestListGameDetails_Empty(t *testing.T) {
 	}
 }
 
-// ListGameDetailsByGameID Tests
-
 func TestListGameDetailsByGameID_Verbose_Success(t *testing.T) {
 	mockData := []models.GameDetailResponse{
 		createMockGameDetailResourceVerbose(1),
@@ -290,8 +283,6 @@ func TestListGameDetailsByGameID_NonVerbose_Error(t *testing.T) {
 	}
 }
 
-// CreateGameDetail Tests
-
 func TestCreateGameDetail_Success(t *testing.T) {
 	mockRepo := &MockGameDetailRepo{createdGameDetailID: 42}
 	svc := NewGameDetailService(mockRepo)
@@ -347,8 +338,6 @@ func TestCreateGameDetail_Error(t *testing.T) {
 	}
 }
 
-// UpdateGameDetailsScore Tests
-
 func TestUpdateGameDetailsScore_Success(t *testing.T) {
 	mockRepo := &MockGameDetailRepo{}
 	svc := NewGameDetailService(mockRepo)
@@ -395,8 +384,6 @@ func TestUpdateGameDetailsScore_Error(t *testing.T) {
 	}
 }
 
-// DeleteGameDetail Tests
-
 func TestDeleteGameDetail_Success(t *testing.T) {
 	mockRepo := &MockGameDetailRepo{}
 	svc := NewGameDetailService(mockRepo)
@@ -429,8 +416,6 @@ func TestDeleteGameDetail_Error(t *testing.T) {
 		t.Errorf("expected gameDetailID %d, got %d", detailID, mockRepo.lastGameDetailID)
 	}
 }
-
-// DeleteGameDetailsByGame Tests
 
 func TestDeleteGameDetailsByGame_Success(t *testing.T) {
 	mockRepo := &MockGameDetailRepo{}
@@ -465,8 +450,6 @@ func TestDeleteGameDetailsByGame_Error(t *testing.T) {
 	}
 }
 
-// DeleteGameDetailsByUser Tests
-
 func TestDeleteGameDetailsByPlayer_Success(t *testing.T) {
 	mockRepo := &MockGameDetailRepo{}
 	svc := NewGameDetailService(mockRepo)
@@ -499,8 +482,6 @@ func TestDeleteGameDetailsByPlayer_Error(t *testing.T) {
 		t.Errorf("expected userID %d, got %d", userID, mockRepo.lastUserID)
 	}
 }
-
-// DeleteGameDetailsByGameAndUser Tests
 
 func TestDeleteGameDetailsByGameAndPlayer_Success(t *testing.T) {
 	mockRepo := &MockGameDetailRepo{}

@@ -1,7 +1,5 @@
 import { onMount, onCleanup } from 'solid-js';
 
-// Loaded on demand: this library is only needed once a phone input actually
-// renders, so it must not sit in the initial bundle.
 type IntlTelInputInstance = ReturnType<(typeof import('intl-tel-input'))['default']>;
 
 interface PhoneInputProps {
@@ -12,11 +10,6 @@ interface PhoneInputProps {
     required?: boolean;
 }
 
-/**
- * Phone number input with country dial-code picker.
- * Calls onValue with the E.164 formatted number and a validity flag
- * whenever the input changes.
- */
 export default function PhoneInput(props: PhoneInputProps) {
     let inputRef: HTMLInputElement | undefined;
     let iti: IntlTelInputInstance | undefined;
@@ -36,7 +29,7 @@ export default function PhoneInput(props: PhoneInputProps) {
 
             const notify = () => {
                 if (!iti) return;
-                const number = iti.getNumber(); // E.164 string
+                const number = iti.getNumber();
                 const valid = iti.isValidNumber() === true;
                 props.onValue(number, valid);
             };
@@ -52,7 +45,6 @@ export default function PhoneInput(props: PhoneInputProps) {
     });
 
     const formattedNumberForDisplay = (phoneNumber: string) => {
-        // remove county code for display
         if (!iti) return phoneNumber;
         const countryData = iti.getSelectedCountryData();
         const dialCode = countryData.dialCode;

@@ -10,7 +10,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// AuthMiddleware validates JWT tokens from HTTP-only cookies
 func AuthMiddleware(jwtService auth.JWTService) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		ctx := c.Request.Context()
@@ -41,7 +40,6 @@ func AuthMiddleware(jwtService auth.JWTService) gin.HandlerFunc {
 			return
 		}
 
-		// Store user info in context for handlers to use
 		c.Set("userID", claims.UserID)
 		c.Set("userEmail", claims.Email)
 		c.Set("userRole", claims.Role)
@@ -51,7 +49,6 @@ func AuthMiddleware(jwtService auth.JWTService) gin.HandlerFunc {
 	}
 }
 
-// AdminMiddleware checks if user has admin role
 func AdminMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		ctx := c.Request.Context()
@@ -71,9 +68,6 @@ func AdminMiddleware() gin.HandlerFunc {
 	}
 }
 
-// UserMiddleware checks if user has permissions to access the route and modify
-// user data. It allows access if the user is an admin or if the user is modifying their own
-// data (e.g., accessing /users/:id where :id matches their user ID).
 func UserMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		ctx := c.Request.Context()
@@ -120,13 +114,11 @@ func UserMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		// if user is admin, allow access to all routes
 		if roleExists && role == "admin" {
 			c.Next()
 			return
 		}
 
-		// otherwise, check if user is accessing their own data
 		if callerID != targetID {
 			slog.WarnContext(ctx, "User access denied: caller does not own target resource",
 				observability.AppendContextFields(ctx,

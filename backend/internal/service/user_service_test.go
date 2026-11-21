@@ -11,7 +11,6 @@ import (
 	"github.com/gbart/fcabl-api/internal/models"
 )
 
-// MockUserRepo implements UserRepository interface for testing
 type MockUserRepo struct {
 	mockUserResponses        []models.UserResponse
 	mockUserDetailedResponse models.UserResponse
@@ -101,7 +100,6 @@ func (m *MockUserRepo) SetGoogleID(ctx context.Context, userID int64, googleID s
 	return m.mockErr
 }
 
-// MockPasswordService implements PasswordService interface for testing
 type MockPasswordService struct {
 	verifyPasswordStrengthCalled bool
 	hashPasswordCalled           bool
@@ -131,8 +129,6 @@ func (m *MockPasswordService) VerifyPasswordStrength(password string) error {
 	m.lastPasswordVerified = password
 	return m.verifyPasswordStrengthErr
 }
-
-// Helper functions to create mock data
 
 func createMockUserResponses(numUsers int) []models.UserResponse {
 	users := make([]models.UserResponse, numUsers)

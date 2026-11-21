@@ -111,7 +111,6 @@ func TestLogger_AddsContextFields(t *testing.T) {
 		}
 	}
 
-	// Explicit fields must not be duplicated by the handler.
 	lines := strings.Split(strings.TrimSpace(buf.String()), "\n")
 	if n := strings.Count(lines[1], `"request_id"`); n != 1 {
 		t.Errorf("expected request_id exactly once, found %d times: %s", n, lines[1])

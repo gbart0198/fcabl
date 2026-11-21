@@ -727,7 +727,6 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
                     </div>
 
                     <div class="tem-body">
-                        {/* Team Name */}
                         <div class="tem-section-label">Team name</div>
                         <div class="tem-name-row">
                             <input
@@ -778,7 +777,6 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
 
                         <hr class="tem-divider" />
 
-                        {/* Roster */}
                         <div
                             class="tem-section-label"
                             style="display:flex; align-items:center; gap:0.35rem;"
@@ -899,7 +897,6 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
 
                         <hr class="tem-divider" />
 
-                        {/* Add Player */}
                         <div
                             class="tem-section-label"
                             style="display:flex; align-items:center; gap:0.35rem;"
@@ -1015,8 +1012,6 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
         </>
     );
 }
-
-// ─── TeamManagementTab ─────────────────────────────────────────────────────────
 
 export default function TeamManagementTab(): JSX.Element {
     const auth = useAuth();

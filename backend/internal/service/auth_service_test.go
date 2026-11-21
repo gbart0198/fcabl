@@ -13,12 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// ---------------------------------------------------------------------------
-// Mock: RefreshTokenRepository
-// ---------------------------------------------------------------------------
-
 type MockRefreshTokenRepo struct {
-	// Return values
 	getRefreshTokenResult models.RefreshTokenResponse
 	getRefreshTokenErr    error
 	createNewTokenResult  models.RefreshTokenResponse
@@ -28,7 +23,6 @@ type MockRefreshTokenRepo struct {
 	invalidateFamilyErr   error
 	invalidateByUserErr   error
 
-	// Call capture
 	createNewTokenCalled      bool
 	createNextTokenCalled     bool
 	invalidateFamilyCalled    bool
@@ -71,10 +65,6 @@ func (m *MockRefreshTokenRepo) InvalidateRefreshTokensByUserID(ctx context.Conte
 	return m.invalidateByUserErr
 }
 
-// ---------------------------------------------------------------------------
-// Mock: JWTService
-// ---------------------------------------------------------------------------
-
 type MockJWTService struct {
 	generateTokenResult string
 	generateTokenErr    error
@@ -98,10 +88,6 @@ func (m *MockJWTService) GenerateToken(userID int64, email, role string) (string
 func (m *MockJWTService) ValidateToken(tokenString string) (*auth.Claims, error) {
 	return m.validateTokenResult, m.validateTokenErr
 }
-
-// ---------------------------------------------------------------------------
-// Mock: PasswordService (auth package interface)
-// ---------------------------------------------------------------------------
 
 type MockAuthPasswordService struct {
 	hashResult        string
@@ -197,10 +183,6 @@ func (m *mockAuthEmailSender) SendEmail(request EmailRequest) error {
 	return m.sendErr
 }
 
-// ---------------------------------------------------------------------------
-// Test helpers
-// ---------------------------------------------------------------------------
-
 func makeRole(r string) *string { return &r }
 
 func makeUserResponse(id int64, email, role string) models.UserResponse {
@@ -225,22 +207,15 @@ func newAuthSvcWithPasswordReset(userRepo repository.UserRepository, rtRepo repo
 	return NewAuthServiceWithPasswordReset(userRepo, rtRepo, prRepo, pw, jwt, emailSvc, frontendURL, expiryMinutes, 0)
 }
 
-// ---------------------------------------------------------------------------
-// 1. Register
-// ---------------------------------------------------------------------------
-
 func TestRegister_Success(t *testing.T) {
 	user := makeUserResponse(1, "alice@example.com", "player")
 	userRepo := &MockUserRepo{
-		mockErr:     pgx.ErrNoRows, // email not found — ok to register
+		mockErr:     pgx.ErrNoRows,
 		createdUser: user,
 	}
-	// GetUserByEmail returns ErrNoRows → proceed; CreateUser returns user
-	// We need separate errors per call. Use a counter trick via a wrapper.
 	callCount := 0
-	userRepo.mockErr = nil // will set per method below
+	userRepo.mockErr = nil
 
-	// Build a custom mock that returns ErrNoRows on GetUserByEmail, success on CreateUser.
 	customRepo := &mockUserRepoWithCallControl{
 		getByEmailErr: pgx.ErrNoRows,
 		createdUser:   user,
@@ -274,7 +249,6 @@ func TestRegister_Success(t *testing.T) {
 	if !jwt.generateTokenCalled {
 		t.Error("expected GenerateToken to be called")
 	}
-	// Role must be "player" (hardcoded in Register)
 	if jwt.lastRole != "player" {
 		t.Errorf("expected role 'player' in JWT claims, got %q", jwt.lastRole)
 	}
@@ -314,7 +288,7 @@ func TestRegister_DuplicateEmail(t *testing.T) {
 	existingUser := makeUserResponse(5, "taken@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{
 		getByEmailResult: existingUser,
-		getByEmailErr:    nil, // user found → duplicate
+		getByEmailErr:    nil,
 	}
 	pw := &MockAuthPasswordService{}
 	jwt := &MockJWTService{}
@@ -468,10 +442,6 @@ func TestRegister_RoleIsplayer(t *testing.T) {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// 2. Login
-// ---------------------------------------------------------------------------
-
 func TestLogin_Success(t *testing.T) {
 	uwp := makeUserWithPassword(2, "bob@example.com", "player", "$2a$12$realHash")
 	customRepo := &mockUserRepoWithCallControl{getUserWithPasswordResult: uwp}
@@ -548,8 +518,6 @@ func TestLogin_WrongPassword_ReturnsInvalidCredentials(t *testing.T) {
 	}
 }
 
-// Login user-not-found and wrong-password must return the same error message
-// to prevent user enumeration.
 func TestLogin_UserEnumerationPrevention(t *testing.T) {
 	notFoundRepo := &mockUserRepoWithCallControl{getUserWithPasswordErr: pgx.ErrNoRows}
 	wrongPwRepo := &mockUserRepoWithCallControl{
@@ -617,15 +585,8 @@ func TestLogin_PasswordHashNotInResponse(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	// UserResponse should not expose PasswordHash; the field doesn't exist on UserResponse,
-	// but we verify the response type is UserResponse (not UserWithPasswordResponse).
-	// If this compiles, the type is correct and no hash is present.
 	var _ models.UserResponse = resp.User
 }
-
-// ---------------------------------------------------------------------------
-// 3. RefreshToken operations
-// ---------------------------------------------------------------------------
 
 func TestCreateRefreshToken_StoresHash(t *testing.T) {
 	rtRepo := &MockRefreshTokenRepo{
@@ -642,12 +603,10 @@ func TestCreateRefreshToken_StoresHash(t *testing.T) {
 	if !rtRepo.createNewTokenCalled {
 		t.Error("expected CreateNewRefreshToken to be called")
 	}
-	// The stored hash must not be the plaintext token
 	storedHash := rtRepo.lastCreatedTokenHash
 	if storedHash == plainToken {
 		t.Error("SECURITY: refresh token stored as plaintext, expected SHA-256 hash")
 	}
-	// Verify it is the correct SHA-256 hash
 	expectedHash := auth.ComputeDigest(plainToken)
 	if storedHash != expectedHash {
 		t.Errorf("expected stored hash to be SHA-256 of token, got %q", storedHash)
@@ -683,7 +642,6 @@ func TestCreateNextRefreshToken_StoresHashAndLinksPrevToken(t *testing.T) {
 	if rtRepo.lastCreateNextPrevTokenID != prevID {
 		t.Errorf("expected prevTokenID %d, got %d", prevID, rtRepo.lastCreateNextPrevTokenID)
 	}
-	// Hash stored, not plaintext
 	if rtRepo.lastCreatedTokenHash == newToken {
 		t.Error("SECURITY: new refresh token stored as plaintext")
 	}
@@ -721,10 +679,6 @@ func TestGetRefreshToken_NotFound(t *testing.T) {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// 4. InvalidateRefreshTokenFamily
-// ---------------------------------------------------------------------------
-
 func TestInvalidateRefreshTokenFamily_CallsRepoWithCorrectID(t *testing.T) {
 	rtRepo := &MockRefreshTokenRepo{}
 	svc := NewAuthService(&mockUserRepoWithCallControl{}, rtRepo, &MockAuthPasswordService{}, &MockJWTService{})
@@ -751,10 +705,6 @@ func TestInvalidateRefreshTokenFamily_RepoError(t *testing.T) {
 		t.Error("expected error when repo invalidation fails")
 	}
 }
-
-// ---------------------------------------------------------------------------
-// 5. VerifyToken
-// ---------------------------------------------------------------------------
 
 func TestVerifyToken_ValidJWT(t *testing.T) {
 	user := makeUserResponse(9, "frank@example.com", "player")
@@ -797,10 +747,6 @@ func TestVerifyToken_UserNotFoundInDB(t *testing.T) {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// 6. GenerateAccessToken
-// ---------------------------------------------------------------------------
-
 func TestGenerateAccessToken_Success(t *testing.T) {
 	user := makeUserResponse(11, "grace@example.com", "admin")
 	jwt := &MockJWTService{generateTokenResult: "admin.jwt"}
@@ -833,10 +779,6 @@ func TestGenerateAccessToken_JWTError(t *testing.T) {
 		t.Errorf("expected 'Failed to generate access token', got %v", err)
 	}
 }
-
-// ---------------------------------------------------------------------------
-// 7. GoogleLogin
-// ---------------------------------------------------------------------------
 
 func TestRequestPasswordReset_Success(t *testing.T) {
 	user := makeUserResponse(7, "alice@example.com", "player")
@@ -1066,10 +1008,6 @@ func TestResetPassword_InvalidToken_ReturnsBadRequestError(t *testing.T) {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// 7. GoogleLogin
-// ---------------------------------------------------------------------------
-
 func TestGoogleLogin_ExistingGoogleIDUser(t *testing.T) {
 	user := makeUserResponse(20, "google@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{getUserByGoogleIDResult: user}
@@ -1108,7 +1046,7 @@ func TestGoogleLogin_NormalizesEmailBeforeCreate(t *testing.T) {
 func TestGoogleLogin_LinkExistingEmailAccount(t *testing.T) {
 	newUser := makeUserResponse(22, "linked@example.com", "player")
 	customRepo := &mockUserRepoWithCallControl{
-		getUserByGoogleIDErr:  pgx.ErrNoRows, // no Google ID match
+		getUserByGoogleIDErr:  pgx.ErrNoRows,
 		createOAuthUserResult: newUser,
 	}
 	jwt := &MockJWTService{generateTokenResult: "linked.jwt"}
@@ -1156,46 +1094,32 @@ func TestGoogleLogin_DBErrorOnGoogleIDLookup(t *testing.T) {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// Helper: mockUserRepoWithCallControl
-// (Provides finer control than MockUserRepo for auth service tests where
-// different methods need independent error control.)
-// ---------------------------------------------------------------------------
-
 type mockUserRepoWithCallControl struct {
-	// GetUserByEmail
 	getByEmailResult models.UserResponse
 	getByEmailErr    error
 	lastGetByEmail   string
 
-	// GetUserByID
 	getUserByIDResult models.UserResponse
 	getUserByIDErr    error
 
-	// GetUserByEmailWithPassword
 	getUserWithPasswordResult models.UserWithPasswordResponse
 	getUserWithPasswordErr    error
 	lastGetUserWithPassword   string
 
-	// CreateUser
 	createdUser      models.UserResponse
 	createUserErr    error
 	createUserCalled bool
 	lastCreatedUser  models.CreateUserRequest
 
-	// GetUserByGoogleID
 	getUserByGoogleIDResult models.UserResponse
 	getUserByGoogleIDErr    error
 
-	// SetGoogleID
 	setGoogleIDErr error
 
-	// CreateOAuthUser
 	createOAuthUserResult models.UserResponse
 	createOAuthUserErr    error
 	lastCreateOAuthEmail  string
 
-	// UpdateUserPassword
 	updateUserPasswordErr     error
 	lastUpdatedPasswordUserID int64
 	lastUpdatedPasswordHash   string

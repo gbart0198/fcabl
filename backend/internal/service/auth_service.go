@@ -309,7 +309,6 @@ func (s *authService) VerifyToken(ctx context.Context, token string) (models.Use
 func (s *authService) RequestPasswordReset(ctx context.Context, email string) (string, error) {
 	email = normalizeEmail(email)
 
-	// Find user by email
 	user, err := s.userRepo.GetUserByEmail(ctx, email)
 	if err != nil {
 		if !errors.Is(err, pgx.ErrNoRows) {
@@ -318,12 +317,10 @@ func (s *authService) RequestPasswordReset(ctx context.Context, email string) (s
 			)
 			return "", errors.New("failed to process request")
 		}
-		// Don't reveal whether email exists for security
 		slog.InfoContext(ctx, "Password reset requested for non-existent user")
 		return "", nil
 	}
 
-	// Generate reset token
 	resetToken, err := s.passwordService.GenerateResetToken()
 	if err != nil {
 		slog.ErrorContext(ctx, "Failed to generate password reset token",
@@ -384,7 +381,6 @@ func (s *authService) RequestPasswordReset(ctx context.Context, email string) (s
 }
 
 func (s *authService) ResetPassword(ctx context.Context, token string, newPassword string) error {
-	// Verify password strength
 	if err := s.passwordService.VerifyPasswordStrength(newPassword); err != nil {
 		slog.WarnContext(ctx, "Password reset rejected: weak password",
 			observability.AppendContextFields(ctx, "error", err)...,
@@ -405,7 +401,6 @@ func (s *authService) ResetPassword(ctx context.Context, token string, newPasswo
 		return errors.New("failed to reset password")
 	}
 
-	// Hash new password
 	hashedPassword, err := s.passwordService.HashPassword(newPassword)
 	if err != nil {
 		slog.ErrorContext(ctx, "Failed to hash password during password reset",
@@ -513,14 +508,9 @@ func buildPasswordResetEmail(firstName, resetURL string, expiryMinutes int) stri
 </html>`, firstName, expiryMinutes, resetURL, resetURL, resetURL)
 }
 
-// GoogleLogin finds or creates a user for a Google OAuth sign-in, then issues a JWT.
-// Priority:
-//  1. Existing account already linked to this googleID → issue token.
-//  2. No existing account → create OAuth user, issue token.
 func (s *authService) GoogleLogin(ctx context.Context, googleID, email, firstName, lastName string, emailVerified bool) (models.AuthResponse, error) {
 	email = normalizeEmail(email)
 
-	// 1. Look up by Google ID
 	user, err := s.userRepo.GetUserByGoogleID(ctx, googleID)
 	if err == nil {
 		token, err := s.jwtService.GenerateToken(user.ID, user.Email, *user.Role)
@@ -545,7 +535,6 @@ func (s *authService) GoogleLogin(ctx context.Context, googleID, email, firstNam
 		return models.AuthResponse{}, errors.New("login failed")
 	}
 
-	// 2. Create new OAuth user
 	user, err = s.userRepo.CreateOAuthUser(ctx, email, firstName, lastName, googleID, emailVerified)
 	if err != nil {
 		slog.ErrorContext(ctx, "Failed to create OAuth user",

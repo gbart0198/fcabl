@@ -71,10 +71,6 @@ func (h *GameHandler) GetGame(c *gin.Context) {
 }
 
 func (h *GameHandler) CreateGame(c *gin.Context) {
-	// A body may carry scores or may not. Probe for the score keys first, because a
-	// body with scores must never fall through to the scoreless insert: that silently
-	// drops the scores the caller sent. The probe looks for the keys, not for a value,
-	// so an explicit null still counts as a score and is rejected below.
 	probe := make(map[string]json.RawMessage)
 	if err := c.ShouldBindBodyWithJSON(&probe); err != nil {
 		logInvalidRequest(c, "Invalid create game request body", err)
@@ -208,8 +204,6 @@ func (h *GameHandler) BackupGames(c *gin.Context) {
 }
 
 func (h *GameHandler) BackupAndDeleteGames(c *gin.Context) {
-	// ideally, we would like to do this inside a transaction, but that would require
-	// some refactoring of the repository layer. We will do this later
 	err := h.service.BackupGames(c.Request.Context())
 	if err != nil {
 		logRequestError(c, "Failed to back up games before reset; no games were deleted", err)
@@ -236,7 +230,6 @@ func (h *GameHandler) CreateBulkGames(c *gin.Context) {
 
 	err := h.service.CreateBulkGames(c.Request.Context(), games)
 	if err != nil {
-		// Inserts are not transactional: games before the failing one remain.
 		logRequestError(c, "Failed to bulk create games", err, "requested_count", len(games))
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create games"})
 		return

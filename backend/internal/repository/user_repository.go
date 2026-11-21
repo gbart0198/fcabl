@@ -20,7 +20,6 @@ type UserRepository interface {
 	DeleteUser(ctx context.Context, userID int64) error
 	UpdateUserPassword(ctx context.Context, userID int64, hashedPassword string) error
 
-	// OAuth methods --------
 	GetUserByGoogleID(ctx context.Context, googleID string) (models.UserResponse, error)
 	CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string, emailVerified bool) (models.UserResponse, error)
 	SetGoogleID(ctx context.Context, userID int64, googleID string) error
@@ -117,8 +116,6 @@ func (r *userRepository) UpdateUser(ctx context.Context, userID int64, user mode
 func (r *userRepository) PartialUpdateUser(ctx context.Context, userID int64, user models.PartialUpdateUserRequest) error {
 	teamID, teamIDSet := toPgInt8Nullable(user.TeamID)
 
-	// When TeamID is explicitly null, clear it with a dedicated query because
-	// COALESCE in UpdateUserDynamic would silently ignore a NULL argument.
 	if teamIDSet && !teamID.Valid {
 		if err := r.queries.ClearUserTeamID(ctx, userID); err != nil {
 			return logQueryError(ctx, "PartialUpdateUser", err, "step", "clear team ID")
@@ -146,7 +143,6 @@ func (r *userRepository) UpdateUserPassword(ctx context.Context, userID int64, h
 	})
 }
 
-// GetUserByGoogleID looks up a user by their Google OAuth sub identifier.
 func (r *userRepository) GetUserByGoogleID(ctx context.Context, googleID string) (models.UserResponse, error) {
 	userRow, err := r.queries.GetUserByGoogleID(ctx, pgtype.Text{String: googleID, Valid: true})
 	if err != nil {
@@ -155,7 +151,6 @@ func (r *userRepository) GetUserByGoogleID(ctx context.Context, googleID string)
 	return userRow.toUserDetailedResponse(), nil
 }
 
-// CreateOAuthUser creates a new user record for a Google OAuth sign-in (no password, no phone).
 func (r *userRepository) CreateOAuthUser(ctx context.Context, email, firstName, lastName, googleID string, emailVerified bool) (models.UserResponse, error) {
 	userRow, err := r.queries.CreateOAuthUser(ctx, CreateOAuthUserParams{
 		Email:         email,
@@ -170,7 +165,6 @@ func (r *userRepository) CreateOAuthUser(ctx context.Context, email, firstName, 
 	return userRow.toUserDetailedResponse(), nil
 }
 
-// SetGoogleID links an existing email/password account to a Google identity.
 func (r *userRepository) SetGoogleID(ctx context.Context, userID int64, googleID string) error {
 	return r.queries.SetGoogleID(ctx, SetGoogleIDParams{
 		GoogleID: pgtype.Text{String: googleID, Valid: true},

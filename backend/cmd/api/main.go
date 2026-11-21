@@ -24,9 +24,6 @@ func fatal(msg string, args ...any) {
 }
 
 func main() {
-	// Install a logger from the process environment straight away so that
-	// config loading is logged in the final format; it is rebuilt below once
-	// .env has been read.
 	observability.SetupLogger(observability.LoggerOptions{
 		Level:  os.Getenv("LOG_LEVEL"),
 		Format: os.Getenv("LOG_FORMAT"),
@@ -57,7 +54,6 @@ func main() {
 		"google_oauth_configured", cfg.GoogleClientID != "" && cfg.GoogleClientSecret != "",
 	)
 
-	// Only report which variables are missing, never their values.
 	required := []struct{ name, value string }{
 		{"JWT_SECRET", cfg.JWTSecret},
 		{"DATABASE_URL", cfg.DatabaseURL},
@@ -91,11 +87,6 @@ func main() {
 		fatal("Failed to apply database migrations", observability.ErrorAttrs(err)...)
 	}
 
-	// The deploy pipeline runs `./api migrate` as its own step before the new
-	// containers are started, so a failed migration leaves the previous API
-	// serving instead of crash-looping a fresh one. Migrating again on boot is
-	// a no-op; it stays as a safety net for manual `docker compose up` runs and
-	// for rolling back to an older image.
 	if mode == "migrate" {
 		slog.Info("Database migrations applied, exiting")
 		return

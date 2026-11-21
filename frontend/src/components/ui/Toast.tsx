@@ -4,9 +4,7 @@ interface ToastProps {
     message: string | JSX.Element;
     onDismiss: () => void;
     variant?: 'error' | 'success' | 'info';
-    /** When true, the toast plays its fade-out animation before removal. */
     exiting?: boolean;
-    /** Vertical drift (px) applied while fading out. Negative = upwards. */
     driftPx?: number;
 }
 

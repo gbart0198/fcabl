@@ -166,8 +166,6 @@ const IconCreditCard = (): JSX.Element => (
     </svg>
 );
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
 function formatCents(cents: number): string {
     return `$${(cents / 100).toFixed(2)}`;
 }
@@ -183,8 +181,6 @@ function formatDate(iso: string): string {
 function userInitials(user: AdminUser): string {
     return `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase();
 }
-
-// ─── User Detail Modal ────────────────────────────────────────────────────────
 
 interface UserDetailModalProps {
     user: AdminUser;
@@ -398,7 +394,6 @@ function UserDetailModal(props: UserDetailModalProps): JSX.Element {
                         </button>
                     </div>
                     <div class="udm-body">
-                        {/* ── Account ── */}
                         <div class="udm-detail-section">
                             <div class="udm-section-heading">
                                 <IconUser />
@@ -477,7 +472,6 @@ function UserDetailModal(props: UserDetailModalProps): JSX.Element {
                             </div>
                         </div>
 
-                        {/* ── Player Profile ── */}
                         <div class="udm-detail-section">
                             <div class="udm-section-heading">
                                 <IconTrophy />
@@ -543,7 +537,6 @@ function UserDetailModal(props: UserDetailModalProps): JSX.Element {
                             </Show>
                         </div>
 
-                        {/* ── Payment History ── */}
                         <Show when={hasPlayerProfile()}>
                             <div class="udm-detail-section">
                                 <div class="udm-section-heading">
@@ -600,8 +593,6 @@ function UserDetailModal(props: UserDetailModalProps): JSX.Element {
     );
 }
 
-// ─── User Management Tab ──────────────────────────────────────────────────────
-
 const PAGE_SIZE = 10;
 
 export default function UserManagementTab(): JSX.Element {
@@ -655,7 +646,6 @@ export default function UserManagementTab(): JSX.Element {
         return filteredUsers().slice(start, start + PAGE_SIZE);
     });
 
-    // Reset to page 1 whenever search or team filter changes
     createEffect(() => {
         search();
         teamFilter();

@@ -30,8 +30,6 @@ import EditGameModal from "@/components/admin/EditGameModal";
 import EnterScoreModal from "@/components/admin/EnterScoreModal";
 import GameStatsModal from "@/components/schedule/GameStatsModal";
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
 const statusLabel = (status: GameStatus): string => {
     switch (status) {
         case "scheduled":
@@ -53,8 +51,6 @@ const statusColor = (status: GameStatus): string => {
             return "#667085";
     }
 };
-
-// ─── Add Game Modal ───────────────────────────────────────────────────────────
 
 const TIME_SLOTS: { value: string; label: string }[] = [
     { value: "17:00", label: "5:00 PM" },
@@ -107,7 +103,6 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
             });
             props.onCreated();
             if (createAnother()) {
-                // Keep date and time, clear the team selections for the next game.
                 setHomeTeamId("");
                 setAwayTeamId("");
                 setJustCreated(true);
@@ -396,8 +391,6 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
     );
 }
 
-// ─── Game Management Tab ──────────────────────────────────────────────────────
-
 const PAGE_SIZE = 10;
 
 export default function GameManagementTab(): JSX.Element {
@@ -466,7 +459,6 @@ export default function GameManagementTab(): JSX.Element {
         return filteredGames().slice(start, start + PAGE_SIZE);
     });
 
-    // Reset to page 1 whenever filters change
     createEffect(() => {
         statusFilter();
         teamFilter();

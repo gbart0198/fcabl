@@ -8,11 +8,6 @@ export interface UpdateProfilePayload {
     jerseyNumber?: number;
 }
 
-/**
- * Partially updates the user's profile fields.
- * Returns 204 No Content on success.
- * Phone number must be in E.164 format (e.g. +12035551234).
- */
 export function partialUpdateProfile(
     userId: number,
     payload: UpdateProfilePayload,

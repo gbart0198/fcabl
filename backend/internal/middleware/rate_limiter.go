@@ -10,13 +10,11 @@ import (
 	"golang.org/x/time/rate"
 )
 
-// client tracks the limiter and the last time it was seen
 type client struct {
 	limiter  *rate.Limiter
 	lastSeen time.Time
 }
 
-// IpRateLimiter manages rate limiting for clients based on their IP addresses
 type IpRateLimiter struct {
 	name string
 	ips  map[string]*client
@@ -25,7 +23,6 @@ type IpRateLimiter struct {
 	b    int
 }
 
-// NewIpRateLimiter initializes a new IpRateLimiter with the given rate and burst size
 func NewIpRateLimiter(name string, r rate.Limit, b int) *IpRateLimiter {
 	i := &IpRateLimiter{
 		name: name,
@@ -51,7 +48,6 @@ func (i *IpRateLimiter) cleanup() {
 	}
 }
 
-// getLimiter retrieves the rate limiter for a given IP address, creating one if it doesn't exist
 func (i *IpRateLimiter) GetLimiter(ip string) *rate.Limiter {
 	i.mu.Lock()
 	defer i.mu.Unlock()

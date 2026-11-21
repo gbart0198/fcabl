@@ -28,9 +28,6 @@ export default defineConfig(({ mode }) => ({
             "/api": {
                 target: "http://localhost:8080",
                 changeOrigin: true,
-                // The dev proxy is same-origin from the browser's perspective.
-                // Strip the browser Origin so the API's production CORS allowlist
-                // does not reject LAN or forwarded dev-server hostnames.
                 configure: (proxy) => {
                     proxy.on("proxyReq", (proxyReq) => {
                         proxyReq.removeHeader("origin");

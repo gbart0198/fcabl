@@ -36,7 +36,6 @@ func (r *teamRepository) ListTeams(ctx context.Context, includes []string) ([]mo
 		for _, row := range rows {
 			if team, ok := teamMap[row.ID]; ok {
 				if row.UserID.Valid {
-					// technically this shouldn't ever be false because this means there are multiple rows for the same team without a user.
 					team.Players = append(team.Players, row.toUserResponse())
 				}
 			} else {

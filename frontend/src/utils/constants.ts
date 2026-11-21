@@ -1,4 +1,3 @@
-// Color palette
 export const colors = {
     primary: '#1e3a5f',
     primaryLight: '#2d4a6f',

@@ -57,7 +57,6 @@ export default function CompleteProfileModal(props: CompleteProfileModalProps) {
     });
 
     createEffect(on(selectedTeamId, (teamId) => {
-        // Reset jersey state on team change
         setJerseyError('');
         setTakenJerseys([]);
 
@@ -73,7 +72,6 @@ export default function CompleteProfileModal(props: CompleteProfileModalProps) {
                     }
                 }
                 setTakenJerseys(taken);
-                // Re-validate current input against new roster
                 validateJersey(jerseyNumber());
             })
             .catch(() => {
@@ -100,7 +98,6 @@ export default function CompleteProfileModal(props: CompleteProfileModalProps) {
         setJerseyError('');
     };
 
-    // ─── Field visibility checks ───────────────────────────────────────────────
     const needsFirstName = () => !u().firstName?.trim();
     const needsLastName = () => !u().lastName?.trim();
     const needsPhone = () => !u().phoneNumber?.trim();
@@ -117,16 +114,14 @@ export default function CompleteProfileModal(props: CompleteProfileModalProps) {
         return true;
     };
 
-    // ─── Create team handler ───────────────────────────────────────────────────
     const handleCreateTeam = async () => {
         const name = newTeamName().trim();
         if (!name) return;
 
         setCreatingTeamLoading(true);
-        setSelectedTeamId(null); // Clear selection while creating
+        setSelectedTeamId(null);
         try {
             const newTeam: Team = await createTeam(name);
-            // Add the new team to the local list and auto-select it
             mutateTeams((prev) => [...(prev ?? []), newTeam]);
             setSelectedTeamId(newTeam.id);
             setNewTeamName('');
@@ -141,7 +136,6 @@ export default function CompleteProfileModal(props: CompleteProfileModalProps) {
         }
     };
 
-    // ─── Submit handler ────────────────────────────────────────────────────────
     const handleSubmit = async (e: Event) => {
         e.preventDefault();
 

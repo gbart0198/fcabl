@@ -10,10 +10,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// ---------------------------------------------------------------------------
-// Mock: JWTService
-// ---------------------------------------------------------------------------
-
 type mockJWTService struct {
 	validateResult *auth.Claims
 	validateErr    error
@@ -27,22 +23,15 @@ func (m *mockJWTService) ValidateToken(tokenString string) (*auth.Claims, error)
 	return m.validateResult, m.validateErr
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
 func init() {
 	gin.SetMode(gin.TestMode)
 }
 
-// newRouter builds a minimal Gin router with the supplied middleware and a
-// trivial downstream handler that always returns 200.
 func newRouter(mw ...gin.HandlerFunc) *gin.Engine {
 	r := gin.New()
 	r.GET("/test", append(mw, func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"ok": true})
 	})...)
-	// Route with :id param for UserMiddleware tests.
 	r.GET("/test/:id", append(mw, func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"ok": true})
 	})...)
@@ -63,15 +52,11 @@ func authCookie(token string) *http.Cookie {
 	return &http.Cookie{Name: "auth_token", Value: token}
 }
 
-// ---------------------------------------------------------------------------
-// AuthMiddleware tests
-// ---------------------------------------------------------------------------
-
 func TestAuthMiddleware_NoCookie_Returns401(t *testing.T) {
 	svc := &mockJWTService{}
 	r := newRouter(AuthMiddleware(svc))
 
-	w := doGet(r, "/test") // no cookie
+	w := doGet(r, "/test")
 
 	if w.Code != http.StatusUnauthorized {
 		t.Errorf("expected 401, got %d", w.Code)
@@ -93,7 +78,6 @@ func TestAuthMiddleware_ValidToken_SetsContextAndContinues(t *testing.T) {
 	claims := &auth.Claims{UserID: 7, Email: "alice@example.com", Role: "player"}
 	svc := &mockJWTService{validateResult: claims}
 
-	// Use a custom downstream that reads context values.
 	r := gin.New()
 	r.GET("/test", AuthMiddleware(svc), func(c *gin.Context) {
 		userID, _ := c.Get("userID")
@@ -115,7 +99,6 @@ func TestAuthMiddleware_ValidToken_SetsContextAndContinues(t *testing.T) {
 	if body == "" {
 		t.Error("expected non-empty body")
 	}
-	// Verify context values were passed through.
 	if !contains(body, "alice@example.com") {
 		t.Errorf("expected email in context, body: %s", body)
 	}
@@ -143,13 +126,8 @@ func TestAuthMiddleware_AbortsPreventsDownstream(t *testing.T) {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// AdminMiddleware tests
-// ---------------------------------------------------------------------------
-
 func TestAdminMiddleware_NoRoleInContext_Returns403(t *testing.T) {
 	r := gin.New()
-	// AdminMiddleware alone — no AuthMiddleware, so "userRole" is never set.
 	r.GET("/test", AdminMiddleware(), func(c *gin.Context) {
 		c.Status(http.StatusOK)
 	})
@@ -187,12 +165,7 @@ func TestAdminMiddleware_AdminRole_Passes(t *testing.T) {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// UserMiddleware tests
-// ---------------------------------------------------------------------------
-
 func TestUserMiddleware_NoCallerID_Returns403(t *testing.T) {
-	// No AuthMiddleware → userID / userRole never set.
 	r := gin.New()
 	r.GET("/test/:id", UserMiddleware(), func(c *gin.Context) {
 		c.Status(http.StatusOK)
@@ -206,7 +179,6 @@ func TestUserMiddleware_NoCallerID_Returns403(t *testing.T) {
 }
 
 func TestUserMiddleware_AdminBypassesOwnershipCheck(t *testing.T) {
-	// Admin accessing another user's resource.
 	claims := &auth.Claims{UserID: 1, Email: "admin@example.com", Role: "admin"}
 	jwtSvc := &mockJWTService{validateResult: claims}
 
@@ -215,7 +187,7 @@ func TestUserMiddleware_AdminBypassesOwnershipCheck(t *testing.T) {
 		c.Status(http.StatusOK)
 	})
 
-	w := doGet(r, "/test/99", authCookie("tok")) // admin accessing user 99
+	w := doGet(r, "/test/99", authCookie("tok"))
 
 	if w.Code != http.StatusOK {
 		t.Errorf("expected 200 for admin, got %d", w.Code)
@@ -231,7 +203,7 @@ func TestUserMiddleware_UserAccessesOwnResource_Passes(t *testing.T) {
 		c.Status(http.StatusOK)
 	})
 
-	w := doGet(r, "/test/5", authCookie("tok")) // same ID
+	w := doGet(r, "/test/5", authCookie("tok"))
 
 	if w.Code != http.StatusOK {
 		t.Errorf("expected 200, got %d", w.Code)
@@ -247,7 +219,7 @@ func TestUserMiddleware_UserAccessesOtherResource_Returns403(t *testing.T) {
 		c.Status(http.StatusOK)
 	})
 
-	w := doGet(r, "/test/6", authCookie("tok")) // different ID
+	w := doGet(r, "/test/6", authCookie("tok"))
 
 	if w.Code != http.StatusForbidden {
 		t.Errorf("expected 403, got %d", w.Code)
@@ -255,7 +227,6 @@ func TestUserMiddleware_UserAccessesOtherResource_Returns403(t *testing.T) {
 }
 
 func TestUserMiddleware_NoIDParam_Passes(t *testing.T) {
-	// When there is no :id param, UserMiddleware should allow through.
 	claims := &auth.Claims{UserID: 3, Email: "me@example.com", Role: "player"}
 	jwtSvc := &mockJWTService{validateResult: claims}
 
@@ -289,10 +260,6 @@ func TestUserMiddleware_InvalidIDParam_Returns400(t *testing.T) {
 		t.Errorf("expected 400 for non-numeric ID, got %d", w.Code)
 	}
 }
-
-// ---------------------------------------------------------------------------
-// Utility
-// ---------------------------------------------------------------------------
 
 func contains(s, sub string) bool {
 	return len(s) >= len(sub) && (s == sub || len(sub) == 0 ||

@@ -1,6 +1,5 @@
 import type { Game, Team } from '../types';
 
-/** Record and scoring stats for a team across its completed games. */
 export interface TeamStats {
   wins: number;
   losses: number;
@@ -10,19 +9,11 @@ export interface TeamStats {
   avgPointsAgainst: number;
 }
 
-/** A team's stats plus its position in the standings table. */
 export interface TeamStanding extends TeamStats {
   team: Team;
   rank: number;
 }
 
-/**
- * Aggregates a team's record and scoring averages from completed games.
- *
- * Games the team did not play in, and games that are not completed, are
- * ignored. Ties count toward the scoring averages but are neither wins nor
- * losses, matching how the league records standings.
- */
 export function calculateTeamStats(games: Game[], teamId: number): TeamStats {
   let wins = 0;
   let losses = 0;
@@ -61,10 +52,6 @@ export function calculateTeamStats(games: Game[], teamId: number): TeamStats {
   };
 }
 
-/**
- * Net head-to-head result between two teams: +1 for each win by `teamAId`,
- * -1 for each win by `teamBId`. Incomplete games are ignored.
- */
 export function getHeadToHeadDifferential(
   games: Game[],
   teamAId: number,
@@ -90,10 +77,6 @@ export function getHeadToHeadDifferential(
   return differential;
 }
 
-/**
- * Ranks teams by record, then head-to-head, then total points scored, then
- * fewest points allowed. Ranks are 1-based and dense across all teams.
- */
 export function calculateStandings(teams: Team[], games: Game[]): TeamStanding[] {
   const standings: TeamStanding[] = teams.map((team) => ({
     team,

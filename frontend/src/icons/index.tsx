@@ -77,7 +77,6 @@ export const ChevronRight = (props: ChevronProps): JSX.Element => (
   </svg>
 );
 
-// ─── Arrow Left ──────────────────────────────────────────────────────────────
 export const IconArrowLeft = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -93,7 +92,6 @@ export const IconArrowLeft = (): JSX.Element => (
   </svg>
 );
 
-// ─── X / Close ───────────────────────────────────────────────────────────────
 export const IconX = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -109,7 +107,6 @@ export const IconX = (): JSX.Element => (
   </svg>
 );
 
-// ─── Check ───────────────────────────────────────────────────────────────────
 export const IconCheck = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -124,7 +121,6 @@ export const IconCheck = (): JSX.Element => (
   </svg>
 );
 
-// ─── Plus ────────────────────────────────────────────────────────────────────
 export const IconPlus = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -140,7 +136,6 @@ export const IconPlus = (): JSX.Element => (
   </svg>
 );
 
-// ─── Search ──────────────────────────────────────────────────────────────────
 export const IconSearch = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -156,7 +151,6 @@ export const IconSearch = (): JSX.Element => (
   </svg>
 );
 
-// ─── Calendar ────────────────────────────────────────────────────────────────
 export const IconCalendar = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -174,7 +168,6 @@ export const IconCalendar = (): JSX.Element => (
   </svg>
 );
 
-// ─── Alert Triangle ──────────────────────────────────────────────────────────
 export const IconAlertTriangle = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -191,7 +184,6 @@ export const IconAlertTriangle = (): JSX.Element => (
   </svg>
 );
 
-// ─── Refresh ─────────────────────────────────────────────────────────────────
 export const IconRefresh = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -207,7 +199,6 @@ export const IconRefresh = (): JSX.Element => (
   </svg>
 );
 
-// ─── Trash ───────────────────────────────────────────────────────────────────
 export const IconTrash = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -225,7 +216,6 @@ export const IconTrash = (): JSX.Element => (
   </svg>
 );
 
-// ─── User (single person) ────────────────────────────────────────────────────
 export const IconUser = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -241,7 +231,6 @@ export const IconUser = (): JSX.Element => (
   </svg>
 );
 
-// ─── Users (two people) ──────────────────────────────────────────────────────
 export const IconUsers = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -259,7 +248,6 @@ export const IconUsers = (): JSX.Element => (
   </svg>
 );
 
-// ─── User Plus ───────────────────────────────────────────────────────────────
 export const IconUserPlus = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -277,7 +265,6 @@ export const IconUserPlus = (): JSX.Element => (
   </svg>
 );
 
-// ─── Mail ────────────────────────────────────────────────────────────────────
 export const IconMail = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -293,7 +280,6 @@ export const IconMail = (): JSX.Element => (
   </svg>
 );
 
-// ─── Phone ───────────────────────────────────────────────────────────────────
 export const IconPhone = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -308,7 +294,6 @@ export const IconPhone = (): JSX.Element => (
   </svg>
 );
 
-// ─── Credit Card ─────────────────────────────────────────────────────────────
 export const IconCreditCard = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -324,7 +309,6 @@ export const IconCreditCard = (): JSX.Element => (
   </svg>
 );
 
-// ─── Dollar ──────────────────────────────────────────────────────────────────
 export const IconDollar = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -340,7 +324,6 @@ export const IconDollar = (): JSX.Element => (
   </svg>
 );
 
-// ─── Trophy ──────────────────────────────────────────────────────────────────
 export const IconTrophy = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -362,7 +345,6 @@ export const IconTrophy = (): JSX.Element => (
   </svg>
 );
 
-// ─── Pencil ──────────────────────────────────────────────────────────────────
 export const IconPencil = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -378,7 +360,6 @@ export const IconPencil = (): JSX.Element => (
   </svg>
 );
 
-// ─── Shield ──────────────────────────────────────────────────────────────────
 export const IconShield = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -393,7 +374,6 @@ export const IconShield = (): JSX.Element => (
   </svg>
 );
 
-// ─── Gamepad ─────────────────────────────────────────────────────────────────
 export const IconGamepad = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -412,7 +392,6 @@ export const IconGamepad = (): JSX.Element => (
   </svg>
 );
 
-// ─── Info Circle (error / info banners) ──────────────────────────────────────
 export const IconInfoCircle = (): JSX.Element => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -440,7 +419,6 @@ export const IconInfoCircle = (): JSX.Element => (
   </svg>
 );
 
-// ─── Spinner ─────────────────────────────────────────────────────────────────
 export const IconSpinner = (): JSX.Element => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
     <circle
@@ -454,7 +432,6 @@ export const IconSpinner = (): JSX.Element => (
   </svg>
 );
 
-// ─── Hamburger menu ──────────────────────────────────────────────────────────
 export const IconHamburger = (): JSX.Element => (
   <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path
@@ -466,7 +443,6 @@ export const IconHamburger = (): JSX.Element => (
   </svg>
 );
 
-// ─── Google Logo ─────────────────────────────────────────────────────────────
 export const GoogleLogo = (): JSX.Element => (
   <svg viewBox="0 0 24 24">
     <path
@@ -488,7 +464,6 @@ export const GoogleLogo = (): JSX.Element => (
   </svg>
 );
 
-// ─── Camera / image placeholder ──────────────────────────────────────────────
 export const IconCamera = (): JSX.Element => (
   <svg fill="currentColor" viewBox="0 0 24 24">
     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
@@ -497,7 +472,6 @@ export const IconCamera = (): JSX.Element => (
   </svg>
 );
 
-// ─── Building / office placeholder ───────────────────────────────────────────
 export const IconBuilding = (): JSX.Element => (
   <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path
@@ -509,7 +483,6 @@ export const IconBuilding = (): JSX.Element => (
   </svg>
 );
 
-// ─── Person Group (Teams empty state) ────────────────────────────────────────
 export const IconPersonGroup = (): JSX.Element => (
   <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path

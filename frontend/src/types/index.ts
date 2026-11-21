@@ -18,11 +18,6 @@ export interface PlayerStat {
     jerseyNumber?: number;
 }
 
-/**
- * Unified game record used everywhere games are displayed.
- * Team names and player stats are embedded when requested via
- * `include=teams,stats` on the game endpoints.
- */
 export interface Game {
     id: number;
     homeTeamId: number;
@@ -96,7 +91,6 @@ export interface Route {
     href: string;
 }
 
-// Auth Types
 export type Role = "admin" | "user";
 
 export interface User {
@@ -127,14 +121,6 @@ export interface RegisterPayload {
 
 
 
-// Admin Types
-
-/**
- * Player record. Shape varies by endpoint:
- * - GET /player/           → id, userId, teamId, jerseyNumber only
- * - GET /player/:id?include=user → adds feeRemainder, firstName, lastName, email, phoneNumber, role, createdAt, updatedAt
- * - teamName is only present on GET /team/:id/roster; resolve via team list when needed.
- */
 export interface AdminPlayer {
     id: number;
     userId: number;
@@ -161,16 +147,10 @@ export interface UpdateTeamPayload {
     name: string;
 }
 
-/** Team returned by GET /team with optional embedded players */
 export interface TeamWithPlayers extends Team {
     players?: AdminPlayer[];
 }
 
-/**
- * User record returned by GET /user (admin only).
- * NOTE: createdAt, updatedAt, and phoneNumber are NOT returned by GET /user list endpoint.
- * They are available from GET /user/:id.
- */
 export interface AdminUser {
     id: number;
     email: string;
@@ -188,10 +168,6 @@ export interface AdminUser {
 
 export type PaymentStatus = "completed" | "pending" | "failed";
 
-/**
- * Payment record returned by GET /payment (admin only).
- * amount is in cents (e.g. 5000 = $50.00).
- */
 export interface AdminPayment {
     id: number;
     userId: number;
@@ -201,12 +177,6 @@ export interface AdminPayment {
     paymentDate: string;
 }
 
-// ─── Game Admin Types ─────────────────────────────────────────────────────────
-
-/**
- * Payload for updating a game (PUT /game/:id).
- * All fields required for full replacement.
- */
 export interface UpdateGamePayload {
     homeTeamId: number;
     awayTeamId: number;
@@ -217,10 +187,6 @@ export interface UpdateGamePayload {
     isPlayoff?: boolean;
 }
 
-/**
- * Payload for partial game update (PATCH /game/:id).
- * Only provided fields are updated.
- */
 export interface PatchGamePayload {
     homeTeamId?: number;
     awayTeamId?: number;
@@ -231,10 +197,6 @@ export interface PatchGamePayload {
     isPlayoff?: boolean;
 }
 
-/**
- * Game detail (player stat) record.
- * Represents a single player's score contribution in a game.
- */
 export interface GameDetail {
     id: number;
     gameId: number;
@@ -246,9 +208,6 @@ export interface GameDetail {
     jerseyNumber?: number;
 }
 
-/**
- * Payload for creating a game detail (POST /game-detail).
- */
 export interface CreateGameDetailPayload {
     gameId: number;
     userId: number;
@@ -256,9 +215,6 @@ export interface CreateGameDetailPayload {
     teamId?: number;
 }
 
-/**
- * Payload for updating a game detail (PATCH /game-detail/:id).
- */
 export interface UpdateGameDetailPayload {
     gameId: number;
     userId: number;

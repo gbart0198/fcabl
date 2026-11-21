@@ -9,7 +9,6 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-// Claims structure for JWT tokens
 type Claims struct {
 	UserID int64  `json:"userId"`
 	Email  string `json:"email"`
@@ -17,7 +16,6 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
-// JWTService defines the interface for JWT operations
 type JWTService interface {
 	GenerateToken(userID int64, email, role string) (string, error)
 	ValidateToken(tokenString string) (*Claims, error)
@@ -28,7 +26,6 @@ type jwtService struct {
 	expirationMinutes int
 }
 
-// NewJWTService creates a new JWTService instance with the given secret and expiration time
 func NewJWTService(secret string, expirationMinutes int) JWTService {
 	return &jwtService{
 		secret:            []byte(secret),
@@ -36,7 +33,6 @@ func NewJWTService(secret string, expirationMinutes int) JWTService {
 	}
 }
 
-// GenerateToken creates a new JWT token for a user
 func (s *jwtService) GenerateToken(userID int64, email, role string) (string, error) {
 	claims := &Claims{
 		UserID: userID,
@@ -53,7 +49,6 @@ func (s *jwtService) GenerateToken(userID int64, email, role string) (string, er
 	return token.SignedString(s.secret)
 }
 
-// ValidateToken validates and parses a JWT token
 func (s *jwtService) ValidateToken(tokenString string) (*Claims, error) {
 	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (interface{}, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {

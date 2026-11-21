@@ -9,7 +9,6 @@ import (
 	"github.com/gbart/fcabl-api/internal/models"
 )
 
-// MockTeamRepo implements TeamRepository interface for testing
 type MockTeamRepo struct {
 	mockTeamResponses            []models.TeamResponse
 	mockTeamWithPlayersResponses []models.TeamResponse
@@ -101,8 +100,6 @@ func (m *MockTeamRepo) GetTeamRoster(ctx context.Context, teamID int64) ([]model
 	return []models.UserResponse{}, nil
 }
 
-// Helper functions to create mock data
-
 func createMockTeamResponse(id int64) models.TeamResponse {
 	return models.TeamResponse{
 		ID:   id,
@@ -138,8 +135,6 @@ func createMockTeamWithPlayersResponse(id int64) models.TeamResponse {
 		},
 	}
 }
-
-// ListTeams Tests
 
 func TestListTeams_Simple_Success(t *testing.T) {
 	mockData := []models.TeamResponse{
@@ -204,8 +199,6 @@ func TestListTeams_Error(t *testing.T) {
 	}
 }
 
-// GetTeam Tests
-
 func TestGetTeam_Success(t *testing.T) {
 	mockData := createMockTeamDetailedResponse(1)
 	mockRepo := &MockTeamRepo{mockTeamDetailedResponse: mockData}
@@ -262,8 +255,6 @@ func TestGetTeam_Error(t *testing.T) {
 	}
 }
 
-// CreateTeam Tests
-
 func TestCreateTeam_Success(t *testing.T) {
 	mockRepo := &MockTeamRepo{createdTeam: models.TeamResponse{ID: 42, Name: "New Team"}}
 	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
@@ -309,8 +300,6 @@ func TestCreateTeam_Error(t *testing.T) {
 	}
 }
 
-// UpdateTeam Tests
-
 func TestUpdateTeam_Success(t *testing.T) {
 	mockRepo := &MockTeamRepo{}
 	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
@@ -352,8 +341,6 @@ func TestUpdateTeam_Error(t *testing.T) {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
 	}
 }
-
-// PartialUpdateTeam Tests
 
 func TestPartialUpdateTeam_Success(t *testing.T) {
 	mockRepo := &MockTeamRepo{}
@@ -399,8 +386,6 @@ func TestPartialUpdateTeam_Error(t *testing.T) {
 	}
 }
 
-// DeleteTeam Tests
-
 func TestDeleteTeam_Success(t *testing.T) {
 	mockRepo := &MockTeamRepo{}
 	svc := NewTeamService(mockRepo, &MockGameDetailRepo{})
@@ -428,8 +413,6 @@ func TestDeleteTeam_Error(t *testing.T) {
 		t.Errorf("expected error %v, got %v", expectedErr, err)
 	}
 }
-
-// GetTeamSchedule Tests
 
 func TestGetTeamSchedule_Success(t *testing.T) {
 	mockRepo := &MockTeamRepo{}

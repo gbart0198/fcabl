@@ -11,6 +11,7 @@
 - Test suite: `npm run test`
 - Watch tests: `npm run test:watch`
 - Type-check manually: `npx tsc --noEmit`
+- Comment ratchet: `npm run lint:comments` (`-- --list`, `-- --strip <files>`, `-- --update-baseline`); comments are banned per `docs/adr/0001-no-code-comments.md`.
 
 # Verification
 

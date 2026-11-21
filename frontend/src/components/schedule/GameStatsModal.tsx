@@ -11,11 +11,6 @@ interface GameStatsModalProps {
     onClose: () => void;
 }
 
-/**
- * Modal that lazily loads and displays the player stats for a single game.
- * The stats fetch happens on mount (i.e. when the modal is opened), not with
- * the game list. Renders the same GameStats tables used elsewhere.
- */
 const GameStatsModal: Component<GameStatsModalProps> = (props) => {
     const [statsGame, setStatsGame] = createSignal<Game | null>(null);
     const [loading, setLoading] = createSignal(true);

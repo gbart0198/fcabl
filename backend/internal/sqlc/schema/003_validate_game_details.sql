@@ -1,8 +1,3 @@
--- Migration: Validate user's team participated in game
--- This ensures that a user can only have game_details entries for games 
--- where their team (home or away) actually played.
-
--- Create a function to check if a user's team played in a specific game
 CREATE OR REPLACE FUNCTION validate_user_team_in_game(u_user_id BIGINT, p_game_id BIGINT)
 RETURNS BOOLEAN AS $$
 DECLARE
