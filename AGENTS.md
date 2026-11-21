@@ -9,3 +9,4 @@
 - Histories were merged with path prefixes: `git log -- backend/` reaches all
   pre-merge backend commits, and `git revert` works on any of them.
 - No code comments (ratchet-enforced in CI). Record non-obvious decisions in `docs/adr/`, file known hacks as issues. Re-run the audit with `/delete-comment`.
+- PR descriptions, issues and commit messages: no "Generated with Claude Code" footer or session link (the `Co-Authored-By` trailer is fine).
