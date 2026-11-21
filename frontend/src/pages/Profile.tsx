@@ -279,11 +279,7 @@ const Profile: Component = () => {
                     <div class="app-container page-narrow">
                         <header class="page-header">
                             <div>
-                                <div class="eyebrow">Your account</div>
                                 <h1 class="display-lg">Profile</h1>
-                                <p class="muted" style="margin: 8px 0 0; font-size: 15px;">
-                                    Manage your contact details and league fees.
-                                </p>
                             </div>
                             <Show when={!editing()}>
                                 <div class="page-header-actions">
@@ -319,9 +315,6 @@ const Profile: Component = () => {
                                                     : (team()?.name ?? 'Team member')}
                                         </span>
                                     </Show>
-                                    <Show when={!isProfileComplete()}>
-                                        <span class="chip chip-accent">Profile incomplete</span>
-                                    </Show>
                                 </div>
                             </div>
                         </section>
@@ -332,7 +325,7 @@ const Profile: Component = () => {
                                 <div style="flex: 1; min-width: 0;">
                                     <strong style="display: block; margin-bottom: 2px;">Verify your email</strong>
                                     <span>
-                                        Verify your email address to finish activating your account.
+                                        Check your inbox for the verification link.
                                     </span>
                                     <Show when={!!verificationMessage()}>
                                         <div class="profile-feedback success">{verificationMessage()}</div>
@@ -355,7 +348,7 @@ const Profile: Component = () => {
                         <Show when={success()}>
                             <div class="alert alert-success profile-alert" role="status">
                                 <IconCheck />
-                                <span>Profile saved successfully.</span>
+                                <span>Profile saved.</span>
                             </div>
                         </Show>
 
@@ -403,8 +396,7 @@ const Profile: Component = () => {
                                     <Show when={!isProfileComplete()}>
                                         <section class="card card-pad profile-complete-card">
                                             <div>
-                                                <div class="eyebrow">Action needed</div>
-                                                <h2 class="profile-section-title" style="margin-top: 4px;">
+                                                <h2 class="profile-section-title">
                                                     Finish your profile
                                                 </h2>
                                                 <p class="muted" style="margin: 0; font-size: 13.5px; line-height: 1.6;">
@@ -428,10 +420,7 @@ const Profile: Component = () => {
                                                     {(u()?.feeRemainder ?? 0) > 0 ? 'remaining balance' : 'paid in full'}
                                                 </div>
                                             </div>
-                                            <Show
-                                                when={(u()?.feeRemainder ?? 0) > 0}
-                                                fallback={<span class="chip chip-success">Settled</span>}
-                                            >
+                                            <Show when={(u()?.feeRemainder ?? 0) > 0}>
                                                 <button
                                                     type="button"
                                                     class="btn btn-primary"
@@ -530,8 +519,7 @@ const Profile: Component = () => {
 
             <Modal isOpen={isPaymentModalOpen()} onClose={closePaymentModal} title="Make a payment" size="sm">
                 <p class="muted" style="margin: 0 0 18px; font-size: 13.5px; line-height: 1.6;">
-                    Enter the amount you would like to pay. Card payments include a 2.9% surcharge.
-                    Fees may also be paid by cash or check if the full amount is paid by the league start date.
+                    Card payments include a 2.9% surcharge.
                 </p>
 
                 <div class="profile-payment-label-row">

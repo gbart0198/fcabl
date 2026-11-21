@@ -6,13 +6,11 @@ export default function Sponsors() {
             <div class="app-container">
                 <div class="sponsor-card">
                     <div>
-                        <div class="eyebrow" style="color: rgba(255,255,255,0.55);">Sponsorship</div>
-                        <h2 class="display-md" style="color: #fff; margin: 8px 0 8px;">
-                            Put your brand courtside.
+                        <h2 class="display-md" style="color: #fff; margin: 0 0 8px;">
+                            Sponsor the league
                         </h2>
                         <p>
-                            Reach a local audience that shows up every week. We are currently accepting
-                            sponsors for the upcoming season.
+                            We're accepting sponsors for the upcoming season.
                         </p>
                     </div>
                     <A href="/sponsors" class="btn btn-inverse">
@@ -25,11 +23,10 @@ export default function Sponsors() {
 
                 <div class="support-card">
                     <div>
-                        <div class="eyebrow">Questions</div>
                         <h2>Have questions?</h2>
                         <p>
-                            Reach out to the league at{' '}
-                            <a href="mailto:support@fcabl.com">support@fcabl.com</a>. We're happy to help.
+                            Email the league at{' '}
+                            <a href="mailto:support@fcabl.com">support@fcabl.com</a>.
                         </p>
                     </div>
                     <a class="btn btn-secondary" href="mailto:support@fcabl.com">
@@ -106,7 +103,7 @@ export default function Sponsors() {
                 }
 
                 .support-card h2 {
-                    margin: 6px 0 0;
+                    margin: 0;
                     font-family: 'Inter Tight', sans-serif;
                     font-size: clamp(1.2rem, 2.4vw, 1.5rem);
                     font-weight: 600;

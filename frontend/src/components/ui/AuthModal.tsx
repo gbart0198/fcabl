@@ -15,7 +15,7 @@ interface AuthModalProps {
 
 type Tab = 'login' | 'register';
 
-const PASSWORD_RESET_SUCCESS_MESSAGE = 'If there is an associated account with the provided email, a link will be sent.';
+const PASSWORD_RESET_SUCCESS_MESSAGE = 'If an account exists for that email, we sent a reset link.';
 const PASSWORD_RESET_ERROR_MESSAGE = 'There was an error processing your request. Please contact support@fcabl.com if this persists.';
 
 const EyeIcon = (props: { open: boolean }) => (
@@ -157,7 +157,7 @@ export default function AuthModal(props: AuthModalProps) {
     }
 
     if (regPassword() !== regConfirmPassword()) {
-      enqueueToast({ message: 'Password confirmation is incorrect. Please make sure both passwords match.', variant: 'error' });
+      enqueueToast({ message: 'Passwords do not match.', variant: 'error' });
       return;
     }
 
@@ -271,9 +271,6 @@ export default function AuthModal(props: AuthModalProps) {
           when={!isForgotPassword()}
           fallback={
             <form onSubmit={handleForgotPassword} class="auth-form">
-              <p class="muted" style="margin: 0; font-size: 13.5px; line-height: 1.6;">
-                Enter your email and we'll send a reset link if an account exists.
-              </p>
               <div>
                 <label class="label" for="auth-reset-email">Email</label>
                 <input

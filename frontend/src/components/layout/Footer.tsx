@@ -10,7 +10,7 @@ export default function Footer() {
           <div class="footer-brand">
             <div class="footer-wordmark">FCABL</div>
             <p>
-              Fairfield County Adult Basketball League. Community basketball in Lancaster, Ohio.
+              Fairfield County Adult Basketball League, Lancaster, Ohio.
             </p>
           </div>
 
@@ -37,7 +37,6 @@ export default function Footer() {
 
         <div class="footer-bottom">
           <span>© {currentYear} FCABL. All rights reserved.</span>
-          <span>Built for the Fairfield County community.</span>
         </div>
       </div>
 

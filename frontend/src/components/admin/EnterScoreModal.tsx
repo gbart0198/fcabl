@@ -422,7 +422,7 @@ export default function EnterScoreModal(props: Props): JSX.Element {
         <div class="esm-modal">
           <div class="esm-header">
             <div>
-              <div class="esm-title">Enter Score</div>
+              <div class="esm-title">Enter score</div>
               <Show when={game()}>
                 {(g) => (
                   <div class="esm-subtitle">
@@ -568,7 +568,7 @@ export default function EnterScoreModal(props: Props): JSX.Element {
 
           <div class="esm-footer">
             <button class="esm-save" onClick={saveScores} disabled={loading() || saving()}>
-              {saving() ? "Saving..." : "Save Scores"}
+              {saving() ? "Saving..." : "Save scores"}
             </button>
           </div>
         </div>

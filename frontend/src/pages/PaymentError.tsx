@@ -7,9 +7,8 @@ const PaymentError: Component = () => {
   return (
     <ResultPage
       tone="error"
-      eyebrow="Payment not completed"
-      title="Something went wrong."
-      description="Your transaction was not completed. Return to your profile to try again, or contact support if the issue continues."
+      title="Payment not completed"
+      description="Return to your profile to try again, or contact support if it keeps failing."
       actions={
         <>
           <A href="/profile">

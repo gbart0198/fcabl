@@ -101,7 +101,7 @@ const GameStatsModal: Component<GameStatsModalProps> = (props) => {
                         fallback={
                             <div class="card-flat" style="padding: 20px; text-align: center;">
                                 <p class="muted" style="margin: 0; font-size: 13.5px; line-height: 1.6;">
-                                    This game hasn't been played yet. Player stats will be available after the final score is entered.
+                                    Stats appear after the final score is entered.
                                 </p>
                             </div>
                         }
