@@ -23,10 +23,7 @@ const Teams: Component = () => {
     return (
         <div class="page">
             <div class="app-container">
-                <PageHeader
-                    title="Final Standings"
-                    description="The season is complete; records below are final. Tap a team to see its roster and schedule."
-                />
+                <PageHeader title="Final standings" />
 
                 <Show when={isLoading()}>
                     <LoadingState message="Loading standings…" />
@@ -63,7 +60,6 @@ const Teams: Component = () => {
                 <Show when={!isLoading() && !hasError() && standings().length > 0}>
                     <div class="final-banner card">
                         <div class="final-banner-champs">
-                            <span class="final-banner-trophy" aria-hidden="true">🏆</span>
                             <div>
                                 <div class="final-banner-label">Champions</div>
                                 <div class="final-banner-team">{standings()[0]?.team.name}</div>
@@ -71,7 +67,6 @@ const Teams: Component = () => {
                         </div>
                         <Show when={standings().length > 1}>
                             <div class="final-banner-runnerup">
-                                <span class="final-banner-trophy" aria-hidden="true">🥈</span>
                                 <div>
                                     <div class="final-banner-label">Runner-up</div>
                                     <div class="final-banner-team">{standings()[1]?.team.name}</div>
@@ -140,11 +135,6 @@ const Teams: Component = () => {
                     display: flex;
                     align-items: center;
                     gap: 12px;
-                }
-
-                .final-banner-trophy {
-                    font-size: 28px;
-                    line-height: 1;
                 }
 
                 .final-banner-label {

@@ -3,7 +3,7 @@ import type { Component } from 'solid-js';
 import PageHeader from '@/components/ui/PageHeader';
 
 const sponsorBenefits = [
-  'Your branding on our banner, displayed in the gym during games and featured on our socials.',
+  'Your branding on our banner in the gym during games.',
   'Your branding on our social channels, including Facebook and Instagram.',
   'Your branding in the sponsors section on our landing page.',
 ];
@@ -13,15 +13,12 @@ const Sponsors: Component = () => {
     <div class="page">
       <div class="app-container page-medium">
         <PageHeader
-          eyebrow="Partner with FCABL"
           title="Sponsor the league"
-          description="Sponsorships help us grow the league while putting your brand in front of players, families, and the local community throughout the season."
         />
 
         <div class="sponsor-page-grid">
           <section class="card card-pad">
-            <div class="eyebrow">What's included</div>
-            <h2 class="sponsor-page-title">Your brand, courtside.</h2>
+            <h2 class="sponsor-page-title">What's included</h2>
             <ul class="sponsor-benefits">
               {sponsorBenefits.map((benefit) => (
                 <li>
@@ -37,18 +34,13 @@ const Sponsors: Component = () => {
           </section>
 
           <section class="card card-pad sponsor-contact-card">
-            <div class="eyebrow">Get in touch</div>
-            <h2 class="sponsor-page-title">Let's talk.</h2>
+            <h2 class="sponsor-page-title">Get in touch</h2>
             <p class="muted" style="margin: 0 0 16px; font-size: 13.5px; line-height: 1.65;">
-              Interested in sponsoring FCABL? Reach out and we'll follow up with the current
-              sponsorship details.
+              Email us and we'll send the current sponsorship details.
             </p>
             <a class="btn btn-primary btn-block" href="mailto:support@fcabl.com">
               support@fcabl.com
             </a>
-            <p class="muted" style="margin: 12px 0 0; font-size: 12px; line-height: 1.6;">
-              We're happy to discuss options that align with your brand and our league.
-            </p>
           </section>
         </div>
 
@@ -74,7 +66,7 @@ const Sponsors: Component = () => {
         }
 
         .sponsor-page-title {
-          margin: 6px 0 16px;
+          margin: 0 0 16px;
           font-size: 21px;
         }
 

@@ -10,9 +10,7 @@ export default function Hero() {
                         Fairfield County Adult Basketball League
                     </h1>
                     <p class="hero-lede">
-                        An open, community league in Lancaster, Ohio. Our mission is to provide a
-                        fun, competitive, and inclusive environment for adult players of all skill
-                        levels.
+                        An open adult league in Lancaster, Ohio, for players of all skill levels.
                     </p>
 
                     <div class="hero-actions">
@@ -23,17 +21,6 @@ export default function Hero() {
                             See standings
                         </A>
                     </div>
-
-                    <dl class="hero-stats">
-                        <div>
-                            <dt>Game night</dt>
-                            <dd>Wednesday nights</dd>
-                        </div>
-                        <div>
-                            <dt>Season</dt>
-                            <dd>Aug – Oct</dd>
-                        </div>
-                    </dl>
                 </div>
 
                 <div class="hero-media">
@@ -84,7 +71,6 @@ export default function Hero() {
                     .hero-lede { order: 2; }
                     .hero-actions { order: 3; }
                     .hero-media { order: 4; margin-top: 28px; }
-                    .hero-stats { order: 5; margin-top: 32px; }
                 }
 
                 .hero-title {
@@ -122,32 +108,6 @@ export default function Hero() {
                     background: rgba(255, 255, 255, 0.14);
                 }
 
-                .hero-stats {
-                    display: grid;
-                    grid-template-columns: repeat(2, minmax(0, 1fr));
-                    gap: 12px;
-                    max-width: 360px;
-                    margin: 32px 0 0;
-                    padding-top: 20px;
-                    border-top: 1px solid rgba(255, 255, 255, 0.1);
-                }
-
-                .hero-stats dt {
-                    font-size: 10px;
-                    font-weight: 600;
-                    letter-spacing: 0.08em;
-                    text-transform: uppercase;
-                    color: rgba(255, 255, 255, 0.42);
-                }
-
-                .hero-stats dd {
-                    margin: 4px 0 0;
-                    color: #fff;
-                    font-size: 13px;
-                    font-weight: 600;
-                    letter-spacing: -0.01em;
-                }
-
                 .hero-media {
                     position: relative;
                     border-radius: 18px;
@@ -159,11 +119,6 @@ export default function Hero() {
 
                 @media (min-width: 900px) {
                     .hero-media { aspect-ratio: 4 / 3.4; }
-                }
-
-                @media (max-width: 480px) {
-                    .hero-stats { gap: 8px; }
-                    .hero-stats dd { font-size: 12px; }
                 }
             `}</style>
         </section>

@@ -204,7 +204,6 @@ export default function CompleteProfileModal(props: CompleteProfileModalProps) {
                             class="input"
                             value={firstName()}
                             onInput={(e) => setFirstName(e.currentTarget.value)}
-                            placeholder="First name"
                             autocomplete="given-name"
                             required
                         />
@@ -216,7 +215,6 @@ export default function CompleteProfileModal(props: CompleteProfileModalProps) {
                             class="input"
                             value={lastName()}
                             onInput={(e) => setLastName(e.currentTarget.value)}
-                            placeholder="Last name"
                             autocomplete="family-name"
                             required
                         />

@@ -243,14 +243,11 @@ export default function ScheduleManagementTab(): JSX.Element {
                             <IconAlertTriangle />
                         </div>
                         <div class="smt-confirm-content">
-                            <div class="smt-confirm-title">Confirm Save Schedule</div>
+                            <div class="smt-confirm-title">Replace future games?</div>
                             <div class="smt-confirm-body">
-                                This will save <strong>{preview().length} games</strong> across{" "}
-                                <strong>{teamCount()} teams</strong> and permanently replace all
-                                future scheduled games.
-                                <br />
-                                <br />
-                                <strong>This action cannot be undone.</strong>
+                                This saves <strong>{preview().length} games</strong> across{" "}
+                                <strong>{teamCount()} teams</strong> and replaces all future
+                                scheduled games. This can't be undone.
                             </div>
                             <div class="smt-confirm-actions">
                                 <button
@@ -263,7 +260,7 @@ export default function ScheduleManagementTab(): JSX.Element {
                                     class="smt-confirm-proceed smt-danger-proceed"
                                     onClick={handleConfirmSave}
                                 >
-                                    Save Schedule
+                                    Save schedule
                                 </button>
                             </div>
                         </div>
@@ -279,11 +276,7 @@ export default function ScheduleManagementTab(): JSX.Element {
                             <IconCheck />
                         </div>
                         <div class="smt-confirm-content">
-                            <div class="smt-confirm-title">Schedule Saved</div>
-                            <div class="smt-confirm-body">
-                                The new schedule has been saved successfully.
-                            </div>
-                            <div class="smt-confirm-actions"></div>
+                            <div class="smt-confirm-title">Schedule saved</div>
                         </div>
                     </div>
                 </div>
@@ -311,7 +304,7 @@ export default function ScheduleManagementTab(): JSX.Element {
                         <div class="smm-field-grid">
                             <div class="smm-field-group">
                                 <label class="smm-label" for="smt-games-per-team">
-                                    Games Per Team
+                                    Games per team
                                 </label>
                                 <input
                                     id="smt-games-per-team"
@@ -325,12 +318,12 @@ export default function ScheduleManagementTab(): JSX.Element {
                                         setFormError("");
                                     }}
                                 />
-                                <div class="smm-hint">Min {minGamesPerTeam()} (teams − 1)</div>
+                                <div class="smm-hint">Minimum {minGamesPerTeam()}</div>
                             </div>
 
                             <div class="smm-field-group">
                                 <label class="smm-label" for="smt-max-per-day">
-                                    Max Games Per Day
+                                    Max games per day
                                 </label>
                                 <input
                                     id="smt-max-per-day"
@@ -346,13 +339,13 @@ export default function ScheduleManagementTab(): JSX.Element {
                                     }}
                                 />
                                 <div class="smm-hint">
-                                    Max {maxGamesPerDay()} (floor of teams / 2)
+                                    Maximum {maxGamesPerDay()}
                                 </div>
                             </div>
 
                             <div class="smm-field-group">
                                 <label class="smm-label" for="smt-start-date">
-                                    First Day of Season
+                                    First day of season
                                 </label>
                                 <input
                                     id="smt-start-date"
@@ -368,7 +361,7 @@ export default function ScheduleManagementTab(): JSX.Element {
 
                             <div class="smm-field-group">
                                 <label class="smm-label" for="smt-start-time">
-                                    Game Start Time
+                                    Game start time
                                 </label>
                                 <input
                                     id="smt-start-time"
@@ -380,7 +373,7 @@ export default function ScheduleManagementTab(): JSX.Element {
                                         setFormError("");
                                     }}
                                 />
-                                <div class="smm-hint">Applied per game-slot (+1 hr each)</div>
+                                <div class="smm-hint">Later games start 1 hour apart</div>
                             </div>
                         </div>
                     </div>
@@ -398,7 +391,7 @@ export default function ScheduleManagementTab(): JSX.Element {
                         disabled={teamCount() < 2}
                     >
                         <IconCalendar />
-                        Generate Schedule
+                        Generate schedule
                     </button>
                 </Show>
 
@@ -483,11 +476,11 @@ export default function ScheduleManagementTab(): JSX.Element {
                             class="smm-generate-btn"
                             onClick={() => setShowConfirm(true)}
                         >
-                            Save New Schedule
+                            Save new schedule
                         </button>
                         <button class="smt-reset-btn" onClick={handleReset}>
                             <IconX />
-                            Start Over
+                            Start over
                         </button>
                     </div>
                 </Show>

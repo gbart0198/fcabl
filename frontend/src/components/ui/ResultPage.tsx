@@ -5,7 +5,6 @@ type Tone = 'success' | 'error' | 'warning' | 'info';
 
 interface ResultPageProps {
   tone: Tone;
-  eyebrow?: string;
   title: string;
   description?: string;
   actions?: JSX.Element;
@@ -42,8 +41,7 @@ export default function ResultPage(props: ResultPageProps) {
             </Show>
           </div>
 
-          {props.eyebrow && <div class="eyebrow" style="justify-content: center;">{props.eyebrow}</div>}
-          <h1 class="display-md" style="margin: 6px 0 8px;">{props.title}</h1>
+          <h1 class="display-md" style="margin: 0 0 8px;">{props.title}</h1>
           {props.description && (
             <p class="muted" style="margin: 0 auto; max-width: 420px; font-size: 15px; line-height: 1.6;">
               {props.description}

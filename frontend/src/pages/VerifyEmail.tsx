@@ -69,12 +69,7 @@ const VerifyEmail: Component = () => {
                   <path d="m5 13 4 4L19 7" />
                 </svg>
               </div>
-              <div class="eyebrow">Email verified</div>
-              <h1 class="display-lg" style="margin: 6px 0 8px;">You're verified.</h1>
-              <p class="muted" style="margin: 0 auto 22px; max-width: 380px; font-size: 14.5px; line-height: 1.6;">
-                Your email has been successfully verified.
-                {successMessage()}
-              </p>
+              <h1 class="display-lg" style="margin: 0 0 22px;">Email verified</h1>
               <Show when={!auth.isAuthLoading() && auth.isAuthenticated()}>
                 <A href="/">
                   <Button variant="primary" class="btn-block">Return home</Button>
@@ -94,8 +89,7 @@ const VerifyEmail: Component = () => {
                   <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
                 </svg>
               </div>
-              <div class="eyebrow">Verification failed</div>
-              <h1 class="display-lg" style="margin: 6px 0 8px;">That link didn't work.</h1>
+              <h1 class="display-lg" style="margin: 0 0 8px;">Verification failed</h1>
               <p class="muted" style="margin: 0 auto 22px; max-width: 380px; font-size: 14.5px; line-height: 1.6;">
                 {errorMessage()}
               </p>

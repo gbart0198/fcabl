@@ -7,9 +7,8 @@ const PaymentSuccess: Component = () => {
   return (
     <ResultPage
       tone="success"
-      eyebrow="Payment complete"
-      title="You're all set."
-      description="Your payment was completed successfully. Your remaining league fees will update shortly."
+      title="Payment complete"
+      description="Your remaining league fees will update shortly."
       actions={
         <A href="/profile">
           <Button variant="primary" class="btn-block">Return to profile</Button>

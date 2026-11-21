@@ -873,7 +873,7 @@ export default function UserManagementTab(): JSX.Element {
                                     }
                                 }}
                             >
-                                <option value="all">All Teams</option>
+                                <option value="all">All teams</option>
                                 <option value="unassigned">Unassigned</option>
                                 <For each={teams()}>
                                     {(team) => (

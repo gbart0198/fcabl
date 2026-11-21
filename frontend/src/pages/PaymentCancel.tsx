@@ -7,9 +7,8 @@ const PaymentCancel: Component = () => {
   return (
     <ResultPage
       tone="warning"
-      eyebrow="Payment cancelled"
-      title="No charge was made."
-      description="Your payment was cancelled. You can return to your profile whenever you're ready to try again."
+      title="Payment cancelled"
+      description="No charge was made. You can try again from your profile."
       actions={
         <>
           <A href="/profile">
