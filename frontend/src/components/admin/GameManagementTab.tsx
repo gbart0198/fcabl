@@ -275,7 +275,7 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
             >
                 <div class="agm-modal">
                     <div class="agm-header">
-                        <span class="agm-title">Add Game</span>
+                        <span class="agm-title">Add game</span>
                         <button class="agm-close-btn" onClick={props.onClose}>
                             <IconX />
                         </button>
@@ -285,12 +285,12 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
                         <Show when={justCreated()}>
                             <div class="agm-success-banner">
                                 <IconCheck />
-                                Game created — select teams for the next game.
+                                Game created.
                             </div>
                         </Show>
 
                         <div class="agm-field">
-                            <label class="agm-label">Home Team</label>
+                            <label class="agm-label">Home team</label>
                             <select
                                 class="agm-select"
                                 value={homeTeamId()}
@@ -308,7 +308,7 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
                         </div>
 
                         <div class="agm-field">
-                            <label class="agm-label">Away Team</label>
+                            <label class="agm-label">Away team</label>
                             <select
                                 class="agm-select"
                                 value={awayTeamId()}
@@ -386,7 +386,7 @@ function AddGameModal(props: AddGameModalProps): JSX.Element {
                                 class="agm-save-btn"
                                 disabled={!canSubmit()}
                             >
-                                {submitting() ? "Creating…" : "Create Game"}
+                                {submitting() ? "Creating…" : "Create game"}
                             </button>
                         </div>
                     </form>
@@ -729,7 +729,7 @@ export default function GameManagementTab(): JSX.Element {
                     type="button"
                     onClick={() => setMobileFiltersOpen((prev) => !prev)}
                 >
-                    {mobileFiltersOpen() ? "Hide Filters" : "Show Filters"}
+                    {mobileFiltersOpen() ? "Hide filters" : "Show filters"}
                 </button>
 
                 <div class="gmt-filter-group gmt-filter-collapsible">
@@ -741,7 +741,7 @@ export default function GameManagementTab(): JSX.Element {
                             setStatusFilter(e.currentTarget.value as GameStatus | "all")
                         }
                     >
-                        <option value="all">All Games</option>
+                        <option value="all">All games</option>
                         <option value="scheduled">Scheduled</option>
                         <option value="completed">Completed</option>
                     </select>
@@ -756,7 +756,7 @@ export default function GameManagementTab(): JSX.Element {
                             setTeamFilter(val === "all" ? "all" : parseInt(val, 10));
                         }}
                     >
-                        <option value="all">All Teams</option>
+                        <option value="all">All teams</option>
                         <For each={teams()}>
                             {(team) => <option value={team.id}>{team.name}</option>}
                         </For>
@@ -773,13 +773,13 @@ export default function GameManagementTab(): JSX.Element {
                             )
                         }
                     >
-                        <option value="all">All Types</option>
+                        <option value="all">All types</option>
                         <option value="playoff">Playoff</option>
                         <option value="regular">Regular</option>
                     </select>
                 </div>
                 <div class="gmt-filter-group gmt-filter-collapsible">
-                    <span class="gmt-filter-label">Date Sort</span>
+                    <span class="gmt-filter-label">Date sort</span>
                     <select
                         class="gmt-select"
                         value={dateSort()}
@@ -787,8 +787,8 @@ export default function GameManagementTab(): JSX.Element {
                             setDateSort(e.currentTarget.value as "desc" | "asc")
                         }
                     >
-                        <option value="desc">Newest First</option>
-                        <option value="asc">Oldest First</option>
+                        <option value="desc">Newest first</option>
+                        <option value="asc">Oldest first</option>
                     </select>
                 </div>
                 <div class="gmt-filter-group gmt-filter-collapsible">
@@ -814,7 +814,7 @@ export default function GameManagementTab(): JSX.Element {
               onClick={() => setShowAddGameModal(true)}
                         >
                             <IconPlus />
-                            Add Game
+                            Add game
                         </button>
                     </div>
                 </div>
@@ -926,7 +926,7 @@ export default function GameManagementTab(): JSX.Element {
                                                 }}
                                             >
                                                 <IconGamepad />
-                                                Enter Score
+                                                Enter score
                                             </button>
                                         </div>
                                     </div>

@@ -7,32 +7,20 @@ const Support: Component = () => {
     <div class="page">
       <div class="app-container page-narrow">
         <PageHeader
-          eyebrow="Contact FCABL"
           title="Support"
-          description="Issues with registration, payments, or your account? Send us a note and we'll help you sort it out."
+          description="Email the league about registration, payments or your account."
         />
 
         <div class="support-grid">
           <section class="card card-pad">
-            <div class="support-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="4" width="20" height="16" rx="2" />
-                <path d="m22 7-10 7L2 7" />
-              </svg>
-            </div>
-            <div class="eyebrow">Email support</div>
             <h2 class="support-title">support@fcabl.com</h2>
-            <p class="muted support-copy">
-              This is the fastest way to reach the league. We monitor it during the week and around game night.
-            </p>
             <a class="btn btn-primary btn-block" href="mailto:support@fcabl.com">
               Email support
             </a>
           </section>
 
           <section class="card card-pad">
-            <div class="eyebrow">Help us help you</div>
-            <h2 class="support-title" style="margin-top: 6px;">What to include</h2>
+            <h2 class="support-title">What to include</h2>
             <ul class="support-list">
               <li>A short description of the issue.</li>
               <li>The page you were on when it happened.</li>
@@ -64,31 +52,13 @@ const Support: Component = () => {
           .support-grid { grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
         }
 
-        .support-icon {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 42px;
-          height: 42px;
-          margin-bottom: 16px;
-          border-radius: 11px;
-          background: var(--brand-soft);
-          color: var(--brand);
-        }
-
-        .support-icon svg { width: 20px; height: 20px; }
 
         .support-title {
-          margin: 6px 0 8px;
+          margin: 0 0 16px;
           font-size: 21px;
           overflow-wrap: anywhere;
         }
 
-        .support-copy {
-          margin: 0 0 20px;
-          font-size: 13.5px;
-          line-height: 1.6;
-        }
 
         .support-list {
           margin: 14px 0 0;

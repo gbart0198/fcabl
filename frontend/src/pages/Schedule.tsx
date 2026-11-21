@@ -109,10 +109,7 @@ const Schedule: Component = () => {
     return (
         <div class="page">
             <div class="app-container">
-                <PageHeader
-                    eyebrow="Season schedule"
-                    title="Schedule & results"
-                />
+                <PageHeader title="Schedule & results" />
 
                 <Show when={isLoading()}>
                     <LoadingState message="Loading the schedule…" />
@@ -164,7 +161,6 @@ const Schedule: Component = () => {
                     <Show when={filtersOpen()}>
                         <div class="schedule-toolbar" id="schedule-filters">
                             <div class="schedule-toolbar-head">
-                                <span class="eyebrow">Filter schedule</span>
                                 <button
                                     type="button"
                                     class="btn btn-ghost btn-sm schedule-filter-hide"
@@ -303,7 +299,7 @@ const Schedule: Component = () => {
                 .schedule-toolbar-head {
                     display: flex;
                     align-items: center;
-                    justify-content: space-between;
+                    justify-content: flex-end;
                     gap: 12px;
                 }
 

@@ -27,12 +27,6 @@ const IconCalendar = () => (
     </svg>
 );
 
-const IconShield = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    </svg>
-);
-
 const IconDollar = () => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
         <line x1="12" y1="1" x2="12" y2="23" />
@@ -113,21 +107,21 @@ const Admin: Component = () => {
 
         return [
             {
-                label: 'Total Users',
+                label: 'Total users',
                 value: userCount != null ? String(userCount) : '—',
                 sub: 'registered accounts',
                 icon: IconUsers,
                 accent: '#1657D6',
             },
             {
-                label: 'Active Teams',
+                label: 'Active teams',
                 value: teamCount != null ? String(teamCount) : '—',
                 sub: 'this season',
                 icon: IconTrophy,
                 accent: '#E8962E',
             },
             {
-                label: 'Paid in Full',
+                label: 'Paid in full',
                 value: paidCount != null ? String(paidCount) : '—',
                 sub: 'registered players',
                 icon: IconDollar,
@@ -143,12 +137,7 @@ const Admin: Component = () => {
                 {/* ── Header ─────────────────────────────────────────────────── */}
                 <div class="admin-header">
                     <div>
-                        <div class="admin-badge">
-                            <IconShield />
-                            Admin
-                        </div>
                         <div class="admin-title">League admin</div>
-                        <div class="admin-subtitle">Manage games, players, teams, and the season schedule.</div>
                     </div>
 
                     <div class="admin-header-stats">
@@ -228,19 +217,6 @@ const Admin: Component = () => {
                         }
                     }
 
-                    .admin-badge {
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 5px;
-                        margin-bottom: 8px;
-                        color: var(--brand);
-                        font-size: 11px;
-                        font-weight: 600;
-                        letter-spacing: 0.06em;
-                        text-transform: uppercase;
-                    }
-
-                    .admin-badge svg { width: 13px; height: 13px; }
 
                     .admin-title {
                         font-family: 'Inter Tight', sans-serif;
@@ -254,11 +230,6 @@ const Admin: Component = () => {
                         .admin-title { font-size: 36px; }
                     }
 
-                    .admin-subtitle {
-                        margin-top: 4px;
-                        color: var(--ink-3);
-                        font-size: 14px;
-                    }
 
                     .admin-header-stats {
                         display: grid;

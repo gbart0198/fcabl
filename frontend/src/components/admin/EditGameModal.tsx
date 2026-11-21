@@ -369,7 +369,7 @@ export default function EditGameModal(props: Props): JSX.Element {
           <div class="egm-header">
             <div class="egm-header-left">
               <div class="egm-title-wrap">
-                <span class="egm-title">Edit Game</span>
+                <span class="egm-title">Edit game</span>
                 <Show when={game()}>
                   {(g) => (
                     <span class="egm-subtitle">
@@ -435,7 +435,7 @@ export default function EditGameModal(props: Props): JSX.Element {
 
                   <div class="egm-card">
                     <div class="egm-card-top">
-                      <span class="egm-card-team">Home Team</span>
+                      <span class="egm-card-team">Home team</span>
                       <select
                         class="egm-team-select"
                         value={homeTeamId()}
@@ -454,7 +454,7 @@ export default function EditGameModal(props: Props): JSX.Element {
 
                   <div class="egm-card">
                     <div class="egm-card-top">
-                      <span class="egm-card-team">Away Team</span>
+                      <span class="egm-card-team">Away team</span>
                       <select
                         class="egm-team-select"
                         value={awayTeamId()}
@@ -485,7 +485,7 @@ export default function EditGameModal(props: Props): JSX.Element {
                   >
                     <div class="egm-card">
                       <div class="egm-card-top">
-                        <span class="egm-card-team">Final Score</span>
+                        <span class="egm-card-team">Final score</span>
                         <div class="egm-card-score">
                           <button class="egm-step" onClick={() => setHomeScore(Math.max(0, homeScore() - 1))}>−</button>
                           <input
@@ -532,7 +532,7 @@ export default function EditGameModal(props: Props): JSX.Element {
                 >
                   <button class="egm-del-btn" onClick={() => setDeleteConfirm(true)}>
                     <IconTrash />
-                    Delete Game
+                    Delete game
                   </button>
                 </Show>
               </div>

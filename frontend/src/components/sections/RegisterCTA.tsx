@@ -12,13 +12,12 @@ export default function RegisterCTA() {
                 <div class="app-container">
                     <div class="register-card">
                         <div>
-                            <div class="eyebrow">Registration</div>
-                            <h2 class="display-lg" style="margin: 8px 0 8px;">
+                            <h2 class="display-lg" style="margin: 0 0 8px;">
                                 Ready to play?
                             </h2>
                             <p>
-                                Join the Fairfield County Adult Basketball League. Create an account to
-                                register, pay league fees, and get your team assignment.
+                                Create an account to register, pay league fees and get your team
+                                assignment.
                             </p>
                         </div>
                         <div class="register-actions">
@@ -26,7 +25,7 @@ export default function RegisterCTA() {
                                 Create an account
                             </button>
                             <button type="button" class="btn btn-ghost btn-lg register-signin" onClick={() => setIsAuthOpen(true)}>
-                                I already have one
+                                Sign in
                             </button>
                         </div>
                     </div>

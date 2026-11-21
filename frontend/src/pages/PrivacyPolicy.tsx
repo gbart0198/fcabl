@@ -3,11 +3,11 @@ import type { Component } from 'solid-js';
 import PageHeader from '@/components/ui/PageHeader';
 
 const sections = [
-  { id: 'who', title: 'Who This Policy Applies To' },
-  { id: 'collect', title: 'Information We Collect' },
-  { id: 'use', title: 'How We Use Information' },
-  { id: 'email', title: 'Email Communications' },
-  { id: 'deletion', title: 'Account Deletion and Privacy Questions' },
+  { id: 'who', title: 'Who this policy applies to' },
+  { id: 'collect', title: 'Information we collect' },
+  { id: 'use', title: 'How we use information' },
+  { id: 'email', title: 'Email communications' },
+  { id: 'deletion', title: 'Account deletion and privacy questions' },
 ];
 
 const PrivacyPolicy: Component = () => {
@@ -15,9 +15,7 @@ const PrivacyPolicy: Component = () => {
     <div class="page">
       <div class="app-container">
         <PageHeader
-          eyebrow="FCABL legal"
           title="Privacy policy"
-          description="How Fairfield County Adult Basketball League uses personal information collected through this application."
         />
 
         <div class="legal-layout">

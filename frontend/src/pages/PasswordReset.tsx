@@ -45,7 +45,7 @@ const PasswordReset: Component = () => {
     setIsSubmitting(true);
     try {
       await confirmPasswordReset({ token: token(), password: password() });
-      setSuccessMessage('Your password has been reset successfully.');
+      setSuccessMessage('Sign in with your new password.');
       setPassword('');
       setConfirmPassword('');
     } catch (error) {
@@ -61,8 +61,7 @@ const PasswordReset: Component = () => {
       fallback={
         <ResultPage
           tone="success"
-          eyebrow="Account recovery"
-          title="Password updated."
+          title="Password updated"
           description={successMessage()}
           actions={
             <A href="/">
@@ -75,11 +74,7 @@ const PasswordReset: Component = () => {
       <div class="page">
         <div class="app-container">
           <div class="auth-card">
-            <div class="eyebrow">Account recovery</div>
-            <h1 class="display-lg" style="margin: 6px 0 8px;">Reset password</h1>
-            <p class="muted" style="margin: 0 0 22px; font-size: 14px; line-height: 1.6;">
-              Create a new password to regain access to your FCABL account.
-            </p>
+            <h1 class="display-lg" style="margin: 0 0 22px;">Reset password</h1>
 
             <Show when={errorMessage()}>
               <div class="alert alert-error" role="alert" style="margin-bottom: 16px;">

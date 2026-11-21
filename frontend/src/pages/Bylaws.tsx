@@ -257,12 +257,7 @@ const Bylaws: Component = () => {
                 <div class="app-container">
                     <header class="page-header">
                         <div>
-                            <div class="eyebrow">FCABL league rules</div>
                             <h1 class="display-lg">League bylaws</h1>
-                            <p class="muted" style="margin: 8px 0 0; max-width: 640px; font-size: 15px; line-height: 1.65;">
-                                A cleaned-up web version of the Fairfield County Adult Basketball League bylaws.
-                                Schedule details reflect Wednesday night games starting August 5.
-                            </p>
                         </div>
                     </header>
 

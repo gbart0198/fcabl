@@ -4,14 +4,13 @@ export default function Mission() {
     return (
         <section class="section">
             <div class="app-container mission-content">
-                <div class="eyebrow">About the league</div>
-                <h2 class="display-lg" style="margin: 8px 0 0;">
-                    A league built around the players.
+                <h2 class="display-lg" style="margin: 0;">
+                    About the league
                 </h2>
                 <div class="prose-fcabl" style="margin-top: 16px; font-size: 15.5px;">
                     <p>
-                        We are dedicated to fostering camaraderie, promoting physical fitness, and
-                        creating lasting friendships through the love of the game.
+                        The league exists to encourage fitness, healthy competition and fellowship
+                        among adult players in Fairfield County.
                     </p>
                 </div>
                 <A href="/bylaws" class="text-link">

@@ -716,7 +716,7 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
                         >
                             <ChevronLeft />
                         </button>
-                        <span class="tem-header-title">Edit — {currentName()}</span>
+                        <span class="tem-header-title">Edit {currentName()}</span>
                         <button
                             class="tem-close-btn"
                             onClick={props.onClose}
@@ -728,7 +728,7 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
 
                     <div class="tem-body">
                         {/* Team Name */}
-                        <div class="tem-section-label">Team Name</div>
+                        <div class="tem-section-label">Team name</div>
                         <div class="tem-name-row">
                             <input
                                 class="tem-input"
@@ -798,8 +798,8 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
                                 <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
                                 <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                             </svg>
-                            Roster — {localRoster().length} player
-                            {localRoster().length !== 1 ? "s" : ""}
+                            Roster ({localRoster().length} player
+                            {localRoster().length !== 1 ? "s" : ""})
                         </div>
 
                         <div class="tem-roster">
@@ -919,7 +919,7 @@ function TeamEditModal(props: TeamEditModalProps): JSX.Element {
                                 <line x1="20" y1="8" x2="20" y2="14" />
                                 <line x1="23" y1="11" x2="17" y2="11" />
                             </svg>
-                            Add Player
+                            Add player
                         </div>
 
                         <div class="tem-search-wrap">
