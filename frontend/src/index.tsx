@@ -1,4 +1,6 @@
 /* @refresh reload */
+// Initialize Sentry before anything else so startup errors are captured.
+import './sentry';
 import { render } from 'solid-js/web';
 import './index.css';
 import App from './App';

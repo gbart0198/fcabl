@@ -90,6 +90,9 @@ func logRequestError(c *gin.Context, msg string, err error, attrs ...any) {
 	}
 	fields := append(observability.ErrorAttrs(err), "route", c.FullPath())
 	slog.Log(ctx, level, msg, append(fields, attrs...)...)
+	if level == slog.LevelError {
+		observability.CaptureError(ctx, err, msg, map[string]string{"route": c.FullPath()})
+	}
 }
 
 // logInvalidRequest logs a request rejected for bad input. Binding errors

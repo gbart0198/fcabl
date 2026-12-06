@@ -11,23 +11,32 @@ import (
 	"github.com/gbart/fcabl-api/internal/handlers"
 	"github.com/gbart/fcabl-api/internal/middleware"
 	"github.com/gbart/fcabl-api/internal/service"
+	sentrygin "github.com/getsentry/sentry-go/gin"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"golang.org/x/time/rate"
 )
 
-func SetupRouter(services *service.Container, cfg *config.Config, jwtService auth.JWTService) *gin.Engine {
+func SetupRouter(services *service.Container, cfg *config.Config, jwtService auth.JWTService, sentryEnabled bool) *gin.Engine {
 	r := gin.New()
 	r.TrustedPlatform = gin.PlatformCloudflare
 	// RequestContextMiddleware runs first so the recovery middleware can tag
 	// panics with the request ID and the completion log records the 500.
 	r.Use(middleware.RequestContextMiddleware())
 	r.Use(middleware.RecoveryMiddleware())
+	if sentryEnabled {
+		// Runs inside RecoveryMiddleware: it starts the request transaction,
+		// reports panics to Sentry, then re-panics so RecoveryMiddleware still
+		// logs the panic and writes the 500 response.
+		r.Use(sentrygin.New(sentrygin.Options{Repanic: true}))
+		r.Use(middleware.SentryScopeMiddleware())
+	}
 
+	// sentry-trace and baggage carry the frontend's trace into the API.
 	r.Use(cors.New(cors.Config{
 		AllowOrigins:     []string{cfg.FrontendURL},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
-		AllowHeaders:     []string{"Origin", "Content-Type", "Accept"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "sentry-trace", "baggage"},
 		AllowCredentials: true,
 		MaxAge:           12 * 3600,
 	}))

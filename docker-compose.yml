@@ -3,6 +3,10 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+      args:
+        VITE_SENTRY_DSN: ${SENTRY_DSN:-}
+        VITE_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+        VITE_SENTRY_RELEASE: ${IMAGE_TAG:-}
     # Registry image for pull-based deploys (CI pushes this on every monorepo push).
     # Local dev still uses `docker compose up -d --build`, which builds as before.
     image: ghcr.io/gbart0198/fcabl-caddy:${IMAGE_TAG:-latest}
@@ -56,6 +60,10 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-fcabl_db}?sslmode=disable
       PORT: "8080"
+      # deploy.yml exports SENTRY_DSN (from the repo variable) and IMAGE_TAG;
+      # locally they come from the shell or the root .env. Empty disables Sentry.
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_RELEASE: ${IMAGE_TAG:-}
     ports:
       - "127.0.0.1:${API_HOST_PORT:-8080}:8080"
     depends_on:

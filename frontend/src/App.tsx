@@ -1,5 +1,7 @@
-import { Component, For, ParentProps, Show, createEffect, createSignal, lazy, type JSX } from "solid-js";
+import { Component, ErrorBoundary, For, ParentProps, Show, createEffect, createSignal, lazy, type JSX } from "solid-js";
 import { Router, Route, Navigate, useNavigate } from '@solidjs/router';
+import { withSentryErrorBoundary } from '@sentry/solid';
+import { withSentryRouterRouting } from '@sentry/solid/solidrouter';
 import { ApiError } from '@/api/client';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
@@ -26,6 +28,11 @@ import { getToasts, enqueueToast, dismissToast, dismissToastsByKey } from '@/sto
 import LoadingOverlay from './components/ui/LoadingOverlay';
 import Toast from './components/ui/Toast';
 import Modal from './components/ui/Modal';
+
+// Sentry wrappers: route changes become navigation spans, and render errors
+// inside a page are reported before the fallback is shown.
+const SentryRouter = withSentryRouterRouting(Router);
+const SentryErrorBoundary = withSentryErrorBoundary(ErrorBoundary);
 
 const Layout: Component<ParentProps> = (props) => {
     const auth = useAuth();
@@ -119,7 +126,18 @@ const Layout: Component<ParentProps> = (props) => {
             <a href="#main" class="skip-link">Skip to content</a>
             <Navbar />
             <main id="main" class="flex-1 mobile-nav-space">
-                {props.children}
+                <SentryErrorBoundary
+                    fallback={(_err, reset) => (
+                        <div class="container mx-auto px-4 py-16 text-center">
+                            <p style="margin-bottom: 16px;">Something went wrong loading this page.</p>
+                            <button type="button" class="btn btn-primary" onClick={reset}>
+                                Try again
+                            </button>
+                        </div>
+                    )}
+                >
+                    {props.children}
+                </SentryErrorBoundary>
             </main>
             <Footer />
             <Show when={auth.isAuthLoading()}>
@@ -208,7 +226,7 @@ const AdminRoute: Component = () => {
 const App: Component = () => {
     return (
         <AuthProvider>
-            <Router root={Layout}>
+            <SentryRouter root={Layout}>
                 <Route path="/" component={Home} />
                 <Route path="/schedule" component={Schedule} />
                 <Route path="/teams" component={Teams} />
@@ -224,7 +242,7 @@ const App: Component = () => {
                 <Route path="/payment/success" component={PaymentSuccess} />
                 <Route path="/payment/error" component={PaymentError} />
                 <Route path="/verify-email" component={VerifyEmail} />
-            </Router>
+            </SentryRouter>
         </AuthProvider>
     );
 };

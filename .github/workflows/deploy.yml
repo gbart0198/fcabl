@@ -12,6 +12,12 @@ name: Build & Deploy
 #   HOSTINGER_PROJECT_DIR  - absolute path of the repo checkout on the VPS
 #                            (e.g. /home/deploy/fcabl)
 #
+# Optional repository variable (Settings -> Secrets and variables -> Actions ->
+# Variables):
+#   SENTRY_DSN             - Sentry DSN for both apps: baked into the frontend
+#                            build and passed to the API container on deploy.
+#                            It is a public client key, so it is not a secret.
+#
 # The checkout on the VPS must be able to `git fetch` this private repo
 # (deploy key or stored credential). The read-only deploy key already added to
 # the repo works for this.
@@ -72,6 +78,12 @@ jobs:
           context: .
           file: ./frontend/Dockerfile
           push: true
+          # The DSN is a public client key (it ships in the JS bundle), so it is
+          # read from a repository variable rather than a secret.
+          build-args: |
+            VITE_SENTRY_DSN=${{ vars.SENTRY_DSN }}
+            VITE_SENTRY_ENVIRONMENT=production
+            VITE_SENTRY_RELEASE=${{ github.sha }}
           tags: |
             ghcr.io/gbart0198/fcabl-caddy:${{ github.sha }}
             ghcr.io/gbart0198/fcabl-caddy:latest
@@ -91,12 +103,14 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
+          # Picked up by docker-compose.yml for the api container.
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
         with:
           host: ${{ secrets.HOSTINGER_HOST }}
           username: ${{ secrets.HOSTINGER_USER }}
           key: ${{ secrets.HOSTINGER_SSH_KEY }}
           port: ${{ secrets.HOSTINGER_PORT || '22' }}
-          envs: GHCR_TOKEN,GHCR_USER
+          envs: GHCR_TOKEN,GHCR_USER,SENTRY_DSN
           script: |
             set -e
             cd "${{ secrets.HOSTINGER_PROJECT_DIR }}"
