@@ -46,6 +46,7 @@ func AuthMiddleware(jwtService auth.JWTService) gin.HandlerFunc {
 		c.Set("userEmail", claims.Email)
 		c.Set("userRole", claims.Role)
 		c.Request = c.Request.WithContext(observability.WithUserID(ctx, claims.UserID))
+		observability.SetSentryUser(ctx, claims.UserID)
 
 		c.Next()
 	}

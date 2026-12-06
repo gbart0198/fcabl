@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"strings"
 
+	sentryslog "github.com/getsentry/sentry-go/slog"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 )
@@ -57,6 +58,9 @@ type LoggerOptions struct {
 	Writer io.Writer
 	// Attrs are attached to every record (e.g. service name).
 	Attrs []slog.Attr
+	// Sentry also forwards info-and-above records to Sentry Logs, with the
+	// same redaction applied. Only set it after InitSentry succeeded.
+	Sentry bool
 }
 
 // NewLogger builds a logger that redacts sensitive attributes and adds the
@@ -79,11 +83,61 @@ func NewLogger(opts LoggerOptions) *slog.Logger {
 		base = slog.NewJSONHandler(w, handlerOpts)
 	}
 
+	if opts.Sentry {
+		sentryHandler := sentryslog.Option{
+			LogLevel:    sentrySlogLevels(handlerOpts.Level.Level()),
+			ReplaceAttr: redactAttr,
+		}.NewSentryHandler(context.Background())
+		base = &fanoutHandler{handlers: []slog.Handler{base, sentryHandler}}
+	}
+
 	if len(opts.Attrs) > 0 {
 		base = base.WithAttrs(opts.Attrs)
 	}
 
 	return slog.New(&contextHandler{Handler: base})
+}
+
+// fanoutHandler sends each record to every handler that accepts its level.
+type fanoutHandler struct {
+	handlers []slog.Handler
+}
+
+func (h *fanoutHandler) Enabled(ctx context.Context, level slog.Level) bool {
+	for _, handler := range h.handlers {
+		if handler.Enabled(ctx, level) {
+			return true
+		}
+	}
+	return false
+}
+
+func (h *fanoutHandler) Handle(ctx context.Context, r slog.Record) error {
+	var errs []error
+	for _, handler := range h.handlers {
+		if handler.Enabled(ctx, r.Level) {
+			if err := handler.Handle(ctx, r.Clone()); err != nil {
+				errs = append(errs, err)
+			}
+		}
+	}
+	return errors.Join(errs...)
+}
+
+func (h *fanoutHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
+	next := make([]slog.Handler, len(h.handlers))
+	for i, handler := range h.handlers {
+		next[i] = handler.WithAttrs(attrs)
+	}
+	return &fanoutHandler{handlers: next}
+}
+
+func (h *fanoutHandler) WithGroup(name string) slog.Handler {
+	next := make([]slog.Handler, len(h.handlers))
+	for i, handler := range h.handlers {
+		next[i] = handler.WithGroup(name)
+	}
+	return &fanoutHandler{handlers: next}
 }
 
 // SetupLogger installs the logger as slog's default, which also routes the

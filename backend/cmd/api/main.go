@@ -20,6 +20,7 @@ const serviceName = "fcabl-api"
 
 func fatal(msg string, args ...any) {
 	slog.Error(msg, args...)
+	observability.FlushSentry()
 	os.Exit(1)
 }
 
@@ -38,10 +39,24 @@ func main() {
 		fatal("Failed to load configuration", observability.ErrorAttrs(err)...)
 	}
 
+	sentryEnabled, err := observability.InitSentry(observability.SentryOptions{
+		DSN:              cfg.SentryDSN,
+		Environment:      cfg.SentryEnvironment,
+		Release:          cfg.SentryRelease,
+		TracesSampleRate: cfg.SentryTracesSampleRate,
+		ServerName:       serviceName,
+	})
+	if err != nil {
+		// Monitoring is not worth refusing to serve over; run without it.
+		slog.Error("Failed to initialize Sentry; continuing without it", observability.ErrorAttrs(err)...)
+	}
+	defer observability.FlushSentry()
+
 	observability.SetupLogger(observability.LoggerOptions{
 		Level:  cfg.LogLevel,
 		Format: cfg.LogFormat,
 		Attrs:  []slog.Attr{slog.String("service", serviceName)},
+		Sentry: sentryEnabled,
 	})
 
 	mode := "serve"
@@ -55,6 +70,8 @@ func main() {
 		"log_format", cfg.LogFormat,
 		"secure_cookies", cfg.SecureCookies,
 		"google_oauth_configured", cfg.GoogleClientID != "" && cfg.GoogleClientSecret != "",
+		"sentry_enabled", sentryEnabled,
+		"sentry_environment", cfg.SentryEnvironment,
 	)
 
 	// Only report which variables are missing, never their values.
@@ -106,7 +123,7 @@ func main() {
 	queries := repository.New(pg.DB)
 	container := service.NewContainer(queries, cfg, jwtService)
 
-	r := router.SetupRouter(container, cfg, jwtService)
+	r := router.SetupRouter(container, cfg, jwtService, sentryEnabled)
 
 	addr := fmt.Sprintf(":%s", cfg.Port)
 	slog.Info("Server listening", "addr", addr)

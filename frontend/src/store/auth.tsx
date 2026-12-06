@@ -1,5 +1,6 @@
 import {
     createContext,
+    createEffect,
     createSignal,
     onMount,
     useContext,
@@ -7,6 +8,7 @@ import {
 } from 'solid-js';
 import { login, register, logout, resendVerificationEmail, verifyToken } from '@/api/auth';
 import type { User, LoginPayload, RegisterPayload } from '@/types';
+import { setSentryUser } from '@/sentry';
 
 interface AuthContextValue {
     user: () => User | null;
@@ -35,6 +37,9 @@ export function AuthProvider(props: ParentProps) {
     const [showEmailUnverifiedToast, setShowEmailUnverifiedToast] = createSignal(false);
     const [showIncompleteProfileToast, setShowIncompleteProfileToast] = createSignal(false);
     const [openCompleteProfileModalRequested, setOpenCompleteProfileModalRequested] = createSignal(false);
+
+    // Tag Sentry events with the signed-in user's ID (never email or name).
+    createEffect(() => setSentryUser(user()?.id));
 
     const isUserProfileComplete = (user: User | null) => {
         if (!user) return true;

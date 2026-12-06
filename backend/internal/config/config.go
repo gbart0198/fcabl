@@ -31,6 +31,10 @@ type Config struct {
 	PlayerFee                  int
 	LogLevel                   string
 	LogFormat                  string
+	SentryDSN                  string
+	SentryEnvironment          string
+	SentryRelease              string
+	SentryTracesSampleRate     float64
 	// SecureCookies controls the Secure flag on all cookies.
 	// Set SECURE_COOKIES=true in production (HTTPS). Leave unset for local HTTP development.
 }
@@ -60,6 +64,11 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("invalid FEE_REMAINDER: %v", err)
 	}
 
+	sentryTracesSampleRate, err := strconv.ParseFloat(getEnv("SENTRY_TRACES_SAMPLE_RATE", "0.2"), 64)
+	if err != nil || sentryTracesSampleRate < 0 || sentryTracesSampleRate > 1 {
+		return nil, fmt.Errorf("invalid SENTRY_TRACES_SAMPLE_RATE: must be a number between 0 and 1")
+	}
+
 	return &Config{
 		DatabaseURL:                getEnv("DATABASE_URL", ""),
 		JWTSecret:                  getEnv("JWT_SECRET", ""),
@@ -82,6 +91,10 @@ func Load() (*Config, error) {
 		PlayerFee:                  playerFee,
 		LogLevel:                   getEnv("LOG_LEVEL", "info"),
 		LogFormat:                  getEnv("LOG_FORMAT", "json"),
+		SentryDSN:                  getEnv("SENTRY_DSN", ""),
+		SentryEnvironment:          getEnv("SENTRY_ENVIRONMENT", getEnv("APP_ENV", "development")),
+		SentryRelease:              getEnv("SENTRY_RELEASE", ""),
+		SentryTracesSampleRate:     sentryTracesSampleRate,
 	}, nil
 }
 
